@@ -330,6 +330,14 @@
     "runsError": "Recent runs couldn’t be loaded.",
     "workflowsError": "Saved workflows couldn’t be loaded."
   },
+  "onboarding": {
+    "heading": "Try it with sample files",
+    "body": "Load two ready-made sample files and walk through a run with no setup.",
+    "tryIt": "Try it",
+    "creating": "Loading sample files…",
+    "dismiss": "Dismiss",
+    "takeTheTour": "Take the tour"
+  },
   "security": {
     "heading": "Security",
     "loading": "Loading security settings",

@@ -14,6 +14,7 @@ import { server } from "../msw/server";
 vi.mock("@/lib/api/use-me", () => ({
   useMe: () => ({ status: "success", data: { memberships: [{ id: "ws-1" }] } }),
 }));
+vi.mock("@/i18n/routing", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 describe.each([
   { dir: "ltr", locale: "en", messages: en },
