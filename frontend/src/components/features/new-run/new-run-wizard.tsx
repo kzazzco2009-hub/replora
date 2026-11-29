@@ -3,7 +3,10 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { DescribeStep } from "@/components/features/describe/describe-step";
+import {
+  DescribeStep,
+  type ReadyFile,
+} from "@/components/features/describe/describe-step";
 import { UploadStep } from "@/components/features/upload/upload-step";
 import { useUploadQueue } from "@/components/features/upload/use-upload-queue";
 
@@ -11,6 +14,8 @@ type WizardStep = "upload" | "describe";
 
 export interface NewRunWizardProps {
   wsId: string;
+  /** Preselected files (the onboarding sample bundle); skips straight to Describe. */
+  initialFiles?: ReadyFile[];
 }
 
 /**
@@ -19,17 +24,20 @@ export interface NewRunWizardProps {
  * state (a handful of already-`ready` server `File` records) already lives
  * in memory here. Review opens a separate route keyed by the created run ID.
  */
-export function NewRunWizard({ wsId }: NewRunWizardProps) {
+export function NewRunWizard({ wsId, initialFiles }: NewRunWizardProps) {
   const t = useTranslations("newRunWizard");
   const { items, addFiles, removeItem } = useUploadQueue(wsId);
-  const [step, setStep] = useState<WizardStep>("upload");
+  const [step, setStep] = useState<WizardStep>(
+    initialFiles && initialFiles.length > 0 ? "describe" : "upload",
+  );
 
-  const readyFiles = items
+  const uploadedFiles = items
     .filter((item) => item.status === "ready" && item.serverFile)
     .map((item) => ({
       id: item.serverFile!.id,
       displayName: item.serverFile!.display_name,
     }));
+  const readyFiles = [...(initialFiles ?? []), ...uploadedFiles];
 
   return (
     <div className="flex flex-col gap-6">
