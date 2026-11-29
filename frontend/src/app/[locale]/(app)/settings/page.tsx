@@ -128,6 +128,12 @@ export default function SettingsPage() {
       >
         {t("security.heading")}
       </Link>
+      <Link
+        href={`/${locale}/settings/members`}
+        className="inline-flex items-center justify-self-start rounded-control text-petrol underline [min-block-size:44px] [min-inline-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
+      >
+        {t("members.heading")}
+      </Link>
       <form
         onSubmit={(event) => {
           event.preventDefault();
