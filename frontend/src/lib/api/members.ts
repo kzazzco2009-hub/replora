@@ -55,3 +55,21 @@ export function useUpdateMemberRole(workspaceId: string) {
       client.invalidateQueries({ queryKey: membersQueryKey(workspaceId) }),
   });
 }
+
+export async function removeMember(
+  workspaceId: string,
+  userId: string,
+): Promise<void> {
+  await getApiClient().DELETE("/api/v1/workspaces/{ws_id}/members/{user_id}", {
+    params: { path: { ws_id: workspaceId, user_id: userId } },
+  });
+}
+
+export function useRemoveMember(workspaceId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => removeMember(workspaceId, userId),
+    onSuccess: () =>
+      client.invalidateQueries({ queryKey: membersQueryKey(workspaceId) }),
+  });
+}

@@ -85,4 +85,16 @@ export const membersHandlers = [
       return HttpResponse.json(member);
     },
   ),
+
+  http.delete("/api/v1/workspaces/:ws_id/members/:user_id", ({ params }) => {
+    const scenario = getScenario("members_remove");
+    if (scenario === "PERMISSION_DENIED")
+      return problem(403, "PERMISSION_DENIED");
+    if (scenario === "NOT_FOUND") return problem(404, "NOT_FOUND");
+    if (scenario === "CONFLICT")
+      return problem(409, "INVALID_STATE_TRANSITION");
+
+    members = members.filter((m) => m.user_id !== params.user_id);
+    return new HttpResponse(null, { status: 204 });
+  }),
 ];

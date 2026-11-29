@@ -382,8 +382,16 @@
       "viewer": "Viewer"
     },
     "manageNote": "Only owners and admins can manage members.",
+    "actions": "Actions",
     "changeRole": "Change role",
     "roleUpdated": "Role updated.",
+    "remove": "Remove",
+    "removeTitle": "Remove member?",
+    "removeBody": "This removes the member below from the workspace. They’ll lose access immediately.",
+    "removeConfirm": "Remove member",
+    "removed": "Member removed.",
+    "cancel": "Cancel",
+    "close": "Close",
     "permissionDenied": "You don’t have permission to manage members.",
     "actionError": "This action couldn’t be completed. Please try again."
   },

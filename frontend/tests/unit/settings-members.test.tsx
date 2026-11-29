@@ -140,6 +140,44 @@ describe.each([
     );
   });
 
+  it("removes a member only after the dialog is confirmed", async () => {
+    asOwner();
+    renderPage(dir, messages);
+
+    const nameCell = await screen.findByText("Member Mona منى");
+    const row = nameCell.closest("tr");
+    if (!row) throw new Error("Row not found");
+    fireEvent.click(within(row).getByRole("button", { name: m.remove }));
+
+    expect(screen.getByRole("heading", { name: m.removeTitle })).toBeTruthy();
+    expect(screen.getByText("member@example.com")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: m.removeConfirm }));
+
+    await screen.findByText(m.removed);
+    await waitFor(() =>
+      expect(
+        members.find((member) => member.user_id === MEMBER_ID),
+      ).toBeUndefined(),
+    );
+  });
+
+  it("does nothing when the removal dialog is cancelled", async () => {
+    asOwner();
+    renderPage(dir, messages);
+
+    const nameCell = await screen.findByText("Member Mona منى");
+    const row = nameCell.closest("tr");
+    if (!row) throw new Error("Row not found");
+    fireEvent.click(within(row).getByRole("button", { name: m.remove }));
+    fireEvent.click(screen.getByRole("button", { name: m.cancel }));
+
+    expect(screen.queryByRole("heading", { name: m.removeTitle })).toBeNull();
+    expect(
+      members.find((member) => member.user_id === MEMBER_ID),
+    ).toBeDefined();
+  });
+
   it("gives the owner and the signed-in admin's own row no manage controls", async () => {
     asAdmin();
     renderPage(dir, messages);
@@ -148,6 +186,7 @@ describe.each([
     expect(
       screen.queryAllByRole("combobox", { name: m.changeRole }),
     ).toHaveLength(1);
+    expect(screen.queryAllByRole("button", { name: m.remove })).toHaveLength(1);
   });
 
   it("shows a read-only view with a manage note for member/viewer roles", async () => {
@@ -157,6 +196,7 @@ describe.each([
     await screen.findByText(members[0].display_name);
     expect(screen.getByText(m.manageNote)).toBeTruthy();
     expect(screen.queryByRole("combobox", { name: m.changeRole })).toBeNull();
+    expect(screen.queryByRole("button", { name: m.remove })).toBeNull();
   });
 
   it("maps a permission-denied role-change error to a neutral localized message", async () => {
