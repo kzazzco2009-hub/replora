@@ -2656,9 +2656,7 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": unknown;
-                };
+                content?: never;
             };
             /** @description `UNAUTHENTICATED` (no session, or it expired): go to sign-in */
             401: {
@@ -3280,9 +3278,7 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": unknown;
-                };
+                content?: never;
             };
             /** @description `UNAUTHENTICATED` (no session, or it expired): go to sign-in */
             401: {
