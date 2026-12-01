@@ -20,6 +20,9 @@ class BodyCapMiddleware:
 
     A declared `Content-Length` is refused before the route runs. A streamed body is refused as
     soon as its bytes pass the cap; whatever the route answers after that is dropped.
+
+    Not FastAPI's `max_body_size`: for a declared over-size body, Starlette replaces every
+    response with a `text/plain` 413, so the client would get no problem+json `code`.
     """
 
     def __init__(self, app: ASGIApp) -> None:
