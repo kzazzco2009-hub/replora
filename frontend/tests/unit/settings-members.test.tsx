@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
 import MembersPage from "../../src/app/[locale]/(app)/settings/members/page";
-import { members, resetMembers } from "../msw/handlers/members";
+import { members, resetMembers, secondAdmin } from "../msw/handlers/members";
 import { resetScenarios, setScenario } from "../msw/scenarios";
 import { installSelectJsdomPolyfills } from "./select-jsdom-polyfills";
 
@@ -187,6 +187,34 @@ describe.each([
       screen.queryAllByRole("combobox", { name: m.changeRole }),
     ).toHaveLength(1);
     expect(screen.queryAllByRole("button", { name: m.remove })).toHaveLength(1);
+  });
+
+  it("hides the manage controls for an admin acting on another admin", async () => {
+    asAdmin();
+    setScenario("members_list", "TWO_ADMINS");
+    renderPage(dir, messages);
+
+    const row = (await screen.findByText(secondAdmin.display_name)).closest(
+      "tr",
+    );
+    if (!row) throw new Error("Row not found");
+    expect(within(row).queryByRole("combobox")).toBeNull();
+    expect(within(row).queryByRole("button")).toBeNull();
+  });
+
+  it("still lets the owner manage another admin's row", async () => {
+    asOwner();
+    setScenario("members_list", "TWO_ADMINS");
+    renderPage(dir, messages);
+
+    const row = (await screen.findByText(secondAdmin.display_name)).closest(
+      "tr",
+    );
+    if (!row) throw new Error("Row not found");
+    expect(
+      within(row).getByRole("combobox", { name: m.changeRole }),
+    ).toBeTruthy();
+    expect(within(row).getByRole("button", { name: m.remove })).toBeTruthy();
   });
 
   it("shows a read-only view with a manage note for member/viewer roles", async () => {
