@@ -62,8 +62,8 @@ def get_csrf(request: Request, response: Response) -> None:
     issue_csrf(request, response)
 
 
-@router.post("/register", status_code=202)
-def register(body: RegisterRequest, request: Request) -> None:
+@router.post("/register", status_code=202, response_class=Response)
+def register(body: RegisterRequest, request: Request) -> Response:
     """Always 202 with no body (no enumeration, S‑26).
 
     A new address gets the verification email; an existing account gets a notice email instead.
@@ -87,7 +87,7 @@ def register(body: RegisterRequest, request: Request) -> None:
         else:
             message = compose(user.email, "account_exists", user.locale)
     request.app.state.mailer.send(message)
-    return Response(status_code=202)  # type: ignore[return-value]  (no body at all, not `null`)
+    return Response(status_code=202)
 
 
 @router.post("/login")
@@ -194,8 +194,8 @@ def verify_email(body: TokenRequest, request: Request) -> None:
         user.email_verified_at = now(request)
 
 
-@router.post("/password/forgot", status_code=202)
-def forgot_password(body: EmailRequest, request: Request) -> None:
+@router.post("/password/forgot", status_code=202, response_class=Response)
+def forgot_password(body: EmailRequest, request: Request) -> Response:
     """Send a reset email if the account exists. Always 202 (no enumeration)."""
     ip, message = client_ip(request), None
     with database(request).begin() as session:
@@ -210,7 +210,7 @@ def forgot_password(body: EmailRequest, request: Request) -> None:
         raise limited
     if message is not None:
         request.app.state.mailer.send(message)
-    return Response(status_code=202)  # type: ignore[return-value]
+    return Response(status_code=202)
 
 
 @router.post("/password/reset", status_code=204, responses=WRONG_SECRET_RESPONSE)

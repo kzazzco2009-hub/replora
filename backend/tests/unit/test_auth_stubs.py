@@ -283,7 +283,7 @@ def test_register_answers_like_forgot_password_so_it_never_reveals_an_account(op
 
     assert "201" not in register
     assert register["202"] == forgot["202"]
-    assert register["202"]["content"]["application/json"]["schema"] == {}
+    assert "content" not in register["202"]  # 202 with no body at all (api_contract.md §2)
 
 
 # Endpoints that check a secret answer 400 when it is wrong; 401 only means "no session".
