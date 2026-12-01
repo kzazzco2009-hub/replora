@@ -31,7 +31,7 @@ This contract is what lets the two developers work at the same time. **Draft agr
 ```
   The frontend shows translated messages keyed by `code` (`contracts/error-codes.json`), never `detail`.
 - **401 vs 400:** 401 always means "no session (or it expired), go to sign-in": `UNAUTHENTICATED`, or `INVALID_CREDENTIALS` on login, `MFA_CHALLENGE_INVALID` on the challenge. A wrong secret while a session or a challenge exists is **400** (`MFA_CODE_INVALID`, `PASSWORD_INCORRECT`, `TOKEN_INVALID`), and the user stays on the form.
-- **Status codes:** 200, 201, 202 (accepted async), 204, 304, 400, 401, 403 (CSRF or authenticated but not allowed in this workspace), 404 (missing **or not yours**), 409 (conflict or idempotency mismatch), 413, 415, 422, 429 (with `Retry-After`), 500.
+- **Status codes:** 200, 201, 202 (accepted async), 204, 304, 400, 401, 403 (CSRF or authenticated but not allowed in this workspace), 404 (missing **or not yours**), 409 (conflict or idempotency mismatch), 413 (`FILE_TOO_LARGE`, `QUOTA_EXCEEDED`, or `BODY_TOO_LARGE`: any request body under `/api/` over 1 MiB, except the storage upload PUT; S‑53), 415, 422, 429 (with `Retry-After`), 500.
 
 ## 2. Auth
 | Method | Path | Body | Response |
