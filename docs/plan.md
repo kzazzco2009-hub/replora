@@ -273,7 +273,7 @@ Goal: frozen domain models that both developers rely on.
 - [x] P8.3 Node-by-node runner: each job executes **one node**, persists the result, and enqueues the next. This proves the serverless chaining model locally.
 - [x] P8.4 An `Idempotency-Key` header on `POST /runs` and `POST /runs/{id}/approve`.
 - [x] P8.5 HTTP caching: `ETag` with `If-None-Match` (304) on GET resources. `Cache-Control: private, no-cache` for user data. `public, max-age=3600` for `/operations`.
-- [ ] P8.6 Errors use RFC 9457 `application/problem+json` with a stable `code`.
+- [x] P8.6 Errors use RFC 9457 `application/problem+json` with a stable `code`. *(Audit in `tests/integration/test_problem_audit.py`: every `ProblemError`/`ProblemDetails` code in `app/` is a literal in `error-codes.json` with the same status; every documented 4xx/5xx is problem+json; framework errors (404, 405, bad JSON, wrong content type, form, bad UUID, 413) carry a catalogued code and the `correlation_id`. `app/storage` is the local Supabase stand-in, outside the contract.)*
 - [ ] P8.7 **Freeze OpenAPI v1.** Commit it to `contracts/openapi.json`. CI fails on any undeclared drift.
 - [ ] P8.8 **Production feasibility spike (staging only, not go-live).** Deploy the backend to a Vercel preview with a throwaway Supabase staging project and measure:
   - the Python function bundle size (must be < 250 MB unzipped);
