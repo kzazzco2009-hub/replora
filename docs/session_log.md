@@ -10,14 +10,14 @@ Add one entry per session, newest at the top. For each step, record what was don
 ## Current status
 | Item | Value |
 |---|---|
-| Phase | **8 (API and worker), about 65%.** Steps 6/9 (P8.1–P8.5, P8.9), tests 5/10, security 0/6. Gates passed: G0–G7 (backend). I1 and I2 are the frontend's to confirm. |
-| Last full run | `feat/s53-body-cap` `9b9d118` (#180, the stack top): **2537 passed**, 12 skipped, drift 0, ruff clean. Frontend at `feat/p8.5-etag`: typecheck OK, 496 tests. |
+| Phase | **8 (API and worker), about 65%.** Steps 6/9 (P8.1–P8.5, P8.9), tests 5/10, security 1/6 (S‑53). Gates passed: G0–G7 (backend). I1 and I2 are the frontend's to confirm. |
+| Last full run | `feat/s53-rate-limits` `9c14123` (#182, the stack top): **2547 passed**, 12 skipped, drift 0, ruff clean. Frontend at `feat/p8.5-etag`: typecheck OK, 496 tests. |
 | Standing go (Developer A, 2026-11-27) | Finish Phases 8 and 9 without asking. Update this log, push, and message the frontend on #1 after each phase. **Stop before Phase 10.** |
-| Open PRs (backend) | One linear stack on `main` `c375960` (after #179), rebased twice in Session 21: **#73** (base `main`) → #74 → … → #176 → **#178** (P8.5) → **#180** (S‑53 part 1). Log PR **#177** sits on #176. Merge in order, squash, one at a time. |
+| Open PRs (backend) | One linear stack on `main` `c375960` (after #179), rebased twice in Session 21: **#73** (base `main`) → #74 → … → #176 → **#178** (P8.5) → **#180** (S‑53 body cap) → **#182** (S‑53 rate limits). Log PR **#177** sits on #176. Merge in order, squash, one at a time. |
 | Open PRs (frontend) | **#179 merged** (`c375960`, squash, by Developer A's go). **#118** (auth shell) is approved by Developer A and theirs to merge. #119–#175 sit on #118. The frontend merges their own stack. |
-| Waiting on | **Frontend:** merge #118. Re-approve the backend stack at the new heads. Review #178 (shared `api_contract.md`) and #180 (new code `BODY_TOO_LARGE`; they map it, texts suggested in the PR). **Developer A:** a go for each merge, and the **P8.8 accounts** (Vercel preview + throwaway Supabase staging). |
+| Waiting on | **Frontend:** merge #118. Re-approve the backend stack at the new heads. Review #178 (shared `api_contract.md`) #180 (new code `BODY_TOO_LARGE`; they map it, texts suggested in the PR) and #182 (30 drafts and 30 runs per user per hour). **Developer A:** a go for each merge, and the **P8.8 accounts** (Vercel preview + throwaway Supabase staging). |
 | Known red CI | #180 Frontend: the parity test fails until `BODY_TOO_LARGE` is mapped. The rest of the stack has #179, so `pnpm audit` passes. |
-| Next step | 1) **Merging:** merge #73 (frontend approval at its head + CI 4/4 + Developer A's go). Then `git rebase --update-refs --onto origin/main <#73's old head>` the rest, check `range-diff` is all `=`, push with per-branch leases, ping on #1, and repeat for #74 and up. 2) **Phase 8**, each PR ≤ 400 lines, stacked on #180: S‑53 part 2 (per-user rate limits on drafts and runs; propose numbers on #1) → P8.6 problem+json audit → T8.2 contract tests + schemathesis, T8.5 cursor stability, T8.8 leak scan → P8.7 freeze OpenAPI v1 → P8.8 spike (needs the accounts) → verify S‑16, S‑17, S‑50…S‑53 → G8. 3) When #91 is rebased for its merge, fold in the `test_checkpoint.py` part of `2e6bf54`. |
+| Next step | 1) **Merging:** merge #73 (frontend approval at its head + CI 4/4 + Developer A's go). Then `git rebase --update-refs --onto origin/main <#73's old head>` the rest, check `range-diff` is all `=`, push with per-branch leases, ping on #1, and repeat for #74 and up. 2) **Phase 8**, each PR ≤ 400 lines, stacked on #182: P8.6 problem+json audit → T8.2 contract tests + schemathesis, T8.5 cursor stability, T8.8 leak scan → P8.7 freeze OpenAPI v1 → P8.8 spike (needs the accounts) → verify S‑16, S‑17, S‑50…S‑52 → G8. 3) When #91 is rebased for its merge, fold in the `test_checkpoint.py` part of `2e6bf54`. |
 | Blockers | None. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
@@ -43,7 +43,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 | 5 Auth | 11/11 | 15/15 | 10/10 | ☑ G5 2026-11-27 (backend; pre-approved by Developer A; I1 with the frontend) |
 | 6 Files | 7/7 | 10/10 | 7/7 + S‑29 rest (S‑35 partly at T15.2/T17.6) | ☑ G6 2026-11-27 (backend; pre-approved; I2 with the frontend) |
 | 7 First pipeline | 6/6 | 12/12 | 1/1 (S‑37 CSV part; XLSX at T14.6) | ☑ G7 2026-11-27 (backend; pre-approved) |
-| 8 API + worker | 6/9 | 5/10 | 0/6 | ☐ |
+| 8 API + worker | 6/9 | 5/10 | 1/6 (S‑53) | ☐ |
 | 9 FE foundation | 5/8 (P9.4, P9.5 ticked in #160) | 0/9 | 0/5 | ☐ |
 | 10 FE core flow | 0/10 | 0/11 | 0/2 | ☐ |
 | 11 UX + a11y | 0/5 | 1/7 | — | ☐ |
@@ -68,6 +68,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 - **Frontend requests:** #179 reviewed: cross-spawn is dev-only via eslint, and the "no Windows" wording should say "dev tooling only". #118 re-reviewed at `0f399dc` (`--remerge-diff`: `main`'s side in the 4 conflicting files, nothing dropped). **Developer A approved both.** #171–#175 reviewed with no blockers: the MSW samples should be `orders.csv` + `payments.json`, an admin should see no controls on another admin's row (the backend answers 403), and members never return 409. Status posted on #1 (7305278885).
 - **#180 S‑53 part 1** (`feat/s53-body-cap` `9b9d118`, on #178): `BodyCapMiddleware`, 1 MiB per request body under `/api/`, storage PUT exempt; 413 `BODY_TOO_LARGE` (new code in `error-codes.json`, `api_contract.md` §1). Red first (422 instead of 413; `KeyError` in the catalogue test); a mutation check proves the streamed path is tested. Full suite **2537 passed**, 12 skipped; drift 0; gitleaks clean. **S‑53 not ticked:** per-user rate limits on drafts and runs are still missing (part 2).
 - **#179 merged** (c375960, Developer A's go; approved at 8676855, CI 4/4). The stack was rebased again onto it while no PR had an approval at its head: **range-diff 83/83 =**, log 4/4 =; the only non-frontend change is pnpm-workspace.yaml; pnpm audit exit 0. Pushed atomically (59 branches), and remote = local. Posted on #1.
+- **#182 S‑53 part 2** (eat/s53-rate-limits 9c14123, on #180): 30 drafts and 30 runs per user per hour on the P5.7 limiter; 429 RATE_LIMITED + Retry-After. Red first (4 failed). **Found while testing:** a route dependency counted before FastAPI reported 422s (and crashed the stub app with no caller), so limits.spend() is now called in the route body after the 501 checks; a test proves a 422 isn't counted. Full suite **2547 passed**, 12 skipped; drift 0; gitleaks clean. **S‑53 ticked** in security.md (all four parts).
 - **Log:** shortened. Sessions 1–17, the old decisions table and the recorded versions moved verbatim to `session_log_archive.md`.
 
 ## Session 20 — 2026-12-01 (`D:\Projects\replora`): registry and audit endpoints, frontend requests
