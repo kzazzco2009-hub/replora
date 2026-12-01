@@ -85,7 +85,7 @@ def test_pages_are_newest_first_and_continue_after_a_cursor(db):
                                    created_at=T0 + timedelta(minutes=minutes)))  # fmt: skip
     with sessions() as session:
         first = page(session, m.Workflow, a, limit=2)
-        rest = page(session, m.Workflow, a, limit=2, after=first[-1])
+        rest = page(session, m.Workflow, a, limit=2, after=(first[-1].created_at, first[-1].id))
     assert [w.name for w in first] == ["w3", "w2"]
     assert [w.name for w in rest] == ["w1", "a"]
 

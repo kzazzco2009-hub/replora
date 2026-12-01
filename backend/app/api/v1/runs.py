@@ -20,7 +20,7 @@ from app.api.problem import (
     invalid,
     not_implemented,
 )
-from app.api.session import database, now
+from app.api.session import cursor_position, database, now
 from app.api.v1 import run_models as api
 from app.api.v1.drafts import checked
 from app.api.v1.outputs import summary
@@ -51,7 +51,7 @@ from app.core.validation import Issue
 from app.db import models as m
 from app.db.engine_state import apply, load_run
 from app.db.jobs import enqueue
-from app.db.repos import get, page_query, scoped
+from app.db.repos import cursor_of, get, page_query, scoped
 from app.db.run_events import emit
 
 IdempotencyKey = Annotated[
@@ -222,16 +222,14 @@ def list_runs(
 ) -> RunSummaryPage:  # fmt: skip
     """The workspace runs, newest first."""
     with database(request)() as session:
-        after = None
-        if cursor is not None:
-            after = _cursor_run(session, ws_id, cursor)
+        after = cursor_position(ws_id, cursor)
         query = scoped(m.Run, ws_id)
         if state is not None:
             query = query.where(m.Run.state == state.value)
         rows = page_query(session, query, m.Run, limit + 1, after)
         storage = request.app.state.storage
         items = [_summary(session, ws_id, row, storage) for row in rows[:limit]]
-    return RunSummaryPage(items=items, next_cursor=str(rows[limit - 1].id)
+    return RunSummaryPage(items=items, next_cursor=cursor_of(ws_id, rows[limit - 1])
                           if len(rows) > limit else None)  # fmt: skip
 
 
@@ -285,16 +283,6 @@ def _run(session: Session, ws_id: UUID, run_id: UUID) -> m.Run:
     row = get(session, m.Run, ws_id, run_id)
     if row is None:
         raise not_found()
-    return row
-
-
-def _cursor_run(session: Session, ws_id: UUID, cursor: str) -> m.Run:
-    try:
-        row = get(session, m.Run, ws_id, UUID(cursor))
-    except ValueError:
-        row = None
-    if row is None:
-        raise invalid("query.cursor", "INVALID")
     return row
 
 
