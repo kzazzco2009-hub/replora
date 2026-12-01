@@ -29,6 +29,9 @@ function problem(code: string): Problem {
 const AHEAD_OF_MAIN_PROBLEM_CODES = [
   "OWNS_SHARED_WORKSPACE",
   "PERMISSION_DENIED",
+  // #180 (feat/s53-body-cap, S-53 1 MiB body cap). Remove once the
+  // contract on main has it.
+  "BODY_TOO_LARGE",
 ] as const;
 
 const AHEAD_OF_MAIN_VALIDATION_CODES = ["PASSWORD_BREACHED"] as const;
