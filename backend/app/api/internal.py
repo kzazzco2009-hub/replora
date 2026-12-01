@@ -7,10 +7,10 @@ chain ends when no job is due. `GET /api/internal/boot` says whether this proces
 """
 
 import hmac
+import logging
 import os
 import time
 import urllib.request
-from contextlib import suppress
 from typing import Annotated
 
 from fastapi import APIRouter, Header, Request
@@ -18,6 +18,7 @@ from fastapi import APIRouter, Header, Request
 from app.api.problem import ProblemError
 from app.worker import work_once
 
+logger = logging.getLogger(__name__)
 BOOTED = time.monotonic()
 _boot_calls = [0]
 
@@ -64,5 +65,9 @@ def next_step(secret: str) -> None:
         headers["x-vercel-protection-bypass"] = bypass
     url = f"https://{host}/api/internal/worker/step"
     request = urllib.request.Request(url, data=b"", method="POST", headers=headers)
-    with suppress(TimeoutError):  # started: the next step runs on its own
+    try:
         urllib.request.urlopen(request, timeout=1)  # noqa: S310 (our own deployment)
+    except TimeoutError:
+        pass  # started: the next step runs on its own
+    except OSError as error:  # not started; this step already ran, so it still succeeds
+        logger.warning("next worker step not started: %s", error)

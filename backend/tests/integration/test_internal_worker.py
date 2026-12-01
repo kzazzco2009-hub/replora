@@ -3,6 +3,8 @@ starts the next one; a 6-node run reaches SUCCEEDED this way (the flow the Verce
 """
 
 import copy
+from email.message import Message
+from urllib.error import HTTPError, URLError
 from uuid import uuid4
 
 import pytest
@@ -113,6 +115,37 @@ def test_on_vercel_a_step_starts_the_next_one(monkeypatch):
     )  # fmt: skip
     assert request.get_header("X-worker-secret") == "s3cret"
     assert request.get_header("X-vercel-protection-bypass") == "bypass"
+
+
+@pytest.mark.parametrize("error", [
+    URLError("dns"),
+    HTTPError("https://x", 502, "Bad Gateway", Message(), None),
+    ConnectionRefusedError(),
+])  # fmt: skip
+def test_a_failed_kick_never_fails_the_step_that_already_ran(monkeypatch, caplog, error):
+    monkeypatch.setenv("VERCEL_URL", "replora-abc.vercel.app")
+
+    def refuse(request, timeout):
+        raise error
+
+    monkeypatch.setattr(internal.urllib.request, "urlopen", refuse)
+
+    internal.next_step("s3cret")
+
+    assert "next worker step not started" in caplog.text
+
+
+def test_a_kick_that_times_out_was_started_and_logs_nothing(monkeypatch, caplog):
+    monkeypatch.setenv("VERCEL_URL", "replora-abc.vercel.app")
+
+    def slow(request, timeout):
+        raise TimeoutError
+
+    monkeypatch.setattr(internal.urllib.request, "urlopen", slow)
+
+    internal.next_step("s3cret")
+
+    assert "next worker step" not in caplog.text
 
 
 def test_locally_the_worker_process_chains_instead(monkeypatch):
