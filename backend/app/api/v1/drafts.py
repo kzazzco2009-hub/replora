@@ -31,6 +31,7 @@ from app.api.v1.draft_models import (
     TemplateInput,
 )
 from app.api.v1.operations import CACHED_FOR_AN_HOUR
+from app.auth import limits
 from app.auth.access import not_found
 from app.core.draft import WorkflowDraft
 from app.core.engine.executor import OperationError
@@ -75,6 +76,7 @@ def create_draft(ws_id: UUID, body: DraftCreate, request: Request, response: Res
     """Plan a workflow from files and a template or prompt. Validated, not yet approved."""
     if body.planner != "template":
         raise not_implemented()
+    limits.spend(request, limits.DRAFTS)
     if body.template_id not in TEMPLATES:
         raise invalid("body.template_id", "MISSING" if body.template_id is None else "INVALID")
     with database(request).begin() as session:
