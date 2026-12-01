@@ -1,0 +1,87 @@
+"""Shared helpers for the P8.8 spike scripts: a client for a protected Vercel preview.
+
+Run from `backend/`: `uv run python scripts/spike/<name>.py <preview-url>`. Secrets are asked with
+`getpass` and never printed. Each script ends with `RESULT …` lines for the session log.
+"""
+
+import getpass
+import http.cookiejar
+import json
+import time
+import urllib.error
+import urllib.request
+import uuid
+
+
+class Client:
+    def __init__(self, base: str, bypass: str) -> None:
+        self.base, self.bypass, self.ws = base.rstrip("/"), bypass, ""
+        self.jar = http.cookiejar.CookieJar()
+        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar))
+
+    def csrf(self) -> str:
+        return next((cookie.value for cookie in self.jar if cookie.name == "replora_csrf"), "")
+
+    def call(self, method: str, path: str, body=None, headers=None):
+        """`(status, json-or-bytes, seconds)` of one request to the preview."""
+        sent = {"x-vercel-protection-bypass": self.bypass, "X-CSRF-Token": self.csrf()}
+        sent |= headers or {}
+        data = None
+        if body is not None:
+            data, sent["Content-Type"] = json.dumps(body).encode(), "application/json"
+        request = urllib.request.Request(self.base + path, data=data, method=method, headers=sent)
+        started = time.perf_counter()
+        try:
+            with self.opener.open(request, timeout=120) as response:  # noqa: S310 (the preview)
+                status, payload, kind = response.status, response.read(), response.headers
+        except urllib.error.HTTPError as error:
+            status, payload, kind = error.code, error.read(), error.headers
+        seconds = time.perf_counter() - started
+        if payload and "json" in kind.get("Content-Type", ""):
+            payload = json.loads(payload)
+        return status, payload, seconds
+
+
+def etag(client: Client, path: str) -> str:
+    """The `ETag` of a GET (to send back as `If-Match`)."""
+    headers = {"x-vercel-protection-bypass": client.bypass}
+    request = urllib.request.Request(client.base + path, headers=headers)
+    with client.opener.open(request, timeout=60) as response:  # noqa: S310 (the preview)
+        return response.headers["ETag"]
+
+
+def secret(prompt: str) -> str:
+    return getpass.getpass(f"{prompt}: ")
+
+
+def signed_in(base: str) -> Client:
+    """A new throwaway account on the preview (register, then login)."""
+    client = Client(base, secret("Vercel protection bypass secret"))
+    client.call("GET", "/api/v1/auth/csrf")
+    email, password = f"spike-{uuid.uuid4().hex[:8]}@example.com", uuid.uuid4().hex * 2
+    account = {"email": email, "password": password, "display_name": "Spike", "locale": "en"}
+    print("register:", client.call("POST", "/api/v1/auth/register", account)[0])
+    status, body, seconds = client.call("POST", "/api/v1/auth/login",
+                                        {"email": email, "password": password})  # fmt: skip
+    print(f"RESULT pooler: login {status} in {seconds:.2f}s (a DB read and write through 6543)")
+    assert status == 200, body
+    client.ws = client.call("GET", "/api/v1/auth/me")[1]["memberships"][0]["id"]
+    return client
+
+
+def upload(client: Client, name: str, data: bytes) -> dict:
+    """upload-intent, the PUT straight to the returned (Supabase) URL, then complete."""
+    files = f"/api/v1/workspaces/{client.ws}/files"
+    intent = {"display_name": name, "size": len(data), "content_type": "application/octet-stream"}
+    status, answer, _ = client.call("POST", f"{files}/upload-intent", intent)
+    assert status == 201, answer
+    target = answer["upload"]
+    put = urllib.request.Request(target["url"], data=data, method=target["method"],
+                                 headers=target["headers"])  # fmt: skip
+    started = time.perf_counter()
+    with urllib.request.urlopen(put, timeout=900) as response:  # noqa: S310 (Supabase https)
+        put_status = response.status
+    put_seconds = time.perf_counter() - started
+    status, file, _ = client.call("POST", f"{files}/{answer['file_id']}/complete")
+    assert status == 200, file
+    return file | {"put_status": put_status, "put_seconds": put_seconds}
