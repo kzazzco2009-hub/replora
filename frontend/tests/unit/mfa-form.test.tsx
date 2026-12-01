@@ -47,6 +47,26 @@ describe.each(["ltr", "rtl"] as const)("MfaForm (dir=%s)", (dir) => {
       screen.getByRole("button", { name: "Use a recovery code instead" }),
     ).toBeTruthy();
   });
+
+  it("converts Arabic-Indic digits to ASCII before sending", async () => {
+    let body: unknown;
+    server.use(
+      http.post("/api/v1/auth/mfa/challenge", async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(
+          { email: "salma@example.com" },
+          { status: 200 },
+        );
+      }),
+    );
+    renderForm(dir);
+    fireEvent.change(screen.getByLabelText("Verification code"), {
+      target: { value: "١٢٣٤٥٦" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+
+    await waitFor(() => expect(body).toEqual({ code: "123456" }));
+  });
 });
 
 describe("MfaForm behavior", () => {

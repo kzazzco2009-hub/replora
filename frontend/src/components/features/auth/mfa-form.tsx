@@ -12,6 +12,7 @@ import { mapProblem } from "@/lib/api/error-messages";
 import { mapFieldErrors } from "@/lib/api/field-errors";
 import { isApiError } from "@/lib/api/problem";
 import { meQueryKey } from "@/lib/api/use-me";
+import { normalizeDigits } from "@/lib/normalize-digits";
 import { safeReturnTo } from "@/lib/safe-return-to";
 import { AuthCard } from "./auth-card";
 import { FormAlert } from "./form-alert";
@@ -44,7 +45,9 @@ export function MfaForm() {
 
   const mutation = useMutation({
     mutationFn: async () => {
-      const body = useRecovery ? { recovery_code: recoveryCode } : { code };
+      const body = useRecovery
+        ? { recovery_code: recoveryCode }
+        : { code: normalizeDigits(code) };
       const { data } = await getApiClient().POST("/api/v1/auth/mfa/challenge", {
         body,
       });
@@ -120,11 +123,12 @@ export function MfaForm() {
         ) : (
           <Input
             label={t("auth.mfa.codeLabel")}
+            dir="ltr"
             inputMode="numeric"
             autoComplete="one-time-code"
             required
             value={code}
-            onChange={(event) => setCode(event.target.value)}
+            onChange={(event) => setCode(normalizeDigits(event.target.value))}
             error={fieldMessage("code")}
           />
         )}
