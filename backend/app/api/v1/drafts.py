@@ -76,9 +76,9 @@ def create_draft(ws_id: UUID, body: DraftCreate, request: Request, response: Res
     """Plan a workflow from files and a template or prompt. Validated, not yet approved."""
     if body.planner != "template":
         raise not_implemented()
-    limits.spend(request, limits.DRAFTS)
     if body.template_id not in TEMPLATES:
         raise invalid("body.template_id", "MISSING" if body.template_id is None else "INVALID")
+    limits.spend(request, limits.DRAFTS)
     with database(request).begin() as session:
         files = [_ready_file(session, ws_id, file_id) for file_id in body.file_ids]
         facts = [_facts(request, row, index) for index, row in enumerate(files)]

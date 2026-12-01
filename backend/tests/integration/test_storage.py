@@ -101,3 +101,21 @@ def test_a_download_url_serves_an_attachment_and_expires(web):
 def test_the_storage_routes_are_not_part_of_the_api_contract(web):
     client, _, _ = web
     assert not [p for p in client.get("/openapi.json").json()["paths"] if "/storage" in p]
+
+
+def test_a_token_with_a_non_ascii_mac_is_refused_not_an_error():
+    token = sign({"op": "put", "key": "w/f"}, KEY, NOW + timedelta(minutes=10))
+    assert verify(token.partition(".")[0] + ".é", KEY, NOW, op="put") is None
+
+
+def test_an_upload_url_works_once(web):
+    """Like Supabase's signed upload URLs: a second PUT can't replace checked bytes."""
+    client, storage, app = web
+    key = f"{uuid7()}/{uuid7()}"
+    target = storage.create_upload_url(key, 5, app.state.clock())
+    assert client.put(target.url, content=b"hello", headers=target.headers).status_code == 200
+
+    again = client.put(target.url, content=b"evil!", headers=target.headers)
+
+    assert (again.status_code, again.json()["code"]) == (403, "TOKEN_INVALID")
+    assert storage.open(key) == b"hello"

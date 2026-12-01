@@ -92,3 +92,10 @@ def test_login_and_logout_rotate_the_token(web):
     assert rotated != token
     logout = web.post("/api/v1/auth/logout", headers={"X-CSRF-Token": rotated})
     assert csrf_cookie(logout).value not in {token, rotated}
+
+
+def test_a_non_ascii_token_is_refused_not_an_error(web):
+    web.cookies.set("replora_csrf", "a" * 43)
+    headers = {"X-CSRF-Token": "é".encode("latin-1") + b"a" * 42}
+    response = web.post("/api/v1/auth/register", json=SALMA, headers=headers)
+    assert (response.status_code, response.json()["code"]) == (403, "CSRF_FAILED")

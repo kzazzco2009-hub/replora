@@ -40,7 +40,7 @@ def verify(secret: str, code: str, now: datetime, last_step: int | None) -> int 
     current = step_of(now)
     for step in (current - 1, current, current + 1):
         if (last_step is None or step > last_step) and hmac.compare_digest(
-            code_at(secret, step), code
+            code_at(secret, step).encode(), code.encode()
         ):
             return step
     return None
