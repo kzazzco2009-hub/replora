@@ -365,4 +365,24 @@ describe.each([
     expect(await screen.findByText(messages.errors.generic)).toBeTruthy();
     expect(screen.getByRole("heading", { name: i.cancelTitle })).toBeTruthy();
   });
+
+  it("clears a stale cancel error when the dialog reopens for a different invitation", async () => {
+    asOwner();
+    renderPage(dir, messages);
+    await screen.findByText("pending@example.com");
+
+    await fillInviteForm("second-pending@example.com");
+    submitInvite();
+    await screen.findByText("second-pending@example.com");
+
+    setScenario("invitations_revoke", "PERMISSION_DENIED");
+    fireEvent.click(cancelButtonFor("pending@example.com"));
+    fireEvent.click(screen.getByRole("button", { name: i.cancelConfirm }));
+    expect(await screen.findByText(i.permissionDenied)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: i.keepInvitation }));
+    fireEvent.click(cancelButtonFor("second-pending@example.com"));
+
+    expect(screen.queryByText(i.permissionDenied)).toBeNull();
+  });
 });

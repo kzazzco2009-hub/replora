@@ -391,6 +391,7 @@ function InvitationsSection({ workspaceId }: { workspaceId: string }) {
    * this dialog opens from a plain row button, so it's tracked here instead. */
   function closeCancelDialog() {
     setCancelTarget(null);
+    revoke.reset();
     requestAnimationFrame(() => cancelTriggerRef.current?.focus());
   }
 
@@ -436,6 +437,7 @@ function InvitationsSection({ workspaceId }: { workspaceId: string }) {
             })}
             onClick={(event) => {
               setNotice(undefined);
+              revoke.reset();
               cancelTriggerRef.current = event.currentTarget;
               setCancelTarget(invitation);
             }}
