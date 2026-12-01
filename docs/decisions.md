@@ -1,7 +1,7 @@
 # Replora — Decisions
 
 One line per final decision. Discussion happens in Issues or PRs; the outcome is recorded here and linked.
-Details and history are in `session_log.md` (decisions log).
+Details and history are in `session_log_archive.md` (decisions log).
 
 | Date | ID | Decision | Approved by | Link |
 |---|---|---|---|---|
