@@ -12,18 +12,18 @@ Add one entry per session, newest at the top. For each step, record what was don
 |---|---|
 | Phase | **8 (API and worker), about 65%.** Steps 6/9 (P8.1–P8.5, P8.9), tests 5/10, security 1/6 (S‑53). Gates passed: G0–G7 (backend). I1 and I2 are the frontend's to confirm. |
 | Last full run | `fix/storage-put-once` `8500630` (#184, the stack top): **2554 passed**, 12 skipped, drift 0, ruff clean. Frontend at `feat/p8.5-etag`: typecheck OK, 496 tests. |
-| Standing go (Developer A, 2026-11-27) | Finish Phases 8 and 9 without asking. Update this log, push, and message the frontend on #1 after each phase. **Stop before Phase 10.** |
+| Standing go (Developer A) | 2026-11-27: finish Phases 8 and 9 without asking; update this log, push, and message the frontend on #1 after each phase. **Stop before Phase 10.** 2026-12-01: **merge each backend stack PR without asking** once it has the frontend's approval at its head and CI 4/4, in stack order. |
 | Open PRs (backend) | One linear stack on `main` `619cdf9` (**#73 merged**): **#74** (base `main`) → … → #176 → **#178** (P8.5) → **#180** (S‑53 body cap) → **#182** (S‑53 rate limits) → **#184** (review follow-ups: single-use upload URLs, byte compares). Log PR **#177** sits on #176. Merge in order, squash, one at a time. |
 | Open PRs (frontend) | **#179 merged** (`c375960`, squash, by Developer A's go). #118 merged. #119 and #183 approved by Developer A. #119–#175 sit on #118. The frontend merges their own stack. |
 | Waiting on | **Frontend:** re-approve #74 at its new head (next to merge), approve #178 (Postgres green) and #184; convert Arabic-Indic digits in MFA inputs. Re-approve the backend stack at the new heads. Review #178 (shared `api_contract.md`) #180 (new code `BODY_TOO_LARGE`; they map it, texts suggested in the PR) and #182 (30 drafts and 30 runs per user per hour). **Developer A:** a go for each merge, and the **P8.8 accounts** (Vercel preview + throwaway Supabase staging). |
 | Known red CI | #180 Frontend: the parity test fails until `BODY_TOO_LARGE` is mapped. The rest of the stack has #179, so `pnpm audit` passes. |
 | Next step | 1) **Merging:** merge #74 (frontend approval at its head + CI 4/4 + Developer A's go). Then `git rebase --update-refs --onto origin/main <#74's old head>` the rest, check `range-diff` is all `=`, push with per-branch leases, ping on #1, and repeat for #74 and up. 2) **Phase 8**, each PR ≤ 400 lines, stacked on #184: P8.6 problem+json audit → T8.2 contract tests + schemathesis, T8.5 cursor stability, T8.8 leak scan → P8.7 freeze OpenAPI v1 → P8.8 spike (needs the accounts) → verify S‑16, S‑17, S‑50…S‑52 → G8. 3) When #91 is rebased for its merge, fold in the `test_checkpoint.py` part of `2e6bf54`. |
-| Blockers | None. |
+| Merge method | **Proposed on #1 (7307444704), Developer A's decision, waiting on the frontend (admin):** land the backend stack with **merge commits**, so there are no rebases or re-approvals; after each merge the next PR is auto-retargeted to `main`. Admin steps: allow merge commits, and add `merge` to the `main` ruleset (28143100); revert both afterwards. Fallback: keep squash but turn off "dismiss stale approvals" for the duration. Until they answer: squash plus a rebase after each merge. `decisions.md` row once agreed. |`n| Blockers | None. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
 1. `git fetch --all --prune; git switch docs/session-20-log; git pull --ff-only` (the log lives there until #177 merges), then read this section.
 2. `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
-3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7307243979).
+3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7307444704).
 
 **Notes:**
 - `gh` works from PowerShell only. In PS 5.1, pipe to `ConvertFrom-Json` and loop with `foreach`. PowerShell variables don't survive between Claude tool calls: put SHAs in literally, or keep the sequence in one script.
