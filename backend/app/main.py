@@ -1,7 +1,6 @@
 """FastAPI application factory."""
 
 from datetime import UTC, datetime
-from importlib.metadata import version
 
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
@@ -18,6 +17,9 @@ from app.observability import RequestIdMiddleware, configure_logging
 from app.storage import routes as storage_routes
 from app.storage.local import LocalStorage
 
+API_VERSION = "1.0.0"
+"""The HTTP contract, frozen at P8.7. A change follows `docs/api_contract.md` §9."""
+
 
 def operation_id(route: APIRoute) -> str:
     """Short, stable OpenAPI operationId (`auth_login`); it names the generated client function."""
@@ -30,7 +32,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     docs = settings.app_env != "production"
     app = FastAPI(
         title="Replora API",
-        version=version("replora-backend"),
+        version=API_VERSION,
         debug=settings.debug,
         docs_url="/docs" if docs else None,
         redoc_url=None,

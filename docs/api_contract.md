@@ -1,6 +1,6 @@
 # Replora — API Contract v1 (Backend ⇄ Frontend)
 
-This contract is what lets the two developers work at the same time. **Draft agreed at Gate G0. Frozen as `contracts/openapi.json` at P8.7.** Any change after freezing follows §9.
+This contract is what lets the two developers work at the same time. **Draft agreed at Gate G0. Frozen as `contracts/openapi.json` at P8.7 (2026-12-01, `info.version` 1.0.0).** Any change now follows §9, and CI enforces it.
 
 **Revision 2026-11-24 (issue #1 G0 agreement):** `GET /auth/csrf` (§2); server-side sha256, so `sha256` is removed from `upload-intent` (§4); `GET /limits` (§5); full-definition PATCH, the `params_schema` subset and `explanation` keys (§6); draft shapes for `Column`, `RunSummary`, `OutputArtifact`, `Lineage` and `AuditEvent`; preview `status`/`q` instead of `filter=` (§7); staged freeze and `openapi.json` generated from stubs (§0, §10).
 
@@ -217,6 +217,7 @@ Both endpoints are **public**: no session is needed, and the answer is the same 
 1. Open a PR that edits `contracts/` **only**, with the label `contract-change`, describing the change, the reason and the impact on the other side.
 2. It must be backward compatible within v1 (add optional fields or new endpoints). A breaking change requires `/api/v2`.
 3. Both developers approve. The backend updates fixtures and tests, and the frontend regenerates the client. The merge happens only when both sides are green.
+4. **Enforced by CI (P8.7):** the `Contract freeze (v1)` job fails on any pull request that changes `contracts/` without the `contract-change` label. The `openapi.json` drift check still requires the file to match the code exactly.
 
 ## 10. Shared artifacts in `contracts/`
 ```

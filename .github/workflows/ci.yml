@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+    # labeled/unlabeled re-run the contract-freeze check when `contract-change` is added.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
 
@@ -28,6 +30,26 @@ jobs:
         run: |
           echo "backend=$([ -f backend/pyproject.toml ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "frontend=$([ -f frontend/package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  contract-freeze:
+    name: Contract freeze (v1)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: contracts/ changes need the contract-change label (api_contract.md §9)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          LABELED: ${{ contains(github.event.pull_request.labels.*.name, 'contract-change') }}
+        run: |
+          if git diff --quiet "$BASE_SHA"...HEAD -- contracts/ || [ "$LABELED" = "true" ]; then
+            exit 0
+          fi
+          echo "::error::contracts/ changed without the contract-change label (docs/api_contract.md §9)"
+          git diff --stat "$BASE_SHA"...HEAD -- contracts/
+          exit 1
 
   secrets:
     name: Secret scan (gitleaks)
