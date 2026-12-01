@@ -272,7 +272,7 @@ Goal: frozen domain models that both developers rely on.
 - [x] P8.2 DB-backed job queue (`jobs` table, `SELECT … FOR UPDATE SKIP LOCKED` on Postgres, simple locking on SQLite). The local worker runs as `uv run python -m app.worker`. *(#129, #130)*
 - [x] P8.3 Node-by-node runner: each job executes **one node**, persists the result, and enqueues the next. This proves the serverless chaining model locally.
 - [x] P8.4 An `Idempotency-Key` header on `POST /runs` and `POST /runs/{id}/approve`.
-- [ ] P8.5 HTTP caching: `ETag` with `If-None-Match` (304) on GET resources. `Cache-Control: private, no-cache` for user data. `public, max-age=3600` for `/operations`.
+- [x] P8.5 HTTP caching: `ETag` with `If-None-Match` (304) on GET resources. `Cache-Control: private, no-cache` for user data. `public, max-age=3600` for `/operations`.
 - [ ] P8.6 Errors use RFC 9457 `application/problem+json` with a stable `code`.
 - [ ] P8.7 **Freeze OpenAPI v1.** Commit it to `contracts/openapi.json`. CI fails on any undeclared drift.
 - [ ] P8.8 **Production feasibility spike (staging only, not go-live).** Deploy the backend to a Vercel preview with a throwaway Supabase staging project and measure:

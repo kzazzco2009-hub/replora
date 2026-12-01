@@ -7,7 +7,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from sqlalchemy import select
-from web import signed_in, upload
+from web import draft_etag, signed_in, upload
 
 from app.db import models as m
 from app.db.engine import make_engine, make_sessions
@@ -89,7 +89,7 @@ def test_an_invalid_draft_is_refused_with_its_issues(web):
     definition = draft["definition"]
     next(n for n in definition["nodes"] if n["id"] == "compare")["params"] = {}
     web.patch(f"/api/v1/workspaces/{web.ws}/drafts/{draft['id']}", json={"definition": definition},
-              headers={"If-Match": f'"{draft["plan_hash"]}"'})  # fmt: skip
+              headers={"If-Match": draft_etag(web, draft)})  # fmt: skip
 
     response = start(web, draft)
 
@@ -102,9 +102,11 @@ def test_the_run_keeps_its_plan_when_the_draft_is_edited(web):
     run = start(web, draft).json()
     definition = json.loads(json.dumps(draft["definition"]))
     next(n for n in definition["nodes"] if n["id"] == "compare")["params"]["key"] = "amount"
-    web.patch(f"/api/v1/workspaces/{web.ws}/drafts/{draft['id']}", json={"definition": definition},
-              headers={"If-Match": f'"{draft["plan_hash"]}"'})  # fmt: skip
+    edited = web.patch(f"/api/v1/workspaces/{web.ws}/drafts/{draft['id']}",
+                       json={"definition": definition},
+                       headers={"If-Match": draft_etag(web, draft)})  # fmt: skip
 
+    assert edited.status_code == 200
     assert web.get(runs(web, f"/{run['id']}")).json()["definition"] == draft["definition"]
 
 

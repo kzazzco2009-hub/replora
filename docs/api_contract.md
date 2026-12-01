@@ -19,7 +19,7 @@ This contract is what lets the two developers work at the same time. **Draft agr
 - **Auth:** the `replora_access` and `replora_refresh` cookies are HttpOnly. The `replora_csrf` cookie is readable, and its value is sent as the `X-CSRF-Token` header on POST, PUT, PATCH and DELETE, **including** `login` and `register` (login CSRF). The client gets the cookie from `GET /auth/csrf` when the app starts and the cookie is missing. The token is rotated after login and logout.
 - **Workspace scope:** workspace resources live under `/workspaces/{ws_id}/...`.
 - **Pagination:** cursor-based. Request `?limit=25&cursor=<opaque>`; the response has `{ "items": [...], "next_cursor": "…" | null }`. `limit` ≤ 100.
-- **Caching:** GET responses carry an `ETag`. The client sends `If-None-Match` and gets a 304 if nothing changed.
+- **Caching:** GET responses carry an `ETag`. The client sends `If-None-Match` and gets a 304 if nothing changed. Every successful JSON GET has an opaque `ETag` that changes whenever any field of the body does; error responses have none. Treat it as opaque (a draft's `ETag` is not its `plan_hash`). `Cache-Control` is `private, no-cache` unless an endpoint states otherwise (`/operations` and `/limits`: `public, max-age=3600`). The browser's HTTP cache does the revalidation by itself, so the client needs no code for it.
 - **Idempotency:** `Idempotency-Key: <uuid>` is required on `POST /runs` and `POST /runs/{id}/approve`.
 - **Optimistic concurrency:** `PATCH` on drafts and workflows **requires** `If-Match: <etag>`. A missing header gives 428 and a stale ETag gives 412 `PRECONDITION_FAILED`.
 - **Correlation:** every response has an `X-Request-ID` header, and problem+json includes it as `correlation_id`.
