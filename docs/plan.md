@@ -197,11 +197,11 @@ Goal: frozen domain models that both developers rely on.
 - [x] P1.4 `plan_hash` = SHA‑256 of the canonical JSON (sorted keys, no whitespace, normalized numbers). It is stable across runs and machines.
 - [x] P1.5 `RunState` enum and the allowed transition table, as data.
 - [x] P1.6 Export JSON Schemas to `contracts/schemas/`. Add golden fixtures (valid and invalid) to `contracts/fixtures/`.
-- [ ] P1.7 Every model uses `extra="forbid"` and `frozen=True` where it is immutable.
-- [ ] Tests T1.* pass · Security S‑10, S‑11 verified · **Gate G1 (contracts v1 frozen. Changes after this need a Change Request in `api_contract.md` §9)**
+- [x] P1.7 Every model uses `extra="forbid"` and `frozen=True` where it is immutable.
+- [x] Tests T1.* pass · Security S‑10, S‑11 verified · **Gate G1 (contracts v1 frozen. Changes after this need a Change Request in `api_contract.md` §9)**
 
 ### Phase 2 — Operation registry and DAG validator (M)
-- [ ] P2.1 `OperationRegistry`: register and look up by `(id, version)`. Duplicates are rejected. `list()` is used for the API.
+- [x] P2.1 `OperationRegistry`: register and look up by `(id, version)`. Duplicates are rejected. `list()` is used for the API.
 - [ ] P2.2 Validator, structural checks: unique node IDs, edges reference existing nodes and ports, **no cycles** (Kahn topological sort), no orphan required inputs.
 - [ ] P2.3 Validator, type checks: port artifact types match exactly (**no implicit conversion**), and parameters validate against the operation's params schema.
 - [ ] P2.4 Validator, limit checks: ≤ 30 nodes, depth ≤ 10, fan-in and fan-out ≤ 10, plus file count and size limits from the resource policy.
@@ -289,8 +289,8 @@ Goal: frozen domain models that both developers rely on.
 - [x] P9.1 Design tokens from `design.md` as CSS variables. Tailwind v4 `@theme`. Light and dark palettes.
 - [x] P9.2 Theme: system default, a manual toggle that persists, and no flash on load (`next-themes`). *(#29; ticked in the frontend plan)*
 - [x] P9.3 i18n: `next-intl` with `/ar` and `/en` routes. `dir="rtl"` for Arabic. **Logical CSS properties only** (`ms-`, `pe-`, `start`, `end`). The Arabic and Latin fonts load via `next/font`. *(#30 routing and `lang`/`dir`, #37 Readex Pro and messages, #38 logical-CSS lint rule; marked done by the frontend in #39)*
-- [ ] P9.4 App shell, responsive at three sizes: sidebar (≥ 1024 px), collapsible rail (640–1023 px), bottom navigation (< 640 px).
-- [ ] P9.5 Core UI kit: Button, Input, Select, Dialog, Sheet, Toast, Tabs, Table, Badge, EmptyState, ErrorState, **Skeleton** (one variant per layout).
+- [x] P9.4 App shell, responsive at three sizes: sidebar (≥ 1024 px), collapsible rail (640–1023 px), bottom navigation (< 640 px). *(#46, #47; ticked in the frontend plan by #61)*
+- [x] P9.5 Core UI kit: Button, Input, Select, Dialog, Sheet, Toast, Tabs, Table, Badge, EmptyState, ErrorState, **Skeleton** (one variant per layout). *(#48, #49, #54, #62–#66; ticked in the frontend plan by #133)*
 - [ ] P9.6 API client generated from `contracts/openapi.json`. TanStack Query (staleTime and ETag aware). MSW mocks from `contracts/fixtures`.
 - [ ] P9.7 Auth screens: sign in, sign up, verify email, forgot and reset password. Protected routes in the Next.js request proxy (`proxy.ts` in Next 16; verify the current name at P0.1).
 - [ ] P9.8 Route `loading.tsx` with layout-matched skeletons for every data page. Suspense boundaries.
