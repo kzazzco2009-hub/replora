@@ -20,8 +20,8 @@ def p95(values: list[float]) -> float:
 def main() -> None:
     base, samples = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 12
     wait = int(sys.argv[3]) if len(sys.argv) > 3 else 600
-    client = Client(base, secret("Vercel protection bypass secret"))
-    headers = {"X-Worker-Secret": secret("WORKER_SECRET")}
+    client = Client(base, secret("P88_BYPASS"))
+    headers = {"X-Worker-Secret": secret("P88_WORKER_SECRET")}
     cold, warm = [], []
     for index in range(samples):
         status, body, seconds = client.call("GET", "/api/internal/boot", headers=headers)

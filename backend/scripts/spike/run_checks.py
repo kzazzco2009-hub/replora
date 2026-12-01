@@ -84,7 +84,7 @@ def big_upload(client: Client) -> None:
 
 def main() -> None:
     client = signed_in(sys.argv[1])
-    worker_secret = secret("WORKER_SECRET")
+    worker_secret = secret("P88_WORKER_SECRET")
     six_node_run(client, worker_secret)
     big_upload(client)
 

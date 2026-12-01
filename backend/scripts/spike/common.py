@@ -1,12 +1,15 @@
 """Shared helpers for the P8.8 spike scripts: a client for a protected Vercel preview.
 
-Run from `backend/`: `uv run python scripts/spike/<name>.py <preview-url>`. Secrets are asked with
-`getpass` and never printed. Each script ends with `RESULT …` lines for the session log.
+Run from `backend/`: `uv run python scripts/spike/<name>.py <preview-url>`. Secrets come from
+`P88_BYPASS` and `P88_WORKER_SECRET` (set them with `Read-Host`; some Windows terminals take no
+input in a `getpass` prompt), else a `getpass` prompt; they are never printed. Each script ends
+with `RESULT …` lines for the session log.
 """
 
 import getpass
 import http.cookiejar
 import json
+import os
 import time
 import urllib.error
 import urllib.request
@@ -50,13 +53,14 @@ def etag(client: Client, path: str) -> str:
         return response.headers["ETag"]
 
 
-def secret(prompt: str) -> str:
-    return getpass.getpass(f"{prompt}: ")
+def secret(name: str) -> str:
+    """From the environment variable `name` (set with `Read-Host`), else a hidden prompt."""
+    return os.environ.get(name) or getpass.getpass(f"{name}: ")
 
 
 def signed_in(base: str) -> Client:
     """A new throwaway account on the preview (register, then login)."""
-    client = Client(base, secret("Vercel protection bypass secret"))
+    client = Client(base, secret("P88_BYPASS"))
     status = client.call("GET", "/api/v1/health")[0]
     assert status == 200, f"bypass rejected ({status}); read {len(client.bypass)} characters"
     client.call("GET", "/api/v1/auth/csrf")
