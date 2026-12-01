@@ -5,6 +5,7 @@ import os
 
 import pytest
 from fastapi.testclient import TestClient
+from leaks import assert_no_leak
 from sqlalchemy import text
 
 from app.auth.access import authorize
@@ -12,6 +13,19 @@ from app.config import Settings
 from app.db.base import Base
 from app.db.engine import make_engine
 from app.main import create_app
+
+_request = TestClient.request
+
+
+def _scanned_request(self, *args, **kwargs):
+    """T8.8: every error response of every test is scanned for leaks."""
+    response = _request(self, *args, **kwargs)
+    if response.status_code >= 400:
+        assert_no_leak(response.status_code, response.text)
+    return response
+
+
+TestClient.request = _scanned_request
 
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
 """Set in CI's Postgres job. Unset, every database test uses a fresh SQLite file."""

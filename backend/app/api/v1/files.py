@@ -13,7 +13,7 @@ from app.api.problem import (
     TOO_LARGE_RESPONSE,
     ProblemError,
 )
-from app.api.session import database, now
+from app.api.session import cursor_position, database, now
 from app.api.v1.file_models import (
     DetectedType,
     DownloadLink,
@@ -26,7 +26,7 @@ from app.api.v1.file_models import (
 from app.auth import audit
 from app.auth.access import not_found
 from app.db import models as m
-from app.db.repos import get, page_query, scoped
+from app.db.repos import cursor_of, get, page_query, scoped
 from app.files import service
 
 SAMPLES = Path(__file__).resolve().parents[2] / "files" / "samples"
@@ -96,7 +96,7 @@ def list_files(
 ) -> FilePage:
     """The workspace files, newest first."""
     with database(request)() as session:
-        after = _cursor(session, ws_id, cursor)
+        after = cursor_position(ws_id, cursor)
         query = scoped(m.File, ws_id)
         if detected_type is not None:
             query = query.where(m.File.detected_type == detected_type)
@@ -104,7 +104,7 @@ def list_files(
     more = len(rows) > limit
     rows = rows[:limit]
     return FilePage(items=[to_file(row) for row in rows],
-                    next_cursor=str(rows[-1].id) if more else None)  # fmt: skip
+                    next_cursor=cursor_of(ws_id, rows[-1]) if more else None)  # fmt: skip
 
 
 @router.get("/{file_id}", name="get")
@@ -153,16 +153,3 @@ def to_file(row: m.File) -> File:
                 rejection_code=row.rejection_code, members=row.members,
                 uploaded_by=row.uploaded_by, created_at=row.created_at,
                 expires_at=row.expires_at)  # fmt: skip
-
-
-def _cursor(session, ws_id: UUID, cursor: str | None) -> m.File | None:
-    """The row a `next_cursor` points at. A cursor that isn't one of ours is a 422."""
-    if cursor is None:
-        return None
-    try:
-        row = get(session, m.File, ws_id, UUID(cursor))
-    except ValueError:
-        row = None
-    if row is None:
-        raise ProblemError(422, "VALIDATION_FAILED", "Invalid cursor")
-    return row

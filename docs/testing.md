@@ -179,10 +179,10 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 - [ ] T8.2 **Contract tests:** responses match `contracts/fixtures/*`, and schemathesis fuzzing finds no 5xx errors and no schema violations.
 - [x] T8.3 An `Idempotency-Key` repeat returns the same run (not a second one). A different body with the same key gives 409.
 - [x] T8.4 ETag: the second GET with `If-None-Match` returns 304. The `Cache-Control` headers are correct per resource type.
-- [ ] T8.5 Pagination: cursor stability with concurrent inserts, no duplicates or gaps, and `limit` is bounded (max 100).
+- [x] T8.5 Pagination: cursor stability with concurrent inserts, no duplicates or gaps, and `limit` is bounded (max 100). *(`test_pagination.py`. Found and fixed: the cursor was a row id that was looked up, so deleting that row between pages broke paging with 422. It now carries its own position `(workspace, created_at, id)`.)*
 - [x] T8.6 Worker: the node-by-node chain finishes a 6-node run, and every node is a separate job. A worker crash mid-node retries safely.
 - [x] T8.7 Events polling `?after=seq` returns only new events, in order.
-- [ ] T8.8 Error responses never contain stack traces, SQL or file paths (scanned across all error tests).
+- [x] T8.8 Error responses never contain stack traces, SQL or file paths (scanned across all error tests). *(`conftest.py` scans every response ≥ 400 of the whole suite with `tests/leaks.py`; `test_error_leaks.py` proves the scanner and the DB-error 500.)*
 - [x] T8.9 PATCH a draft without `If-Match` gives 428. A stale ETag gives 412. Two concurrent edits mean exactly one succeeds.
 - [ ] T8.10 **Feasibility spike (P8.8) evidence:**
   - bundle size is under 250 MB;
