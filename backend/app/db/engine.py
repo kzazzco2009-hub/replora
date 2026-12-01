@@ -23,7 +23,8 @@ def normalized_url(url: str) -> str:
 def make_engine(url: str) -> Engine:
     url = normalized_url(url)
     if not url.startswith("sqlite"):
-        return create_engine(url, poolclass=NullPool)
+        # The Supabase transaction pooler (port 6543) can't keep prepared statements (P8.8).
+        return create_engine(url, poolclass=NullPool, connect_args={"prepare_threshold": None})
     engine = create_engine(url)
     event.listen(engine, "connect", _sqlite_pragmas)
     return engine
