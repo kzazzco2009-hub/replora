@@ -34,7 +34,7 @@ from app.api.v1.run_models import (
     RunState,
     RunSummaryPage,
 )
-from app.auth import audit
+from app.auth import audit, limits
 from app.auth.access import not_found
 from app.core.engine.run import (
     PlanHashMismatchError,
@@ -81,6 +81,7 @@ def create_run(
     """
     if isinstance(body, RunFromWorkflow):
         raise not_implemented()
+    limits.spend(request, limits.RUNS)
     try:
         with database(request).begin() as session:
             return _create(session, ws_id, body, str(idempotency_key), request)
