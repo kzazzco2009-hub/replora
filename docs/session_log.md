@@ -3,27 +3,26 @@
 **Read this file first at the start of every session.** Then continue from "Next step".
 Append a new entry per session (newest at the top). For each step record: what was done, the commands run, the results (pass or fail counts), and the decisions made.
 
-> **Start here (next session):** read "Current status" and "Next step". Session 16 is finishing Phase 1 one PR per step; open PRs are listed below.
+> **Start here (next session):** read "Current status" and "Next step", then Session 20 below.
 
 ---
 
 ## Current status
 | Item | Value |
 |---|---|
-| Current phase | **Phase 8 (API and worker) in progress, about 60%.** Done and ticked: P8.1–P8.4, P8.9; T8.3, T8.6, T8.7, T8.9. G7 (backend) recorded in Session 18. Last full run at the top of the stack (`feat/p8.6-event-payloads`, #159): **2458 passed**, 12 skipped, drift 0. Session 19 handled the frontend's #1 replies (see below).
+| Current phase | **Phase 8 (API and worker) in progress, about 60%.** Done and ticked: P8.1–P8.4, P8.9; T8.3, T8.6, T8.7, T8.9. G7 (backend) recorded in Session 18. Last full run at the top of the stack (`feat/p8.1-registry-endpoints`, #176, `4d036ac`): **2467 passed**, 12 skipped, drift 0. Session 20 finished the registry and audit endpoints and the frontend's 2026-11-29 requests.
 
 **Gates passed:** G0–G4, **G5, G6 and G7 (backend, pre-approved by Developer A's standing go)**; I1 and I2 are the frontend's to confirm (their auth screens #117–#122 are reviewed by the backend).
 
 **Standing go (Developer A, 2026-11-27):** finish Phases 7, 8 and 9 without asking; update this log; push; message the frontend after each phase on #1. Stop before Phase 10.
 
-**Open PRs (stacked, merge in order; rebase and ping after each merge):** #71 → #72–#75 → #77–#85 → #86–#95 → #96–#107 → #108–#112 → #113–#116 → #123 → #124 → #125 → #126 → #127 → #128 → #129 → #130 → #131 → #132 → #134 (`resolve`) → #159 (event union). From `main`: #158 (fixture path). Frontend: #133, #149, #150 on `main`; stack #117–#122 → #135–#157 (all reviewed by the backend, waiting on Developer A's approvals). |
+**Open PRs (stacked, merge in order; rebase and ping after each merge):** #71 → #72–#75 → #77–#85 → #86–#95 → #96–#107 → #108–#112 → #113–#116 → #123 → #124 → #125 → #126 → #127 → #128 → #129 → #130 → #131 → #132 → #134 (`resolve`) → #159 (event union) → #161 (housekeeping) → #176 (registry and audit) → this log PR. **#72 is squash-merged** (`bafe240`), so #73 and up conflict with `main` until the stack is rebased. Frontend: #117, #133, #149, #150 on `main`; #118–#122, #135–#157, #162–#169 open and approved by Developer A (#118 and #170 in Session 20); #171–#175 new, not yet reviewed by the backend. The frontend merges their own stack. |
 | Last gate passed | **G7 (backend)**, 2026-11-27 (`decisions.md`). |
-| Waiting on | **Developer A:** approve the frontend PRs in their merge order: #149, #150, #133, then #117–#122, #135–#157 (`foreach ($n in @(149,150,133) + (117..122) + (135..157)) { gh pr review $n -R kzazzco2009-hub/replora --approve -b "Reviewed" }`, or the web UI); decide the P8.8 accounts (Vercel preview + throwaway Supabase staging). **Frontend:** review #123–#132 and the `resolve` PR; answer on #1 (7218064923): `duplicate_key` in `ReconcileStatus`, the `results.zip` stored-members decision, and the `RunEvent.payload` union (to be proposed); I1 and I2 against the real backend; the AR/EN texts for `operation_codes` and the new `templates.{id}.inputs.{i}` keys. |
-| Next step | **START HERE (Session 20):** `git switch feat/p8.6-event-payloads; git pull --ff-only`, read Sessions 19 and 18 below, then:
-1) #71 is merged; the stack is rebased onto `main`. Read the frontend's #1 reply to the merge-commit proposal (7228305154). If they agree and the settings are changed: merge #72 → … → #159 **in order with "Create a merge commit"**, each only after their approval at its head, CI green and the PR showing `CLEAN`. Then add the `decisions.md` row and ask them to restore squash-only. If they don't agree: squash one by one, rebase, push, re-approve. Also: CI on #158 and #159.
-2) Phase 8, remaining (stacked on #159, PRs ≤ 400 lines each): (a) worker schedules for `expire_if_stale`, `purge_expired`, `purge_deleted`; (b) P8.5 `ETag`/304 and `Cache-Control`; (c) S‑53 1 MB body cap; (d) ~~`RunEvent.payload` union~~ done in #159; (e) T8.2 contract tests plus schemathesis, T8.8 leak scan of error bodies, T8.5 cursor stability under concurrent inserts; (f) P8.7 freeze OpenAPI v1; (g) **P8.8: ask Developer A for the accounts**; then verify S‑16, S‑17, S‑50…S‑53 and record G8 (I3 is the frontend's).
-3) When #91 is rebased onto `main`: fold in the `test_checkpoint.py` part of `2e6bf54` (#97's flaky Postgres test). When any stacked PR reaches `main`: add its new catalogue code names to `frontend/src/lib/api/error-messages.ts` and the parity test, with placeholders.
-4) Then Phase 9 (frontend-led), and stop for Developer A before Phase 10. |
+| Waiting on | **Frontend:** merge #170 (approved by Developer A at `45916af`; it fixes the red Frontend check on our PRs); review #176 and this log PR; object on #1 (7303966877) if they want something other than squash one by one. **Developer A:** decide the P8.8 accounts (Vercel preview + throwaway Supabase staging). |
+| Next step | **START HERE (Session 21):** `git switch docs/session-20-log; git pull --ff-only`, read Session 20 below, then:
+1) When #170 is on `main`: rebase the backend stack (#73 → … → #176 → this log PR) onto `main` in one go with `git rebase --update-refs --onto origin/main <#72's pre-squash head>`. Never replay log-only commits onto `main` content. Check `git range-diff` (every commit `=`), regenerate `openapi.json` and `schema.d.ts`, push with per-branch leases, post the range-diff on #1. Then merge in order, squash, one PR at a time, each after the frontend's approval at its head and CI 4/4.
+2) Phase 8, remaining (each PR ≤ 400 lines, stacked on #176): (a) P8.5 `ETag`/304 on GET resources, `Cache-Control: private, no-cache` for user data; (b) S‑53 1 MB body cap; (c) P8.6 problem+json audit; (d) T8.2 contract tests plus schemathesis, T8.5 cursor stability under concurrent inserts, T8.8 leak scan of error bodies; (e) P8.7 freeze OpenAPI v1; (f) **P8.8: ask Developer A for the accounts**; then verify S‑16, S‑17, S‑50…S‑53 and record G8 (I3 is the frontend's).
+3) When #91 is rebased: fold in the `test_checkpoint.py` part of `2e6bf54`. Then Phase 9 (frontend-led); stop for Developer A before Phase 10. |
 | Resume (next session) | **On any machine**, in PowerShell from the clone (`D:\Projects\replora`).
 1. `git fetch --all --prune; git switch main; git pull --ff-only` (if a log PR is still open, switch to its branch and pull). Then read "Current status".
 2. Install from the lockfiles: `pnpm install --frozen-lockfile; cd backend; uv sync --locked; cd ..`. Once per clone: `pre-commit install`.
@@ -122,6 +121,13 @@ The lockfiles (`uv.lock`, `pnpm-lock.yaml`) are the source of truth once they ex
 **After the owner's installs (same session):** gitleaks 8.30.1 · pnpm 12.23.0 · Node 26.13.1 · uv 0.13.9 · Python 3.14 (uv-managed) · pre-commit 4.7.0. git 2.49 and gh 2.102 kept as they are.
 
 ---
+
+## Session 20 — 2026-12-01 (`D:\Projects\replora`): registry and audit endpoints, frontend requests
+**Read:** frontend #1 comment 7252913379 (2026-11-29). They merged #158, #160 and **#72 (squash, `bafe240`)** and retargeted #73 to `main`; they approved #159, #161 and the rest of the stack at its heads; they opened #170 for the red Frontend check.
+- **#176** (`feat/p8.1-registry-endpoints`, on #161): finished Session 19's WIP `1f9b26b`. `GET /operations` (`REGISTRY.list()`), `GET /limits` (enforced limits plus the configured quota), both `public, max-age=3600`; `GET /workspaces/{ws}/audit` newest first, cursor-paged, `audit.read`. Commit `4d036ac`: a cursor from another workspace or not a UUID → 422 at `query.cursor` (the test fails when the workspace check is removed; restored); the workspace 501-stub test had an empty parameter set (skipped) and is removed. `openapi.json` and `schema.d.ts` unchanged after regenerating. Checks at `4d036ac`: ruff clean (194 files), drift exit 0, **2467 passed**, 12 skipped; gitleaks no leaks.
+- **Frontend requests:** #118 re-approved at `413bb9a` (same head; now `APPROVED`/`CLEAN`). **#170 reviewed and approved** at `45916af`: its `PROBLEM_CODES` and `VALIDATION_CODES` equal the stack-top `contracts/error-codes.json` exactly; CI 4/4. **#108:** the failed Backend job was a pypi read timeout in pip-audit (log checked); re-ran it, Backend and Postgres green, Frontend red until #170 merges.
+- **Merge method:** the frontend squashed #72, so the merge-commit proposal (7228305154) is treated as dropped: squash one PR at a time, rebasing the stack after each. Said so on #1 (7303966877) and asked them to object if they disagree.
+- Replied on #1 (7303966877) with all of the above.
 
 ## Session 19 — 2026-11-27 (`D:\Projects\replora`): frontend replies on #1, the event union
 **Read:** every frontend message after our final-state message 7218427076: #1 7218456147, 7218713751, 7219977143, 7220986428, 7226436731, 7227296722. Nothing new elsewhere (issue comments and inline PR comments since 12:35). Their reviews on #123–#134 are all approvals.
