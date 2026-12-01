@@ -178,7 +178,7 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 - [ ] T8.1 Each endpoint in `api_contract.md` has a happy path, a validation error (422 problem+json with a `code`), auth (401) and authz (403/404) test.
 - [ ] T8.2 **Contract tests:** responses match `contracts/fixtures/*`, and schemathesis fuzzing finds no 5xx errors and no schema violations.
 - [x] T8.3 An `Idempotency-Key` repeat returns the same run (not a second one). A different body with the same key gives 409.
-- [ ] T8.4 ETag: the second GET with `If-None-Match` returns 304. The `Cache-Control` headers are correct per resource type.
+- [x] T8.4 ETag: the second GET with `If-None-Match` returns 304. The `Cache-Control` headers are correct per resource type.
 - [ ] T8.5 Pagination: cursor stability with concurrent inserts, no duplicates or gaps, and `limit` is bounded (max 100).
 - [x] T8.6 Worker: the node-by-node chain finishes a 6-node run, and every node is a separate job. A worker crash mid-node retries safely.
 - [x] T8.7 Events polling `?after=seq` returns only new events, in order.

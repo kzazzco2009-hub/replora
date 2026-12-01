@@ -4,7 +4,7 @@ import json
 from uuid import uuid4
 
 import pytest
-from web import signed_in, upload
+from web import draft_etag, signed_in, upload
 
 from app.worker import work_once
 
@@ -51,7 +51,7 @@ def review(web):
                                    "template_id": "reconcile"}).json()  # fmt: skip
     edit = {"definition": with_dates(draft["definition"])}
     draft = web.patch(f"{drafts}/{draft['id']}", json=edit,
-                      headers={"If-Match": f'"{draft["plan_hash"]}"'}).json()  # fmt: skip
+                      headers={"If-Match": draft_etag(web, draft)}).json()  # fmt: skip
     run = web.post(f"/api/v1/workspaces/{web.ws}/runs", json={"draft_id": draft["id"]},
                    headers=key()).json()  # fmt: skip
     web.post(url(web, run, "/approve"), json={"plan_hash": run["plan_hash"]}, headers=key())

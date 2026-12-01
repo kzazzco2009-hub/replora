@@ -40,6 +40,11 @@ def upload(client: TestClient, name: str, data: bytes) -> dict:
     return client.post(f"/api/v1/workspaces/{client.ws}/files/{created['file_id']}/complete").json()
 
 
+def draft_etag(client: TestClient, draft: dict) -> str:
+    """The draft's current `ETag`, to send back as `If-Match`."""
+    return client.get(f"/api/v1/workspaces/{client.ws}/drafts/{draft['id']}").headers["ETag"]
+
+
 ORDERS = b"order_id,amount\nO-101,100\nO-102,200\nO-103,300\n"
 PAYMENTS = json.dumps([{"order_id": "O-101", "amount": 100}, {"order_id": "O-102", "amount": 190},
                        {"order_id": "O-104", "amount": 50}]).encode()  # fmt: skip

@@ -3,6 +3,7 @@
 The AI planner (`planner: "ai"`) is Phase 12 and still answers 501.
 """
 
+import json
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -11,6 +12,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 from sqlalchemy.orm.exc import StaleDataError
 
+from app.api.caching import etag_of
 from app.api.problem import (
     ERROR_RESPONSES,
     NOT_FOUND_RESPONSE,
@@ -120,7 +122,7 @@ def update_draft(
     try:
         with database(request).begin() as session:
             row = _draft(session, ws_id, draft_id)
-            if _etag(row) != if_match:
+            if _etag(_view(session, ws_id, row)) != if_match:
                 raise stale
             old = WorkflowDraft.model_validate(row.draft)
             edited = WorkflowDraft(definition=body.definition, explanation=old.explanation)
@@ -132,8 +134,13 @@ def update_draft(
         raise stale from error
 
 
-def _etag(row: m.Draft) -> str:
-    return f'"{row.plan_hash}"'
+def _etag(draft: Draft) -> str:
+    """The tag of the whole representation: it moves whenever any field does, not only the plan.
+
+    Keys are sorted, because JSONB doesn't keep the order they were written in.
+    """
+    canonical = json.dumps(draft.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+    return etag_of(canonical.encode())
 
 
 def _draft(session: Session, ws_id: UUID, draft_id: UUID) -> m.Draft:
@@ -171,8 +178,13 @@ def checked(session: Session, ws_id: UUID, row: m.Draft) -> tuple[WorkflowDraft,
 
 def _answer(session: Session, ws_id: UUID, row: m.Draft, response: Response) -> Draft:
     """The draft as the API shows it, with its `ETag` set."""
+    draft = _view(session, ws_id, row)
+    response.headers["ETag"] = _etag(draft)
+    return draft
+
+
+def _view(session: Session, ws_id: UUID, row: m.Draft) -> Draft:
     drafted, report = checked(session, ws_id, row)
-    response.headers["ETag"] = _etag(row)
     return Draft(id=row.id, prompt=row.prompt, planner=row.planner,
                  definition=drafted.definition, plan_hash=row.plan_hash,
                  explanation=drafted.explanation,
