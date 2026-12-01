@@ -33,6 +33,7 @@
       "MFA_NOT_ENABLED": "Two-factor authentication isn't on for this account.",
       "RATE_LIMITED": "Too many attempts. Please wait a moment and try again.",
       "FILE_TOO_LARGE": "This file is larger than the allowed size. Use a smaller file or split it.",
+      "BODY_TOO_LARGE": "This request is too large. Please try again.",
       "QUOTA_EXCEEDED": "This workspace has run out of storage. Delete some files or ask the workspace owner to add more space.",
       "PERSONAL_WORKSPACE_UNDELETABLE": "Your personal workspace can't be deleted. Only workspaces you created can be removed.",
       "PRECONDITION_FAILED": "This changed somewhere else since it was loaded. Reload it, then make your changes again.",
