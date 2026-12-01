@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
-from app.api import problem, v1
+from app.api import internal, problem, v1
 from app.api.body_cap import BodyCapMiddleware
 from app.api.caching import ConditionalGetMiddleware
 from app.auth.access import check_table
@@ -53,6 +53,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.storage = _storage(settings, app.state.jwt_key + ":storage")
     app.include_router(v1.router)
     app.include_router(storage_routes.router)
+    app.include_router(internal.router)
     problem.install(app)
     paths = app.openapi()["paths"]
     check_table((method.upper(), path) for path, ops in paths.items() for method in ops)
