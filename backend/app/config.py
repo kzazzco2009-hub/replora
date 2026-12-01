@@ -46,6 +46,13 @@ class Settings(BaseSettings):
     """P5.10: an account is purged this long after the user deletes it."""
     approval_ttl_hours: Annotated[int, Field(ge=1)] = 24
     """P3.6: a run awaiting approval for longer than this expires."""
+    supabase_url: str | None = None
+    """P8.8: Supabase Storage (`https://<ref>.supabase.co`). Unset, files stay under `data_dir`."""
+    supabase_secret_key: SecretStr | None = None
+    """P8.8: the server-side `sb_secret_…` key (or the legacy `service_role`). Never the browser."""
+    supabase_bucket: str = "replora-files"
+    worker_secret: SecretStr | None = None
+    """P8.8: guards `/api/internal/worker/step`, the serverless node chain. Unset, it is off."""
 
     @property
     def deletion_grace(self) -> timedelta:

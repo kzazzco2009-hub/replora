@@ -1,12 +1,13 @@
 """FastAPI application factory."""
 
 from datetime import UTC, datetime
-from importlib.metadata import version
 
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
 from app.api import problem, v1
+from app.api.body_cap import BodyCapMiddleware
+from app.api.caching import ConditionalGetMiddleware
 from app.auth.access import check_table
 from app.auth.mail import ConsoleMailer
 from app.auth.tokens import new_secret
@@ -15,6 +16,10 @@ from app.db.engine import make_engine, make_sessions
 from app.observability import RequestIdMiddleware, configure_logging
 from app.storage import routes as storage_routes
 from app.storage.local import LocalStorage
+from app.storage.supabase import SupabaseStorage
+
+API_VERSION = "1.0.0"
+"""The HTTP contract, frozen at P8.7. A change follows `docs/api_contract.md` §9."""
 
 
 def operation_id(route: APIRoute) -> str:
@@ -28,7 +33,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     docs = settings.app_env != "production"
     app = FastAPI(
         title="Replora API",
-        version=version("replora-backend"),
+        version=API_VERSION,
         debug=settings.debug,
         docs_url="/docs" if docs else None,
         redoc_url=None,
@@ -45,12 +50,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.clock = lambda: datetime.now(UTC)
     app.state.mailer = ConsoleMailer()
-    app.state.storage = LocalStorage(settings.data_dir / "storage", app.state.jwt_key + ":storage")
+    app.state.storage = _storage(settings, app.state.jwt_key + ":storage")
     app.include_router(v1.router)
     app.include_router(storage_routes.router)
     problem.install(app)
     paths = app.openapi()["paths"]
     check_table((method.upper(), path) for path, ops in paths.items() for method in ops)
+    app.add_middleware(ConditionalGetMiddleware)
+    app.add_middleware(BodyCapMiddleware)
     app.add_middleware(RequestIdMiddleware)
     configure_logging()
     return app
+
+
+def _storage(settings: Settings, signing_key: str) -> LocalStorage | SupabaseStorage:
+    """Supabase Storage when it is configured (P8.8), else files under `data_dir`."""
+    if settings.supabase_url and settings.supabase_secret_key:
+        secret = settings.supabase_secret_key.get_secret_value()
+        return SupabaseStorage(settings.supabase_url, secret, settings.supabase_bucket)
+    return LocalStorage(settings.data_dir / "storage", signing_key)

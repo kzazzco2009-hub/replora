@@ -12,10 +12,11 @@ from uuid import UUID
 from fastapi import Request, Response
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.api.problem import ProblemError
+from app.api.problem import ProblemError, invalid
 from app.auth.sessions import REFRESH_TTL
 from app.auth.tokens import ACCESS_TTL, access_token, read_access
 from app.db import models as m
+from app.db.repos import Position, position
 
 ACCESS_COOKIE = "replora_access"
 REFRESH_COOKIE = "replora_refresh"
@@ -69,3 +70,14 @@ def caller(request: Request) -> Caller:
     if user is None or user.deleted_at is not None or not live:
         raise unauthenticated()
     return Caller(user, session_id)
+
+
+def cursor_position(workspace_id: UUID, cursor: str | None) -> Position | None:
+    """Where a `cursor` query parameter points: 422 `INVALID` at `query.cursor` unless it is a
+    cursor of this workspace."""
+    if cursor is None:
+        return None
+    try:
+        return position(workspace_id, cursor)
+    except ValueError:
+        raise invalid("query.cursor", "INVALID") from None

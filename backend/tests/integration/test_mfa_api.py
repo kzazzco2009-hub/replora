@@ -207,3 +207,11 @@ def test_a_recovery_code_works_exactly_once(app):
     response = challenge(client, recovery_code=codes[0])
     assert (response.status_code, response.json()["code"]) == (400, "MFA_CODE_INVALID")
     assert challenge(client, recovery_code=codes[1]).status_code == 200
+
+
+def test_a_code_in_arabic_indic_digits_is_wrong_not_an_error(app):
+    """The `OtpCode` pattern (Unicode digits) accepts them; they must still reach a clean 400."""
+    client = person(app)
+    enroll(app, client)
+    response = client.post("/api/v1/auth/mfa/enroll/confirm", json={"code": "١٢٣٤٥٦"})
+    assert (response.status_code, response.json()["code"]) == (400, "MFA_CODE_INVALID")

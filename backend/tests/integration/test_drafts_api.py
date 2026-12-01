@@ -5,8 +5,9 @@ import threading
 from uuid import UUID
 
 import pytest
+from sqlalchemy.orm.attributes import flag_modified
 from sqlalchemy.orm.exc import StaleDataError
-from web import signed_in, upload
+from web import draft_etag, signed_in, upload
 
 from app.db import models as m
 from app.db.engine import make_engine, make_sessions
@@ -44,7 +45,7 @@ def test_a_reconcile_draft_is_planned_from_the_files_columns(web):
 
     assert response.status_code == 201
     draft = response.json()
-    assert response.headers["ETag"] == f'"{draft["plan_hash"]}"'
+    assert response.headers["ETag"] == draft_etag(web, draft)
     assert draft["validation"] == {"valid": True, "errors": [], "warnings": []}
     assert draft["explanation"]["key"].startswith("plans.")
     assert draft["ai_disclosure"] == {"sent_fields": [], "samples_sent": False}
@@ -53,12 +54,34 @@ def test_a_reconcile_draft_is_planned_from_the_files_columns(web):
 
 
 def test_get_returns_the_same_draft_and_etag(web):
-    draft = create(web, ("orders.csv", ORDERS), ("payments.json", PAYMENTS)).json()
+    created = create(web, ("orders.csv", ORDERS), ("payments.json", PAYMENTS))
 
-    response = web.get(draft_url(web, draft))
+    response = web.get(draft_url(web, created.json()))
 
-    assert response.json() == draft
-    assert response.headers["ETag"] == f'"{draft["plan_hash"]}"'
+    assert response.json() == created.json()
+    assert response.headers["ETag"] == created.headers["ETag"]
+
+
+def reordered(value):
+    """The same JSON value with every object's keys in reverse order, as JSONB may store it."""
+    if isinstance(value, dict):
+        return {key: reordered(value[key]) for key in reversed(value)}
+    if isinstance(value, list):
+        return [reordered(item) for item in value]
+    return value
+
+
+def test_the_etag_ignores_how_the_database_orders_json_keys(web):
+    created = create(web, ("orders.csv", ORDERS), ("payments.json", PAYMENTS))
+    with web.app.state.sessions.begin() as session:
+        row = session.get(m.Draft, UUID(created.json()["id"]))
+        row.draft = reordered(row.draft)
+        flag_modified(row, "draft")  # equal dicts would not be written
+
+    response = web.get(draft_url(web, created.json()))
+
+    assert response.json() == created.json()
+    assert response.headers["ETag"] == created.headers["ETag"]
 
 
 @pytest.mark.parametrize(("template", "code"), [(None, "MISSING"), ("nope", "INVALID")])
@@ -113,11 +136,11 @@ def test_patch_revalidates_and_gives_a_new_plan_hash(web):
     draft = create(web, ("orders.csv", ORDERS), ("payments.json", PAYMENTS)).json()
 
     response = web.patch(draft_url(web, draft), json=edited(draft),
-                         headers={"If-Match": f'"{draft["plan_hash"]}"'})  # fmt: skip
+                         headers={"If-Match": draft_etag(web, draft)})  # fmt: skip
 
     assert response.status_code == 200
     assert response.json()["plan_hash"] != draft["plan_hash"]
-    assert response.headers["ETag"] == f'"{response.json()["plan_hash"]}"'
+    assert response.headers["ETag"] == draft_etag(web, draft)
 
 
 def test_patch_without_if_match_is_428_and_a_stale_one_412(web):
@@ -132,7 +155,7 @@ def test_patch_without_if_match_is_428_and_a_stale_one_412(web):
 
 def test_of_two_edits_from_the_same_version_exactly_one_wins(web):
     draft = create(web, ("orders.csv", ORDERS), ("payments.json", PAYMENTS)).json()
-    etag = {"If-Match": f'"{draft["plan_hash"]}"'}
+    etag = {"If-Match": draft_etag(web, draft)}
     statuses = []
 
     def edit(key):

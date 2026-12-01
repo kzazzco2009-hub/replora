@@ -32,7 +32,7 @@ def sign(claims: dict[str, Any], key: str, expires_at: datetime) -> str:
 def verify(token: str, key: str, now: datetime, op: str) -> dict[str, Any] | None:
     """The claims of a genuine, unexpired token for `op`; None for anything else."""
     body, _, mac = token.partition(".")
-    if not mac or not hmac.compare_digest(mac, _mac(body, key)):
+    if not mac or not hmac.compare_digest(mac.encode(), _mac(body, key).encode()):
         return None
     claims = json.loads(_unb64(body))
     if claims.pop("exp") <= now.timestamp() or claims.get("op") != op:

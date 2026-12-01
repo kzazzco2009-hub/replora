@@ -1,5 +1,7 @@
 """P4.1 the database engine and sessions from `DATABASE_URL`."""
 
+import pytest
+from conftest import TEST_DATABASE_URL
 from sqlalchemy import text
 from sqlalchemy.pool import NullPool
 
@@ -37,3 +39,13 @@ def test_sessions_keep_loaded_values_after_commit(tmp_path):
     with sessions() as session:
         assert session.execute(text("SELECT 1")).scalar() == 1
     assert sessions.kw["expire_on_commit"] is False
+
+
+@pytest.mark.skipif(TEST_DATABASE_URL is None, reason="needs Postgres (CI's Postgres job)")
+def test_postgres_never_prepares_statements_for_the_transaction_pooler():
+    """P8.8: Supabase's transaction pooler (port 6543) can't keep prepared statements."""
+    engine = make_engine(TEST_DATABASE_URL)
+    with engine.connect() as connection:
+        for _ in range(8):  # psycopg would prepare from the 5th run without the setting
+            connection.execute(text("SELECT 1")).scalar_one()
+        assert connection.connection.driver_connection.prepare_threshold is None

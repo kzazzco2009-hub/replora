@@ -94,6 +94,8 @@ def test_validation_codes_are_exactly_what_the_api_emits(error_codes):
         ("IDEMPOTENCY_KEY_MISMATCH", 409),
         # §8 workflows: versions are immutable, a new one builds on the latest.
         ("BASE_VERSION_STALE", 409),
+        # S‑53 request limits.
+        ("BODY_TOO_LARGE", 413),
     ],
 )
 def test_agreed_problem_codes_are_listed(error_codes, code, status):

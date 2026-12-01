@@ -6,6 +6,8 @@ workspace. A child table is joined to the parent that holds its workspace. A lin
 Another workspace's row is simply not found, so the API answers 404 (S-22).
 """
 
+import base64
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import Select, select, tuple_
@@ -38,18 +40,45 @@ def get[M](session: Session, model: type[M], workspace_id: UUID, row_id: UUID) -
     return session.scalars(scoped(model, workspace_id).where(model.id == row_id)).one_or_none()
 
 
+type Position = tuple[datetime, UUID]
+"""A place in the newest-first order: `(created_at, id)`."""
+
+
+def cursor_of(workspace_id: UUID, row) -> str:
+    """An opaque `next_cursor`: the workspace and the row's place, not a reference to the row.
+
+    It keeps working when that row is deleted between pages (T8.5).
+    """
+    text = f"{workspace_id}|{row.created_at.isoformat()}|{row.id}"
+    return base64.urlsafe_b64encode(text.encode()).decode().rstrip("=")
+
+
+def position(workspace_id: UUID, cursor: str) -> Position:
+    """Where a cursor of this workspace points. `ValueError` for anything else."""
+    text = base64.urlsafe_b64decode(cursor + "=" * (-len(cursor) % 4)).decode()
+    space, at, row_id = text.split("|")
+    when = datetime.fromisoformat(at)
+    if UUID(space) != workspace_id or when.tzinfo is None:
+        raise ValueError("not a cursor of this workspace")
+    return when, UUID(row_id)
+
+
 def page[M](
-    session: Session, model: type[M], workspace_id: UUID, limit: int, after: M | None = None
+    session: Session, model: type[M], workspace_id: UUID, limit: int, after: Position | None = None
 ) -> list[M]:
     """Newest first, `limit` rows, continuing after the last row of the previous page."""
     return page_query(session, scoped(model, workspace_id), model, limit, after)
 
 
 def page_query[M](
-    session: Session, query: Select[tuple[M]], model: type[M], limit: int, after: M | None = None
+    session: Session,
+    query: Select[tuple[M]],
+    model: type[M],
+    limit: int,
+    after: Position | None = None,
 ) -> list[M]:
     """`page` for a query already scoped by `scoped` (and maybe filtered further)."""
     if after is not None:
-        query = query.where(tuple_(model.created_at, model.id) < (after.created_at, after.id))
+        query = query.where(tuple_(model.created_at, model.id) < after)
     query = query.order_by(model.created_at.desc(), model.id.desc()).limit(limit)
     return list(session.scalars(query))

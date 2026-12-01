@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Replora API",
-    "version": "0.1.0"
+    "version": "1.0.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -122,12 +122,7 @@
         },
         "responses": {
           "202": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
+            "description": "Successful Response"
           },
           "401": {
             "description": "`UNAUTHENTICATED` (no session, or it expired): go to sign-in",
@@ -827,12 +822,7 @@
         },
         "responses": {
           "202": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
+            "description": "Successful Response"
           },
           "401": {
             "description": "`UNAUTHENTICATED` (no session, or it expired): go to sign-in",

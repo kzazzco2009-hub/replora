@@ -28,7 +28,10 @@ async def upload(token: str, request: Request) -> Response:
     data = await request.body()
     if len(data) > claims["size"]:
         raise ProblemError(413, "FILE_TOO_LARGE", "More bytes than declared")
-    request.app.state.storage.put(claims["key"], data)
+    try:
+        request.app.state.storage.create(claims["key"], data)
+    except FileExistsError:
+        raise ProblemError(403, "TOKEN_INVALID", "This link was already used") from None
     return Response(status_code=200)
 
 

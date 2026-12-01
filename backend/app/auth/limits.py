@@ -1,8 +1,8 @@
-"""Database rate limits (P5.7, S-26): fixed windows counted in `rate_limits`.
+"""Database rate limits (P5.7, S-26, S‑53): fixed windows counted in `rate_limits`.
 
 Login failures: 5 per 15 minutes, per account and per IP. Register and forgot-password: 3 per hour
-per IP. Over the limit is 429 `RATE_LIMITED` with `Retry-After`, until the window ends. IPs are
-stored only as an HMAC, never raw.
+per IP. Drafts and runs (S‑53): 30 per hour per user. Over the limit is 429 `RATE_LIMITED` with
+`Retry-After`, until the window ends. IPs are stored only as an HMAC, never raw.
 """
 
 import hashlib
@@ -11,11 +11,13 @@ import math
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
+from fastapi import Request
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
 from app.api.problem import ProblemError
+from app.api.session import database, now
 from app.db import models as m
 
 
@@ -29,6 +31,8 @@ class Rule:
 LOGIN = Rule("login", 5, timedelta(minutes=15))
 REGISTER = Rule("register", 3, timedelta(hours=1))
 FORGOT = Rule("forgot", 3, timedelta(hours=1))
+DRAFTS = Rule("drafts", 30, timedelta(hours=1))
+RUNS = Rule("runs", 30, timedelta(hours=1))
 
 
 def ip_hash(ip: str, key: str) -> str:
@@ -66,3 +70,17 @@ def over(session: Session, rule: Rule, subjects: list[str], now: datetime) -> Pr
     wait = _start(rule, now) + rule.window - now
     headers = {"Retry-After": str(max(1, math.ceil(wait.total_seconds())))}
     return ProblemError(429, "RATE_LIMITED", "Too many requests", headers)
+
+
+def spend(request: Request, rule: Rule) -> None:
+    """Count one use of `rule` by the caller, or raise its 429 (S‑53).
+
+    Called first in the route body, so only a request that passed validation counts.
+    """
+    user, at = str(request.state.caller.user.id), now(request)
+    with database(request).begin() as session:
+        limited = over(session, rule, [user], at)
+        if limited is None:
+            hit(session, rule, user, at)
+    if limited is not None:
+        raise limited
