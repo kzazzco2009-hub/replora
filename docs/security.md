@@ -141,7 +141,7 @@ Not a member gives 404 `NOT_FOUND`. A member without the permission gives 403 `P
 | S‑52 | Audit logging | Approve, cancel, delete, role change, download, auth events and planner calls. Logs hold no passwords, tokens or file contents, and IPs are stored hashed. | T5.12, review |
 | S‑53 | Request limits | Max JSON body 1 MB, pagination `limit` ≤ 100, prompt length ≤ 4,000 characters, plus per-user rate limits on expensive endpoints (drafts, runs). | T8.5 |
 
-- [x] **S‑53:** a request body under `/api/` over 1 MiB gets 413 `BODY_TOO_LARGE`, declared or streamed; the storage upload PUT is exempt (`test_body_cap.py`, #180). `limit` 1–100 gets 422 `LESS_THAN_EQUAL` (`test_file_stubs.py`, `test_output_stubs.py`). `prompt` ≤ 4,000 gets 422 `STRING_TOO_LONG` (`test_draft_stubs.py`). Each user may make 30 drafts and 30 runs per hour; over that is 429 `RATE_LIMITED` with `Retry-After`. Only a request that passed validation counts (`test_user_rate_limits.py`).
+- [x] **S‑53:** a request body under `/api/` over 1 MiB gets 413 `BODY_TOO_LARGE`, declared or streamed; the storage upload PUT is exempt (`test_body_cap.py`, #180). `limit` 1–100 gets 422 `LESS_THAN_EQUAL` (`test_file_stubs.py`, `test_output_stubs.py`). `prompt` ≤ 4,000 gets 422 `STRING_TOO_LONG` (`test_draft_stubs.py`). Each user may make 30 drafts and 30 runs per hour; over that is 429 `RATE_LIMITED` with `Retry-After`. Only a request that reaches the work counts: not one that fails validation or names an unknown template, and not an idempotent replay (`test_user_rate_limits.py`).
 
 ## Phase 9–11 — Frontend
 | ID | Control | Implementation | Verify |

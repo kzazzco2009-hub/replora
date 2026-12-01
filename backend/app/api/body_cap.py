@@ -38,7 +38,7 @@ class BodyCapMiddleware:
         if declared.isdigit() and int(declared) > MAX_BODY:
             await _too_large(scope, receive, send)
             return
-        received = 0
+        received, started = 0, False
 
         async def counted() -> Message:
             nonlocal received
@@ -49,12 +49,14 @@ class BodyCapMiddleware:
             return message
 
         async def unless_over(message: Message) -> None:
-            if received <= MAX_BODY:
+            nonlocal started
+            if started or received <= MAX_BODY:  # a response already begun is never replaced
+                started = True
                 await send(message)
 
         with suppress(BodyTooLarge):
             await self.app(scope, counted, unless_over)
-        if received > MAX_BODY:
+        if received > MAX_BODY and not started:
             await _too_large(scope, receive, send)
 
 

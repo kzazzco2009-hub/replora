@@ -81,13 +81,21 @@ def create_run(
     """
     if isinstance(body, RunFromWorkflow):
         raise not_implemented()
-    limits.spend(request, limits.RUNS)
+    if not _replayed(request, ws_id, str(idempotency_key)):
+        limits.spend(request, limits.RUNS)
     try:
         with database(request).begin() as session:
             return _create(session, ws_id, body, str(idempotency_key), request)
     except IntegrityError:
         with database(request)() as session:  # the same key won a race: answer with its run
             return _created(session, ws_id, body, str(idempotency_key), request)
+
+
+def _replayed(request: Request, ws_id: UUID, key: str) -> bool:
+    """A retry with a key already used: it creates nothing, so it costs no rate-limit budget."""
+    with database(request)() as session:
+        query = scoped(m.Run, ws_id).where(m.Run.idempotency_key == key)
+        return session.scalars(query).first() is not None
 
 
 def _created(session: Session, ws_id: UUID, body: RunFromDraft, key: str, request: Request):

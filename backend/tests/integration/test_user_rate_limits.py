@@ -98,3 +98,20 @@ def test_a_request_that_fails_validation_is_not_counted(web):
 
     assert web.post(f"/api/v1/workspaces/{web.ws}/drafts", json=body).status_code == 422
     assert used(web, limits.DRAFTS) == 0
+
+
+def test_an_unknown_template_is_not_counted(web):
+    body = {"file_ids": web.file_ids, "planner": "template", "template_id": "nope"}
+
+    assert web.post(f"/api/v1/workspaces/{web.ws}/drafts", json=body).status_code == 422
+    assert used(web, limits.DRAFTS) == 0
+
+
+def test_an_idempotent_replay_is_not_counted(web):
+    draft = create_draft(web).json()
+    url, key = f"/api/v1/workspaces/{web.ws}/runs", str(uuid4())
+    for _ in range(2):
+        response = web.post(url, json={"draft_id": draft["id"]}, headers={"Idempotency-Key": key})
+        assert response.status_code == 201
+
+    assert used(web, limits.RUNS) == 1

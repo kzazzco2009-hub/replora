@@ -1,11 +1,12 @@
 """S‑53 request limits: a JSON request body is at most 1 MiB, else 413 `BODY_TOO_LARGE`."""
 
+import asyncio
 import json
 
 import pytest
 from web import signed_in, upload
 
-from app.api.body_cap import MAX_BODY
+from app.api.body_cap import MAX_BODY, BodyCapMiddleware
 
 ORDERS = b"order_id,amount\n" + b"O-101,100\n" * 200_000  # about 2 MiB
 
@@ -64,3 +65,27 @@ def test_file_uploads_are_not_capped(web):
     assert len(ORDERS) > MAX_BODY
 
     assert upload(web, "orders.csv", ORDERS)["status"] == "ready"
+
+
+def test_a_response_already_started_is_not_answered_twice():
+    """A route that answers before reading its whole body: the cap must not send a second start."""
+    sent = []
+
+    async def early(scope, receive, send):
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        while (await receive()).get("more_body"):
+            pass
+
+    chunks = iter([{"type": "http.request", "body": b"x" * MAX_BODY, "more_body": True},
+                   {"type": "http.request", "body": b"x", "more_body": False}])  # fmt: skip
+
+    async def receive():
+        return next(chunks)
+
+    async def send(message):
+        sent.append(message["type"])
+
+    scope = {"type": "http", "method": "POST", "path": "/api/v1/x", "headers": []}
+    asyncio.run(BodyCapMiddleware(early)(scope, receive, send))
+
+    assert sent.count("http.response.start") == 1
