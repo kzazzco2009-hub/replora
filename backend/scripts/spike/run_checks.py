@@ -1,6 +1,6 @@
 """P8.8 D3–D5 on a Vercel preview: pooler, a 6-node run chained step by step, a 50 MiB upload.
 
-uv run python scripts/spike/run_checks.py https://<preview>.vercel.app
+uv run python scripts/spike/run_checks.py https://<preview>.vercel.app [--chain-only]
 """
 
 import copy
@@ -55,7 +55,9 @@ def six_node_run(client: Client, worker_secret: str) -> None:
                                     {"Idempotency-Key": str(uuid.uuid4())})  # fmt: skip
     assert status == 202, answer
     started = time.perf_counter()
-    client.call("POST", "/api/internal/worker/step", headers={"X-Worker-Secret": worker_secret})
+    kick = client.call("POST", "/api/internal/worker/step",
+                       headers={"X-Worker-Secret": worker_secret})  # fmt: skip
+    assert kick[0] == 200, f"kick {kick[0]}: WORKER_SECRET differs from the deployment's"
     state = run
     while time.perf_counter() - started < 300 and state["state"] not in ENDED:
         time.sleep(2)
@@ -86,7 +88,8 @@ def main() -> None:
     client = signed_in(sys.argv[1])
     worker_secret = secret("P88_WORKER_SECRET")
     six_node_run(client, worker_secret)
-    big_upload(client)
+    if "--chain-only" not in sys.argv:
+        big_upload(client)
 
 
 if __name__ == "__main__":
