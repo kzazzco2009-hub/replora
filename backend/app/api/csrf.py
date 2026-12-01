@@ -30,7 +30,7 @@ def protect(request: Request) -> None:
     if origin is not None and origin not in request.app.state.settings.allowed_origins:
         raise csrf_failed()
     cookie, header = request.cookies.get(CSRF_COOKIE), request.headers.get(CSRF_HEADER)
-    if not cookie or not header or not hmac.compare_digest(cookie, header):
+    if not cookie or not header or not hmac.compare_digest(cookie.encode(), header.encode()):
         raise csrf_failed()
 
 

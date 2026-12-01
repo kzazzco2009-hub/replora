@@ -50,6 +50,13 @@ class LocalStorage:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
 
+    def create(self, key: str, data: bytes) -> None:
+        """Write a new object, or raise `FileExistsError`: a signed upload is single-use."""
+        path = self._path(key)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as file:
+            file.write(data)
+
     def open(self, key: str) -> bytes:
         return self._path(key).read_bytes()
 
