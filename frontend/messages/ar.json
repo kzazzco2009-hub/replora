@@ -101,5 +101,14 @@
       "createAccount": "إنشاء حساب",
       "forgotPassword": "نسيت كلمة المرور؟"
     }
+  },
+  "invitations": {
+    "acceptHeading": "قبول الدعوة",
+    "acceptBody": "انضم إلى مساحة العمل هذه بحسابك.",
+    "acceptSubmit": "قبول الدعوة",
+    "acceptSubmitPending": "جارٍ الانضمام…",
+    "acceptLoading": "جارٍ التحقق من دعوتك…",
+    "acceptMissingToken": "رابط الدعوة هذا بلا رمز. اطلب دعوة جديدة.",
+    "acceptRateLimitedSeconds": "محاولات كثيرة. حاول مرة أخرى بعد {seconds} ثانية."
   }
 }
