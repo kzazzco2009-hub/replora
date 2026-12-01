@@ -416,7 +416,16 @@
     "inviteSubmit": "إرسال الدعوة",
     "inviteSubmitPending": "جارٍ الإرسال…",
     "inviteSuccess": "تم إرسال الدعوة.",
-    "rateLimitedSeconds": "محاولات كثيرة. حاول مرة أخرى بعد {seconds} ثانية."
+    "rateLimitedSeconds": "محاولات كثيرة. حاول مرة أخرى بعد {seconds} ثانية.",
+    "actions": "الإجراءات",
+    "cancel": "إلغاء",
+    "cancelFor": "إلغاء الدعوة إلى {email}",
+    "cancelTitle": "إلغاء الدعوة؟",
+    "cancelBody": "لن يمكن استخدام هذه الدعوة بعد الآن.",
+    "cancelConfirm": "إلغاء الدعوة",
+    "cancelPending": "جارٍ الإلغاء…",
+    "keepInvitation": "الاحتفاظ بالدعوة",
+    "cancelled": "تم إلغاء الدعوة."
   },
   "nav": {
     "home": "الرئيسية",

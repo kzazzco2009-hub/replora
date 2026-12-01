@@ -28,9 +28,11 @@ import {
 } from "@/lib/api/error-messages";
 import { mapFieldErrors } from "@/lib/api/field-errors";
 import {
+  type Invitation,
   type InvitationRequest,
   useCreateInvitation,
   useInvitations,
+  useRevokeInvitation,
 } from "@/lib/api/invitations";
 import {
   type Member,
@@ -46,7 +48,7 @@ import MembersLoading from "./loading";
 type ManageRole = UpdateMemberRequest["role"];
 type InviteRole = InvitationRequest["role"];
 type ColumnKey = "name" | "email" | "role" | "actions";
-type InvitationColumnKey = "email" | "role" | "status" | "expires";
+type InvitationColumnKey = "email" | "role" | "status" | "expires" | "actions";
 
 const MANAGE_ROLES: ManageRole[] = ["admin", "member", "viewer"];
 const INVITE_ROLES: InviteRole[] = ["member", "admin", "viewer"];
@@ -305,13 +307,17 @@ function InvitationsSection({ workspaceId }: { workspaceId: string }) {
   const locale = useLocale();
   const invitations = useInvitations(workspaceId);
   const invite = useCreateInvitation(workspaceId);
+  const revoke = useRevokeInvitation(workspaceId);
 
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<InviteRole>("member");
   const [emailError, setEmailError] = useState<string>();
   const [notice, setNotice] = useState<string>();
+  const [cancelTarget, setCancelTarget] = useState<Invitation | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const alertRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const cancelTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const dateFormat = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
@@ -366,11 +372,34 @@ function InvitationsSection({ workspaceId }: { workspaceId: string }) {
     );
   }
 
+  const revokeAlert = revoke.isError
+    ? invitationActionMessage(revoke.error)
+    : null;
+
+  function handleCancelInvitation() {
+    if (!cancelTarget) return;
+    revoke.mutate(cancelTarget.id, {
+      onSuccess: () => {
+        setCancelTarget(null);
+        setNotice(t("invitations.cancelled"));
+        requestAnimationFrame(() => headingRef.current?.focus());
+      },
+    });
+  }
+
+  /** Radix restores focus to the trigger only when it's a Dialog.Trigger;
+   * this dialog opens from a plain row button, so it's tracked here instead. */
+  function closeCancelDialog() {
+    setCancelTarget(null);
+    requestAnimationFrame(() => cancelTriggerRef.current?.focus());
+  }
+
   const columns: TableColumn<InvitationColumnKey>[] = [
     { key: "email", header: t("invitations.email"), rowHeader: true },
     { key: "role", header: t("invitations.role") },
     { key: "status", header: t("invitations.status") },
     { key: "expires", header: t("invitations.expires"), align: "end" },
+    { key: "actions", header: t("invitations.actions"), align: "end" },
   ];
 
   const rows: TableRowData<InvitationColumnKey>[] = (
@@ -397,12 +426,31 @@ function InvitationsSection({ workspaceId }: { workspaceId: string }) {
           </time>
         </bdi>
       ),
+      actions:
+        invitation.status === "pending" ? (
+          <Button
+            variant="secondary"
+            className="border-missing text-missing"
+            aria-label={t("invitations.cancelFor", {
+              email: invitation.email,
+            })}
+            onClick={(event) => {
+              setNotice(undefined);
+              cancelTriggerRef.current = event.currentTarget;
+              setCancelTarget(invitation);
+            }}
+          >
+            {t("invitations.cancel")}
+          </Button>
+        ) : null,
     },
   }));
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-lg font-semibold">{t("invitations.heading")}</h2>
+      <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold">
+        {t("invitations.heading")}
+      </h2>
       {invitations.isError ? (
         <ErrorState
           title={t(invitationErrorKey(invitations.error))}
@@ -485,6 +533,50 @@ function InvitationsSection({ workspaceId }: { workspaceId: string }) {
         </Button>
       </form>
       <p role="status">{notice}</p>
+      <Dialog
+        open={cancelTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) closeCancelDialog();
+        }}
+        title={t("invitations.cancelTitle")}
+        closeLabel={t("members.close")}
+      >
+        {cancelTarget && (
+          <>
+            <p>{t("invitations.cancelBody")}</p>
+            <p className="font-medium">
+              <bdi dir="ltr" className="wrap-anywhere">
+                {cancelTarget.email}
+              </bdi>
+            </p>
+            {revokeAlert ? (
+              <FormAlert
+                title={t(
+                  revokeAlert.key,
+                  revokeAlert.params as
+                    Record<string, string | number> | undefined,
+                )}
+              />
+            ) : null}
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" onClick={closeCancelDialog}>
+                {t("invitations.keepInvitation")}
+              </Button>
+              <Button
+                variant="secondary"
+                className="border-missing text-missing"
+                aria-busy={revoke.isPending}
+                disabled={revoke.isPending}
+                onClick={handleCancelInvitation}
+              >
+                {revoke.isPending
+                  ? t("invitations.cancelPending")
+                  : t("invitations.cancelConfirm")}
+              </Button>
+            </div>
+          </>
+        )}
+      </Dialog>
     </div>
   );
 }

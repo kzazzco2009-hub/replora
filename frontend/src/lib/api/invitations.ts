@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getApiClient } from "./client";
+import { isApiError } from "./problem";
 import type { components } from "./schema";
 
 export type Invitation = components["schemas"]["Invitation"];
@@ -44,6 +45,34 @@ export function useCreateInvitation(workspaceId: string) {
   return useMutation({
     mutationFn: (body: InvitationRequest) =>
       createInvitation(workspaceId, body),
+    onSuccess: () =>
+      client.invalidateQueries({ queryKey: invitationsQueryKey(workspaceId) }),
+  });
+}
+
+/** A 404 means the invitation is already gone, which a revoke treats as done. */
+export async function revokeInvitation(
+  workspaceId: string,
+  invitationId: string,
+): Promise<void> {
+  try {
+    await getApiClient().DELETE(
+      "/api/v1/workspaces/{ws_id}/invitations/{invitation_id}",
+      {
+        params: { path: { ws_id: workspaceId, invitation_id: invitationId } },
+      },
+    );
+  } catch (error) {
+    if (isApiError(error) && error.problem.code === "NOT_FOUND") return;
+    throw error;
+  }
+}
+
+export function useRevokeInvitation(workspaceId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (invitationId: string) =>
+      revokeInvitation(workspaceId, invitationId),
     onSuccess: () =>
       client.invalidateQueries({ queryKey: invitationsQueryKey(workspaceId) }),
   });

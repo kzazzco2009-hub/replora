@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
@@ -88,6 +88,12 @@ describe.each([
 
   function submitInvite() {
     fireEvent.click(screen.getByRole("button", { name: i.inviteSubmit }));
+  }
+
+  function cancelButtonFor(email: string) {
+    return screen.getByRole("button", {
+      name: i.cancelFor.replace("{email}", email),
+    });
   }
 
   it("lists invitations with their email, role and status", async () => {
@@ -236,5 +242,127 @@ describe.each([
     submitInvite();
 
     expect(await screen.findByText(messages.errors.generic)).toBeTruthy();
+  });
+
+  it('sends role "viewer" when Viewer is selected', async () => {
+    asOwner();
+    renderPage(dir, messages);
+    await screen.findByText("pending@example.com");
+
+    fireEvent.click(screen.getByLabelText(i.inviteRoleLabel));
+    fireEvent.click(
+      await screen.findByRole("option", {
+        name: messages.members.roles.viewer,
+      }),
+    );
+    await fillInviteForm("viewer-invite@example.com");
+    submitInvite();
+
+    await screen.findByText(i.inviteSuccess);
+    expect(invitations.at(-1)?.role).toBe("viewer");
+  });
+
+  it("shows the cancel action only on pending invitations", async () => {
+    asOwner();
+    renderPage(dir, messages);
+    await screen.findByText("pending@example.com");
+
+    expect(cancelButtonFor("pending@example.com")).toBeTruthy();
+    expect(
+      screen.queryByRole("button", {
+        name: i.cancelFor.replace("{email}", "revoked@example.com"),
+      }),
+    ).toBeNull();
+  });
+
+  it("dismisses the cancel dialog without change and restores focus", async () => {
+    asOwner();
+    renderPage(dir, messages);
+    await screen.findByText("pending@example.com");
+
+    const opener = cancelButtonFor("pending@example.com");
+    fireEvent.click(opener);
+    expect(screen.getByRole("heading", { name: i.cancelTitle })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: i.keepInvitation }));
+
+    expect(screen.queryByRole("heading", { name: i.cancelTitle })).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(opener));
+    expect(invitations.some((inv) => inv.email === "pending@example.com")).toBe(
+      true,
+    );
+  });
+
+  it("cancels the invitation, announces and refreshes the list", async () => {
+    asOwner();
+    renderPage(dir, messages);
+    await screen.findByText("pending@example.com");
+
+    fireEvent.click(cancelButtonFor("pending@example.com"));
+    fireEvent.click(screen.getByRole("button", { name: i.cancelConfirm }));
+
+    await screen.findByText(i.cancelled);
+    await waitFor(() =>
+      expect(screen.queryByText("pending@example.com")).toBeNull(),
+    );
+    expect(invitations.some((inv) => inv.email === "pending@example.com")).toBe(
+      false,
+    );
+  });
+
+  it("treats a 404 on cancel as already done", async () => {
+    asOwner();
+    setScenario("invitations_revoke", "NOT_FOUND");
+    renderPage(dir, messages);
+    await screen.findByText("pending@example.com");
+
+    fireEvent.click(cancelButtonFor("pending@example.com"));
+    fireEvent.click(screen.getByRole("button", { name: i.cancelConfirm }));
+
+    await screen.findByText(i.cancelled);
+    expect(screen.queryByRole("heading", { name: i.cancelTitle })).toBeNull();
+  });
+
+  it("maps a 403 on cancel to the permission-denied message, keeping the dialog open", async () => {
+    asOwner();
+    setScenario("invitations_revoke", "PERMISSION_DENIED");
+    renderPage(dir, messages);
+    await screen.findByText("pending@example.com");
+
+    fireEvent.click(cancelButtonFor("pending@example.com"));
+    fireEvent.click(screen.getByRole("button", { name: i.cancelConfirm }));
+
+    expect(await screen.findByText(i.permissionDenied)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: i.cancelTitle })).toBeTruthy();
+    expect(screen.queryByText("internal detail")).toBeNull();
+  });
+
+  it("shows a retry-after message for a 429 on cancel, keeping the dialog open", async () => {
+    asOwner();
+    setScenario("invitations_revoke", "RATE_LIMITED");
+    renderPage(dir, messages);
+    await screen.findByText("pending@example.com");
+
+    fireEvent.click(cancelButtonFor("pending@example.com"));
+    fireEvent.click(screen.getByRole("button", { name: i.cancelConfirm }));
+
+    expect(
+      await screen.findByText(i.rateLimitedSeconds.replace("{seconds}", "30")),
+    ).toBeTruthy();
+    expect(screen.getByRole("heading", { name: i.cancelTitle })).toBeTruthy();
+    expect(screen.queryByText("internal detail")).toBeNull();
+  });
+
+  it("shows a generic fallback for a network error on cancel", async () => {
+    asOwner();
+    setScenario("invitations_revoke", "NETWORK_ERROR");
+    renderPage(dir, messages);
+    await screen.findByText("pending@example.com");
+
+    fireEvent.click(cancelButtonFor("pending@example.com"));
+    fireEvent.click(screen.getByRole("button", { name: i.cancelConfirm }));
+
+    expect(await screen.findByText(messages.errors.generic)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: i.cancelTitle })).toBeTruthy();
   });
 });
