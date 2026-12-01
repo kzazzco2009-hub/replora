@@ -44,12 +44,12 @@ import { useMe } from "@/lib/api/use-me";
 import MembersLoading from "./loading";
 
 type ManageRole = UpdateMemberRequest["role"];
-type InviteRole = Extract<InvitationRequest["role"], "member" | "admin">;
+type InviteRole = InvitationRequest["role"];
 type ColumnKey = "name" | "email" | "role" | "actions";
 type InvitationColumnKey = "email" | "role" | "status" | "expires";
 
 const MANAGE_ROLES: ManageRole[] = ["admin", "member", "viewer"];
-const INVITE_ROLES: InviteRole[] = ["member", "admin"];
+const INVITE_ROLES: InviteRole[] = ["member", "admin", "viewer"];
 const NEUTRAL_PROBLEM_STATUSES = new Set([403, 404, 409, 422]);
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
