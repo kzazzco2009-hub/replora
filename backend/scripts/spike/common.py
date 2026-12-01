@@ -57,14 +57,17 @@ def secret(prompt: str) -> str:
 def signed_in(base: str) -> Client:
     """A new throwaway account on the preview (register, then login)."""
     client = Client(base, secret("Vercel protection bypass secret"))
+    status = client.call("GET", "/api/v1/health")[0]
+    assert status == 200, f"bypass rejected ({status}); read {len(client.bypass)} characters"
     client.call("GET", "/api/v1/auth/csrf")
     email, password = f"spike-{uuid.uuid4().hex[:8]}@example.com", uuid.uuid4().hex * 2
     account = {"email": email, "password": password, "display_name": "Spike", "locale": "en"}
-    print("register:", client.call("POST", "/api/v1/auth/register", account)[0])
+    status, body, _ = client.call("POST", "/api/v1/auth/register", account)
+    assert status == 202, (status, body)
     status, body, seconds = client.call("POST", "/api/v1/auth/login",
                                         {"email": email, "password": password})  # fmt: skip
-    print(f"RESULT pooler: login {status} in {seconds:.2f}s (a DB read and write through 6543)")
-    assert status == 200, body
+    assert status == 200, (status, body)
+    print(f"RESULT pooler: login 200 in {seconds:.2f}s (a DB read and write through 6543)")
     client.ws = client.call("GET", "/api/v1/auth/me")[1]["memberships"][0]["id"]
     return client
 
