@@ -256,7 +256,7 @@ Next step: open the PR for this doc update (no code, no contract, no security im
 ---
 
 ## Session 11 — 2026-12-01
-Docs-only: no code changes today; logging PRs merged and opened, contract facts learned, and the current queue.
+Merged, opened and reviewed PRs today (this PR itself is docs-only); contract facts learned; the current queue.
 
 Merged to `main` today (squash):
 - #170 (`b4cae41`): error-code parity test (`frontend/tests/unit/error-messages-parity.test.ts`) against `contracts/error-codes.json`.
@@ -285,4 +285,4 @@ Next / waiting:
 - 2026-12-05: remove the audit ignore, pin `cross-spawn` `7.1.0`.
 - Queue: invitations PR 2 (invite form and cancel), `PERMISSION_DENIED` special-case removal in members once #170 is in that branch, remaining Settings items, invitation-accept page, QR for MFA, SessionGuard, saved-workflow UI, a11y/perf/e2e polish.
 
-Next step: wait for the backend developer to approve #119 and #183; once #119 merges, rebase #120–#122 from `main` one at a time.
+Next step: wait for the backend developer to approve #119 and #183; once #119 merges, update #120–#122 from `main` with `git merge origin/main` (we do not rebase), one at a time, then ask the backend developer to re-approve.
