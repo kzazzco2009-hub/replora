@@ -29,7 +29,11 @@ export type StatusChipStatus =
   | "FAILED"
   | "CANCEL_REQUESTED"
   | "CANCELLED"
-  | "EXPIRED";
+  | "EXPIRED"
+  | "pending"
+  | "accepted"
+  | "revoked"
+  | "expired";
 
 type StatusColor = "ok" | "diff" | "missing" | "review" | "saffron" | "muted";
 
@@ -67,6 +71,10 @@ const STATUS_STYLES: Record<
   CANCEL_REQUESTED: { icon: Ban, color: "muted" },
   CANCELLED: { icon: Ban, color: "muted" },
   EXPIRED: { icon: Clock, color: "muted" },
+  pending: { icon: Clock, color: "muted" },
+  accepted: { icon: CheckCircle2, color: "ok" },
+  revoked: { icon: Ban, color: "missing" },
+  expired: { icon: Clock, color: "muted" },
 };
 
 export interface StatusChipProps {

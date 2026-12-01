@@ -395,6 +395,23 @@
     "permissionDenied": "You don’t have permission to manage members.",
     "actionError": "This action couldn’t be completed. Please try again."
   },
+  "invitations": {
+    "heading": "Invitations",
+    "loading": "Loading invitations",
+    "empty": "No invitations yet.",
+    "email": "Email",
+    "role": "Role",
+    "status": "Status",
+    "expires": "Expires",
+    "statuses": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "revoked": "Revoked",
+      "expired": "Expired"
+    },
+    "permissionDenied": "You don’t have permission to manage invitations.",
+    "actionError": "This action couldn’t be completed. Please try again."
+  },
   "nav": {
     "home": "Home",
     "newRun": "New run",
