@@ -189,3 +189,15 @@ def test_the_audit_log_shows_only_its_own_workspace(app):
 
     assert {e["target_id"] for e in items} == {ws}
     assert other not in {e["target_id"] for e in items}
+
+
+def test_an_audit_cursor_from_another_workspace_is_invalid(app):
+    ws, owner, *_ = team(app)
+    other = owner.post("/api/v1/workspaces", json={"name": "Other"}).json()["id"]
+    foreign = owner.get(f"/api/v1/workspaces/{other}/audit").json()["items"][0]["id"]
+    url = f"/api/v1/workspaces/{ws}/audit"
+
+    for cursor in (foreign, "not-a-uuid"):
+        response = owner.get(url, params={"cursor": cursor})
+        assert response.status_code == 422
+        assert response.json()["errors"][0]["path"] == "query.cursor"
