@@ -5,6 +5,7 @@ import threading
 from uuid import UUID
 
 import pytest
+from sqlalchemy.orm.attributes import flag_modified
 from sqlalchemy.orm.exc import StaleDataError
 from web import draft_etag, signed_in, upload
 
@@ -54,6 +55,28 @@ def test_a_reconcile_draft_is_planned_from_the_files_columns(web):
 
 def test_get_returns_the_same_draft_and_etag(web):
     created = create(web, ("orders.csv", ORDERS), ("payments.json", PAYMENTS))
+
+    response = web.get(draft_url(web, created.json()))
+
+    assert response.json() == created.json()
+    assert response.headers["ETag"] == created.headers["ETag"]
+
+
+def reordered(value):
+    """The same JSON value with every object's keys in reverse order, as JSONB may store it."""
+    if isinstance(value, dict):
+        return {key: reordered(value[key]) for key in reversed(value)}
+    if isinstance(value, list):
+        return [reordered(item) for item in value]
+    return value
+
+
+def test_the_etag_ignores_how_the_database_orders_json_keys(web):
+    created = create(web, ("orders.csv", ORDERS), ("payments.json", PAYMENTS))
+    with web.app.state.sessions.begin() as session:
+        row = session.get(m.Draft, UUID(created.json()["id"]))
+        row.draft = reordered(row.draft)
+        flag_modified(row, "draft")  # equal dicts would not be written
 
     response = web.get(draft_url(web, created.json()))
 

@@ -3,6 +3,7 @@
 The AI planner (`planner: "ai"`) is Phase 12 and still answers 501.
 """
 
+import json
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -134,8 +135,12 @@ def update_draft(
 
 
 def _etag(draft: Draft) -> str:
-    """The tag of the whole representation: it moves whenever any field does, not only the plan."""
-    return etag_of(draft.model_dump_json().encode())
+    """The tag of the whole representation: it moves whenever any field does, not only the plan.
+
+    Keys are sorted, because JSONB doesn't keep the order they were written in.
+    """
+    canonical = json.dumps(draft.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+    return etag_of(canonical.encode())
 
 
 def _draft(session: Session, ws_id: UUID, draft_id: UUID) -> m.Draft:
