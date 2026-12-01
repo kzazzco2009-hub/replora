@@ -53,8 +53,8 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 
 ## Phase 1 — Core contracts
 **Unit**
-- [ ] T1.1 Every model round-trips: `model_validate(model_dump())` is identical, for all golden fixtures.
-- [ ] T1.2 Extra fields are rejected (`extra="forbid"`) on every model.
+- [x] T1.1 Every model round-trips: `model_validate(model_dump())` is identical, for all golden fixtures.
+- [x] T1.2 Extra fields are rejected (`extra="forbid"`) on every model.
 - [x] T1.3 `plan_hash` is identical for semantically equal definitions with different key order or whitespace (property test with hypothesis).
 - [x] T1.4 `plan_hash` changes when any node param, edge or version changes (property test).
 - [x] T1.5 The `RunState` transition table rejects every pair not listed (exhaustive test over all 12×12 pairs).
@@ -64,20 +64,20 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 
 ## Phase 2 — Registry and validator
 **Unit**
-- [ ] T2.1 Registry: register and get; duplicate `(id, version)` is rejected; an unknown op gives `OP_UNKNOWN`.
-- [ ] T2.2 Cycle detection: self-loop, 2-cycle and long cycle each give `DAG_CYCLE` with the nodes involved.
-- [ ] T2.3 A port type mismatch gives `PORT_TYPE_MISMATCH`. No implicit conversion happens (TabularArtifact → TextDocumentArtifact is rejected).
-- [ ] T2.4 A missing required input gives `PORT_UNBOUND`. An edge to an unknown port gives `PORT_UNKNOWN`.
-- [ ] T2.5 Limits: 30 nodes is OK and 31 fails; depth 10 is OK and 11 fails; fan-in and fan-out 10 are OK and 11 fails (boundary tests on both sides).
-- [ ] T2.6 Invalid params against the schema give `PARAM_INVALID` with the field path.
-- [ ] T2.7 An unpinned or unknown operation version gives `OP_VERSION_INVALID`.
-- [ ] T2.8 Property test: a randomly generated DAG that has no cycle validates without error. Adding a back-edge always fails.
+- [x] T2.1 Registry: register and get; duplicate `(id, version)` is rejected; an unknown op gives `OP_UNKNOWN`.
+- [x] T2.2 Cycle detection: self-loop, 2-cycle and long cycle each give `DAG_CYCLE` with the nodes involved.
+- [x] T2.3 A port type mismatch gives `PORT_TYPE_MISMATCH`. No implicit conversion happens (TabularArtifact → TextDocumentArtifact is rejected).
+- [x] T2.4 A missing required input gives `PORT_UNBOUND`. An edge to an unknown port gives `PORT_UNKNOWN`.
+- [x] T2.5 Limits: 30 nodes is OK and 31 fails; depth 10 is OK and 11 fails; fan-in and fan-out 10 are OK and 11 fails (boundary tests on both sides).
+- [x] T2.6 Invalid params against the schema give `PARAM_INVALID` with the field path.
+- [x] T2.7 An unpinned or unknown operation version gives `OP_VERSION_INVALID`.
+- [x] T2.8 Property test: a randomly generated DAG that has no cycle validates without error. Adding a back-edge always fails.
 
 **Edge cases:** disconnected subgraphs; duplicate edges; edges with the same source and target ports; the validator never raises (it always returns a report).
 
 ## Phase 3 — Execution engine
 **Unit**
-- [ ] T3.1 Approval with a wrong `plan_hash` is rejected. Changing the plan after approval invalidates the approval.
+- [x] T3.1 Approval with a wrong `plan_hash` is rejected. Changing the plan after approval invalidates the approval.
 - [ ] T3.2 Executor order respects the topology (fan-out and fan-in graph).
 - [ ] T3.3 A failure in a required branch gives FAILED. A failure in an optional branch gives PARTIAL with a warning. Low confidence gives NEEDS_REVIEW.
 - [ ] T3.4 A transient error is retried at most 2 extra times. A non-transient error is never retried.

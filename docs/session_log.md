@@ -10,20 +10,21 @@ Append a new entry per session (newest at the top). For each step record: what w
 ## Current status
 | Item | Value |
 |---|---|
-| Current phase | **Phase 1 — Core contracts (B1), Session 16.** `main` is at **`881de20`** (#60 P1.4), CI green, 491 passed. Developer A is the gate approver for G1.
+| Current phase | **Phase 2 — Registry and validator (B2): complete, G2 awaiting Developer A.** Session 16. **G1 passed** 2026-11-26 (Developer A), on the condition that the Phase 1 stack merges after the frontend's review. `main` is at **`881de20`** (#60) on the backend side; the frontend has since merged #58, #61, #62, #64, #65, #67.
 
-**Phase 1 steps:** 6/7. Merged: P1.1 #52, P1.2 #56 + #59, P1.3 #57, P1.4 #60. Open stack: **P1.5** #68 → **P1.5b** #69 → **P1.6** `feat/p1.6-json-schemas`. Tests 4/6 (T1.3–T1.6). Security 0/2.
+**Phase 1:** 7/7 steps, T1.1–T1.6, S‑10, S‑11 (Phase 1 part; T3.1 at G3).
+**Phase 2:** 6/6 steps, T2.1–T2.8, S‑12. End-of-phase run on the top of the stack: 1196 backend + 186 frontend tests, no drift, no leaks.
 
-**Open PRs:** #68 (P1.5), #69 (P1.5b), and the P1.6 PR, stacked in that order. Frontend: #58, #61–#65, #67 approved by Developer A (theirs to merge); **#66** has a change request (numeric column alignment in RTL). |
-| Last gate passed | **G0** (2026-11-26, both developers, #1). |
-| Waiting on | **Frontend:** review #68 and the P1.5b PR (a contract change: `schema.d.ts`); fix #66; merge #58 and #61–#65; the #53/#54 follow-ups; the `CSRF_FAILED` retry; close #1.
+**Merged:** #68 P1.5 (`1eb5085`). **Open backend stack (merge in order; after each merge, rebase the next onto `main`, show the range-diff and ping the frontend to re-approve):** #69 P1.5b (contract; rebased, head `06c1568`, waiting for re-approval) → #70 P1.6 (contract) → #71 P1.7/S‑10/G1 → #72 P2.1 → #73 P2.2+P2.5 → #74 P2.3 → `feat/p2.4-validator-limits` (P2.4, P2.6, G2 record).
 
-**Developer A:** on this machine, `pre-commit install` and `git config --global user.email "143901646+khaledhagar@users.noreply.github.com"` (both blocked for Claude). |
-| Next step | 1) Merge #68, then the P1.5b PR (rebase it onto `main` first), after the frontend approves each.
-2) P1.5b is done in its PR (see the Session 16 log).
-3) P1.6 is done in its PR (contract change: `WorkflowDefinition` is typed now).
-4) **P1.7** audit (T1.1, T1.2 for every model), **S‑10** (semgrep ban in CI), **S‑11**, then the end-of-phase test run and **G1**.
-5) `RunEvent.payload` becomes a discriminated union on `type` before G8 (#1, 7186123958). Not Phase 1. |
+**Frontend PRs:** #63 re-approved at `e5e5b27`; #66 has a change request (RTL numeric alignment), a fix is coming. |
+| Last gate passed | **G2** (2026-11-26, Developer A, `decisions.md`). Phase 3 started: P3.1 and P3.2 in `app/core/engine/run.py`. |
+| Waiting on | **Developer A:** nothing. `pre-commit install` is done, and this clone's `.git/config` sets the noreply email.
+
+**Frontend:** review the stack, #69 and #70 first (they change `schema.d.ts`); the `workflow_codes` translations; push the #66 fix. |
+| Next step | 1) **Phase 3** continues with P3.3 (in-memory executor). P3.1 and P3.2 are done (T3.1, which finishes S‑11).
+2) Merge the stack in order as the frontend approves it. When the base of a stacked PR merges, retarget the child to `main` and `git rebase --onto origin/main <old base tip>`, check `git range-diff`, regenerate `openapi.json`/`schema.d.ts`/`contracts/schemas` if needed.
+3) `RunEvent.payload` becomes a discriminated union on `type` before G8 (#1, 7186123958). The API request body size cap belongs to Phase 8 (S‑12 note). |
 | Resume (next session) | **On any machine**, in PowerShell from the clone (`D:\Projects\replora`).
 1. `git fetch --all --prune; git switch main; git pull --ff-only` (if a log PR is still open, switch to its branch and pull). Then read "Current status".
 2. Install from the lockfiles: `pnpm install --frozen-lockfile; cd backend; uv sync --locked; cd ..`. Once per clone: `pre-commit install`.
@@ -45,8 +46,8 @@ Append a new entry per session (newest at the top). For each step record: what w
 | Phase | Steps | Tests | Security | Gate approved |
 |---|---|---|---|---|
 | 0 Foundation | 11/11 | 7/7 | 5/5 | ☑ G0 2026-11-26 |
-| 1 Contracts | 6/7 | 4/6 | 0/2 | ☐ |
-| 2 Validator | 0/6 | 0/8 | 0/1 | ☐ |
+| 1 Contracts | 7/7 | 6/6 | 2/2 (S‑11 re-checked at G3) | ☑ G1 2026-11-26 (Developer A; stack merging) |
+| 2 Validator | 6/6 | 8/8 | 1/1 | ☑ G2 2026-11-26 (Developer A; stack merging) |
 | 3 Engine | 0/9 | 0/11 | 0/1 | ☐ |
 | 4 Persistence | 0/7 | 0/8 | 0/2 | ☐ |
 | 5 Auth | 0/11 | 0/15 | 0/10 | ☐ |
@@ -164,7 +165,106 @@ The lockfiles (`uv.lock`, `pnpm-lock.yaml`) are the source of truth once they ex
 - **TDD:** `test_domain_schemas.py` was red first (no `app.export_schemas`), then **60 passed**: drift, schema ↔ fixture file parity, each schema is valid draft 2020-12, valid cases pass the schema and round-trip (dict and JSON, T1.1), invalid cases fail the schema and the model, backend-only cases pass the schema and fail the model (T1.6).
 - **The tests bite:** a typo in a valid fixture's `code` fails 1; `additionalProperties: true` in a committed schema fails the drift test. Restored, 60 pass.
 - Checks: ruff clean, **856 passed**, both drift checks exit 0, frontend typecheck, format and 186 tests pass.
-- **P1.6 and T1.6 ticked.**
+- **P1.6 and T1.6 ticked.** Opened as **#70** (base #69). Answered the frontend's question on #67 (7200812426): their copy for the four client-bug codes and `PRECONDITION_FAILED` matches `error-codes.json`.
+
+**P1.7, S‑10, S‑11** (branch `feat/p1.7-model-audit`, stacked on #70):
+- **`test_model_audit.py` (T1.2):** walks the `app` package and audits **every** Pydantic model it finds (96, so a new model is audited without being listed): `extra="forbid"` and `frozen=True`. It was **red first: 78 failed** (every API body lacked `frozen`, and `Health` was a plain `BaseModel`).
+- Fix: `ApiModel` is now `ConfigDict(extra="forbid", frozen=True)`, and `Health` is an `ApiModel`. The only contract change is `additionalProperties: false` on `Health`. `schema.d.ts` is unchanged.
+- **T1.1:** every golden fixture round-trips (P1.6), as do the per-module round-trip tests of P1.1–P1.3.
+- **S‑10:** `test_no_code_execution.py`, an AST scan of `app/` (no semgrep; see `decisions.md` 2026-11-26). A probe showed ruff's banned-api misses `compile()` and `__import__()`. The scan has 14 probe cases, one per banned form. The first run flagged `from importlib.metadata import version` (`main.py`, `health.py`), which only reads the package version, so `importlib.metadata` is allow-listed. A probe file `app/_s10_probe.py` with `eval("1")` fails the scan; removed, it passes.
+- **S‑11 (Phase 1 part):** T1.3 and T1.4 pass; `approve` and `resolve` need the `plan_hash` the user saw; `Run` has `approved_by` and `approved_at`. Storing and checking the approver is **T3.1**, so S‑11 is re-verified at G3 (`security.md`).
+- **P1.7, T1.1, T1.2 and S‑10 ticked.**
+
+**End-of-phase run (Phase 1), on `feat/p1.7-model-audit` (the top of the stack):**
+| Check | Result |
+|---|---|
+| `uv run ruff check .` · `ruff format --check .` | clean · 62 files |
+| `uv run pytest -q` | **1101 passed** |
+| Phase 1 tests only (`test_core_*`, `test_plan_hash`, `test_run_state`, `test_domain_schemas`, `test_model_audit`, `test_no_code_execution`) | **691 passed** |
+| `export_openapi --check` · `export_schemas --check` | exit 0 · exit 0 |
+| `uv run pip-audit` | no known vulnerabilities |
+| `pnpm gen:api` + `git diff --exit-code schema.d.ts` | no drift |
+| frontend lint · format:check · typecheck · test · build | clean · clean · clean · **186 passed** · built |
+| `pnpm audit --audit-level=high` | no known vulnerabilities |
+| `gitleaks git .` | no leaks found |
+
+**Gate G1: approved by Developer A** (the gate approver for backend gates), in this session's instructions: finish Phase 1 and then continue into Phase 2 without stopping for permission. **Condition:** the stack #68 → #69 → #70 → the P1.7 PR merges with the frontend's review (contract changes in #69 and #70). Phase 2 work is stacked on top until then. Recorded in `decisions.md`.
+
+**Phase 2 starts (G1 approved).**
+
+**P2.1: `app/core/registry.py`** (branch `feat/p2.1-operation-registry`, stacked on #71):
+- `OperationRegistry(contracts)`: `register`, `get(id, version)`, `versions(id)` and `list()` (sorted by id then version, for `GET /operations`). Two versions of one operation live side by side.
+- `RegistryError(code, **params)`. `OP_DUPLICATE` (a repeated `(id, version)`) and `OP_PARAMS_SCHEMA_INVALID` are startup errors for developers. `OP_UNKNOWN` and `OP_VERSION_INVALID` (with `params.known`) reach users through the validator.
+- A params schema must be in the §5 subset: a `type: object` whose properties are `string` (an `enum` only here), `integer`, `boolean` or an array of strings. No `oneOf`, `anyOf`, `allOf`, `not`, `$ref`, `$defs` or `if/then/else` anywhere. Pure Python, no new dependency.
+- **New `contracts/error-codes.json` → `workflow_codes`** (the validator's `Issue` codes), mirrored by `app/core/issue_codes.py` `IssueCode`, with a parity test. It starts with `OP_UNKNOWN` and `OP_VERSION_INVALID`; each Phase 2 step adds its own. The frontend's #67 parity test reads the other sections by name, so it is unaffected.
+- **TDD:** `test_registry.py` was red first (no module), then **16 passed**. The parity tests were red (2 failed) until the section was added. **The tests bite:** without the duplicate guard 1 fails; accepting any array `items` fails 1.
+- Checks: ruff clean (65 files), **1120 passed**, no drift.
+- **P2.1 and T2.1 ticked.** Opened as **#72** (base #71).
+
+**P2.2 + P2.5: `app/core/validator/`** (branch `feat/p2.2-structural-validator`, stacked on #72):
+- `validate(definition, registry) -> ValidationReport`. **It never raises.** `Graph.build` indexes the nodes and resolves each operation. `structure.check` covers the edge and IO references, port bindings, unbound required inputs and cycles.
+- Codes (in `workflow_codes` and `IssueCode`):
+  - `NODE_ID_DUPLICATE` (the second node, `nodes/i/id`);
+  - `OP_UNKNOWN` / `OP_VERSION_INVALID` (`nodes/i/operation`, with `params.known`; versions ≤ 0 too: P2.5);
+  - `NODE_UNKNOWN` (`…/node_id`, `params.node_id`);
+  - `PORT_UNKNOWN` (`…/port`, `params.port` and `params.direction`, so an edge *from* an input port is caught);
+  - `EDGE_DUPLICATE` (the second edge);
+  - `PORT_BOUND_TWICE` (an input fed twice; one output may feed many inputs);
+  - `PORT_UNBOUND` (a required input with no edge and no workflow input, `nodes/i`, `params.port`);
+  - `DAG_CYCLE` (`params.nodes`: only the nodes on the loop).
+- **Cycles:** Kahn's algorithm forwards, then on the reversed edges of what is left. That drops nodes downstream or upstream of a loop, so only the loop is named. It's linear in nodes plus edges, so an oversized definition can't make the validator slow (the limits come in P2.4).
+- A node whose operation didn't resolve gets no port findings, so one mistake gives one issue.
+- **TDD:** `test_validator_structure.py` was red first (no module), then **22 passed**. They include T2.2 (self-loop, 2-cycle, a 6-cycle with nodes before and after it), T2.4 and T2.7, and three hypothesis tests: **T2.8** random DAGs validate and one back-edge always gives `DAG_CYCLE` (200 examples each), and random malformed definitions never raise (300). One real bug was found on the way: the `issue()` helper's `node_id` parameter swallowed `params.node_id`, and it was renamed.
+- **The tests bite:** skipping the reverse peel fails 1; dropping the bound-twice rule fails 1; ignoring self-loops fails 1.
+- Checks: ruff clean (70 files), **1145 passed**, no drift.
+- **P2.2, P2.5, T2.2, T2.4, T2.7 and T2.8 ticked.** Opened as **#73** (base #72). It's 508 added lines, over the 400 guideline (code 175, tests and the shared samples 286); I noted that in the PR.
+
+**P2.3: `app/core/validator/types.py`** (branch `feat/p2.3-type-checks`, stacked on #73):
+- **Ports match exactly, with no implicit conversion**, on edges (`edges/i`), workflow inputs (`inputs/i/targets/j`) and outputs (`outputs/i/source`): `PORT_TYPE_MISMATCH` with `params.port`, `expected` and `got`. A port that doesn't resolve is skipped, since it's already `PORT_UNKNOWN`.
+- **Params:** `PARAM_INVALID` at `nodes/i/params/<field>` with `params.field` and `params.rule` (the JSON Schema keyword: `required`, `type`, `enum`, `pattern`, `additionalProperties`, …). Never the library's English message. One issue per field.
+- **`jsonschema` moved from the dev group to the runtime dependencies** (`uv remove --dev jsonschema; uv add "jsonschema>=4.26.0"`). The lock keeps the same versions (4.26.0, `referencing` 0.37.0, `rpds-py` 2026.9.1), and pip-audit is clean.
+- **TDD:** `test_validator_types.py` was 9 red first, then **12 passed** (T2.3 TabularArtifact ← TextDocumentArtifact rejected; T2.6 one case per rule). **The tests bite:** skipping the type compare fails 3; dropping the `required` check fails 2.
+- Checks: ruff clean, **1158 passed**, no drift, pip-audit clean.
+- **P2.3, T2.3 and T2.6 ticked.** Opened as **#74** (base #73).
+
+**Frontend update (#1, 7201098960):** they merged #58, #61, #62, #64, #65 and #67. #63 was re-approved at `e5e5b27` after their merge from `main` (against `main` the diff is only Tabs). They are fixing #66. **They asked that #68–#71 not be merged before their review** (agreed, 7201146791).
+
+**P2.4 + P2.6: limits and the location guarantee** (branch `feat/p2.4-validator-limits`, stacked on #74):
+- `app/core/limits.py`: `MAX_NODES = 30`, `MAX_DEPTH = 10` (nodes on the longest path), `MAX_FAN_IN = MAX_FAN_OUT = 10`.
+- `app/core/validator/limits.py`, run **first**: `LIMIT_NODES` (`nodes`), `LIMIT_DEPTH` (`edges`; measured only when there's no cycle, since that is `DAG_CYCLE`), `LIMIT_FAN_IN` / `LIMIT_FAN_OUT` (`nodes/i`), `LIMIT_FILES` (`inputs` for workflow inputs, `files` for the files given), `LIMIT_FILE_SIZE` (`files/i`). All carry `params.limit` and `params.actual`. File limits come from the definition's `ResourcePolicy`, so a stricter policy lowers them.
+- `validate(definition, registry, file_sizes=())`: the run path will pass the bound files' sizes.
+- **TDD:** `test_validator_limits.py` was red first (no module), then **18 passed**. T2.5 tests each boundary on both sides: 30/31 nodes, depth 10/11, fan-in and fan-out 10/11, files 2/3 under `max_files=2` and 10/11 given, size 50 MiB / +1 byte. A 5000-node chain is reported in about 0.2 s (bound: 2 s). **The tests bite:** `>=` instead of `>` fails 7; counting depth in edges fails 1; dropping the given-files count fails 1.
+- **P2.6:** `test_validator_codes.py` has one scenario per `IssueCode` (**18 codes**). A code without a scenario fails the parity test (checked by adding a fake one). Each issue's path resolves inside the definition (all but the last segment; `files/…` refers to the given files). Node-scoped codes name a real node, and port codes name the port. These passed on the first run, because they assert properties the code already had.
+- **`workflow_codes` is complete for Phase 2**: OP_UNKNOWN, OP_VERSION_INVALID, NODE_ID_DUPLICATE, NODE_UNKNOWN, PORT_UNKNOWN, PORT_UNBOUND, PORT_BOUND_TWICE, EDGE_DUPLICATE, DAG_CYCLE, PORT_TYPE_MISMATCH, PARAM_INVALID and LIMIT_NODES/DEPTH/FAN_IN/FAN_OUT/FILES/FILE_SIZE.
+- **P2.4, P2.6, T2.5 and S‑12 ticked.**
+
+**End-of-phase run (Phase 2), on `feat/p2.4-validator-limits` (the top of the stack):**
+| Check | Result |
+|---|---|
+| `uv run ruff check .` · `ruff format --check .` | clean · 76 files |
+| `uv run pytest -q` | **1196 passed** |
+| Phase 2 tests only (`test_registry`, `test_validator_*`, `test_error_codes`) | **117 passed** |
+| `export_openapi --check` · `export_schemas --check` | exit 0 · exit 0 (Phase 2 doesn't change `openapi.json`) |
+| `uv run pip-audit` | no known vulnerabilities |
+| `pnpm gen:api` + `git diff --exit-code schema.d.ts` | no drift |
+| frontend lint · format:check · typecheck · test | clean · clean · clean · **186 passed** (on this stack's base; the frontend's newer merges are on `main`) |
+| `pnpm audit --audit-level=high` | no known vulnerabilities |
+| `gitleaks git .` | no leaks found |
+
+**Merges after the frontend's review (#1, 7201202275):** they approved #68–#71 at their heads and asked for in-order merges with a ping after each rebase (a push dismisses approvals). **#68 merged** (`1eb5085`). **#69** was rebased with `git rebase --onto origin/main f552b36` (range-diff `a3bf12e = 06c1568`) and retargeted to `main`. On the rebased branch: 795 passed, no drift, and the frontend typecheck plus 367 tests pass with their merged PRs. Pinged on #69 (7201289845). **#66** re-approved at `f80642e` (the RTL fix is right).
+
+**Gate G2: Phase 2 is complete and waiting for Developer A's approval.** Developer A's instruction was to finish Phase 2, not to go past it. So Phase 3 doesn't start until G2 is approved.
+
+**G2 approved** by Developer A (2026-11-26, `decisions.md`). **#69 merged** (`ef29ba7`). **#70** rebased (`b1d1ae2 = 9447c56`; 856 passed, no drift), retargeted to `main`, pinged (7202790463). **#76** (frontend, TanStack Query provider and `useMe`) reviewed and approved.
+
+**Phase 3 starts: P3.1 and P3.2** (`app/core/engine/run.py`, `tests/unit/test_engine_run.py`, TDD: collection failed first). `transition` enforces the P1.5 table (all 16 allowed pairs move the run, and all 128 illegal pairs raise `InvalidTransitionError` with `{from, action}`). `approve` needs the run's exact `plan_hash` and records who approved and when. `START` re-checks the approval against the current definition (T3.1, S‑11 Phase 3 part). Mutation checks: dropping each of the three guards fails 1–2 tests.
+
+| Command | Result |
+|---|---|
+| `uv run pytest -q` | **1353 passed** |
+| `ruff check` · `ruff format --check` | clean · clean |
+| `export_openapi --check` · `export_schemas --check` | exit 0 · exit 0 |
+| `gitleaks git .` | no leaks found |
 
 ## Session 15, part 2 — 2026-11-26: Phase 1 starts (P1.1)
 **Goal:** P1.1, the domain models `ArtifactType`, `ArtifactRef`, `Port` and `OperationContract`.
