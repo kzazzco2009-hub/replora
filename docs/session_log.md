@@ -21,20 +21,20 @@ Add one entry per session, newest at the top. For each step, record what was don
 ## Current status
 | Item | Value |
 |---|---|
-| Phase | **8 (API and worker).** Steps 8/9 (**P8.8** measured; ticks once D9 is agreed), tests 8/10 (T8.2 ticked in #177; T8.10 evidence complete, ticks with the D9 row; T8.1 audit left), security 2/6 (S‑17, S‑53; S‑16, S‑50, S‑51, S‑52 to verify). Gates passed: G0–G7 (backend). I1, I2 are the frontend's. |
-| Last full run | `spike/p8.8-chain` `86a4763` (#192): **2651 passed**, 13 skipped, 62 fuzz subtests, drift 0, ruff clean. |
-| `main` | `3be1c71`. **The backend stack is merged up to #191** (merge commits, Session 22). |
-| Open PRs (backend) | **#192** (`86a4763`, base `main`) → **#193** (`38b7d41`): both need the frontend's re-approval at those heads. Log PR **#177** (this file; base `main`). |
+| Phase | **8 (API and worker).** P8.8 and T8.10 are ticked in #211 (not merged yet). Left after that: T8.1 audit, S‑16, S‑50, S‑51, S‑52, then G8. Gates passed: G0–G7 (backend). I1, I2 are the frontend's. |
+| Last full run | `fix/s34-upload-window` (#210), before its rebase onto #193: **2654 passed**, 13 skipped. `fix/s02-real-mailer` (#212), before a formatting-only fix: **2652 passed**, 13 skipped. |
+| `main` | `f366245` when #193 merged. **The whole backend stack is in** (#192 `373e4ef`, #193 `f366245`). |
+| Open PRs (backend) | **#210** (`379d8df`, 10-minute upload limit), **#211** (`6a06736`, D9 row, ticks), **#212** (`414480a`, production refuses the console mailer): CI green, all need the frontend's approval. Log PR **#177**. |
 | Merge method | Standing go (Developer A, 2026-12-01): merge each stack PR once the frontend approved it **at its head** and the 3 required checks are green **against `main`**. The owner turned off stale-approval dismissal for the run (#1 7320546221). **After a base merges, GitHub retargets the child but may not rebuild its test merge:** wait until the PR's `merge_commit_sha` has the `main` tip as first parent (close/reopen the PR to trigger it), then close/reopen once more for the CI run that counts, then `gh pr merge <n> --merge --match-head-commit <sha>`. **When #193 is in:** tell the frontend on #1; the owner re-enables dismissal, sets squash-only; add the `decisions.md` row (merge commits for the stack) in a docs PR. |
-| Waiting on Developer A | 1) ~~Approve #194, #195, #196, #206~~ done 2026-12-02 (checked: approved at their heads). Hold #204/#205 (path). 2) ~~Remove the old preview `j5c9pmdoz`~~ done 2026-12-02. Nothing else open. |
-| Waiting on frontend | Re-approve #192, #193, #177. **D9 agreement** (7329903475) and the S‑34 2 h-URL proposal. **#204**: move the accept page to `/invite` (blocking). #195/#196: update the base from `main` (`pnpm audit`). Admin: add `Contract freeze (v1)` and `Backend on Postgres 17` to the required checks (#187 is on `main`). Reply to the Phase 9–11 status (7329802055). |
-| Next step | 1) `git fetch`; read #1 after id **7329903475**. 2) Merge #192 → #193 per "Merge method", then post "stack in" on #1. 3) When D9 is agreed: `decisions.md` row, tick **P8.8** (`plan.md`) and **T8.10** (`testing.md`). 4) Fix finding 2 (production refuses the console mailer; never log tokens) and agree S‑34 (reject `complete` after 10 min?). 5) T8.1 coverage audit. 6) Verify S‑16, S‑50 (backend allow-list + D6), S‑51, S‑52; then stop for **G8** (Developer A). Phase 9 support after G8; stop before Phase 10. (The `.wt-chain` and `.wt-log` worktrees were removed at session end; everything in them is pushed.) |
+| Waiting on Developer A | 1) **Yes or no on merge commits for the frontend stack** (#1 7338658181; Claude recommends yes). 2) Approve the reviewed frontend PRs on GitHub (Session 23). |
+| Waiting on frontend | Approve #210, #211, #212 and #177 at its new head. Answer the review notes (Session 23). Update #181, #185, #188, #195, #196 from `main` (`pnpm audit`). Keep the merge settings until both stacks are in. |
+| Next step | 1) Read #1 after id **7341199150**. 2) Post #177's final head on #1. 3) Merge #210–#212 once approved at their heads with green checks. 4) T8.1 coverage audit. 5) Verify S‑16, S‑50, S‑51, S‑52, then stop for **G8** (Developer A). 6) Add a real email sender (D4: Resend): after #212, staging can't start on new code without one. |
 | Blockers | None. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
 1. `git fetch --all --prune; git switch docs/session-20-log; git pull --ff-only` (the log lives there until #177 merges), then read this section.
 2. Code: `git switch main; git pull --ff-only`. `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
-3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7329903475).
+3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7341199150).
 
 ## P8.8 spike: results (2026-12-01/02)
 **All T8.10 items pass** (posted on #1, 7329903475): D1 bundle **36.01 MB**; D2 cold start (12 samples, 10 min apart, all cold) **p50 2.20 s, p95 2.64 s, max 2.71 s**, warm p50 0.27 s, p95 0.29 s; D3 login through 6543 **0.51 s**; D4 6-node run **SUCCEEDED in 14.9 s** from one kick (1 external + 14 self-chained `/worker/step`, all 200); D5 50 MiB raw-body PUT 200 to Supabase, `complete` → `ready`; D6 CORS preflight and PUT allow `http://localhost:3000`, `PUT`, `Content-Type` (`*`, no credentials).
@@ -89,6 +89,16 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 
 ---
 
+## Session 23 — 2026-12-02 (`D:\Projects\replora`): backend stack in, two security fixes, frontend reviews
+**Read:** #1 after 7329903475: D9 agreed with Vercel Pro and the 10-minute check (7338728173); the frontend's merge-commit proposal (7338658181); #177 not re-approved at `adab08f`.
+- **Merged (Developer A's go):** #192 (`373e4ef`) and #193 (`f366245`), each approved at its head, CI green against the current `main`. #192's red Frontend check had tested the old base `18e939c`; it passed after the rebuild.
+- **#210** (S‑34): `complete` more than 10 minutes after the intent gives 409 `INVALID_STATE_TRANSITION`; no new code. Red first (200). Drift 0. The Supabase URL still accepts a PUT for 2 hours, and late bytes stay until the 30-day purge.
+- **#211:** D9 row, merge-method row; ticks P8.8 and T8.10.
+- **#212** (P8.8 finding 2): `create_app` refuses production without an email sender. Red first (`DID NOT RAISE`). **Effect:** `app/vercel.py` passes none, so a new staging deploy won't start until a sender exists.
+- **Reviews by reading the diffs (comments only; approvals are Developer A's):** #121, #162–#169, #171–#175, #181, #185, #188, #204, #205, #208, #209. Nothing blocking. Follow-ups: no error shown when a request never reaches the server (#121, #172, #204); #204 sends users to sign-in on any `/auth/me` error; #175's error shows behind its dialog; #181 and #204 both add `invitations.ts` and an `invitations` message section; the pages use `memberships[0]` only.
+- **Checked:** the live ruleset requires `Contract freeze (v1)` and `Backend on Postgres 17`, and stale-approval dismissal is still off.
+- **Note:** Developer A interrupted the command that posted the last nine review notes, but they had all reached GitHub; none was posted twice.
+- **Posted on #1:** 7341199150 (stack in, #210–#212, #177 on hold).
 ## Session 22 — 2026-12-01/02 (`D:\Projects\replora`): the stack merges, P8.8 measured, frontend reviews
 **Read:** #1 after 7311186264: merge commits agreed (7311244777), #77–#187 approved at heads (7311356357), review of #189–#193 (7311430802), #119 and #183 merged, owner disabled stale-approval dismissal for the run (7320546221), #204–#206 for review.
 - **Merges (Developer A's standing go), all with merge commits, each with the frontend's approval at its head and the 3 required checks green:** #77, #78, then #79–#91, #93–#116, #123–#132, #134, #159, #161, #176, #178 (loop 1); #180, #182, #184, #186, #187, #189, #190 (loop 2, fresh CI against `main`); #191. `main` = `3be1c71`.
