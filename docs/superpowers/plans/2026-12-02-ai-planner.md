@@ -43,12 +43,14 @@
 **Files:** migration `0010_planner_usage.py`; `PlannerUsage(workspace_id, day, tokens)` in `work.py`; create `backend/app/planner/budget.py`; `docs/plan.md` §6; test `test_planner_budget.py`
 **Produces:** `wait(session, ws_id, now) -> int | None` (seconds until the AI may be used again; Task 5 raises the 429); `spend(session, ws_id, tokens, now)` is an upsert
 - [x] Tests fail: at 200,000 it gives the wait; the next UTC day it is None; two spends add up
-- [x] Implement; tests pass on SQLite and Postgres; commit
+- [x] Implement; tests pass on SQLite; commit
+- [ ] Tests pass on Postgres (CI, when the PR opens)
 
 ### Task 5: API, fallback and disclosure (T12.2, T12.3, T12.4)
 **Files:** modify `backend/app/api/v1/drafts.py`, `contracts/error-codes.json` (Change Request: `PLANNER_BUDGET_EXCEEDED`, `PLANNER_UNAVAILABLE`, warning `AI_FALLBACK`); test `test_ai_drafts_api.py`
-- [ ] Tests fail: the captured request has no cell values by default and 5 rows with consent; `planner.called` is audited with the consent; a failure with 2 csv/json files gives a template draft with `AI_FALLBACK`; otherwise 503 `PLANNER_UNAVAILABLE`; the injected column name never reaches approval
-- [ ] Implement; tests pass; commit
+- [x] Tests fail: the captured request has no cell values by default and 5 rows with consent; `planner.called` is audited with the consent; a failure with 2 csv/json files gives a template draft with `AI_FALLBACK`; otherwise 503 `PLANNER_UNAVAILABLE`; the injected column name never reaches approval
+- [x] Implement; tests pass; commit
+- [ ] The frontend agrees to the Change Request (issue #1)
 
 ### Task 6: 20 test prompts (T12.6)
 **Files:** create `backend/scripts/eval_planner.py`, `backend/tests/fixtures/planner_prompts.json` (10 AR, 10 EN)
