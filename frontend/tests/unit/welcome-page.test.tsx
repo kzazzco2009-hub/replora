@@ -31,7 +31,7 @@ describe("WelcomePage", () => {
     ).toBeTruthy();
     expect(
       screen
-        .getByRole("link", { name: "Create a free account" })
+        .getByRole("link", { name: "Create an account" })
         .getAttribute("href"),
     ).toBe("/sign-up");
     expect(
