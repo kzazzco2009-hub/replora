@@ -184,7 +184,7 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 - [x] T8.7 Events polling `?after=seq` returns only new events, in order.
 - [x] T8.8 Error responses never contain stack traces, SQL or file paths (scanned across all error tests). *(`conftest.py` scans every response ≥ 400 of the whole suite with `tests/leaks.py`; `test_error_leaks.py` proves the scanner and the DB-error 500.)*
 - [x] T8.9 PATCH a draft without `If-Match` gives 428. A stale ETag gives 412. Two concurrent edits mean exactly one succeeds.
-- [ ] T8.10 **Feasibility spike (P8.8) evidence:**
+- [x] T8.10 **Feasibility spike (P8.8) evidence:**
   - bundle size is under 250 MB;
   - cold start p95 is measured;
   - a 6-node run chains to SUCCEEDED on a Vercel preview;
