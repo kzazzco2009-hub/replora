@@ -45,14 +45,17 @@ router = APIRouter(
 
 
 def produced(session: Session, ws_id: UUID, run_id: UUID) -> dict[tuple[str, str], m.Artifact]:
-    """Every artifact the run's nodes made, by `(node_id, port)`. 404 when the run isn't here."""
+    """Every artifact the run's nodes made and that still exists (D11), by `(node_id, port)`.
+
+    404 when the run isn't here.
+    """
     if get(session, m.Run, ws_id, run_id) is None:
         raise not_found()
     nodes = session.scalars(scoped(m.RunNode, ws_id).where(m.RunNode.run_id == run_id)).all()
     ids = {(n.node_id, port): UUID(ref["id"]) for n in nodes for port, ref in n.outputs.items()}
     rows = session.scalars(scoped(m.Artifact, ws_id).where(m.Artifact.id.in_(ids.values())))
     by_id = {row.id: row for row in rows}
-    return {slot: by_id[artifact_id] for slot, artifact_id in ids.items()}
+    return {slot: by_id[artifact_id] for slot, artifact_id in ids.items() if artifact_id in by_id}
 
 
 def outputs(session: Session, ws_id: UUID, run_id: UUID) -> dict[str, m.Artifact]:
@@ -163,7 +166,7 @@ def get_row_lineage(
     with database(request)() as session:
         _, made = output(session, ws_id, run_id, artifact_id)
         parents = [get(session, m.Artifact, ws_id, UUID(p)) for p in made.lineage["parents"]]
-    reports = [p for p in parents if p.type == ArtifactType.COMPARISON_REPORT]
+    reports = [p for p in parents if p and p.type == ArtifactType.COMPARISON_REPORT]
     if not reports:
         raise not_found()
     report = reports[0]

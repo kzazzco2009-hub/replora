@@ -140,6 +140,7 @@ class AuditEvent(IdMixin, CreatedMixin, Base):
         Index("ix_audit_ws_created", "workspace_id", "created_at"),
         Index("ix_audit_actor_created", "actor_id", "created_at"),
         Index("ix_audit_target", "target_type", "target_id"),
+        Index("ix_audit_created_at", "created_at"),
     )
 
     workspace_id: Mapped[UUID | None] = mapped_column(
@@ -150,6 +151,19 @@ class AuditEvent(IdMixin, CreatedMixin, Base):
     target_type: Mapped[str | None] = mapped_column(String(32))
     target_id: Mapped[str | None] = mapped_column(String(64))
     ip_hash: Mapped[str | None] = mapped_column(String(64))
+
+
+class Export(IdMixin, CreatedMixin, Base):
+    """A data export in storage, so retention and the account purge can delete it (S-29)."""
+
+    __tablename__ = "exports"
+    __table_args__ = (
+        Index("ix_exports_user_id", "user_id"),
+        Index("ix_exports_created_at", "created_at"),
+    )
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    storage_key: Mapped[str] = mapped_column(String(255))
 
 
 class RateLimit(Base):
