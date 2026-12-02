@@ -304,4 +304,11 @@ Decisions (recorded here, not yet in `decisions.md`):
 - D9 (production worker) is agreed by the owner as Vercel, including a Vercel Pro plan.
 - The `main` ruleset's required status checks now include "Contract freeze (v1)" and "Backend on Postgres 17" (confirmed in `.github/rulesets/main.json`).
 
+## Session 13 — 2026-12-02
+Docs-only (same PR, #209): proof for the T9.1/T9.4 ticks, and confirms two backend PRs are on `main`. No code changes.
+
+- **Live ruleset, as proof the T9.4 "CI check" claim is real, not just local:** `gh api repos/kzazzco2009-hub/replora/rulesets/28143100` (the `main` ruleset, `updated_at: 2026-12-02T08:09:25Z`) has a `required_status_checks` rule whose `required_status_checks` list includes `"Frontend (lint, typecheck, test, audit)"` and `"Contract freeze (v1)"` — so a PR that fails the `ar.json`/`en.json` parity check (T9.4) or the UI-kit RTL/LTR tests (T9.1) cannot reach `main`. T9.1 and T9.4 stay ticked in `plan.md`.
+- **The live ruleset currently differs from the checked-in `.github/rulesets/main.json`:** live has `dismiss_stale_reviews_on_push: false` and `allowed_merge_methods: ["squash", "merge"]`, plus a `require_extra_approval_for_unattributed_changes: true` the checked-in file doesn't have; the checked-in file has `dismiss_stale_reviews_on_push: true` and `allowed_merge_methods: ["squash"]`. This matches `docs/session_log.md` Session 19/20: the backend admin temporarily enabled merge commits to land the stacked backend PRs and hasn't reverted the ruleset yet. `.github/` is shared, so no change made here — noted for when the backend developer reverts it.
+- **Backend #192 and #193 are merged into `main`:** `git log --oneline main` shows `373e4ef Merge pull request #192 from kzazzco2009-hub/spike/p8.8-chain` and `f366245 Merge pull request #193 from kzazzco2009-hub/spike/p8.8-vercel` (both ancestors of the current `main` tip). These are the P8.8 Vercel/serverless-chain spikes from `docs/session_log.md`.
+
 Next: an ETag-aware fetch (read/cache `ETag` on GET, send `If-None-Match`/`If-Match`) to actually finish and tick P9.6; then continue the auth-screens/app-pages queue from Session 11.

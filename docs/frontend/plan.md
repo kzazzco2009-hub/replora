@@ -119,7 +119,7 @@ frontend/
 - [ ] P9.6 The generated client (openapi-fetch) with CSRF header injection (on app start, call `GET /auth/csrf` if the `replora_csrf` cookie is missing; login and register send the token too; re-read the cookie after login and logout because the token rotates), an ETag-aware fetch and a 401 → refresh → retry-once flow. TanStack Query provider. MSW handlers from `contracts/fixtures`, with scenario switches (each run state, slow network, each error code). An error-code → AR/EN message mapper with a parity test against `contracts/error-codes.json`, and a CI check that `ar.json` and `en.json` have the same keys.
   - Done: #53 (MSW auth handlers), #58 (typed client, CSRF, Idempotency-Key), #67 (error mapper), #76 (Query provider + useMe), #92 (session refresh + CSRF retry), #117 (field-level validation messages, merged).
   - Not ticked: `src/lib/api/client.ts` has no ETag-aware fetch — it only lets a `304` pass through (`if (response.status === 304) return`), with no ETag storage and no automatic `If-None-Match`/`If-Match` header. Everything else in this step is verified (checked against `main` in Session 12).
-- [x] Tests T9.1, T9.4
+- [x] Tests T9.1, T9.4 *(T9.4's CI-check claim proven against the live `main` ruleset in Session 13)*
 
 ### F3 — Auth screens and loading routes (P9.7–P9.8) · Gate G9
 - [ ] P9.7 Sign in, sign up, verify email, forgot and reset password, and the MFA challenge. Route protection runs in the Next.js request proxy, and `returnTo` accepts only relative same-origin paths.
