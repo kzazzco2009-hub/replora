@@ -57,13 +57,15 @@ export function SignInForm() {
   });
 
   const apiError = isApiError(mutation.error) ? mutation.error : null;
+  const isNetworkError = mutation.error != null && !apiError;
   const fieldErrors = apiError ? mapFieldErrors(apiError.problem) : null;
   const formAlert: {
     messageKey: string;
     params?: Record<string, unknown>;
     correlationId?: string | null;
-  } | null =
-    apiError && apiError.problem.code !== "VALIDATION_FAILED"
+  } | null = isNetworkError
+    ? { messageKey: "errors.network" }
+    : apiError && apiError.problem.code !== "VALIDATION_FAILED"
       ? mapProblem(apiError.problem)
       : (fieldErrors?.form[0] ??
         (searchParams.get("challengeExpired") === "1"
