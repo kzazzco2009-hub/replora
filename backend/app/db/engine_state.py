@@ -22,6 +22,7 @@ from app.core.workflow import WorkflowDefinition
 from app.db import models as m
 from app.db.base import utc_now
 from app.db.repos import get, scoped
+from app.storage.verified import read_verified
 
 
 class DbLedger:
@@ -98,7 +99,8 @@ class DbArtifactStore:
     def read(self, ref: ArtifactRef) -> Data:
         with self.sessions() as session:
             row = get(session, m.Artifact, self.workspace_id, ref.id)
-        return Data(self.storage.open(row.storage_key), row.format, row.source)
+        content = read_verified(self.storage, row.storage_key, row.sha256)
+        return Data(content, row.format, row.source)
 
 
 def save_run(

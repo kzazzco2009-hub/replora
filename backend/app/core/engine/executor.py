@@ -211,9 +211,9 @@ class _Runner:
     def _call(self, node: Node, bound: dict[str, ArtifactRef], ports) -> Done:
         """Call the handler, retrying a transient error, and store what it gives."""
         handler = self.handlers[node.operation.id, node.operation.version]
-        data = {port: self.store.read(ref) for port, ref in bound.items()}
         for attempt in itertools.count(1):
             try:
+                data = {port: self.store.read(ref) for port, ref in bound.items()}
                 result = handler(data, node.params)
                 break
             except TransientError as error:

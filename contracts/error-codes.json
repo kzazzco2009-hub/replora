@@ -364,6 +364,9 @@
     },
     "SCHEMA_DRIFT": {
       "description": "Review: a column the workflow expects isn't in the file, for example renamed; choose how to continue (params.column, params.available)."
+    },
+    "FILE_INTEGRITY": {
+      "description": "A stored file is missing or no longer matches its recorded SHA-256; upload it again and start a new run."
     }
   }
 }
