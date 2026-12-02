@@ -3,7 +3,18 @@
 **Read this file first at the start of every session.** Then continue from "Next step".
 Add one entry per session, newest at the top. For each step, record what was done, the commands run, the results (pass/fail counts) and the decisions made. **Keep this file short:** when a session is more than 3 sessions old, move it to `session_log_archive.md`.
 
-> **Start here (next session):** read "Current status" (below), then "P8.8 spike: results", then Session 22.
+> **Start here (next session). Claude: before anything else, ask Developer A to run these commands in PowerShell, one at a time, and paste the output. Don't start any work until they have.**
+>
+> ```powershell
+> cd D:\Projects\replora
+> git fetch --all --prune
+> git switch docs/session-20-log
+> git pull --ff-only
+> git status --short
+> gh pr list -R kzazzco2009-hub/replora --state open --limit 200
+> ```
+>
+> `git status --short` must print nothing. If #177 has merged, use `git switch main; git pull --ff-only` instead of the log branch. Then read "Current status" (below), "P8.8 spike: results" and Session 22, and continue from "Next step".
 
 ---
 
