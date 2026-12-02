@@ -21,20 +21,20 @@ Add one entry per session, newest at the top. For each step, record what was don
 ## Current status
 | Item | Value |
 |---|---|
-| Phase | **8 (API and worker).** P8.8 and T8.10 are ticked in #211 (not merged yet). Left after that: T8.1 audit, S‑16, S‑50, S‑51, S‑52, then G8. Gates passed: G0–G7 (backend). I1, I2 are the frontend's. |
+| Phase | **8 (API and worker).** P8.8 and T8.10 are ticked (#211, merged). Left: T8.1 audit, S‑16, S‑50, S‑51, S‑52, then G8. Gates passed: G0–G7 (backend). I1, I2 are the frontend's. |
 | Last full run | `fix/s34-upload-window` (#210), before its rebase onto #193: **2654 passed**, 13 skipped. `fix/s02-real-mailer` (#212), before a formatting-only fix: **2652 passed**, 13 skipped. |
-| `main` | `f366245` when #193 merged. **The whole backend stack is in** (#192 `373e4ef`, #193 `f366245`). |
-| Open PRs (backend) | **#210** (`379d8df`, 10-minute upload limit), **#211** (`6a06736`, D9 row, ticks), **#212** (`414480a`, production refuses the console mailer): CI green, all need the frontend's approval. Log PR **#177**. |
+| `main` | `6a49a1f` when #212 merged. **The backend stack and #210 (`e48af5e`), #211 (`dc26bdd`), #212 (`6a49a1f`) are in.** |
+| Open PRs (backend) | Only the log PR **#177**. Its GitHub "APPROVED" is from older heads: it needs the frontend's approval at its current head. |
 | Merge method | Standing go (Developer A, 2026-12-01): merge each stack PR once the frontend approved it **at its head** and the 3 required checks are green **against `main`**. The owner turned off stale-approval dismissal for the run (#1 7320546221). **After a base merges, GitHub retargets the child but may not rebuild its test merge:** wait until the PR's `merge_commit_sha` has the `main` tip as first parent (close/reopen the PR to trigger it), then close/reopen once more for the CI run that counts, then `gh pr merge <n> --merge --match-head-commit <sha>`. **When #193 is in:** tell the frontend on #1; the owner re-enables dismissal, sets squash-only; add the `decisions.md` row (merge commits for the stack) in a docs PR. |
-| Waiting on Developer A | 1) **Yes or no on merge commits for the frontend stack** (#1 7338658181; Claude recommends yes). 2) Approve the reviewed frontend PRs on GitHub (Session 23). |
-| Waiting on frontend | Approve #210, #211, #212 and #177 at its new head. Answer the review notes (Session 23). Update #181, #185, #188, #195, #196 from `main` (`pnpm audit`). Keep the merge settings until both stacks are in. |
-| Next step | 1) Read #1 after id **7341199150**. 2) Post #177's final head on #1. 3) Merge #210–#212 once approved at their heads with green checks. 4) T8.1 coverage audit. 5) Verify S‑16, S‑50, S‑51, S‑52, then stop for **G8** (Developer A). 6) Add a real email sender (D4: Resend): after #212, staging can't start on new code without one. |
+| Waiting on Developer A | Approve the reviewed frontend PRs on GitHub (Session 23): #162–#169 and #171–#175 first. Wait for the announced fixes on #121, #204, #205, #208, #209, and for green checks on #181, #185, #188. |
+| Waiting on frontend | Approve #177 at its head. Fixes for #121, #204, #205, #208, #209, the sign-in/MFA forms and the upload 409 (#1 7342939925). Update #181, #185, #188, #195, #196 from `main` (`pnpm audit`). Land its stack with merge commits (**Developer A said yes, 2026-12-02**), checking that each approval is at the head. Afterwards the owner sets squash-only and stale-approval dismissal back. |
+| Next step | 1) Read #1 after id **7342939925**. 2) Merge #177 once approved at its head with green checks. 3) T8.1 coverage audit. 4) Verify S‑16, S‑50, S‑51, S‑52, then stop for **G8** (Developer A). 5) Real email sender (D4: Resend; now in P19.2): until it exists, new staging deploys of `main` don't start. |
 | Blockers | None. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
 1. `git fetch --all --prune; git switch docs/session-20-log; git pull --ff-only` (the log lives there until #177 merges), then read this section.
 2. Code: `git switch main; git pull --ff-only`. `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
-3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7341199150).
+3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7342939925).
 
 ## P8.8 spike: results (2026-12-01/02)
 **All T8.10 items pass** (posted on #1, 7329903475): D1 bundle **36.01 MB**; D2 cold start (12 samples, 10 min apart, all cold) **p50 2.20 s, p95 2.64 s, max 2.71 s**, warm p50 0.27 s, p95 0.29 s; D3 login through 6543 **0.51 s**; D4 6-node run **SUCCEEDED in 14.9 s** from one kick (1 external + 14 self-chained `/worker/step`, all 200); D5 50 MiB raw-body PUT 200 to Supabase, `complete` → `ready`; D6 CORS preflight and PUT allow `http://localhost:3000`, `PUT`, `Content-Type` (`*`, no credentials).
@@ -71,7 +71,7 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 5 Auth | 11/11 | 15/15 | 10/10 | ☑ G5 2026-11-27 (backend; pre-approved by Developer A; I1 with the frontend) |
 | 6 Files | 7/7 | 10/10 | 7/7 + S‑29 rest (S‑35 partly at T15.2/T17.6) | ☑ G6 2026-11-27 (backend; pre-approved; I2 with the frontend) |
 | 7 First pipeline | 6/6 | 12/12 | 1/1 (S‑37 CSV part; XLSX at T14.6) | ☑ G7 2026-11-27 (backend; pre-approved) |
-| 8 API + worker | 8/9 (P8.8 measured, D9 pending) | 8/10 | 2/6 (S‑17, S‑53) | ☐ |
+| 8 API + worker | 9/9 | 9/10 (T8.1 left) | 2/6 (S‑17, S‑53) | ☐ |
 | 9 FE foundation | 5/8 (P9.4, P9.5 ticked in #160) | 0/9 | 0/5 | ☐ |
 | 10 FE core flow | 0/10 | 0/11 | 0/2 | ☐ |
 | 11 UX + a11y | 0/5 | 1/7 | — | ☐ |
@@ -90,6 +90,11 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 ---
 
 ## Session 23 — 2026-12-02 (`D:\Projects\replora`): backend stack in, two security fixes, frontend reviews
+
+**Later the same day (Developer A: "yes go ahead"):**
+- Frontend (#1 7342939925) approved #210 `379d8df`, #211 `6a06736`, #212 `414480a`. Merged with merge commits: #210 `e48af5e`; #211 `dc26bdd` (CI 46868305388 green on `e48af5e`); #212 `6a49a1f` (CI 46869179910 green on `dc26bdd`).
+- Frontend questions answered: T8.2's note in `testing.md` was stale (the frontend dropped those fixtures in 7311072454), corrected; no entrypoint passes a real mailer yet, added to P19.2 in `plan.md`.
+- Developer A agreed to merge commits for the frontend stack. No local tests run: docs only.
 **Read:** #1 after 7329903475: D9 agreed with Vercel Pro and the 10-minute check (7338728173); the frontend's merge-commit proposal (7338658181); #177 not re-approved at `adab08f`.
 - **Merged (Developer A's go):** #192 (`373e4ef`) and #193 (`f366245`), each approved at its head, CI green against the current `main`. #192's red Frontend check had tested the old base `18e939c`; it passed after the rebuild.
 - **#210** (S‑34): `complete` more than 10 minutes after the intent gives 409 `INVALID_STATE_TRANSITION`; no new code. Red first (200). Drift 0. The Supabase URL still accepts a PUT for 2 hours, and late bytes stay until the 30-day purge.
