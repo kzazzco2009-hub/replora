@@ -78,18 +78,18 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 ## Phase 3 — Execution engine
 **Unit**
 - [x] T3.1 Approval with a wrong `plan_hash` is rejected. Changing the plan after approval invalidates the approval.
-- [ ] T3.2 Executor order respects the topology (fan-out and fan-in graph).
-- [ ] T3.3 A failure in a required branch gives FAILED. A failure in an optional branch gives PARTIAL with a warning. Low confidence gives NEEDS_REVIEW.
-- [ ] T3.4 A transient error is retried at most 2 extra times. A non-transient error is never retried.
-- [ ] T3.5 Idempotency: re-running the same node with the same inputs does not execute it again (spy counter = 1).
-- [ ] T3.6 Cancel between nodes gives CANCELLED. No node starts after CANCEL_REQUESTED.
-- [ ] T3.7 Approval timeout gives EXPIRED.
-- [ ] T3.8 Replay with pinned versions produces identical output hashes.
+- [x] T3.2 Executor order respects the topology (fan-out and fan-in graph).
+- [x] T3.3 A failure in a required branch gives FAILED. A failure in an optional branch gives PARTIAL with a warning. Low confidence gives NEEDS_REVIEW.
+- [x] T3.4 A transient error is retried at most 2 extra times. A non-transient error is never retried.
+- [x] T3.5 Idempotency: re-running the same node with the same inputs does not execute it again (spy counter = 1).
+- [x] T3.6 Cancel between nodes gives CANCELLED. No node starts after CANCEL_REQUESTED.
+- [x] T3.7 Approval timeout gives EXPIRED.
+- [x] T3.8 Replay with pinned versions produces identical output hashes.
 
 **Integration (fake adapters)**
-- [ ] T3.9 Fake ZIP → fake CSV and JSON branches → compare → report runs end to end and matches the expected output.
-- [ ] T3.10 Retry, idempotency, cancel, failure and replay scenarios (original S1.4) all pass.
-- [ ] T3.11 TemplatePlanner:
+- [x] T3.9 Fake ZIP → fake CSV and JSON branches → compare → report runs end to end and matches the expected output.
+- [x] T3.10 Retry, idempotency, cancel, failure and replay scenarios (original S1.4) all pass.
+- [x] T3.11 TemplatePlanner:
   - the "reconcile" template on the acceptance files picks `order_id` as the key and `amount` as the value;
   - with no shared key column it returns a draft with a `KEY_NOT_FOUND` warning (never a guess);
   - the output is deterministic (same input gives the same plan_hash);
@@ -97,40 +97,40 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 
 ## Phase 4 — Persistence
 **Integration (SQLite and Postgres)**
-- [ ] T4.1 `alembic upgrade head`, then `downgrade base`, then `upgrade head` succeeds on both databases.
-- [ ] T4.2 Autogenerate shows no diff between models and migrations (no drift).
-- [ ] T4.3 Repository scoping: a query in workspace A never returns rows of workspace B (seeded with 2 workspaces).
-- [ ] T4.4 Engine checkpointing: kill the process after node 2 of 4, then resume. Nodes 1–2 are not re-executed.
-- [ ] T4.5 UUIDv7 ordering and UTC timestamps round-trip on both databases.
-- [ ] T4.6 **Index coverage test:** every FK column has an index, and every index listed in plan.md §6 exists (it inspects `MetaData`).
-- [ ] T4.7 Unique constraints are enforced (duplicate email, case-insensitive; duplicate idempotency key).
-- [ ] T4.8 Concurrency: 2 workers claiming jobs never claim the same job (Postgres `SKIP LOCKED`; SQLite serialized).
+- [x] T4.1 `alembic upgrade head`, then `downgrade base`, then `upgrade head` succeeds on both databases.
+- [x] T4.2 Autogenerate shows no diff between models and migrations (no drift).
+- [x] T4.3 Repository scoping: a query in workspace A never returns rows of workspace B (seeded with 2 workspaces).
+- [x] T4.4 Engine checkpointing: kill the process after node 2 of 4, then resume. Nodes 1–2 are not re-executed.
+- [x] T4.5 UUIDv7 ordering and UTC timestamps round-trip on both databases.
+- [x] T4.6 **Index coverage test:** every FK column has an index, and every index listed in plan.md §6 exists (it inspects `MetaData`).
+- [x] T4.7 Unique constraints are enforced (duplicate email, case-insensitive; duplicate idempotency key).
+- [x] T4.8 Concurrency: 2 workers claiming jobs never claim the same job (Postgres `SKIP LOCKED`; SQLite serialized).
 
 ## Phase 5 — Auth and authorization
 **Unit**
-- [ ] T5.1 Passwords are hashed with argon2id and verified correctly. A wrong password fails. The hash never appears in a response.
-- [ ] T5.2 The password policy rejects strings shorter than 12 characters and breached-list passwords, and accepts long passphrases including Arabic text.
+- [x] T5.1 Passwords are hashed with argon2id and verified correctly. A wrong password fails. The hash never appears in a response.
+- [x] T5.2 The password policy rejects strings shorter than 12 characters and breached-list passwords, and accepts long passphrases including Arabic text.
 
 **Functional (API)**
-- [ ] T5.3 Register, verify email, login, `me`, refresh, logout. After logout the refresh token is revoked (reuse gives 401).
-- [ ] T5.4 **Refresh token reuse detection:** using an old rotated token revokes the whole session family.
-- [ ] T5.5 An unsafe method without `X-CSRF-Token` or with a mismatched one gives 403.
-- [ ] T5.6 The cookie flags are `HttpOnly`, `Secure` (in prod config) and `SameSite=Lax`, with the correct `Path`.
-- [ ] T5.7 Login throttling: the 6th failure within 15 min gives 429 with `Retry-After`. Lockout releases after the window.
-- [ ] T5.8 Password reset token: single use, expires after 30 min, and the old sessions are revoked after reset.
-- [ ] T5.9 **Authorization matrix test:** for every endpoint × role (owner, admin, member, viewer, non-member, anonymous), assert the allowed or denied status. It is generated from the permission table, so it covers 100 % of routes.
-- [ ] T5.10 **IDOR:** user B requesting user A's file, run, workflow or draft by ID gets 404 for every resource type.
-- [ ] T5.11 The "forgot password" response is identical for existing and unknown emails (no enumeration). Timing difference < 50 ms.
-- [ ] T5.12 Audit events are written for login success and failure, logout, reset and role change.
-- [ ] T5.13 Invitations:
+- [x] T5.3 Register, verify email, login, `me`, refresh, logout. After logout the refresh token is revoked (reuse gives 401).
+- [x] T5.4 **Refresh token reuse detection:** using an old rotated token revokes the whole session family.
+- [x] T5.5 An unsafe method without `X-CSRF-Token` or with a mismatched one gives 403.
+- [x] T5.6 The cookie flags are `HttpOnly`, `Secure` (in prod config) and `SameSite=Lax`, with the correct `Path`.
+- [x] T5.7 Login throttling: the 6th failure within 15 min gives 429 with `Retry-After`. Lockout releases after the window.
+- [x] T5.8 Password reset token: single use, expires after 30 min, and the old sessions are revoked after reset.
+- [x] T5.9 **Authorization matrix test:** for every endpoint × role (owner, admin, member, viewer, non-member, anonymous), assert the allowed or denied status. It is generated from the permission table, so it covers 100 % of routes.
+- [x] T5.10 **IDOR:** user B requesting user A's file, run, workflow or draft by ID gets 404 for every resource type.
+- [x] T5.11 The "forgot password" response is identical for existing and unknown emails (no enumeration). Timing difference < 50 ms.
+- [x] T5.12 Audit events are written for login success and failure, logout, reset and role change.
+- [x] T5.13 Invitations:
   - accept as an existing user and as a new sign-up;
   - an expired, revoked or reused token is rejected;
   - an invite for email X cannot be accepted by a user signed in as Y;
   - an admin cannot invite someone as owner.
-- [ ] T5.14 Account deletion and export:
+- [x] T5.14 Account deletion and export:
   - the export ZIP contains only the user's own data;
   - after deletion the user cannot log in, their sessions are revoked, files are removed from storage after the grace period, and audit entries remain anonymized.
-- [ ] T5.15 MFA:
+- [x] T5.15 MFA:
   - TOTP enroll, verify and login;
   - a wrong code is throttled;
   - a recovery code works exactly once;
@@ -140,50 +140,50 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 
 ## Phase 6 — File intake and storage
 **Unit**
-- [ ] T6.1 Magic-byte detection: a correct type is accepted. **A renamed file** (exe → .csv, html → .png) is rejected. An empty file gives `FILE_EMPTY`.
-- [ ] T6.2 Size limits: exactly 50 MiB is OK and 50 MiB + 1 byte fails.
-- [ ] T6.3 Filename sanitization: `../../etc/passwd`, NUL bytes, RTL override characters (U+202E), 300-character names and Windows reserved names are all neutralized for display. The storage key never uses the filename.
+- [x] T6.1 Magic-byte detection: a correct type is accepted. **A renamed file** (exe → .csv, html → .png) is rejected. An empty file gives `FILE_EMPTY`.
+- [x] T6.2 Size limits: exactly 50 MiB is OK and 50 MiB + 1 byte fails.
+- [x] T6.3 Filename sanitization: `../../etc/passwd`, NUL bytes, RTL override characters (U+202E), 300-character names and Windows reserved names are all neutralized for display. The storage key never uses the filename.
 
 **Integration (security fixtures)**
-- [ ] T6.4 Zip bomb (42.zip style, high ratio): rejected by the ratio or uncompressed-size counter **before** full extraction.
-- [ ] T6.5 Zip slip (`../evil`, absolute paths) and symlink members are rejected.
-- [ ] T6.6 26 members fails; nested ZIP fails; an encrypted ZIP gives a clear error.
-- [ ] T6.7 Full upload flow: intent, PUT, complete, list and download (signed URL works, and fails once expired).
-- [ ] T6.8 A size mismatch on complete is rejected, and the stored `sha256` equals the hash the server computed from the stored bytes.
-- [ ] T6.9 The retention job deletes expired files from both the DB and storage.
-- [ ] T6.10 Quotas: 10 files per run is OK and 11 gives 413 `QUOTA_EXCEEDED`. Reaching the workspace storage quota blocks new upload intents with the same code.
+- [x] T6.4 Zip bomb (42.zip style, high ratio): rejected by the ratio or uncompressed-size counter **before** full extraction.
+- [x] T6.5 Zip slip (`../evil`, absolute paths) and symlink members are rejected.
+- [x] T6.6 26 members fails; nested ZIP fails; an encrypted ZIP gives a clear error.
+- [x] T6.7 Full upload flow: intent, PUT, complete, list and download (signed URL works, and fails once expired).
+- [x] T6.8 A size mismatch on complete is rejected, and the stored `sha256` equals the hash the server computed from the stored bytes.
+- [x] T6.9 The retention job deletes expired files from both the DB and storage.
+- [x] T6.10 Quotas: 10 files per run is OK and 11 gives 413 `QUOTA_EXCEEDED`. Reaching the workspace storage quota blocks new upload intents with the same code.
 
 ## Phase 7 — First real pipeline
 **Functional / acceptance**
-- [ ] T7.1 **Acceptance:** `orders.csv` (O‑101=100, O‑102=200, O‑103=300) + `payments.json` (O‑101=100, O‑102=190, O‑104=50) inside a ZIP gives O‑101 matched, O‑102 value_diff, O‑103 missing_right and O‑104 missing_left. `comparison_report.csv`, `summary.json` and `results.zip` match the expected fixtures byte for byte (after normalizing timestamps).
-- [ ] T7.2 Every output row has lineage (file, member, row, op versions).
-- [ ] T7.3 A missing required branch (no payments.json) gives FAILED and success is never reported.
-- [ ] T7.4 Schema drift (column `amount` renamed `total`) gives NEEDS_REVIEW.
+- [x] T7.1 **Acceptance:** `orders.csv` (O‑101=100, O‑102=200, O‑103=300) + `payments.json` (O‑101=100, O‑102=190, O‑104=50) inside a ZIP gives O‑101 matched, O‑102 value_diff, O‑103 missing_right and O‑104 missing_left. `comparison_report.csv`, `summary.json` and `results.zip` match the expected fixtures byte for byte (after normalizing timestamps).
+- [x] T7.2 Every output row has lineage (file, member, row, op versions).
+- [x] T7.3 A missing required branch (no payments.json) gives FAILED and success is never reported.
+- [x] T7.4 Schema drift (column `amount` renamed `total`) gives NEEDS_REVIEW.
 
 **Unit / edge cases (adapters)**
-- [ ] T7.5 CSV: UTF‑8 with BOM, UTF‑16, Windows‑1256 (Arabic), `;` and tab delimiters, quoted newlines, ragged rows (reported), an empty file, header only, and duplicate headers.
-- [ ] T7.6 Numbers: `1,234.50`, `1.234,50`, Arabic-Indic digits `١٢٣`, negatives `(100)`, empty and NaN values.
-- [ ] T7.7 JSON: not an array, nested objects (flatten rule), mixed key sets, very deep nesting (limit), a duplicate key.
-- [ ] T7.8 **CSV formula injection:** cells starting with `= + - @ \t \r` are escaped in the outputs.
-- [ ] T7.9 Duplicate keys on one side are reported, never silently dropped.
-- [ ] T7.10 Decimal comparison:
+- [x] T7.5 CSV: UTF‑8 with BOM, UTF‑16, Windows‑1256 (Arabic), `;` and tab delimiters, quoted newlines, ragged rows (reported), an empty file, header only, and duplicate headers.
+- [x] T7.6 Numbers: `1,234.50`, `1.234,50`, Arabic-Indic digits `١٢٣`, negatives `(100)`, empty and NaN values.
+- [x] T7.7 JSON: not an array, nested objects (flatten rule), mixed key sets, very deep nesting (limit), a duplicate key.
+- [x] T7.8 **CSV formula injection:** cells starting with `= + - @ \t \r` are escaped in the outputs.
+- [x] T7.9 Duplicate keys on one side are reported, never silently dropped.
+- [x] T7.10 Decimal comparison:
   - `0.1 + 0.2` vs `0.3` is matched (no float error);
   - a tolerance of `0.01` turns `100.004` vs `100.00` into matched;
   - the default tolerance is exact.
-- [ ] T7.11 Dates: an ambiguous `03/04/2026` column makes the run NEEDS_REVIEW with a format choice, while ISO and unambiguous dates (`25/04/2026`) parse without review.
-- [ ] T7.12 Output CSV with Arabic text starts with the UTF‑8 BOM and opens correctly in Excel (manual check logged). The plain UTF‑8 option has no BOM.
+- [x] T7.11 Dates: an ambiguous `03/04/2026` column makes the run NEEDS_REVIEW with a format choice, while ISO and unambiguous dates (`25/04/2026`) parse without review.
+- [x] T7.12 Output CSV with Arabic text starts with the UTF‑8 BOM and opens correctly in Excel (manual check logged). The plain UTF‑8 option has no BOM.
 
 ## Phase 8 — API and worker
 **Functional**
 - [ ] T8.1 Each endpoint in `api_contract.md` has a happy path, a validation error (422 problem+json with a `code`), auth (401) and authz (403/404) test.
-- [ ] T8.2 **Contract tests:** responses match `contracts/fixtures/*`, and schemathesis fuzzing finds no 5xx errors and no schema violations.
-- [ ] T8.3 An `Idempotency-Key` repeat returns the same run (not a second one). A different body with the same key gives 409.
-- [ ] T8.4 ETag: the second GET with `If-None-Match` returns 304. The `Cache-Control` headers are correct per resource type.
-- [ ] T8.5 Pagination: cursor stability with concurrent inserts, no duplicates or gaps, and `limit` is bounded (max 100).
-- [ ] T8.6 Worker: the node-by-node chain finishes a 6-node run, and every node is a separate job. A worker crash mid-node retries safely.
-- [ ] T8.7 Events polling `?after=seq` returns only new events, in order.
-- [ ] T8.8 Error responses never contain stack traces, SQL or file paths (scanned across all error tests).
-- [ ] T8.9 PATCH a draft without `If-Match` gives 428. A stale ETag gives 412. Two concurrent edits mean exactly one succeeds.
+- [ ] T8.2 **Contract tests:** responses match `contracts/fixtures/*`, and schemathesis fuzzing finds no 5xx errors and no schema violations. *(Fuzzing done: `test_fuzz.py`, schemathesis 4.34 over all 60 non-session-ending operations, signed in, no 5xx and every response matches its schema and media type; it found 2 contract errors, fixed. Fixtures: auth and domain are tested (`test_auth_fixtures.py`, `test_domain_schemas.py`); the files/drafts/runs fixtures of `api_contract.md` §10 don't exist yet, to agree with the frontend.)*
+- [x] T8.3 An `Idempotency-Key` repeat returns the same run (not a second one). A different body with the same key gives 409.
+- [x] T8.4 ETag: the second GET with `If-None-Match` returns 304. The `Cache-Control` headers are correct per resource type.
+- [x] T8.5 Pagination: cursor stability with concurrent inserts, no duplicates or gaps, and `limit` is bounded (max 100). *(`test_pagination.py`. Found and fixed: the cursor was a row id that was looked up, so deleting that row between pages broke paging with 422. It now carries its own position `(workspace, created_at, id)`.)*
+- [x] T8.6 Worker: the node-by-node chain finishes a 6-node run, and every node is a separate job. A worker crash mid-node retries safely.
+- [x] T8.7 Events polling `?after=seq` returns only new events, in order.
+- [x] T8.8 Error responses never contain stack traces, SQL or file paths (scanned across all error tests). *(`conftest.py` scans every response ≥ 400 of the whole suite with `tests/leaks.py`; `test_error_leaks.py` proves the scanner and the DB-error 500.)*
+- [x] T8.9 PATCH a draft without `If-Match` gives 428. A stale ETag gives 412. Two concurrent edits mean exactly one succeeds.
 - [ ] T8.10 **Feasibility spike (P8.8) evidence:**
   - bundle size is under 250 MB;
   - cold start p95 is measured;

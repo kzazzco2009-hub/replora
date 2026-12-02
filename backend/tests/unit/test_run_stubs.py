@@ -1,4 +1,5 @@
-"""P0.5: the §7 runs lifecycle is served as 501 stubs and documented in OpenAPI."""
+"""P0.5: the §7 runs lifecycle is documented in OpenAPI. The behaviour is in
+`tests/integration/test_runs_api.py` (P8.1); runs from a workflow are still 501."""
 
 import pytest
 
@@ -41,14 +42,6 @@ def test_endpoint_is_documented(openapi, method, path, status, body, operation_i
     assert documented["operationId"] == operation_id
     for error in ("401", "403", "404", "409", "422", "429", "501"):
         assert documented["responses"][error]["content"] == PROBLEM
-
-
-@pytest.mark.parametrize(("method", "path", "status", "body", "operation_id"), ENDPOINTS)
-def test_stub_answers_501_problem_json(client, method, path, status, body, operation_id):
-    response = client.request(method, path.format(**IDS), json=body, headers=IDEMPOTENT)
-
-    assert response.status_code == 501
-    assert response.json()["code"] == "NOT_IMPLEMENTED"
 
 
 def test_lifecycle_paths_are_all_documented(openapi):
@@ -135,8 +128,11 @@ def test_run_schemas_match_contract(schemas):
     assert set(schemas["RunState"]["enum"]) == STATES
     assert set(schemas["Run"]["properties"]) == {
         "id", "state", "plan_hash", "definition", "nodes", "summary", "approved_by",
-        "approved_at", "created_at", "finished_at", "review_issues",
+        "approved_at", "approval_expires_at", "created_at", "finished_at", "review_issues",
     }  # fmt: skip
+    expires = schemas["Run"]["properties"]["approval_expires_at"]
+    assert {kind.get("type") for kind in expires["anyOf"]} == {"string", "null"}
+    assert "approval_expires_at" not in schemas["Run"].get("required", [])
     assert set(schemas["ResolveRequest"]["properties"]) == {"plan_hash", "choices"}
     assert set(schemas["ReviewChoice"]["properties"]) == {"code", "path", "value"}
     assert set(schemas["RunNode"]["properties"]) == {
@@ -149,9 +145,36 @@ def test_run_schemas_match_contract(schemas):
     assert set(schemas["RunSummary"]["properties"]) == {
         "id", "state", "title", "created_at", "finished_at", "summary",
     }  # fmt: skip
-    assert set(schemas["RunEvent"]["properties"]) == {
-        "seq", "type", "node_id", "payload", "created_at",
-    }  # fmt: skip
-    assert schemas["RunEvent"]["properties"]["type"]["enum"] == [
-        "state_changed", "node_started", "node_finished", "warning",
-    ]  # fmt: skip
+
+
+EVENTS = {
+    "state_changed": ("StateChangedEvent", "StateChangedPayload", {"state"}),
+    "node_finished": ("NodeFinishedEvent", "NodeFinishedPayload", {"warnings"}),
+    "warning": ("WarningEvent", "WarningPayload", {"issue"}),
+}
+
+
+def test_run_event_is_a_union_discriminated_by_type(schemas):
+    union = schemas["RunEvent"]
+    refs = union["discriminator"]["mapping"]
+    mapping = {kind: ref.rsplit("/", 1)[1] for kind, ref in refs.items()}
+
+    assert union["discriminator"]["propertyName"] == "type"
+    assert mapping == {kind: names[0] for kind, names in EVENTS.items()}
+    for kind, (event, payload, fields) in EVENTS.items():
+        assert set(schemas[event]["properties"]) == {
+            "seq", "type", "node_id", "payload", "created_at",
+        }  # fmt: skip
+        assert schemas[event]["properties"]["type"]["const"] == kind
+        assert schemas[event]["properties"]["payload"]["$ref"].endswith(f"/{payload}")
+        assert set(schemas[payload]["properties"]) == set(schemas[payload]["required"]) == fields
+
+
+def test_a_finished_node_event_names_its_node(schemas):
+    node_id = schemas["NodeFinishedEvent"]["properties"]["node_id"]
+
+    assert node_id["type"] == "string"
+    assert "node_id" in schemas["NodeFinishedEvent"]["required"]
+    assert schemas["StateChangedPayload"]["properties"]["state"] == {
+        "$ref": "#/components/schemas/RunState"
+    }

@@ -252,3 +252,37 @@ Open: #117–#122 (above).
 Waiting on the backend: **I1** (real auth) before F5 can start; **Phase 8** (runs/drafts — `feat/p8.1-drafts`, `feat/p8.1-runs`, `feat/p8.1-run-rows`, `feat/p8.1-file-facts`, `feat/p8.1-runs-list-events`, `feat/p8.2-artifact-store`, `feat/p8.2-worker`, all unmerged branches seen on fetch) before F4's wizard has real upload/run endpoints to build against.
 
 Next step: open the PR for this doc update (no code, no contract, no security impact). After merge, continue the P9.7 auth-screens stack (#117–#122) through review.
+
+---
+
+## Session 11 — 2026-12-01
+Merged, opened and reviewed PRs today (this PR itself is docs-only); contract facts learned; the current queue.
+
+Merged to `main` today (squash):
+- #170 (`b4cae41`): error-code parity test (`frontend/tests/unit/error-messages-parity.test.ts`) against `contracts/error-codes.json`.
+- #179 (`c375960`): temporary `pnpm audit` ignore for GHSA-ghv9-86vm-4v8m (`cross-spawn` command injection on Windows; the patched `7.1.0` is under 7 days old). Remove on or after 2026-12-05 by pinning `cross-spawn` `7.1.0` exactly. The Dependabot alert (Critical, transitive, dev tooling only) stays open until then.
+- #118 (`1154c9d`): P9.7 PR 1, auth route group, protected-route guard, safe `returnTo`.
+
+Open frontend PRs:
+- #119 sign-in screen (head `249f3b3`, CI green), waiting for the backend developer's approval; blocks the whole stack #120–#181.
+- #183 `BODY_TOO_LARGE` message mapped ahead of the contract (head `1022ed6`, +7 lines), waiting for approval.
+- #185 review fixes (head `b1dcaf0`, stacked on #181): sample files are `orders.csv` and `payments.json`; admin-on-admin and anyone-on-owner member controls are hidden; members-only 409 scenarios removed.
+- #188 MFA: Arabic-Indic digits (U+0660–0669, U+06F0–06F9) converted to 0–9 before the code is sent (head `a3b98fe`, stacked on #185), because the backend answers `400 MFA_CODE_INVALID` for them. Passwords and recovery codes are not touched.
+- #181 invitations list (read-only), stacked.
+
+Contract facts learned today (backend PRs):
+- Members endpoints answer `403 PERMISSION_DENIED` for admin-on-admin or owner changes, never `409`.
+- Draft `ETag` is a hash of the whole draft representation, not `plan_hash`; treat it as opaque and send it back as `If-Match`.
+- Backend cursors are longer opaque strings now; nothing to change.
+- Signed upload URLs are single-use; our upload client does one PUT and never retries, so no impact. Supabase signed upload URLs last 2 hours.
+- The `202` responses of `register` and `forgot-password` have no body; our forms do not read it.
+- OpenAPI is frozen as v1.0.0; `contracts/` changes need the `contract-change` label.
+
+Next / waiting:
+- Backend developer: approve #119 and #183, then merge #119 and update #120–#122 one at a time from `main`.
+- After #116 reaches `main`: translate the 18 `operation_codes` (ar and en) and remove the `AHEAD_OF_MAIN` allow-list entries.
+- When we add a CSP: `connect-src` must include the Supabase storage host (browser PUTs straight to it); CORS must allow our origin.
+- 2026-12-05: remove the audit ignore, pin `cross-spawn` `7.1.0`.
+- Queue: invitations PR 2 (invite form and cancel), `PERMISSION_DENIED` special-case removal in members once #170 is in that branch, remaining Settings items, invitation-accept page, QR for MFA, SessionGuard, saved-workflow UI, a11y/perf/e2e polish.
+
+Next step: wait for the backend developer to approve #119 and #183; once #119 merges, update #120–#122 from `main` with `git merge origin/main` (we do not rebase), one at a time, then ask the backend developer to re-approve.

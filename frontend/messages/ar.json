@@ -100,6 +100,16 @@
       "submitPending": "جارٍ تسجيل الدخول…",
       "createAccount": "إنشاء حساب",
       "forgotPassword": "نسيت كلمة المرور؟"
+    },
+    "mfa": {
+      "heading": "أدخل رمز التحقق",
+      "codeLabel": "رمز التحقق",
+      "recoveryLabel": "رمز الاسترداد",
+      "useRecovery": "استخدم رمز استرداد بدلاً من ذلك",
+      "useCode": "استخدم رمز التحقق بدلاً من ذلك",
+      "submit": "تحقق",
+      "submitPending": "جارٍ التحقق…",
+      "back": "العودة إلى تسجيل الدخول"
     }
   },
   "invitations": {
@@ -109,6 +119,7 @@
     "acceptSubmitPending": "جارٍ الانضمام…",
     "acceptLoading": "جارٍ التحقق من دعوتك…",
     "acceptMissingToken": "رابط الدعوة هذا بلا رمز. اطلب دعوة جديدة.",
-    "acceptRateLimitedSeconds": "محاولات كثيرة. حاول مرة أخرى بعد {seconds} ثانية."
+    "acceptRateLimitedSeconds": "محاولات كثيرة. حاول مرة أخرى بعد {seconds} ثانية.",
+    "acceptWrongEmail": "تم إرسال هذه الدعوة إلى بريد إلكتروني آخر. سجّل الدخول بالحساب المدعو لقبولها."
   }
 }
