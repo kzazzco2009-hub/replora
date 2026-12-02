@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from app.auth.mail import Outbox
 from app.config import Settings
 from app.main import create_app
 
@@ -82,6 +83,19 @@ def test_development_needs_no_secrets_and_may_debug():
     assert create_app(settings).debug is True
 
 
+def test_production_refuses_the_console_mailer():
+    """It prints one-time tokens to the log (P8.8 finding 2)."""
+    settings = make_settings(
+        app_env="production",
+        openrouter_api_key=FAKE_KEY,
+        jwt_secret=FAKE_JWT,
+        mfa_key=FAKE_JWT,
+    )
+
+    with pytest.raises(ValueError, match="email sender"):
+        create_app(settings)
+
+
 def test_api_docs_are_disabled_in_production():
     client = TestClient(
         create_app(
@@ -90,7 +104,8 @@ def test_api_docs_are_disabled_in_production():
                 openrouter_api_key=FAKE_KEY,
                 jwt_secret=FAKE_JWT,
                 mfa_key=FAKE_JWT,
-            )
+            ),
+            Outbox(),
         )
     )
 

@@ -6,6 +6,7 @@ import pytest
 from conftest import with_csrf
 from fastapi.testclient import TestClient
 
+from app.auth.mail import Outbox
 from app.config import Settings
 from app.db.base import Base
 from app.db.engine import make_engine
@@ -18,7 +19,7 @@ SALMA = {"email": "Salma@Example.com", "password": PASSWORD, "display_name": "س
 
 def app_client(db_url: str, **settings) -> TestClient:
     Base.metadata.create_all(make_engine(db_url))
-    app = create_app(Settings(_env_file=None, database_url=db_url, **settings))
+    app = create_app(Settings(_env_file=None, database_url=db_url, **settings), Outbox())
     # Secure cookies only come back over https, as in production.
     https = settings.get("app_env") == "production"
     return with_csrf(
