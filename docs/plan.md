@@ -379,7 +379,7 @@ Goal: frozen domain models that both developers rely on.
 
 ### Phase 19 — Production II: Vercel deployment and go-live (M)
 - [ ] P19.1 Vercel projects: `frontend` (Next.js) and `backend` (FastAPI Python function), or a single project with `/api` routing. Preview deployments are used for PRs.
-- [ ] P19.2 Environment variables per environment (development, preview, production). Secrets live only in Vercel and Supabase.
+- [ ] P19.2 Environment variables per environment (development, preview, production). Secrets live only in Vercel and Supabase. Add the Resend mailer (D4) and pass it to `create_app` in `app/vercel.py`: since #212 production refuses to start without a real sender.
 - [ ] P19.3 Worker in production per D9: job chaining via a background invocation or Vercel Queues, plus a cron for retention and expired runs. Verify that the 120 s node and 900 s run limits are enforced.
 - [ ] P19.4 Security headers and CSP verified on the production domain. HSTS. A custom domain with TLS.
 - [ ] P19.5 Production observability (structured logs exist from P0.11): error tracking, uptime check, alerts on failed-run rate and 5xx rate, and **cost alerts** for Vercel, Supabase and OpenRouter (NFR‑12).
