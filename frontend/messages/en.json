@@ -15,6 +15,7 @@
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
+    "network": "Can't reach the server. Check your connection and try again.",
     "problem": {
       "VALIDATION_FAILED": "Some fields need attention. Check the highlighted fields and try again.",
       "NOT_FOUND": "This couldn't be found. It may have been moved, removed, or isn't available to you.",

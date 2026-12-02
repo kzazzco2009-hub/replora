@@ -29,7 +29,7 @@ interface AlertMessage {
  * member gets 200 back, the same success path as a new join.
  */
 function acceptErrorMessage(error: unknown): AlertMessage {
-  if (!isApiError(error)) return { messageKey: "errors.generic" };
+  if (!isApiError(error)) return { messageKey: "errors.network" };
   if (error.problem.code === "RATE_LIMITED") {
     const seconds = Number(error.retryAfter);
     if (Number.isFinite(seconds) && seconds > 0) {
@@ -76,9 +76,12 @@ export function AcceptInvitationForm() {
     router.replace(`${signInUrl.pathname}${signInUrl.search}`);
   }, [token, locale, router]);
 
+  const meApiError = isApiError(me.error) ? me.error : null;
+  const meUnauthenticated = meApiError?.problem.code === "UNAUTHENTICATED";
+
   useEffect(() => {
-    if (me.isError) redirectToSignIn();
-  }, [me.isError, redirectToSignIn]);
+    if (meUnauthenticated) redirectToSignIn();
+  }, [meUnauthenticated, redirectToSignIn]);
 
   useEffect(() => {
     if (
@@ -97,7 +100,7 @@ export function AcceptInvitationForm() {
     );
   }
 
-  if (me.isPending || me.isError) {
+  if (me.isPending || meUnauthenticated) {
     return (
       <AuthCard heading={t("invitations.acceptHeading")}>
         <p>{t("invitations.acceptLoading")}</p>
@@ -105,9 +108,23 @@ export function AcceptInvitationForm() {
     );
   }
 
+  if (me.isError) {
+    const meAlert = meApiError
+      ? mapProblem(meApiError.problem)
+      : { messageKey: "errors.network" };
+    return (
+      <AuthCard heading={t("invitations.acceptHeading")}>
+        <FormAlert title={t(meAlert.messageKey)} />
+        <Button type="button" onClick={() => me.refetch()}>
+          {t("errorView.retry")}
+        </Button>
+      </AuthCard>
+    );
+  }
+
   const apiError = isApiError(accept.error) ? accept.error : null;
   const alert =
-    apiError && apiError.problem.code !== "UNAUTHENTICATED"
+    accept.error && apiError?.problem.code !== "UNAUTHENTICATED"
       ? acceptErrorMessage(apiError)
       : null;
 
