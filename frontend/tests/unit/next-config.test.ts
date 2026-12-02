@@ -20,7 +20,7 @@ describe("securityHeaders (S-66, S-80)", () => {
     const headers = securityHeaders("production");
     expect(headers).toContainEqual({
       key: "Strict-Transport-Security",
-      value: "max-age=63072000; includeSubDomains; preload",
+      value: "max-age=31536000",
     });
     expect(headers).toHaveLength(6);
   });

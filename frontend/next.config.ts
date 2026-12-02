@@ -35,7 +35,7 @@ export function securityHeaders(nodeEnv: string | undefined) {
   if (nodeEnv === "production") {
     headers.push({
       key: "Strict-Transport-Security",
-      value: "max-age=63072000; includeSubDomains; preload",
+      value: "max-age=31536000",
     });
   }
   return headers;
