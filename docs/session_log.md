@@ -21,14 +21,14 @@ Add one entry per session, newest at the top. For each step, record what was don
 ## Current status
 | Item | Value |
 |---|---|
-| Phase | **8 (API and worker): all steps, tests and security items are done. Waiting for Developer A's G8 approval.** Gates passed: G0–G7 (backend). I1, I2 are the frontend's. |
+| Phase | **8 (API and worker): all steps, tests and security items are done. G8 approved by Developer A (2026-12-02) on condition that the deletion fix (#221) is in.** Tick G8 in `plan.md` once #221 merges. Gates passed: G0–G7 (backend). I1, I2 are the frontend's. |
 | Last full run | `main` `1813375`: **2703 passed**, 13 skipped; drift 0; ruff clean. |
 | `main` | `1813375`: #213 `344c9f2`, #214 `0fb634b`, #215 `c6cd3ab`, #177 `1813375`. |
-| Open PRs (backend) | The Phase 8 docs PR (`docs/phase-8-close`). |
+| Open PRs (backend) | #220 (this log) and **#221** `53262da` (deletion fix, CI green, migration 0009). |
 | Merge method | Merge commits, only with approval **at the head** and the 5 required checks green **against the current `main`**. After a base merges: close/reopen, wait until the test merge's first parent is the `main` tip, and check in the CI log that both `Merge X into Y` **and `BASE_SHA`** name the current `main`; if not, close/reopen again. Stale-approval dismissal is off until the frontend stack is in; then the owner turns it on and sets squash-only. |
-| Waiting on Developer A | **G8.** The output-cleanup gap (Session 24). Approve #121 `259a4a5`, #204 `faa48d6`, #208 `8e10034`, #209 `eb6c507`, #216 `1de8902`. |
-| Waiting on frontend | Approve the Phase 8 docs PR. #205's CI. #181, #185, #188, #195, #196 green. Land its stack. |
-| Next step | 1) New #1 comments. 2) Merge the docs PR once approved. 3) G8. 4) Phase 12 (AI planner) after G8. 5) Email sender (Resend, P19.2): until it exists, a new production-mode deploy of `main` won't start. |
+| Waiting on Developer A | Nothing. #121, #204, #208, #209, #216 are approved at their heads (checked). |
+| Waiting on frontend | Approve #220 and #221 at their heads. #205's CI. #181, #185, #188, #195, #196 green. Land its stack. |
+| Next step | 1) New #1 comments. 2) Merge #220 and #221 once approved. 3) Tick G8 and full run on `main`. 4) Phase 12 (AI planner) after G8. 5) Email sender (Resend, P19.2): until it exists, a new production-mode deploy of `main` won't start. |
 | Blockers | None. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
@@ -71,7 +71,7 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 5 Auth | 11/11 | 15/15 | 10/10 | ☑ G5 2026-11-27 (backend; pre-approved by Developer A; I1 with the frontend) |
 | 6 Files | 7/7 | 10/10 | 7/7 + S‑29 rest (S‑35 partly at T15.2/T17.6) | ☑ G6 2026-11-27 (backend; pre-approved; I2 with the frontend) |
 | 7 First pipeline | 6/6 | 12/12 | 1/1 (S‑37 CSV part; XLSX at T14.6) | ☑ G7 2026-11-27 (backend; pre-approved) |
-| 8 API + worker | 9/9 | 10/10 | 6/6 | ☐ (waiting for Developer A) |
+| 8 API + worker | 9/9 | 10/10 | 6/6 | ☐ (Developer A approved 2026-12-02, after #221 merges) |
 | 9 FE foundation | 5/8 (P9.4, P9.5 ticked in #160) | 0/9 | 0/5 | ☐ |
 | 10 FE core flow | 0/10 | 0/11 | 0/2 | ☐ |
 | 11 UX + a11y | 0/5 | 1/7 | — | ☐ |
@@ -95,7 +95,8 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 - **#177's `Contract freeze` failed once.** Cause: the event carried `BASE_SHA` `6a49a1f` (old `main`), so #214's change showed up as #177's. `git diff` against `c6cd3ab` is empty. A second close/reopen carried the right base; green with no code change.
 - **`main` `1813375`:** `uv run pytest -q` **2703 passed**, 13 skipped; `export_openapi --check` exit 0; ruff clean.
 - **T8.1 and S‑16 ticked.** Production checklist (`plan.md` §4) read against the code: SQLite-only and Postgres-only code only in `limits.py`, `engine.py`; files written only in `storage/` and the export scripts; config from the environment; no native binaries; every foreign key leads an index (`test_db_models.py`). `maxDuration` is 60 s and the node limit 120 s: P19.3 covers it.
-- **Found and proved, not fixed:** run outputs are never deleted from storage. A throwaway test: 6 of 6 left after 400 days (D11 says 90), and 6 of 6 left after an account purge (the uploads are deleted). From reading the code: exports and a deleted workspace's bytes aren't removed either, and nothing expires the audit log (D11: 1 year). Ask Developer A; it touches P6.6, S‑29 and T5.14.
+- **Found and proved (fixed in #221):** run outputs are never deleted from storage. A throwaway test: 6 of 6 left after 400 days (D11 says 90), and 6 of 6 left after an account purge (the uploads are deleted). From reading the code: exports and a deleted workspace's bytes aren't removed either, and nothing expires the audit log (D11: 1 year). It touches P6.6, S‑29 and T5.14.
+- **#221** (Developer A: fix it), red first (9 of 10 new tests failed): uploads and the runs' copies of them 30 days, outputs and exports 90 days, audit events 1 year; the account purge and deleting a workspace remove their bytes. Migration 0009. At `53262da`: **2718 passed**, 13 skipped; drift 0; CI green, Postgres included. Not covered: deleting one file leaves the runs' copies until 30 or 90 days; earlier exports have no row.
 - **Frontend PRs reviewed at their heads:** #121, #204, #205, #208, #209, #216. All six merged together on `1813375`: typecheck and lint clean, **644 tests passed**, no duplicate message keys. Nothing blocking. Approvals are Developer A's.
 - **Phases 9–11:** the frontend answered (7338683598, 7340038586): not finished. P9.6 misses an ETag-aware fetch, P9.7 waits on its stack, P9.8 isn't started, nothing in Phase 10 is merged, and Phase 11 isn't started. The plan ticks match that.
 - **Cleanup:** local branches already in `main` deleted. 21 merged frontend branches are still on GitHub; asked the frontend.
