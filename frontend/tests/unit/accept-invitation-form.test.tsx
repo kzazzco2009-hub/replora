@@ -264,5 +264,46 @@ describe.each(["ltr", "rtl"] as const)(
         await screen.findByText(messages.errors.problem.NOT_IMPLEMENTED),
       ).toBeTruthy();
     });
+
+    it("shows a generic network error with a retry button when accept never reaches the server", async () => {
+      server.use(
+        http.post("/api/v1/invitations/accept", () => HttpResponse.error()),
+      );
+      renderForm(dir);
+      fireEvent.click(
+        await screen.findByRole("button", { name: i.acceptSubmit }),
+      );
+
+      expect(await screen.findByText(messages.errors.network)).toBeTruthy();
+      expect(
+        await screen.findByRole("button", { name: i.acceptSubmit }),
+      ).toBeTruthy();
+    });
+
+    it("shows an error with a retry button when /auth/me fails for a reason other than UNAUTHENTICATED, without redirecting", async () => {
+      server.use(
+        http.get("/api/v1/auth/me", () => problem(500, "INTERNAL_ERROR")),
+      );
+      renderForm(dir);
+
+      expect(
+        await screen.findByText(messages.errors.problem.INTERNAL_ERROR),
+      ).toBeTruthy();
+      expect(
+        screen.getByRole("button", { name: messages.errorView.retry }),
+      ).toBeTruthy();
+      expect(replace).not.toHaveBeenCalledWith(SIGN_IN_WITH_RETURN_TO);
+    });
+
+    it("shows a generic network error with a retry button when /auth/me never reaches the server", async () => {
+      server.use(http.get("/api/v1/auth/me", () => HttpResponse.error()));
+      renderForm(dir);
+
+      expect(await screen.findByText(messages.errors.network)).toBeTruthy();
+      expect(
+        screen.getByRole("button", { name: messages.errorView.retry }),
+      ).toBeTruthy();
+      expect(replace).not.toHaveBeenCalledWith(SIGN_IN_WITH_RETURN_TO);
+    });
   },
 );
