@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Replora API",
-    "version": "0.1.0"
+    "version": "1.0.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -122,12 +122,7 @@
         },
         "responses": {
           "202": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
+            "description": "Successful Response"
           },
           "401": {
             "description": "`UNAUTHENTICATED` (no session, or it expired): go to sign-in",
@@ -827,12 +822,7 @@
         },
         "responses": {
           "202": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
+            "description": "Successful Response"
           },
           "401": {
             "description": "`UNAUTHENTICATED` (no session, or it expired): go to sign-in",
@@ -3302,6 +3292,7 @@
                 {
                   "enum": [
                     "csv",
+                    "json",
                     "zip"
                   ],
                   "type": "string"
@@ -4110,7 +4101,7 @@
           "drafts"
         ],
         "summary": "Update",
-        "description": "Replace the whole definition. It is re-validated and gets a new `plan_hash`.",
+        "description": "Replace the whole definition. It is re-validated and gets a new `plan_hash`.\n\nThe planner's warnings were about its own choices, so the edited draft drops them.",
         "operationId": "drafts_update",
         "parameters": [
           {
@@ -4698,7 +4689,7 @@
           "runs"
         ],
         "summary": "Resolve",
-        "description": "Answer the review questions: a new `plan_hash`, waiting again in `AWAITING_APPROVAL`.\n\nOnly from `NEEDS_REVIEW`; otherwise 409 `INVALID_STATE_TRANSITION`.\n409 `PLAN_HASH_MISMATCH` if the plan changed since it was reviewed.",
+        "description": "Answer the review questions: a new `plan_hash`, waiting again in `AWAITING_APPROVAL`.\n\nOnly from `NEEDS_REVIEW`; otherwise 409 `INVALID_STATE_TRANSITION`.\n409 `PLAN_HASH_MISMATCH` if the plan changed since it was reviewed.\nEvery question (an issue with `params.options`) needs one of its options. The run's recorded\nnodes are dropped, so the approved run computes everything again with the answers.",
         "operationId": "runs_resolve",
         "parameters": [
           {
@@ -5305,7 +5296,7 @@
           "outputs"
         ],
         "summary": "Preview",
-        "description": "A page of an output table, optionally filtered by reconciliation status or text.",
+        "description": "A page of an output table, optionally filtered by reconciliation status or text.\n\n`row` is the row's place in the file (0 is the first row after the header). Cells are text,\nexactly as in the file (formula cells keep their S-37 `'`).",
         "operationId": "outputs_preview",
         "parameters": [
           {
@@ -5372,7 +5363,8 @@
                     "matched",
                     "value_diff",
                     "missing_left",
-                    "missing_right"
+                    "missing_right",
+                    "duplicate_key"
                   ],
                   "type": "string"
                 },
@@ -5617,7 +5609,7 @@
           "outputs"
         ],
         "summary": "Lineage",
-        "description": "The source rows and operations behind one output row.",
+        "description": "The source rows and operations behind one output row (P7.4).\n\nA reconciliation report row has a source on each side it was found on. An output without\nrow lineage (one not made from a comparison report), or a row past its end, is a 404.",
         "operationId": "outputs_lineage",
         "parameters": [
           {
@@ -7118,6 +7110,7 @@
                 "type": "string",
                 "enum": [
                   "csv",
+                  "json",
                   "zip"
                 ]
               },
@@ -7233,6 +7226,7 @@
             "type": "string",
             "enum": [
               "csv",
+              "json",
               "zip"
             ],
             "title": "Detected Type"
@@ -7521,6 +7515,21 @@
             "title": "Max Nodes",
             "description": "Most nodes in one workflow"
           },
+          "max_depth": {
+            "type": "integer",
+            "title": "Max Depth",
+            "description": "Most nodes on one path through a workflow"
+          },
+          "max_fan_in": {
+            "type": "integer",
+            "title": "Max Fan In",
+            "description": "Most edges into one node"
+          },
+          "max_fan_out": {
+            "type": "integer",
+            "title": "Max Fan Out",
+            "description": "Most edges out of one node"
+          },
           "workspace_quota": {
             "type": "integer",
             "title": "Workspace Quota",
@@ -7533,6 +7542,9 @@
           "max_file_size",
           "max_files_per_run",
           "max_nodes",
+          "max_depth",
+          "max_fan_in",
+          "max_fan_out",
           "workspace_quota"
         ],
         "title": "Limits",
@@ -7889,6 +7901,59 @@
         "title": "Node",
         "description": "One step: a pinned operation version and its parameters."
       },
+      "NodeFinishedEvent": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq",
+            "description": "1, 2, … within the run; strictly increasing"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "type": {
+            "type": "string",
+            "const": "node_finished",
+            "title": "Type"
+          },
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/NodeFinishedPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "seq",
+          "created_at",
+          "type",
+          "node_id",
+          "payload"
+        ],
+        "title": "NodeFinishedEvent"
+      },
+      "NodeFinishedPayload": {
+        "properties": {
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "warnings"
+        ],
+        "title": "NodeFinishedPayload"
+      },
       "OperationContract": {
         "properties": {
           "id": {
@@ -8160,7 +8225,8 @@
                   "matched",
                   "value_diff",
                   "missing_left",
-                  "missing_right"
+                  "missing_right",
+                  "duplicate_key"
                 ]
               },
               {
@@ -8560,6 +8626,19 @@
             ],
             "title": "Approved At"
           },
+          "approval_expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Expires At",
+            "description": "When an `AWAITING_APPROVAL` run expires (`APPROVAL_TTL_HOURS`); else null"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -8630,52 +8709,25 @@
         "description": "Reconciliation row counts."
       },
       "RunEvent": {
-        "properties": {
-          "seq": {
-            "type": "integer",
-            "title": "Seq"
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/StateChangedEvent"
           },
-          "type": {
-            "type": "string",
-            "enum": [
-              "state_changed",
-              "node_started",
-              "node_finished",
-              "warning"
-            ],
-            "title": "Type"
+          {
+            "$ref": "#/components/schemas/NodeFinishedEvent"
           },
-          "node_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Node Id"
-          },
-          "payload": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Payload"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
+          {
+            "$ref": "#/components/schemas/WarningEvent"
           }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "seq",
-          "type",
-          "payload",
-          "created_at"
         ],
-        "title": "RunEvent"
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "node_finished": "#/components/schemas/NodeFinishedEvent",
+            "state_changed": "#/components/schemas/StateChangedEvent",
+            "warning": "#/components/schemas/WarningEvent"
+          }
+        }
       },
       "RunEvents": {
         "properties": {
@@ -8965,6 +9017,54 @@
           "current"
         ],
         "title": "Session"
+      },
+      "StateChangedEvent": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq",
+            "description": "1, 2, … within the run; strictly increasing"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "type": {
+            "type": "string",
+            "const": "state_changed",
+            "title": "Type"
+          },
+          "node_id": {
+            "type": "null",
+            "title": "Node Id"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/StateChangedPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "seq",
+          "created_at",
+          "type",
+          "payload"
+        ],
+        "title": "StateChangedEvent"
+      },
+      "StateChangedPayload": {
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/RunState"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "title": "StateChangedPayload"
       },
       "Template": {
         "properties": {
@@ -9292,6 +9392,61 @@
           "warnings"
         ],
         "title": "ValidationReport"
+      },
+      "WarningEvent": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq",
+            "description": "1, 2, … within the run; strictly increasing"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "type": {
+            "type": "string",
+            "const": "warning",
+            "title": "Type"
+          },
+          "node_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node Id"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/WarningPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "seq",
+          "created_at",
+          "type",
+          "payload"
+        ],
+        "title": "WarningEvent"
+      },
+      "WarningPayload": {
+        "properties": {
+          "issue": {
+            "$ref": "#/components/schemas/Issue"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "issue"
+        ],
+        "title": "WarningPayload"
       },
       "Workflow": {
         "properties": {

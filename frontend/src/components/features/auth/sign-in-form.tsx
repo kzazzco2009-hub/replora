@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { Info, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/routing";
 import { getApiClient } from "@/lib/api/client";
-import { mapProblem } from "@/lib/api/error-messages";
+import { mapProblem, PROBLEM_MESSAGE_KEYS } from "@/lib/api/error-messages";
 import { mapFieldErrors } from "@/lib/api/field-errors";
 import { isApiError } from "@/lib/api/problem";
 import { meQueryKey } from "@/lib/api/use-me";
@@ -27,6 +27,7 @@ export function SignInForm() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const sessionExpired = searchParams.get("sessionExpired") === "1";
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -64,7 +65,10 @@ export function SignInForm() {
   } | null =
     apiError && apiError.problem.code !== "VALIDATION_FAILED"
       ? mapProblem(apiError.problem)
-      : (fieldErrors?.form[0] ?? null);
+      : (fieldErrors?.form[0] ??
+        (searchParams.get("challengeExpired") === "1"
+          ? { messageKey: PROBLEM_MESSAGE_KEYS.MFA_CHALLENGE_INVALID }
+          : null));
 
   function fieldMessage(name: string) {
     const field = fieldErrors?.fields[name];
@@ -75,6 +79,20 @@ export function SignInForm() {
 
   return (
     <AuthCard heading={t("auth.signIn.heading")}>
+      {sessionExpired ? (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-panel border border-line bg-surface-raised p-3 text-sm text-ink"
+        >
+          <Info
+            aria-hidden="true"
+            size={20}
+            strokeWidth={1.75}
+            className="mt-0.5 shrink-0 text-ink-muted"
+          />
+          <p>{t("errors.problem.UNAUTHENTICATED")}</p>
+        </div>
+      ) : null}
       <form
         ref={formRef}
         className="flex flex-col gap-4"

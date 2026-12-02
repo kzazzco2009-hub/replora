@@ -74,9 +74,37 @@ describe.each(["ltr", "rtl"] as const)("SignInForm (dir=%s)", (dir) => {
       expect(alert.querySelector("svg")).not.toBeNull();
     });
   });
+
+  it("shows a session-expired notice as role=status, icon plus text", () => {
+    searchParams = new URLSearchParams("sessionExpired=1");
+    renderForm(dir);
+
+    const notice = screen.getByRole("status");
+    expect(notice.textContent).toContain("Your session has ended");
+    expect(notice.querySelector("svg")).not.toBeNull();
+  });
+
+  it("never renders an arbitrary sessionExpired query value", () => {
+    searchParams = new URLSearchParams(
+      `sessionExpired=${encodeURIComponent("<script>evil</script>")}`,
+    );
+    renderForm(dir);
+
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.queryByText("evil", { exact: false })).toBeNull();
+  });
 });
 
 describe("SignInForm behavior", () => {
+  it("shows the expired-challenge message when sent back from the MFA step", () => {
+    searchParams = new URLSearchParams("challengeExpired=1");
+    renderForm();
+
+    expect(screen.getByRole("alert").textContent).toContain(
+      "This sign-in attempt has expired",
+    );
+  });
+
   it.each([
     ["returnTo=%2Fen%2Fdashboard", "/en/dashboard"],
     ["returnTo=https://evil.com", "/en"],

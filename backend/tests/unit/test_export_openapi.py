@@ -1,16 +1,16 @@
 """P0.5 / T0.4: `contracts/openapi.json` is generated from the app, and drift is detected."""
 
 import json
-from importlib.metadata import version
 
 from app.export_openapi import check, render, write
+from app.main import API_VERSION
 
 
-def test_render_documents_health_with_package_version():
+def test_render_documents_health_with_the_frozen_api_version():
     document = json.loads(render())
 
     assert "/api/v1/health" in document["paths"]
-    assert document["info"]["version"] == version("replora-backend")
+    assert document["info"]["version"] == API_VERSION
 
 
 def test_render_is_deterministic():
