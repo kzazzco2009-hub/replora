@@ -68,6 +68,8 @@ def delete_workspace(ws_id: UUID, request: Request) -> None:
         if space.personal:
             raise ProblemError(409, "PERSONAL_WORKSPACE_UNDELETABLE", "Personal workspace")
         session.delete(space)
+        audit.record(session, "workspace.deleted", request.state.caller.user.id,
+                     target_type="workspace", target_id=str(ws_id))  # fmt: skip
 
 
 @scoped.get("/members")
