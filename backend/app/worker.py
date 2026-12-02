@@ -52,9 +52,10 @@ class _Stepped(BaseException):
 class _BadInput(Exception):
     """An input file of the run can't be read as it was recorded (S-16)."""
 
-    def __init__(self, index: int, error: OperationError) -> None:
+    def __init__(self, index: int, node_id: str, error: OperationError) -> None:
         params = {"error": error.code, "attempts": 1, **error.params}
-        self.issue = Issue(code=RunIssueCode.NODE_FAILED, path=f"inputs/{index}", params=params)
+        self.issue = Issue(code=RunIssueCode.NODE_FAILED, path=f"inputs/{index}",
+                           node_id=node_id, params=params)  # fmt: skip
 
 
 class _OneNode:
@@ -121,7 +122,8 @@ def _inputs(sessions, store: DbArtifactStore, run: Run, file_ids: list[str]) -> 
                     raise OperationError("FILE_INTEGRITY")
                 content = read_verified(store.storage, file.storage_key, file.sha256)
             except OperationError as error:
-                raise _BadInput(index, error) from error
+                reader = run.definition.inputs[index].targets[0].node_id
+                raise _BadInput(index, reader, error) from error
             data = Data(content, file.detected_type,
                         {"file": file.display_name, "file_id": file_id})  # fmt: skip
             known[file_id] = store.put(data, ArtifactType.RAW_FILE, ArtifactLineage())
