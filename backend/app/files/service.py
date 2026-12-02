@@ -20,6 +20,8 @@ from app.files.zip_safety import inspect
 MAX_FILE_SIZE = 50 * 1024 * 1024
 INPUT_RETENTION = timedelta(days=30)
 """D11: inputs are kept 30 days."""
+UPLOAD_WINDOW = timedelta(minutes=10)
+"""S-34: `complete` is refused later than this. Supabase upload URLs themselves last 2 hours."""
 
 
 def new_file(workspace_id: UUID, user_id: UUID, name: str, size: int, now: datetime) -> m.File:
