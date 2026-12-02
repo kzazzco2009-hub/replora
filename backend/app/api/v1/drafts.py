@@ -43,6 +43,7 @@ from app.db import models as m
 from app.db.repos import get, scoped
 from app.ops.facts import file_facts
 from app.ops.registry import REGISTRY
+from app.storage.verified import read_verified
 
 
 def with_etag(status: int) -> dict[int | str, dict[str, Any]]:
@@ -163,7 +164,7 @@ def _facts(request: Request, row: m.File, index: int):
     if row.detected_type not in ("csv", "json"):
         raise invalid(f"body.file_ids.{index}", "INVALID", detected_type=row.detected_type)
     try:
-        content = request.app.state.storage.open(row.storage_key)
+        content = read_verified(request.app.state.storage, row.storage_key, row.sha256)
         return file_facts(row.display_name, row.detected_type, content)
     except OperationError as error:
         raise invalid(f"body.file_ids.{index}", error.code, **error.params) from error
