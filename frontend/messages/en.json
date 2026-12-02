@@ -110,6 +110,84 @@
     "privacy": "Privacy policy",
     "terms": "Terms of use"
   },
+  "privacy": {
+    "title": "Privacy policy",
+    "draftNotice": "This page is a draft and has not yet been reviewed by legal counsel. [DRAFT - needs legal review]",
+    "intro": {
+      "p1": "This policy describes what information Replora collects, how it is used, and the choices you have about it. [DRAFT - needs legal review]"
+    },
+    "dataWeCollect": {
+      "title": "Data we collect",
+      "p1": "Account information: your name, email address and password hash. [DRAFT - needs legal review]",
+      "p2": "The files you upload and the workflows you run, together with metadata such as file names, column names and row counts. [DRAFT - needs legal review]"
+    },
+    "howWeUseIt": {
+      "title": "How we use it",
+      "p1": "We use your data to run the workflows you approve, to keep your account secure, and to operate and improve the service. [DRAFT - needs legal review]"
+    },
+    "aiProcessing": {
+      "title": "AI processing",
+      "p1": "By default, the AI planner receives only metadata about your files, such as file names, types and column names, never cell values. [DRAFT - needs legal review]",
+      "p2": "Sample rows are sent to the AI planner only with your explicit, per-run consent. [DRAFT - needs legal review]"
+    },
+    "retentionAndDeletion": {
+      "title": "Retention and deletion",
+      "p1": "Files are kept for the retention period your workspace selects, then expire automatically. [DRAFT - needs legal review]",
+      "p2": "Deleting your account revokes your sessions, purges your files after a grace period, and anonymizes your name in the audit trail. [DRAFT - needs legal review]"
+    },
+    "yourRights": {
+      "title": "Your rights",
+      "p1": "You can export a copy of your own data, or delete your account, at any time from Settings. [DRAFT - needs legal review]",
+      "p2": "These rights follow Egypt's Personal Data Protection Law (151/2020) and GDPR-ready practices. [DRAFT - needs legal review]"
+    },
+    "security": {
+      "title": "Security",
+      "p1": "Your data is encrypted in transit and at rest, and access to it is limited to what each workspace role needs. [DRAFT - needs legal review]"
+    },
+    "contact": {
+      "title": "Contact us",
+      "p1": "Questions about this policy can be sent to the contact address shown in your account settings. [DRAFT - needs legal review]"
+    }
+  },
+  "terms": {
+    "title": "Terms of use",
+    "draftNotice": "This page is a draft and has not yet been reviewed by legal counsel. [DRAFT - needs legal review]",
+    "acceptance": {
+      "title": "Acceptance of these terms",
+      "p1": "By creating an account or using Replora, you agree to these terms. [DRAFT - needs legal review]"
+    },
+    "theService": {
+      "title": "The service",
+      "p1": "Replora turns a description of a repetitive file task into a typed workflow of known operations, which you approve before it runs. [DRAFT - needs legal review]",
+      "p2": "No model-generated code is ever executed; every operation comes from a fixed, reviewed set. [DRAFT - needs legal review]"
+    },
+    "accountsAndSecurity": {
+      "title": "Accounts and security",
+      "p1": "You are responsible for keeping your credentials confidential and for all activity under your account. [DRAFT - needs legal review]",
+      "p2": "We strongly recommend turning on two-factor authentication, especially for workspace owners and admins. [DRAFT - needs legal review]"
+    },
+    "acceptableUse": {
+      "title": "Acceptable use",
+      "p1": "You may not upload unlawful content, attempt to bypass the service's limits, or use it to harm others. [DRAFT - needs legal review]",
+      "p2": "File size, run and storage limits apply per workspace and are shown in the app. [DRAFT - needs legal review]"
+    },
+    "yourContent": {
+      "title": "Your content",
+      "p1": "You keep ownership of the files you upload. You grant us the license needed to process them to provide the service you request. [DRAFT - needs legal review]"
+    },
+    "availabilityAndChanges": {
+      "title": "Availability and changes",
+      "p1": "We aim to keep the service available but do not guarantee uninterrupted access, and features may change over time. [DRAFT - needs legal review]"
+    },
+    "governingLaw": {
+      "title": "Governing law",
+      "p1": "These terms are governed by the laws of Egypt. [DRAFT - needs legal review]"
+    },
+    "contact": {
+      "title": "Contact us",
+      "p1": "Questions about these terms can be sent to the contact address shown in your account settings. [DRAFT - needs legal review]"
+    }
+  },
   "auth": {
     "signIn": {
       "heading": "Sign in",
