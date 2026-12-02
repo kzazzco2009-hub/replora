@@ -9,6 +9,11 @@ import {
   PROBLEM_MESSAGE_KEYS,
 } from "../../src/lib/api/error-messages";
 import { VALIDATION_CODES } from "../../src/lib/api/field-errors";
+import {
+  GENERIC_OPERATION_MESSAGE_KEY,
+  OPERATION_CODES,
+  operationMessageKey,
+} from "../../src/lib/api/operation-messages";
 import type { Problem } from "../../src/lib/api/problem";
 
 function problem(code: string): Problem {
@@ -26,15 +31,9 @@ function problem(code: string): Problem {
  * backend PR (from #96 up, e.g. feat/p8.1-resolve) adds these to the
  * contract; each entry is removed once the contract on `main` contains it.
  */
-const AHEAD_OF_MAIN_PROBLEM_CODES = [
-  "OWNS_SHARED_WORKSPACE",
-  "PERMISSION_DENIED",
-  // #180 (feat/s53-body-cap, S-53 1 MiB body cap). Remove once the
-  // contract on main has it.
-  "BODY_TOO_LARGE",
-] as const;
+const AHEAD_OF_MAIN_PROBLEM_CODES = [] as const;
 
-const AHEAD_OF_MAIN_VALIDATION_CODES = ["PASSWORD_BREACHED"] as const;
+const AHEAD_OF_MAIN_VALIDATION_CODES = [] as const;
 
 function union(a: readonly string[], b: readonly string[]): string[] {
   return [...new Set([...a, ...b])];
@@ -56,6 +55,12 @@ describe("error-messages vs contracts/error-codes.json", () => {
         Object.keys(errorCodes.validation_codes),
         AHEAD_OF_MAIN_VALIDATION_CODES,
       ).sort(),
+    );
+  });
+
+  it("maps exactly the contract's operation_codes, no more and no fewer", () => {
+    expect([...OPERATION_CODES].sort()).toEqual(
+      Object.keys(errorCodes.operation_codes).sort(),
     );
   });
 
@@ -101,6 +106,14 @@ describe("error message keys exist in both locales", () => {
   it.each(VALIDATION_CODES)("ar.json has errors.validation.%s", (code) => {
     expect(ar.errors.validation).toHaveProperty(code);
   });
+
+  it.each(OPERATION_CODES)("en.json has errors.operation.%s", (code) => {
+    expect(en.errors.operation).toHaveProperty(code);
+  });
+
+  it.each(OPERATION_CODES)("ar.json has errors.operation.%s", (code) => {
+    expect(ar.errors.operation).toHaveProperty(code);
+  });
 });
 
 describe("mapProblem", () => {
@@ -124,5 +137,17 @@ describe("mapProblem", () => {
     };
     const result = mapProblem(withDetail);
     expect(JSON.stringify(result)).not.toContain("stack trace");
+  });
+});
+
+describe("operationMessageKey", () => {
+  it("maps a known code to its message key", () => {
+    expect(operationMessageKey("CSV_EMPTY")).toBe("errors.operation.CSV_EMPTY");
+  });
+
+  it("falls back to the generic key for an unknown code", () => {
+    expect(operationMessageKey("SOME_FUTURE_CODE")).toBe(
+      GENERIC_OPERATION_MESSAGE_KEY,
+    );
   });
 });
