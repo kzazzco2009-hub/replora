@@ -87,7 +87,8 @@
       "DATE_INVALID": "Some values in a date column aren't dates.",
       "DATE_AMBIGUOUS": "Dates in this column could be read two ways. Choose day-first or month-first.",
       "KEY_DUPLICATED": "A key appears more than once on one side, so its rows weren't compared.",
-      "SCHEMA_DRIFT": "A column this workflow expects isn't in the file. Choose how to continue."
+      "SCHEMA_DRIFT": "A column this workflow expects isn't in the file. Choose how to continue.",
+      "FILE_INTEGRITY": "This file is missing or no longer matches what was uploaded. Upload it again and start a new run."
     }
   },
   "home": {

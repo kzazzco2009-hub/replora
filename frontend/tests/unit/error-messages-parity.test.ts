@@ -35,6 +35,12 @@ const AHEAD_OF_MAIN_PROBLEM_CODES = [] as const;
 
 const AHEAD_OF_MAIN_VALIDATION_CODES = [] as const;
 
+/**
+ * Same as above, for `operation_codes`: FILE_INTEGRITY (backend #214,
+ * S-16) isn't on `main` yet. Remove this entry once #214 lands.
+ */
+const AHEAD_OF_MAIN_OPERATION_CODES = ["FILE_INTEGRITY"] as const;
+
 function union(a: readonly string[], b: readonly string[]): string[] {
   return [...new Set([...a, ...b])];
 }
@@ -58,9 +64,12 @@ describe("error-messages vs contracts/error-codes.json", () => {
     );
   });
 
-  it("maps exactly the contract's operation_codes, no more and no fewer", () => {
+  it("maps exactly the contract's operation_codes, plus any not-yet-landed AHEAD_OF_MAIN_OPERATION_CODES", () => {
     expect([...OPERATION_CODES].sort()).toEqual(
-      Object.keys(errorCodes.operation_codes).sort(),
+      union(
+        Object.keys(errorCodes.operation_codes),
+        AHEAD_OF_MAIN_OPERATION_CODES,
+      ).sort(),
     );
   });
 

@@ -18,6 +18,7 @@ export const OPERATION_CODES = [
   "DATE_AMBIGUOUS",
   "KEY_DUPLICATED",
   "SCHEMA_DRIFT",
+  "FILE_INTEGRITY",
 ] as const;
 
 export type OperationCode = (typeof OPERATION_CODES)[number];
