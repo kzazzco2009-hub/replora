@@ -1,6 +1,6 @@
 # Phase 12: AI planner (backend), short design
 
-**Status:** Developer A approved the design on 2026-12-02, with free AI models only. The rows marked *(new)* were added after that and wait for a yes.
+**Status:** Developer A approved the design on 2026-12-02, with free AI models only. The points marked *(new)* were added after that, and Developer A approved them the same day.
 
 **Why:** a user describes a task in Arabic or English and gets a workflow to check and approve.
 **Covers:** P12.1–P12.4, T12.1–T12.6, S-70–S-74. **Not here:** the screens (P12.5, frontend).
