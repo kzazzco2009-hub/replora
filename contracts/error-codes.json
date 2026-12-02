@@ -40,6 +40,14 @@
       "status": 403,
       "description": "Missing or wrong X-CSRF-Token, or a bad Origin. Fetch GET /auth/csrf again and retry once."
     },
+    "OWNS_SHARED_WORKSPACE": {
+      "status": 409,
+      "description": "The account still owns a workspace shared with others. Delete it, or ask for ownership transfer, before deleting the account (P5.10)."
+    },
+    "PERMISSION_DENIED": {
+      "status": 403,
+      "description": "Signed in and a member of this workspace, but the role doesn't allow this action (security.md S-21 matrix). Not being a member at all gives 404 NOT_FOUND instead."
+    },
     "EMAIL_NOT_VERIFIED": {
       "status": 403,
       "description": "The action needs a verified email address."
@@ -63,6 +71,10 @@
     "QUOTA_EXCEEDED": {
       "status": 413,
       "description": "The workspace storage quota is full. Delete files or ask the owner to raise it."
+    },
+    "BODY_TOO_LARGE": {
+      "status": 413,
+      "description": "The request body is over 1 MiB (S-53). Files go through upload-intent, never in a JSON body."
     },
     "PERSONAL_WORKSPACE_UNDELETABLE": {
       "status": 409,
@@ -123,6 +135,9 @@
     },
     "STRING_TOO_SHORT": {
       "description": "The text is too short (minimum in params.min_length)."
+    },
+    "PASSWORD_BREACHED": {
+      "description": "The new password is on the list of breached passwords (P5.1, NIST 800-63B). Ask for another one; length and any script are fine."
     },
     "STRING_TOO_LONG": {
       "description": "The text is too long (maximum in params.max_length)."
@@ -203,6 +218,152 @@
     },
     "ZIP_MEMBER_UNSUPPORTED": {
       "description": "A file inside the ZIP is not a supported type."
+    }
+  },
+  "workflow_codes": {
+    "OP_UNKNOWN": {
+      "description": "A node uses an operation that doesn't exist (params.operation)."
+    },
+    "OP_VERSION_INVALID": {
+      "description": "A node pins a version of the operation that doesn't exist (params.operation, params.version, params.known)."
+    },
+    "NODE_ID_DUPLICATE": {
+      "description": "Two nodes have the same id. The second one is reported (node_id)."
+    },
+    "NODE_UNKNOWN": {
+      "description": "An edge or workflow input/output points at a node that doesn't exist (params.node_id)."
+    },
+    "PORT_UNKNOWN": {
+      "description": "A port name doesn't exist on that node's operation (params.port, params.direction: input or output)."
+    },
+    "PORT_UNBOUND": {
+      "description": "A required input port of a node is fed by no edge and no workflow input (node_id, params.port)."
+    },
+    "PORT_BOUND_TWICE": {
+      "description": "An input port is fed more than once. The second binding is reported (node_id, params.port)."
+    },
+    "EDGE_DUPLICATE": {
+      "description": "The same edge appears twice. The second one is reported."
+    },
+    "DAG_CYCLE": {
+      "description": "The steps form a loop, so the workflow can never finish (params.nodes: the nodes on the loop)."
+    },
+    "PORT_TYPE_MISMATCH": {
+      "description": "A port receives a different artifact type than it accepts. There is no implicit conversion (node_id, params.port, params.expected, params.got)."
+    },
+    "PARAM_INVALID": {
+      "description": "A node parameter breaks the operation's parameter schema (node_id, params.field, params.rule: the JSON Schema keyword, such as required, type, enum or pattern)."
+    },
+    "LIMIT_NODES": {
+      "description": "The workflow has too many steps (params.limit, params.actual)."
+    },
+    "LIMIT_DEPTH": {
+      "description": "The longest chain of steps is too long (params.limit, params.actual: nodes on the longest path)."
+    },
+    "LIMIT_FAN_IN": {
+      "description": "Too many edges go into one step (node_id, params.limit, params.actual)."
+    },
+    "LIMIT_FAN_OUT": {
+      "description": "Too many edges leave one step (node_id, params.limit, params.actual)."
+    },
+    "LIMIT_FILES": {
+      "description": "More files than the resource policy allows: workflow inputs (path inputs) or the files given (path files) (params.limit, params.actual)."
+    },
+    "LIMIT_FILE_SIZE": {
+      "description": "A file is larger than the resource policy allows (path files/<i>, params.limit, params.actual in bytes)."
+    }
+  },
+  "run_codes": {
+    "NODE_FAILED": {
+      "description": "A node's operation failed (node_id; params.error is the operation's own code, with its params; params.attempts is how many times it ran, up to 3 for a transient error). In a PARTIAL run this is a warning."
+    },
+    "NODE_SKIPPED": {
+      "description": "A node didn't run because a required input came from a node that failed or was skipped (node_id, params.port, params.source)."
+    },
+    "OUTPUT_MISSING": {
+      "description": "A workflow output wasn't produced, so the run FAILED (path outputs/<i>, params.output)."
+    },
+    "LOW_CONFIDENCE": {
+      "description": "An operation isn't sure of its result, for example a guessed key column. Under the review policy the run stops as NEEDS_REVIEW (node_id, path nodes/<i>/<port>)."
+    },
+    "INPUT_TYPE_MISMATCH": {
+      "description": "Replay: a new file is a different kind of artifact from the one the workflow version expects, so the run stops as NEEDS_REVIEW (path inputs/<i>, params.input, params.expected, params.actual)."
+    },
+    "INPUT_COLUMNS_MISSING": {
+      "description": "Replay: a new file lacks columns the workflow version expects, so the run stops as NEEDS_REVIEW (path inputs/<i>, params.input, params.missing). Extra columns are fine."
+    }
+  },
+  "planner_codes": {
+    "KEY_NOT_FOUND": {
+      "description": "Draft warning: no column is in both files and unique in both, so the key is left for the user to pick (path nodes/<i>/params/key)."
+    },
+    "KEY_AMBIGUOUS": {
+      "description": "Draft warning: several columns could be the key, so it is left for the user to pick (path nodes/<i>/params/key, params.candidates)."
+    },
+    "VALUE_NOT_FOUND": {
+      "description": "Draft warning: no numeric column is in both files, so the value to compare is left for the user to pick (path nodes/<i>/params/value)."
+    },
+    "VALUE_AMBIGUOUS": {
+      "description": "Draft warning: several numeric columns could be the value, so it is left for the user to pick (path nodes/<i>/params/value, params.candidates)."
+    },
+    "COLUMNS_DIFFER": {
+      "description": "Draft warning (merge): a file's columns are not the first file's, so merging it may leave gaps (path inputs/<i>, params.file, params.missing, params.extra)."
+    }
+  },
+  "operation_codes": {
+    "CSV_EMPTY": {
+      "description": "The CSV file has no content (operation failure)."
+    },
+    "CSV_DUPLICATE_HEADER": {
+      "description": "Two CSV columns have the same name, so they can't be told apart (params.columns)."
+    },
+    "CSV_ROW_RAGGED": {
+      "description": "Warning: some rows have more or fewer cells than the header; they were padded or cut (params.rows, params.expected)."
+    },
+    "JSON_INVALID": {
+      "description": "The JSON file can't be read."
+    },
+    "JSON_NOT_ARRAY": {
+      "description": "The JSON file isn't an array of objects."
+    },
+    "JSON_EMPTY": {
+      "description": "The JSON array is empty."
+    },
+    "JSON_DUPLICATE_KEY": {
+      "description": "An object has the same key twice (params.key)."
+    },
+    "JSON_TOO_DEEP": {
+      "description": "The JSON is nested deeper than allowed (params.limit)."
+    },
+    "JSON_KEYS_MIXED": {
+      "description": "Warning: some objects have different keys from the first; missing cells are empty (params.rows)."
+    },
+    "ZIP_MEMBER_MISSING": {
+      "description": "The archive has no file at this path (params.path, params.found)."
+    },
+    "COLUMN_MISSING": {
+      "description": "A column the step needs isn't in its table (params.column, params.side)."
+    },
+    "COLUMN_CLASH": {
+      "description": "Renaming would give two columns the same name (params.columns)."
+    },
+    "COLUMNS_DIFFER": {
+      "description": "Tables to merge don't have the same columns (params.columns)."
+    },
+    "NUMBER_INVALID": {
+      "description": "Warning: some cells in a number column aren't numbers; they were left empty (params.column, params.rows)."
+    },
+    "DATE_INVALID": {
+      "description": "Warning: a date column has values that aren't dates (params.column)."
+    },
+    "DATE_AMBIGUOUS": {
+      "description": "Review: every date could be day-first or month-first; choose one (params.column, params.options: DMY, MDY)."
+    },
+    "KEY_DUPLICATED": {
+      "description": "Warning: a key appears more than once on one side; its rows are listed as duplicate_key, not compared (params.side, params.keys)."
+    },
+    "SCHEMA_DRIFT": {
+      "description": "Review: a column the workflow expects isn't in the file, for example renamed; choose how to continue (params.column, params.available)."
     }
   }
 }

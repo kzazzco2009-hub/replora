@@ -197,84 +197,84 @@ Goal: frozen domain models that both developers rely on.
 - [x] P1.4 `plan_hash` = SHA‑256 of the canonical JSON (sorted keys, no whitespace, normalized numbers). It is stable across runs and machines.
 - [x] P1.5 `RunState` enum and the allowed transition table, as data.
 - [x] P1.6 Export JSON Schemas to `contracts/schemas/`. Add golden fixtures (valid and invalid) to `contracts/fixtures/`.
-- [ ] P1.7 Every model uses `extra="forbid"` and `frozen=True` where it is immutable.
-- [ ] Tests T1.* pass · Security S‑10, S‑11 verified · **Gate G1 (contracts v1 frozen. Changes after this need a Change Request in `api_contract.md` §9)**
+- [x] P1.7 Every model uses `extra="forbid"` and `frozen=True` where it is immutable.
+- [x] Tests T1.* pass · Security S‑10, S‑11 verified · **Gate G1 (contracts v1 frozen. Changes after this need a Change Request in `api_contract.md` §9)**
 
 ### Phase 2 — Operation registry and DAG validator (M)
-- [ ] P2.1 `OperationRegistry`: register and look up by `(id, version)`. Duplicates are rejected. `list()` is used for the API.
-- [ ] P2.2 Validator, structural checks: unique node IDs, edges reference existing nodes and ports, **no cycles** (Kahn topological sort), no orphan required inputs.
-- [ ] P2.3 Validator, type checks: port artifact types match exactly (**no implicit conversion**), and parameters validate against the operation's params schema.
-- [ ] P2.4 Validator, limit checks: ≤ 30 nodes, depth ≤ 10, fan-in and fan-out ≤ 10, plus file count and size limits from the resource policy.
-- [ ] P2.5 Validator, version checks: unknown or unpinned operation versions are rejected.
-- [ ] P2.6 Every error returns a stable `code` (for example `DAG_CYCLE` or `PORT_TYPE_MISMATCH`) plus the node and port location. The frontend translates codes to AR/EN.
-- [ ] Tests T2.* pass · Security S‑12 verified · **Gate G2**
+- [x] P2.1 `OperationRegistry`: register and look up by `(id, version)`. Duplicates are rejected. `list()` is used for the API.
+- [x] P2.2 Validator, structural checks: unique node IDs, edges reference existing nodes and ports, **no cycles** (Kahn topological sort), no orphan required inputs.
+- [x] P2.3 Validator, type checks: port artifact types match exactly (**no implicit conversion**), and parameters validate against the operation's params schema.
+- [x] P2.4 Validator, limit checks: ≤ 30 nodes, depth ≤ 10, fan-in and fan-out ≤ 10, plus file count and size limits from the resource policy.
+- [x] P2.5 Validator, version checks: unknown or unpinned operation versions are rejected.
+- [x] P2.6 Every error returns a stable `code` (for example `DAG_CYCLE` or `PORT_TYPE_MISMATCH`) plus the node and port location. The frontend translates codes to AR/EN.
+- [x] Tests T2.* pass · Security S‑12 verified · **Gate G2**
 
 ### Phase 3 — Execution engine (in-memory, fake adapters) (M)
-- [ ] P3.1 State machine: `transition(run, event)` enforces the P1.5 table. Illegal transitions raise errors.
-- [ ] P3.2 Approval: `approve(run, plan_hash)` must match the current plan hash exactly. A changed plan invalidates the approval.
-- [ ] P3.3 In-memory executor: topological order, node-by-node execution, outputs stored as artifacts with lineage.
-- [ ] P3.4 Failure semantics: a failed required branch makes the run FAILED, a failed optional branch makes it PARTIAL with warnings, and a low-confidence result makes it NEEDS_REVIEW.
-- [ ] P3.5 Retry: only `TransientError`, at most 2 extra attempts with backoff. Idempotency key = `(run_id, node_id, input_hashes)`, so a node is never executed twice for the same inputs.
-- [ ] P3.6 Cancellation: CANCEL_REQUESTED is checked between nodes and leads to CANCELLED. EXPIRED applies when approval times out (AWAITING_APPROVAL older than 24 h, configurable).
-- [ ] P3.7 Replay: re-run a pinned workflow version on new inputs. A contract mismatch leads to NEEDS_REVIEW.
-- [ ] P3.8 `MockPlanner` plus fake adapters (fake ZIP with fake CSV and JSON branches). This is the integration test for the original S1.4. **The MockPlanner is test-only.**
-- [ ] P3.9 `TemplatePlanner` (user-facing, deterministic). Templates such as "Reconcile two files on a key" and "Merge files with the same columns" are filled from file metadata (column-name matching). This is what MVP users get before the AI planner exists, and it remains the fallback afterwards.
-- [ ] Tests T3.* pass · Security S‑13 verified · **Gate G3 (equivalent of original Sprint 1 exit)**
+- [x] P3.1 State machine: `transition(run, event)` enforces the P1.5 table. Illegal transitions raise errors.
+- [x] P3.2 Approval: `approve(run, plan_hash)` must match the current plan hash exactly. A changed plan invalidates the approval.
+- [x] P3.3 In-memory executor: topological order, node-by-node execution, outputs stored as artifacts with lineage.
+- [x] P3.4 Failure semantics: a failed required branch makes the run FAILED, a failed optional branch makes it PARTIAL with warnings, and a low-confidence result makes it NEEDS_REVIEW.
+- [x] P3.5 Retry: only `TransientError`, at most 2 extra attempts with backoff. Idempotency key = `(run_id, node_id, input_hashes)`, so a node is never executed twice for the same inputs.
+- [x] P3.6 Cancellation: CANCEL_REQUESTED is checked between nodes and leads to CANCELLED. EXPIRED applies when approval times out (AWAITING_APPROVAL older than 24 h, configurable).
+- [x] P3.7 Replay: re-run a pinned workflow version on new inputs. A contract mismatch leads to NEEDS_REVIEW.
+- [x] P3.8 `MockPlanner` plus fake adapters (fake ZIP with fake CSV and JSON branches). This is the integration test for the original S1.4. **The MockPlanner is test-only.**
+- [x] P3.9 `TemplatePlanner` (user-facing, deterministic). Templates such as "Reconcile two files on a key" and "Merge files with the same columns" are filled from file metadata (column-name matching). This is what MVP users get before the AI planner exists, and it remains the fallback afterwards.
+- [x] Tests T3.* pass · Security S‑13 verified · **Gate G3 (equivalent of original Sprint 1 exit)**
 
 ### Phase 4 — Persistence layer (SQLite locally, Postgres-ready) (M)
-- [ ] P4.1 SQLAlchemy 2 engine and session from `DATABASE_URL`. SQLite uses WAL and `foreign_keys=ON`. Postgres uses psycopg 3, and `NullPool` is configured for serverless.
-- [ ] P4.2 Models: `users`, `workspaces`, `memberships`, `sessions`, `files`, `artifacts`, `workflows`, `workflow_versions`, `drafts`, `runs`, `run_nodes`, `jobs`, `audit_events`, `rate_limits`. All IDs are UUIDv7 and all timestamps are UTC.
-- [ ] P4.3 **Indexes on every table** (see §6 below). They are verified by a test that inspects the metadata.
-- [ ] P4.4 Alembic setup (`render_as_batch=True` for SQLite). The initial migration. `upgrade` and `downgrade` are tested.
-- [ ] P4.5 Repositories: every query function takes a `workspace_id` and filters by it. No unscoped query is possible.
-- [ ] P4.6 Persist engine state: runs, run_nodes and artifacts are saved after each node (checkpointing for serverless).
-- [ ] P4.7 CI job: run the full backend suite against **Postgres 17** (service container) in addition to SQLite.
-- [ ] Tests T4.* pass · Security S‑14, S‑15 verified · **Gate G4**
+- [x] P4.1 SQLAlchemy 2 engine and session from `DATABASE_URL`. SQLite uses WAL and `foreign_keys=ON`. Postgres uses psycopg 3, and `NullPool` is configured for serverless.
+- [x] P4.2 Models: `users`, `workspaces`, `memberships`, `sessions`, `files`, `artifacts`, `workflows`, `workflow_versions`, `drafts`, `runs`, `run_nodes`, `jobs`, `audit_events`, `rate_limits`. All IDs are UUIDv7 and all timestamps are UTC.
+- [x] P4.3 **Indexes on every table** (see §6 below). They are verified by a test that inspects the metadata.
+- [x] P4.4 Alembic setup (`render_as_batch=True` for SQLite). The initial migration. `upgrade` and `downgrade` are tested.
+- [x] P4.5 Repositories: every query function takes a `workspace_id` and filters by it. No unscoped query is possible.
+- [x] P4.6 Persist engine state: runs, run_nodes and artifacts are saved after each node (checkpointing for serverless).
+- [x] P4.7 CI job: run the full backend suite against **Postgres 17** (service container) in addition to SQLite.
+- [x] Tests T4.* pass · Security S‑14, S‑15 verified · **Gate G4**
 
 ### Phase 5 — Authentication and authorization (M)
-- [ ] P5.1 Register and login with argon2id hashing (`pwdlib`). Password policy follows NIST 800‑63B (length ≥ 12, breached-password check offline list, no composition rules).
-- [ ] P5.2 Sessions: short access token (15 min) and a rotating refresh token (stored hashed, revocable), both in `HttpOnly; Secure; SameSite=Lax` cookies. Logout revokes the session.
-- [ ] P5.3 CSRF protection: a double-submit token (`X-CSRF-Token`) on all unsafe methods.
-- [ ] P5.4 Email verification and password reset (single-use, hashed, 30‑min tokens). The email goes to the console sink locally.
-- [ ] P5.5 Workspaces and roles: `owner`, `admin`, `member`, `viewer`. The permission matrix is defined in code (security.md S‑21). Each user gets a personal workspace on signup.
-- [ ] P5.6 A `require(permission)` FastAPI dependency. Resources from another workspace return **404** (no existence leak).
-- [ ] P5.7 Login throttling and account lockout with backoff (DB-backed rate limit). Every auth event is written to the audit log.
-- [ ] P5.8 `GET /auth/me`, `PATCH /auth/me` (including `timezone`), session list and revoke (`/auth/sessions`), workspace deletion (owner only, not the personal workspace), and membership management endpoints.
-- [ ] P5.9 Invitations: a hashed, single-use, 7-day invite token. Accepting it works for existing users and for new sign-ups. The admin can revoke it.
-- [ ] P5.10 Account deletion (with a grace period, cascading to the personal workspace and its files) and data export (a ZIP of the user's files, workflows and run history).
-- [ ] P5.11 Optional TOTP MFA (per D12) with recovery codes (hashed). It is prompted for owners and admins. Login with MFA uses a short-lived, single-use `replora_mfa_challenge` cookie (api_contract.md §2), so no session is issued until `/auth/mfa/challenge` succeeds.
-- [ ] Tests T5.* pass · Security S‑20…S‑29 verified · **Gate G5**
+- [x] P5.1 Register and login with argon2id hashing (`pwdlib`). Password policy follows NIST 800‑63B (length ≥ 12, breached-password check offline list, no composition rules).
+- [x] P5.2 Sessions: short access token (15 min) and a rotating refresh token (stored hashed, revocable), both in `HttpOnly; Secure; SameSite=Lax` cookies. Logout revokes the session.
+- [x] P5.3 CSRF protection: a double-submit token (`X-CSRF-Token`) on all unsafe methods.
+- [x] P5.4 Email verification and password reset (single-use, hashed, 30‑min tokens). The email goes to the console sink locally.
+- [x] P5.5 Workspaces and roles: `owner`, `admin`, `member`, `viewer`. The permission matrix is defined in code (security.md S‑21). Each user gets a personal workspace on signup.
+- [x] P5.6 A `require(permission)` FastAPI dependency. Resources from another workspace return **404** (no existence leak).
+- [x] P5.7 Login throttling and account lockout with backoff (DB-backed rate limit). Every auth event is written to the audit log.
+- [x] P5.8 `GET /auth/me`, `PATCH /auth/me` (including `timezone`), session list and revoke (`/auth/sessions`), workspace deletion (owner only, not the personal workspace), and membership management endpoints.
+- [x] P5.9 Invitations: a hashed, single-use, 7-day invite token. Accepting it works for existing users and for new sign-ups. The admin can revoke it.
+- [x] P5.10 Account deletion (with a grace period, cascading to the personal workspace and its files) and data export (a ZIP of the user's files, workflows and run history).
+- [x] P5.11 Optional TOTP MFA (per D12) with recovery codes (hashed). It is prompted for owners and admins. Login with MFA uses a short-lived, single-use `replora_mfa_challenge` cookie (api_contract.md §2), so no session is issued until `/auth/mfa/challenge` succeeds.
+- [x] Tests T5.* pass · Security S‑20…S‑29 verified · **Gate G5**
 
 ### Phase 6 — File intake and storage (M)
-- [ ] P6.1 `Storage` interface: `create_upload_url`, `put` (local only), `open`, `delete`, `signed_download_url`. Implement `LocalStorage` (`./.data/storage`, keys never derived from user filenames).
-- [ ] P6.2 Upload flow: `upload-intent` returns a file_id and an upload URL, the client PUTs the file, then calls `complete`, which triggers validation. This flow is identical in production with Supabase signed upload URLs.
-- [ ] P6.3 Validation on `complete`: size ≤ 50 MiB, sha256, **magic-byte detection** (not the extension), an allowed type list, and the filename is sanitized for display only.
-- [ ] P6.4 ZIP safety: ≤ 25 members, ≤ 200 MiB uncompressed, ratio ≤ 100:1, no nested ZIP, no absolute or `..` paths, no symlinks, and streaming extraction with counters.
-- [ ] P6.5 Files list, get, delete and download (signed, short-lived) endpoints, workspace-scoped.
-- [ ] P6.6 Retention: an `expires_at` on files and a cleanup job (periods per D11).
-- [ ] P6.7 Quotas: ≤ 10 files per run, plus a per-workspace storage quota (default 2 GiB, configurable). Exceeding it returns 413 with `QUOTA_EXCEEDED`.
-- [ ] Tests T6.* pass · Security S‑30…S‑36 verified · **Gate G6**
+- [x] P6.1 `Storage` interface: `create_upload_url`, `put` (local only), `open`, `delete`, `signed_download_url`. Implement `LocalStorage` (`./.data/storage`, keys never derived from user filenames).
+- [x] P6.2 Upload flow: `upload-intent` returns a file_id and an upload URL, the client PUTs the file, then calls `complete`, which triggers validation. This flow is identical in production with Supabase signed upload URLs.
+- [x] P6.3 Validation on `complete`: size ≤ 50 MiB, sha256, **magic-byte detection** (not the extension), an allowed type list, and the filename is sanitized for display only.
+- [x] P6.4 ZIP safety: ≤ 25 members, ≤ 200 MiB uncompressed, ratio ≤ 100:1, no nested ZIP, no absolute or `..` paths, no symlinks, and streaming extraction with counters.
+- [x] P6.5 Files list, get, delete and download (signed, short-lived) endpoints, workspace-scoped.
+- [x] P6.6 Retention: an `expires_at` on files and a cleanup job (periods per D11).
+- [x] P6.7 Quotas: ≤ 10 files per run, plus a per-workspace storage quota (default 2 GiB, configurable). Exceeding it returns 413 with `QUOTA_EXCEEDED`.
+- [x] Tests T6.* pass · Security S‑30…S‑36 verified · **Gate G6**
 
 ### Phase 7 — First real pipeline: ZIP + CSV + JSON reconciliation (M)
-- [ ] P7.1 Adapters: `ZipAdapter` (produces ArchiveManifest), `CsvAdapter` (encoding detection, delimiter sniffing, produces TabularArtifact), `JsonAdapter` (array of objects, produces TabularArtifact).
-- [ ] P7.2 Operations: `extract_member`, `map_columns`, `normalize` (trim, number and decimal parsing, key casing), `compare` (fan-in on key, giving matched / value_diff / missing_left / missing_right), `report_csv`, `summary_json`, `bundle_zip`.
-- [ ] P7.3 CSV output is protected against formula injection (security.md S‑37).
-- [ ] P7.4 Lineage: every output row records its source file, member, row and operation versions.
-- [ ] P7.5 Data correctness rules:
+- [x] P7.1 Adapters: `ZipAdapter` (produces ArchiveManifest), `CsvAdapter` (encoding detection, delimiter sniffing, produces TabularArtifact), `JsonAdapter` (array of objects, produces TabularArtifact).
+- [x] P7.2 Operations: `extract_member`, `map_columns`, `normalize` (trim, number and decimal parsing, key casing), `compare` (fan-in on key, giving matched / value_diff / missing_left / missing_right), `report_csv`, `summary_json`, `bundle_zip`.
+- [x] P7.3 CSV output is protected against formula injection (security.md S‑37).
+- [x] P7.4 Lineage: every output row records its source file, member, row and operation versions.
+- [x] P7.5 Data correctness rules:
   - money and numbers use `Decimal` only (never float), and the comparison tolerance is a parameter (default exact);
   - ambiguous dates (`03/04/2026`) make the run NEEDS_REVIEW with a format choice, never a silent guess;
   - CSV outputs default to **UTF‑8 with BOM** so Arabic opens correctly in Excel, with plain UTF‑8 as an option.
-- [ ] P7.6 **Acceptance test (from the original §9):** O‑101 matched, O‑102 value_diff, O‑103 missing_right, O‑104 missing_left. A failure in a required branch means no success. Schema drift leads to NEEDS_REVIEW.
-- [ ] Tests T7.* pass · Security S‑37 verified · **Gate G7**
+- [x] P7.6 **Acceptance test (from the original §9):** O‑101 matched, O‑102 value_diff, O‑103 missing_right, O‑104 missing_left. A failure in a required branch means no success. Schema drift leads to NEEDS_REVIEW.
+- [x] Tests T7.* pass · Security S‑37 verified · **Gate G7**
 
 ### Phase 8 — Workflow and run API plus background worker (M)
-- [ ] P8.1 Endpoints for templates, drafts (TemplatePlanner), validate, runs (create, approve, cancel, get, list), events and outputs (with preview pagination) per `api_contract.md`.
-- [ ] P8.2 DB-backed job queue (`jobs` table, `SELECT … FOR UPDATE SKIP LOCKED` on Postgres, simple locking on SQLite). The local worker runs as `uv run python -m app.worker`.
-- [ ] P8.3 Node-by-node runner: each job executes **one node**, persists the result, and enqueues the next. This proves the serverless chaining model locally.
-- [ ] P8.4 An `Idempotency-Key` header on `POST /runs` and `POST /runs/{id}/approve`.
-- [ ] P8.5 HTTP caching: `ETag` with `If-None-Match` (304) on GET resources. `Cache-Control: private, no-cache` for user data. `public, max-age=3600` for `/operations`.
-- [ ] P8.6 Errors use RFC 9457 `application/problem+json` with a stable `code`.
-- [ ] P8.7 **Freeze OpenAPI v1.** Commit it to `contracts/openapi.json`. CI fails on any undeclared drift.
+- [x] P8.1 Endpoints for templates, drafts (TemplatePlanner), validate, runs (create, approve, cancel, get, list), events and outputs (with preview pagination) per `api_contract.md`. *(#124–#128, #131, #132. Runs from a workflow are Phase 13. `resolve` is still 501: it isn't listed here, but `DATE_AMBIGUOUS` runs need it, so it is done before G8)*
+- [x] P8.2 DB-backed job queue (`jobs` table, `SELECT … FOR UPDATE SKIP LOCKED` on Postgres, simple locking on SQLite). The local worker runs as `uv run python -m app.worker`. *(#129, #130)*
+- [x] P8.3 Node-by-node runner: each job executes **one node**, persists the result, and enqueues the next. This proves the serverless chaining model locally.
+- [x] P8.4 An `Idempotency-Key` header on `POST /runs` and `POST /runs/{id}/approve`.
+- [x] P8.5 HTTP caching: `ETag` with `If-None-Match` (304) on GET resources. `Cache-Control: private, no-cache` for user data. `public, max-age=3600` for `/operations`.
+- [x] P8.6 Errors use RFC 9457 `application/problem+json` with a stable `code`. *(Audit in `tests/integration/test_problem_audit.py`: every `ProblemError`/`ProblemDetails` code in `app/` is a literal in `error-codes.json` with the same status; every documented 4xx/5xx is problem+json; framework errors (404, 405, bad JSON, wrong content type, form, bad UUID, 413) carry a catalogued code and the `correlation_id`. `app/storage` is the local Supabase stand-in, outside the contract.)*
+- [x] P8.7 **Freeze OpenAPI v1.** Commit it to `contracts/openapi.json`. CI fails on any undeclared drift. *(`info.version` 1.0.0, pinned by `test_contract_freeze.py`; the drift check fails on any difference from the code; the `Contract freeze (v1)` CI job fails on a `contracts/` change without the `contract-change` label, per `api_contract.md` §9.)*
 - [ ] P8.8 **Production feasibility spike (staging only, not go-live).** Deploy the backend to a Vercel preview with a throwaway Supabase staging project and measure:
   - the Python function bundle size (must be < 250 MB unzipped);
   - cold start time;
@@ -282,15 +282,15 @@ Goal: frozen domain models that both developers rely on.
   - the transaction-pooler connection;
   - a 50 MiB signed upload.
   Record the results. **Decide D9.** Tear down or keep it as staging.
-- [ ] P8.9 `If-Match` (ETag) required on PATCH of drafts and workflows. A stale version gets 412 `PRECONDITION_FAILED`.
+- [x] P8.9 `If-Match` (ETag) required on PATCH of drafts and workflows. A stale version gets 412 `PRECONDITION_FAILED`.
 - [ ] Tests T8.* pass · Security S‑16, S‑17, S‑50…S‑53 verified · **Gate G8 (backend MVP complete + production path proven)**
 
 ### Phase 9 — Frontend foundation (M) *(runs in parallel with Phases 4–8, see frontend_plan.md)*
 - [x] P9.1 Design tokens from `design.md` as CSS variables. Tailwind v4 `@theme`. Light and dark palettes.
 - [x] P9.2 Theme: system default, a manual toggle that persists, and no flash on load (`next-themes`). *(#29; ticked in the frontend plan)*
 - [x] P9.3 i18n: `next-intl` with `/ar` and `/en` routes. `dir="rtl"` for Arabic. **Logical CSS properties only** (`ms-`, `pe-`, `start`, `end`). The Arabic and Latin fonts load via `next/font`. *(#30 routing and `lang`/`dir`, #37 Readex Pro and messages, #38 logical-CSS lint rule; marked done by the frontend in #39)*
-- [ ] P9.4 App shell, responsive at three sizes: sidebar (≥ 1024 px), collapsible rail (640–1023 px), bottom navigation (< 640 px).
-- [ ] P9.5 Core UI kit: Button, Input, Select, Dialog, Sheet, Toast, Tabs, Table, Badge, EmptyState, ErrorState, **Skeleton** (one variant per layout).
+- [x] P9.4 App shell, responsive at three sizes: sidebar (≥ 1024 px), collapsible rail (640–1023 px), bottom navigation (< 640 px). *(#46, #47; ticked in the frontend plan by #61)*
+- [x] P9.5 Core UI kit: Button, Input, Select, Dialog, Sheet, Toast, Tabs, Table, Badge, EmptyState, ErrorState, **Skeleton** (one variant per layout). *(#48, #49, #54, #62–#66; ticked in the frontend plan by #133)*
 - [ ] P9.6 API client generated from `contracts/openapi.json`. TanStack Query (staleTime and ETag aware). MSW mocks from `contracts/fixtures`.
 - [ ] P9.7 Auth screens: sign in, sign up, verify email, forgot and reset password. Protected routes in the Next.js request proxy (`proxy.ts` in Next 16; verify the current name at P0.1).
 - [ ] P9.8 Route `loading.tsx` with layout-matched skeletons for every data page. Suspense boundaries.
@@ -396,20 +396,21 @@ Every foreign key is indexed. Every list query uses `(workspace_id, created_at D
 
 | Table | Key columns | Indexes |
 |---|---|---|
-| users | id, email (unique, lower-cased), password_hash, email_verified_at, locale, theme, timezone, mfa_secret_enc, deleted_at, created_at | `uq_users_email`, `ix_users_created_at`, `ix_users_deleted_at` |
-| invitations | id, workspace_id, email, role, token_hash, invited_by, expires_at, accepted_at, revoked_at | `uq_invitations_token_hash`, `ix_invitations_ws_email`, `ix_invitations_expires_at` |
+| users | id, email (unique, lower-cased), display_name, password_hash, email_verified_at, locale, theme, timezone, mfa_secret_enc, deleted_at, created_at | `uq_users_email`, `ix_users_created_at`, `ix_users_deleted_at` |
+| invitations | id, workspace_id, email, role, token_hash, invited_by, expires_at, accepted_at, revoked_at | `uq_invitations_token_hash`, `ix_invitations_ws_email`, `ix_invitations_expires_at`, `ix_invitations_invited_by` |
 | mfa_recovery_codes | id, user_id, code_hash, used_at | `ix_mfa_recovery_user_id` |
-| workspaces | id, name, owner_id, created_at | `ix_workspaces_owner_id` |
+| workspaces | id, name, owner_id, personal, created_at | `ix_workspaces_owner_id` |
 | memberships | id, workspace_id, user_id, role | `uq_memberships_ws_user (workspace_id,user_id)`, `ix_memberships_user_id` |
 | sessions | id, user_id, refresh_hash, expires_at, revoked_at, user_agent, ip_hash | `uq_sessions_refresh_hash`, `ix_sessions_user_id`, `ix_sessions_expires_at` |
+| used_refresh_tokens | id, session_id, token_hash, used_at | `uq_used_refresh_hash`, `ix_used_refresh_session_id` |
 | auth_tokens | id, user_id, kind (verify/reset), token_hash, expires_at, used_at | `uq_auth_tokens_hash`, `ix_auth_tokens_user_kind` |
-| files | id, workspace_id, uploaded_by, storage_key, display_name, detected_type, size, sha256, status, expires_at, created_at | `ix_files_ws_created (workspace_id,created_at)`, `ix_files_ws_sha256`, `ix_files_expires_at`, `ix_files_uploaded_by` |
+| files | id, workspace_id, uploaded_by, storage_key, display_name, detected_type, size, sha256, status, rejection_code, members (JSON), expires_at, created_at | `ix_files_ws_created (workspace_id,created_at)`, `ix_files_ws_sha256`, `ix_files_expires_at`, `ix_files_uploaded_by` |
 | artifacts | id, workspace_id, run_id, node_id, type, format, sha256, storage_key, lineage (JSON), created_at | `ix_artifacts_run_id`, `ix_artifacts_ws_created`, `ix_artifacts_sha256` |
-| workflows | id, workspace_id, name, created_by, latest_version, created_at, deleted_at | `ix_workflows_ws_created`, `ix_workflows_ws_name` |
+| workflows | id, workspace_id, name, created_by, latest_version, created_at, deleted_at | `ix_workflows_ws_created`, `ix_workflows_ws_name`, `ix_workflows_created_by` |
 | workflow_versions | id, workflow_id, version, definition (JSON), plan_hash, created_at | `uq_wfv_workflow_version`, `ix_wfv_plan_hash` |
 | drafts | id, workspace_id, created_by, prompt, draft (JSON), plan_hash, planner, created_at | `ix_drafts_ws_created`, `ix_drafts_created_by` |
-| runs | id, workspace_id, workflow_version_id, draft_id, state, plan_hash, approved_by, approved_at, idempotency_key, created_at, finished_at | `ix_runs_ws_created`, `ix_runs_ws_state`, `uq_runs_ws_idem (workspace_id,idempotency_key)`, `ix_runs_wfv_id`, `ix_runs_draft_id` |
-| run_nodes | id, run_id, node_id, state, attempt, idempotency_key, started_at, finished_at, error_code | `uq_run_nodes_run_node (run_id,node_id)`, `uq_run_nodes_idem`, `ix_run_nodes_state` |
+| runs | id, workspace_id, workflow_version_id, draft_id, state, state_since, plan_hash, approved_by, approved_at, idempotency_key, issues (JSON), created_at, finished_at | `ix_runs_ws_created`, `ix_runs_ws_state`, `uq_runs_ws_idem (workspace_id,idempotency_key)`, `ix_runs_wfv_id`, `ix_runs_draft_id`, `ix_runs_approved_by` |
+| run_nodes | id, run_id, node_id, state, attempt, idempotency_key, outputs (JSON), warnings (JSON), started_at, finished_at, error_code | `uq_run_nodes_run_node (run_id,node_id)`, `uq_run_nodes_idem`, `ix_run_nodes_state` |
 | run_events | id, run_id, seq, type, payload (JSON), created_at | `uq_run_events_run_seq (run_id,seq)` |
 | jobs | id, kind, payload (JSON), run_at, locked_until, attempts, status | `ix_jobs_status_run_at (status,run_at)`, `ix_jobs_locked_until` |
 | audit_events | id, workspace_id, actor_id, action, target_type, target_id, ip_hash, created_at | `ix_audit_ws_created`, `ix_audit_actor_created`, `ix_audit_target` |

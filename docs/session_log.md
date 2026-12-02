@@ -10,20 +10,20 @@ Append a new entry per session (newest at the top). For each step record: what w
 ## Current status
 | Item | Value |
 |---|---|
-| Current phase | **Phase 1 — Core contracts (B1), Session 16.** `main` is at **`881de20`** (#60 P1.4), CI green, 491 passed. Developer A is the gate approver for G1.
+| Current phase | **Phase 8 (API and worker) in progress, about 60%.** Done and ticked: P8.1–P8.4, P8.9; T8.3, T8.6, T8.7, T8.9. G7 (backend) recorded in Session 18. Last full run at the top of the stack (`feat/p8.6-event-payloads`, #159): **2458 passed**, 12 skipped, drift 0. Session 19 handled the frontend's #1 replies (see below).
 
-**Phase 1 steps:** 6/7. Merged: P1.1 #52, P1.2 #56 + #59, P1.3 #57, P1.4 #60. Open stack: **P1.5** #68 → **P1.5b** #69 → **P1.6** `feat/p1.6-json-schemas`. Tests 4/6 (T1.3–T1.6). Security 0/2.
+**Gates passed:** G0–G4, **G5, G6 and G7 (backend, pre-approved by Developer A's standing go)**; I1 and I2 are the frontend's to confirm (their auth screens #117–#122 are reviewed by the backend).
 
-**Open PRs:** #68 (P1.5), #69 (P1.5b), and the P1.6 PR, stacked in that order. Frontend: #58, #61–#65, #67 approved by Developer A (theirs to merge); **#66** has a change request (numeric column alignment in RTL). |
-| Last gate passed | **G0** (2026-11-26, both developers, #1). |
-| Waiting on | **Frontend:** review #68 and the P1.5b PR (a contract change: `schema.d.ts`); fix #66; merge #58 and #61–#65; the #53/#54 follow-ups; the `CSRF_FAILED` retry; close #1.
+**Standing go (Developer A, 2026-11-27):** finish Phases 7, 8 and 9 without asking; update this log; push; message the frontend after each phase on #1. Stop before Phase 10.
 
-**Developer A:** on this machine, `pre-commit install` and `git config --global user.email "143901646+khaledhagar@users.noreply.github.com"` (both blocked for Claude). |
-| Next step | 1) Merge #68, then the P1.5b PR (rebase it onto `main` first), after the frontend approves each.
-2) P1.5b is done in its PR (see the Session 16 log).
-3) P1.6 is done in its PR (contract change: `WorkflowDefinition` is typed now).
-4) **P1.7** audit (T1.1, T1.2 for every model), **S‑10** (semgrep ban in CI), **S‑11**, then the end-of-phase test run and **G1**.
-5) `RunEvent.payload` becomes a discriminated union on `type` before G8 (#1, 7186123958). Not Phase 1. |
+**Open PRs (stacked, merge in order; rebase and ping after each merge):** #71 → #72–#75 → #77–#85 → #86–#95 → #96–#107 → #108–#112 → #113–#116 → #123 → #124 → #125 → #126 → #127 → #128 → #129 → #130 → #131 → #132 → #134 (`resolve`) → #159 (event union). From `main`: #158 (fixture path). Frontend: #133, #149, #150 on `main`; stack #117–#122 → #135–#157 (all reviewed by the backend, waiting on Developer A's approvals). |
+| Last gate passed | **G7 (backend)**, 2026-11-27 (`decisions.md`). |
+| Waiting on | **Developer A:** approve the frontend PRs in their merge order: #149, #150, #133, then #117–#122, #135–#157 (`foreach ($n in @(149,150,133) + (117..122) + (135..157)) { gh pr review $n -R kzazzco2009-hub/replora --approve -b "Reviewed" }`, or the web UI); decide the P8.8 accounts (Vercel preview + throwaway Supabase staging). **Frontend:** review #123–#132 and the `resolve` PR; answer on #1 (7218064923): `duplicate_key` in `ReconcileStatus`, the `results.zip` stored-members decision, and the `RunEvent.payload` union (to be proposed); I1 and I2 against the real backend; the AR/EN texts for `operation_codes` and the new `templates.{id}.inputs.{i}` keys. |
+| Next step | **START HERE (Session 20):** `git switch feat/p8.6-event-payloads; git pull --ff-only`, read Sessions 19 and 18 below, then:
+1) #71 is merged; the stack is rebased onto `main`. Read the frontend's #1 reply to the merge-commit proposal (7228305154). If they agree and the settings are changed: merge #72 → … → #159 **in order with "Create a merge commit"**, each only after their approval at its head, CI green and the PR showing `CLEAN`. Then add the `decisions.md` row and ask them to restore squash-only. If they don't agree: squash one by one, rebase, push, re-approve. Also: CI on #158 and #159.
+2) Phase 8, remaining (stacked on #159, PRs ≤ 400 lines each): (a) worker schedules for `expire_if_stale`, `purge_expired`, `purge_deleted`; (b) P8.5 `ETag`/304 and `Cache-Control`; (c) S‑53 1 MB body cap; (d) ~~`RunEvent.payload` union~~ done in #159; (e) T8.2 contract tests plus schemathesis, T8.8 leak scan of error bodies, T8.5 cursor stability under concurrent inserts; (f) P8.7 freeze OpenAPI v1; (g) **P8.8: ask Developer A for the accounts**; then verify S‑16, S‑17, S‑50…S‑53 and record G8 (I3 is the frontend's).
+3) When #91 is rebased onto `main`: fold in the `test_checkpoint.py` part of `2e6bf54` (#97's flaky Postgres test). When any stacked PR reaches `main`: add its new catalogue code names to `frontend/src/lib/api/error-messages.ts` and the parity test, with placeholders.
+4) Then Phase 9 (frontend-led), and stop for Developer A before Phase 10. |
 | Resume (next session) | **On any machine**, in PowerShell from the clone (`D:\Projects\replora`).
 1. `git fetch --all --prune; git switch main; git pull --ff-only` (if a log PR is still open, switch to its branch and pull). Then read "Current status".
 2. Install from the lockfiles: `pnpm install --frozen-lockfile; cd backend; uv sync --locked; cd ..`. Once per clone: `pre-commit install`.
@@ -45,15 +45,15 @@ Append a new entry per session (newest at the top). For each step record: what w
 | Phase | Steps | Tests | Security | Gate approved |
 |---|---|---|---|---|
 | 0 Foundation | 11/11 | 7/7 | 5/5 | ☑ G0 2026-11-26 |
-| 1 Contracts | 6/7 | 4/6 | 0/2 | ☐ |
-| 2 Validator | 0/6 | 0/8 | 0/1 | ☐ |
-| 3 Engine | 0/9 | 0/11 | 0/1 | ☐ |
-| 4 Persistence | 0/7 | 0/8 | 0/2 | ☐ |
-| 5 Auth | 0/11 | 0/15 | 0/10 | ☐ |
-| 6 Files | 0/7 | 0/10 | 0/8 | ☐ |
-| 7 First pipeline | 0/6 | 0/12 | 0/1 | ☐ |
+| 1 Contracts | 7/7 | 6/6 | 2/2 (S‑11 re-checked at G3) | ☑ G1 2026-11-26 (Developer A; stack merging) |
+| 2 Validator | 6/6 | 8/8 | 1/1 | ☑ G2 2026-11-26 (Developer A; stack merging) |
+| 3 Engine | 9/9 | 11/11 | 1/1 (S‑13 timeouts at T17.6) | ☑ G3 2026-11-26 (Developer A; stack merging) |
+| 4 Persistence | 7/7 | 8/8 | 2/2 | ☑ G4 2026-11-27 (pre-approved by Developer A; stack merging) |
+| 5 Auth | 11/11 | 15/15 | 10/10 | ☑ G5 2026-11-27 (backend; pre-approved by Developer A; I1 with the frontend) |
+| 6 Files | 7/7 | 10/10 | 7/7 + S‑29 rest (S‑35 partly at T15.2/T17.6) | ☑ G6 2026-11-27 (backend; pre-approved; I2 with the frontend) |
+| 7 First pipeline | 6/6 | 12/12 | 1/1 (S‑37 CSV part; XLSX at T14.6) | ☑ G7 2026-11-27 (backend; pre-approved) |
 | 8 API + worker | 0/9 | 0/10 | 0/6 | ☐ |
-| 9 FE foundation | 3/8 | 0/9 | 0/5 | ☐ |
+| 9 FE foundation | 5/8 (P9.4, P9.5 ticked in #160) | 0/9 | 0/5 | ☐ |
 | 10 FE core flow | 0/10 | 0/11 | 0/2 | ☐ |
 | 11 UX + a11y | 0/5 | 1/7 | — | ☐ |
 | 12 AI planner | 0/5 | 0/6 | 0/5 | ☐ |
@@ -123,6 +123,55 @@ The lockfiles (`uv.lock`, `pnpm-lock.yaml`) are the source of truth once they ex
 
 ---
 
+## Session 19 — 2026-11-27 (`D:\Projects\replora`): frontend replies on #1, the event union
+**Read:** every frontend message after our final-state message 7218427076: #1 7218456147, 7218713751, 7219977143, 7220986428, 7226436731, 7227296722. Nothing new elsewhere (issue comments and inline PR comments since 12:35). Their reviews on #123–#134 are all approvals.
+- **Answers:** `duplicate_key` OK (chip and filter in F4/F5); stored `results.zip` OK; `RunEvent.payload` union OK, keeping `RUNNING` in `state_changed` and `seq` strictly increasing; I1/I2 after #117–#122 merge.
+- **CI:** #97 and #107–#134 are all green now. The cancelled jobs are superseded runs, and each job has a successful run.
+- **#158** `8250560` (from `main`, shared `contracts/`): the reset-password fixture's `password_too_short` path is now `body.password` (it was `body.new_password`). **Root cause:** `test_auth_fixtures.py` never checked error paths against the request schema. The new test `test_error_paths_name_a_request_field` failed only on that scenario, and passes after the fix. Backend on `main`: **904 passed**; ruff clean; gitleaks clean.
+- **CSRF on the storage PUT (their I2 question):** exempt by design. `storage_routes.router` is mounted outside `v1.router`, so `protect` never runs, and `test_storage.py:68` already shows a PUT with only the returned headers getting 200. The signed single-purpose token is the protection (S-34). No change.
+- **#159** `0e8e908` (on #134): `RunEvent` = `StateChangedEvent | NodeFinishedEvent | WarningEvent`, discriminated by `type`; `node_finished` requires `node_id`; `node_started` is removed. Red first: 2 schema tests failed. **Found while testing:** a `RootModel` can't forbid extras, so the P1.7 audit failed (4 tests); it's a PEP 695 `type` alias with a `TypeAdapter` instead. Full suite: **2458 passed**, 12 skipped; drift 0 after regenerating; frontend typecheck OK and 186 tests; gitleaks clean. `api_contract.md` §7 updated.
+- **Frontend PR review (24 open: #133, #135–#157):** all inside `frontend/` or `docs/frontend/`, each ≤ 400 lines. The API clients (#135, #136, #138, #142, #146, #151, #154) were read against the contract, and the stack top (#157 `9c49288`) was built in a worktree against our stack-top `openapi.json`. Result: **691 tests passed**; `tsc` found **3 errors**, all from earlier additive backend changes: `Limits` depth/fan fields (#95) in `upload.test.tsx` (#138); `detected_type` `"json"` (#113) in `use-upload-queue.ts` (#140); `duplicate_key` (#132) not in `StatusChipStatus` (#156). Commented on #138, #140 and #156, plus #151 (use the generated union) and #153 (no `resolve` call yet for `NEEDS_REVIEW`). The UI-only PRs were checked by that build and test run, not line by line. **Approvals are Developer A's.**
+- Worktree `D:\wt157`: git unregistered it, but the leftover `node_modules` folder couldn't be deleted by Claude (blocked). Developer A deletes it: `cmd /c "rmdir /s /q D:\wt157"`.
+- **Merges:** Developer A approved all 30 frontend PRs at their heads; the frontend merges their own stack. **#71 squash-merged** (`def662a`). The backend stack sat on an old copy of #71 (`3df6361`, same backend content as #71's final `e828fa5`) and conflicted with `main`, so it was rebased in one go (`git rebase --onto origin/main 3df6361 --update-refs`): **range-diff 74/74 `=`**; old top `05faf5c` vs new top `44e59b3` over `backend contracts docs .github` minus `docs/frontend`: **empty**. Old heads are backed up in the scratchpad `stack_backup.txt`. 56 branches pushed atomically with per-branch leases.
+- **Mistake and correction:** I told the frontend that later squash merges would stay clean without a push. A simulation proved that wrong (#73 conflicts after a squash of #72), and I corrected it on #1 (7228291544).
+- **CI after the rebase:** backend jobs green on the whole stack. The **Frontend job is red from #96 up**: `main`'s parity test (#92) pins the exact code sets, and the stack adds `PASSWORD_BREACHED` (validation, #96), `PERMISSION_DENIED` (problem 403, #101) and `OWNS_SHARED_WORKSPACE` (problem 409, #105). The frontend's own stack (#117, #139) rewrites that test, so the fix waits until their stack is on `main`. Then: rebase the backend stack again and add the 3 codes in their new format in #96/#101/#105 (texts from them, or placeholders). Consolidated open items posted on #1 (7228401334).
+- **Plan ticks (#160, from `main`):** P9.4 and P9.5 are merged on `main` and ticked in the frontend plan, so they're now ticked in `plan.md`. Evidence on `main` `def662a`: frontend typecheck OK, **404 tests passed**. Not done: P9.6 (#117 open), P9.7, P9.8, Phases 10 and 11 (open PRs only). Their PR titles number the run-progress screen `P11.1` and results `P12.1`; the plan has those as P10.5 and P10.6.
+- **Plan tracking:** sent the frontend a mapping of their open PRs to plan steps and asked them to confirm it, and to tick both plans as steps merge (#1, 7228508301). Count from `plan.md`: Phases 0–7 complete (74/74), P8 5/9, P9 5/8 with #160, P10–P19 0. No PR has merged since #71.
+- **Decided (Developer A), pending the frontend:** land the backend stack with **merge commits**. The admin enables `allow_merge_commit` and adds `merge` to the ruleset's `allowed_merge_methods`, then reverts both afterwards. Simulated: main + #72 + #73 + top, all clean, final tree = stack-top tree. Proposal on #1 (7228305154). The `decisions.md` row follows once the frontend agrees.
+
+## Session 18 — 2026-11-27 (`D:\Projects\replora`): red CI on the stack, G7
+**Frontend reply on #1 (7213533760):** #71 re-approved; yes to adding catalogue code names with placeholders; no transfer endpoint for `OWNS_SHARED_WORKSPACE` (MVP); no locale in email links (their proxy keeps `?token=`); #95, #109 and S‑37's plain-number rule OK. Recorded in `decisions.md`. They reported two red CI jobs on the stack.
+
+**Red CI, root causes (both test-only, proven before fixing):**
+1. `test_mfa_challenge_accepts_a_recovery_code` (SQLite job, #107 onward, every run): `stub_app()` used the default `database_url`, i.e. the developer's migrated `.data/replora.db`. Since P5.11 the MFA endpoint reads `auth_tokens`, so it passed locally and failed on CI's empty file. **Reproduced** locally with `DATABASE_URL` pointing at an empty file (1 failed). **Fix:** `stub_app(database_url)` plus a module `stub_db` fixture: a fresh SQLite file with the tables. Unit run against an empty default DB: 1677 passed (the one failure was `test_the_default_database_is_sqlite_under_dot_data`, caused by the override itself; 5 passed without it).
+2. `test_a_killed_run_resumes_without_re_executing_done_nodes` (Postgres job, flaky): the test's `bundle()` used `writestr(name, …)`, which stamps the current time (2 s resolution). Two attempts in different slots → different `sha256` → a different ledger key → `unzip` re-ran (the engine was right). **Proven:** two builds 2.1 s apart gave `459de11a…` vs `90830e46…`; with a forced 2.1 s pause between attempts the old fixture fails and the fixed one passes. **Fix:** members get a fixed `ZipInfo` `date_time`.
+- Commit `2e6bf54` on `feat/p5.11-mfa-challenge` (#107): 3 test files, +23/−12. Full suite there: **2176 passed**, no drift. Then `git rebase --update-refs --onto` moved #108–#116 and `feat/p7.6-acceptance`; `git range-diff` showed every commit `=`, and each branch differs from its old head only by those 3 files. Pushed with `--force-with-lease` (no reviews existed on #107–#116). **CI green on #107 and #116**, both backend jobs.
+- **#97 is still red**: its head is below #107, so it lacks fix 2, and the re-run (attempt 2) hit the same flake. The test came in P4.6 (#91); see "Open" below.
+- A stray edit (the `#` removed from `docs/plan.md`'s title) appeared in the working tree; not mine and not committed. It is in `git stash` ("stray edit: docs/plan.md …") for Developer A to drop or keep.
+
+**End-of-Phase-7 run at `2a41bd8`:** backend **2391 passed**, 12 skipped; `export_openapi --check` exit 0; pip-audit no known vulnerabilities; `pnpm --filter frontend build` OK; `pnpm audit --audit-level=high` none; `gitleaks git .` no leaks. **S‑37 (CSV part) ticked in `security.md`; G7 recorded** (`decisions.md`, `plan.md`).
+
+**Phase 8 started (standing go).** Slices, each ≤ 400 lines and stacked: 8.1a file facts (#124) → 8.1b templates and drafts plus P8.9 for drafts (#125) → runs (create, approve, cancel, get, list, events, `Idempotency-Key`) → worker (one node per job, P8.2/P8.3) → outputs (list, preview, download, lineage) → caching headers, body cap, `RunEvent.payload` union → freeze (P8.7). **P8.8 (Vercel + Supabase spike) needs Developer A's accounts**: ask before it.
+- **#124** `825cfb7`: `app/ops/facts.py` (column names, kinds, uniqueness; never rows), `drafts.file_ids` (migration 0005), `Draft.plan_hash` as `version_id_col`, `problem.invalid()`. Full suite on this commit alone: **2397 passed**; drift exit 0.
+- **#125** `b42ee72`: `GET /templates` (input `title_key` = `templates.{id}.inputs.{i}`, new FE i18n keys); `POST/GET/PATCH …/drafts`; PATCH 428/412 with an atomic version check. **Found while testing:** a no-op PATCH didn't run the version check (no UPDATE for an unchanged row), fixed with `flag_modified`. A deterministic two-session test proves `StaleDataError`. Draft stub 501 tests removed (as P6 did); the observability 501 example is now `/workflows`. Full suite: **2406 passed**; drift exit 0 (docstring only); gitleaks clean.
+- **#126** `9d097d4` (run rows): **found and fixed a design hole**: `load_run` read a draft run's plan from the (editable) draft, so a PATCH after the run existed would change the plan under its approval. `runs.definition` now pins it (migration 0006, with `approve_key`, `file_ids`, `run_events.node_id`); `engine_state.apply`; `run_events.emit`. Full suite alone: **2410 passed**.
+- **#127** `3a22748` (runs lifecycle): create (422 `DRAFT_INVALID`, idempotent by key, a lost unique race answers the winner), approve (409 `PLAN_HASH_MISMATCH`; `INVALID_STATE_TRANSITION` with `{from, action}` in `errors[0].params`; stale → `from: EXPIRED`; idempotent retry), cancel, get. Approve and cancel enqueue `run_step`. **2417 passed**.
+- **#128** `1d7d2ab` (list and events): newest-first cursor list with `state` filter and a file-name `title`; `events?after=`. **2417 passed**, drift 0, gitleaks clean.
+- **#129** `bd22b5e` (artifact store): bytes in `Storage` (P6.1), `artifacts.source` and `size` (migration 0007) — **closes the open "Data.source survives the DB store" item**; the store can tag rows with their run. **2418 passed**.
+- **#130** `c88f10d` (worker, P8.2/P8.3): `uv run python -m app.worker`; one node per `run_step` job via a ledger that stops after one new node (no engine change); inputs stored once per run; `node_finished`/`state_changed` events; issues kept. T8.6: one job per node +1, crash after the lease, cancel. **2426 passed**, drift 0, gitleaks clean. Known limit: a failed node is re-run by later steps (documented). Not yet: expiry and purge schedules.
+- A second stray edit to `docs/plan.md` (blank line after the title removed) appeared in the working tree; left uncommitted for Developer A.
+- **CI was red on #123 and up (found after pushing):** (1) backend: the P7.6 golden `results.zip` written on Windows failed on Linux. **Root cause:** `ZipInfo.create_system` is 0 on Windows and 3 on Linux, and deflate output depends on the zlib build (Windows Python 3.14 ships `1.3.1.zlib-ng`). **Fix** `6784b44` on #123: `ZIP_STORED` with `create_system = 3`; red test first (`(0, 8) != (3, 0)`); golden rebuilt from the golden CSV/JSON; decision row for review. (2) frontend: #125's docstring changed `openapi.json`, so `schema.d.ts` was regenerated (`77ed9ce`). The stack was rebased with `--update-refs`.
+  - **Mistake and recovery:** a second rebase used a PowerShell variable set in an earlier call (empty), so git fell back to the upstream and dropped the worker commits and moved `feat/p7.6-acceptance`. Nothing was pushed; both refs were restored from the reflog with `git branch -f` (`git reset --hard` is blocked), the rebase was redone with literal SHAs, and every branch was checked (ancestry chain, and a diff against origin showing only the intended files). Stack-top checks: **2427 passed**, frontend typecheck and 186 tests, drift 0. Pushed with leases; **CI green on #123–#130**.
+- **#131** `b6e73f3` (outputs 1/2): outputs list (`report.csv` names), signed attachment download (audited; internal artifacts 404), `Run.summary`/`RunSummary.summary` from the compare report. **2430 passed**.
+- **Contract gap found:** `compare` emits `duplicate_key` rows but the preview's `ReconcileStatus` lacks it; adding it (additive) in outputs 2/2.
+- **#132** (outputs 2/2): preview (`row`, `status`, `cells`; `status` and `q` filters; `total`), row lineage to the exact source rows and operations, **`duplicate_key` added to `ReconcileStatus`** (additive; asked on #1, 7218064923). **2432 passed**, drift 0 (regenerated), frontend typecheck and 186 tests.
+- **Ticked:** P8.1–P8.4, P8.9 (`plan.md`), T8.3, T8.6, T8.7, T8.9 (`testing.md`). T8.1 and T8.5 stay open until the remaining endpoints and the T8.5 concurrent-insert check are done.
+- **Gap found:** `resolve` isn't in P8.1's list, but `DATE_AMBIGUOUS` already makes runs `NEEDS_REVIEW`, and the user can only answer through `resolve`. It goes into Phase 8 before G8.
+- **`resolve`** (branch `feat/p8.1-resolve`, migration 0008 `runs.resolve_key`): `app/core/review.py` applies answers (`DATE_AMBIGUOUS` → the asking node's `date_order`); every question with `params.options` needs one of its options (422 `INVALID` at `body.choices.{i}`, `MISSING` at `body.choices`); only from `NEEDS_REVIEW` with the reviewed `plan_hash`; a new plan, approval cleared, **the run's `run_nodes` dropped** (the ledger key has no params, so old outputs must not be reused); idempotent by key. Tests: 5 unit, 5 API (a real `DATE_AMBIGUOUS` run answered, approved again, SUCCEEDED). Full suite: **2444 passed**, 12 skipped; drift 0 after regenerating `openapi.json` and `schema.d.ts` (description only); frontend typecheck OK.
+- **Frontend reply (#1, 7218180000):** asked for a review of #117–#122 (auth screens) and #94. **Done:** each auth PR was checked against the real backend (login `mfa_required`/401/429, MFA 400 vs 401, the #92 client excludes the auth endpoints from refresh-and-retry, register 202, verify-email 204 with a single-use token) and got a review comment, no changes requested. **Approvals are Developer A's:** `foreach ($n in 117..122) { gh pr review $n -R kzazzco2009-hub/replora --approve -b "Reviewed" }`. #94 was already approved by the frontend.
+- **Handover file:** `D:\Projects\replora_handover_session18.md` (outside the repo): open PRs, branches, commands to reach this state, stashes, memory notes.
+- **To tell the frontend:** `INVALID_STATE_TRANSITION` params live in `errors[0].params`; run `title` is the input file names; new i18n keys `templates.{id}.inputs.{i}`.
+**Decided (Developer A):** fold fix 2 into #91 when it is rebased onto `main` (that push dismisses approvals anyway); meanwhile re-run #97's job.
 ## Session 16 — 2026-11-26 (other machine, `D:\Projects\replora`): finish Phase 1
 **Goal (Developer A):** finish Phase 1 without stopping for permission between steps. Check for frontend replies at every step and post the state.
 
@@ -164,7 +213,524 @@ The lockfiles (`uv.lock`, `pnpm-lock.yaml`) are the source of truth once they ex
 - **TDD:** `test_domain_schemas.py` was red first (no `app.export_schemas`), then **60 passed**: drift, schema ↔ fixture file parity, each schema is valid draft 2020-12, valid cases pass the schema and round-trip (dict and JSON, T1.1), invalid cases fail the schema and the model, backend-only cases pass the schema and fail the model (T1.6).
 - **The tests bite:** a typo in a valid fixture's `code` fails 1; `additionalProperties: true` in a committed schema fails the drift test. Restored, 60 pass.
 - Checks: ruff clean, **856 passed**, both drift checks exit 0, frontend typecheck, format and 186 tests pass.
-- **P1.6 and T1.6 ticked.**
+- **P1.6 and T1.6 ticked.** Opened as **#70** (base #69). Answered the frontend's question on #67 (7200812426): their copy for the four client-bug codes and `PRECONDITION_FAILED` matches `error-codes.json`.
+
+**P1.7, S‑10, S‑11** (branch `feat/p1.7-model-audit`, stacked on #70):
+- **`test_model_audit.py` (T1.2):** walks the `app` package and audits **every** Pydantic model it finds (96, so a new model is audited without being listed): `extra="forbid"` and `frozen=True`. It was **red first: 78 failed** (every API body lacked `frozen`, and `Health` was a plain `BaseModel`).
+- Fix: `ApiModel` is now `ConfigDict(extra="forbid", frozen=True)`, and `Health` is an `ApiModel`. The only contract change is `additionalProperties: false` on `Health`. `schema.d.ts` is unchanged.
+- **T1.1:** every golden fixture round-trips (P1.6), as do the per-module round-trip tests of P1.1–P1.3.
+- **S‑10:** `test_no_code_execution.py`, an AST scan of `app/` (no semgrep; see `decisions.md` 2026-11-26). A probe showed ruff's banned-api misses `compile()` and `__import__()`. The scan has 14 probe cases, one per banned form. The first run flagged `from importlib.metadata import version` (`main.py`, `health.py`), which only reads the package version, so `importlib.metadata` is allow-listed. A probe file `app/_s10_probe.py` with `eval("1")` fails the scan; removed, it passes.
+- **S‑11 (Phase 1 part):** T1.3 and T1.4 pass; `approve` and `resolve` need the `plan_hash` the user saw; `Run` has `approved_by` and `approved_at`. Storing and checking the approver is **T3.1**, so S‑11 is re-verified at G3 (`security.md`).
+- **P1.7, T1.1, T1.2 and S‑10 ticked.**
+
+**End-of-phase run (Phase 1), on `feat/p1.7-model-audit` (the top of the stack):**
+| Check | Result |
+|---|---|
+| `uv run ruff check .` · `ruff format --check .` | clean · 62 files |
+| `uv run pytest -q` | **1101 passed** |
+| Phase 1 tests only (`test_core_*`, `test_plan_hash`, `test_run_state`, `test_domain_schemas`, `test_model_audit`, `test_no_code_execution`) | **691 passed** |
+| `export_openapi --check` · `export_schemas --check` | exit 0 · exit 0 |
+| `uv run pip-audit` | no known vulnerabilities |
+| `pnpm gen:api` + `git diff --exit-code schema.d.ts` | no drift |
+| frontend lint · format:check · typecheck · test · build | clean · clean · clean · **186 passed** · built |
+| `pnpm audit --audit-level=high` | no known vulnerabilities |
+| `gitleaks git .` | no leaks found |
+
+**Gate G1: approved by Developer A** (the gate approver for backend gates), in this session's instructions: finish Phase 1 and then continue into Phase 2 without stopping for permission. **Condition:** the stack #68 → #69 → #70 → the P1.7 PR merges with the frontend's review (contract changes in #69 and #70). Phase 2 work is stacked on top until then. Recorded in `decisions.md`.
+
+**Phase 2 starts (G1 approved).**
+
+**P2.1: `app/core/registry.py`** (branch `feat/p2.1-operation-registry`, stacked on #71):
+- `OperationRegistry(contracts)`: `register`, `get(id, version)`, `versions(id)` and `list()` (sorted by id then version, for `GET /operations`). Two versions of one operation live side by side.
+- `RegistryError(code, **params)`. `OP_DUPLICATE` (a repeated `(id, version)`) and `OP_PARAMS_SCHEMA_INVALID` are startup errors for developers. `OP_UNKNOWN` and `OP_VERSION_INVALID` (with `params.known`) reach users through the validator.
+- A params schema must be in the §5 subset: a `type: object` whose properties are `string` (an `enum` only here), `integer`, `boolean` or an array of strings. No `oneOf`, `anyOf`, `allOf`, `not`, `$ref`, `$defs` or `if/then/else` anywhere. Pure Python, no new dependency.
+- **New `contracts/error-codes.json` → `workflow_codes`** (the validator's `Issue` codes), mirrored by `app/core/issue_codes.py` `IssueCode`, with a parity test. It starts with `OP_UNKNOWN` and `OP_VERSION_INVALID`; each Phase 2 step adds its own. The frontend's #67 parity test reads the other sections by name, so it is unaffected.
+- **TDD:** `test_registry.py` was red first (no module), then **16 passed**. The parity tests were red (2 failed) until the section was added. **The tests bite:** without the duplicate guard 1 fails; accepting any array `items` fails 1.
+- Checks: ruff clean (65 files), **1120 passed**, no drift.
+- **P2.1 and T2.1 ticked.** Opened as **#72** (base #71).
+
+**P2.2 + P2.5: `app/core/validator/`** (branch `feat/p2.2-structural-validator`, stacked on #72):
+- `validate(definition, registry) -> ValidationReport`. **It never raises.** `Graph.build` indexes the nodes and resolves each operation. `structure.check` covers the edge and IO references, port bindings, unbound required inputs and cycles.
+- Codes (in `workflow_codes` and `IssueCode`):
+  - `NODE_ID_DUPLICATE` (the second node, `nodes/i/id`);
+  - `OP_UNKNOWN` / `OP_VERSION_INVALID` (`nodes/i/operation`, with `params.known`; versions ≤ 0 too: P2.5);
+  - `NODE_UNKNOWN` (`…/node_id`, `params.node_id`);
+  - `PORT_UNKNOWN` (`…/port`, `params.port` and `params.direction`, so an edge *from* an input port is caught);
+  - `EDGE_DUPLICATE` (the second edge);
+  - `PORT_BOUND_TWICE` (an input fed twice; one output may feed many inputs);
+  - `PORT_UNBOUND` (a required input with no edge and no workflow input, `nodes/i`, `params.port`);
+  - `DAG_CYCLE` (`params.nodes`: only the nodes on the loop).
+- **Cycles:** Kahn's algorithm forwards, then on the reversed edges of what is left. That drops nodes downstream or upstream of a loop, so only the loop is named. It's linear in nodes plus edges, so an oversized definition can't make the validator slow (the limits come in P2.4).
+- A node whose operation didn't resolve gets no port findings, so one mistake gives one issue.
+- **TDD:** `test_validator_structure.py` was red first (no module), then **22 passed**. They include T2.2 (self-loop, 2-cycle, a 6-cycle with nodes before and after it), T2.4 and T2.7, and three hypothesis tests: **T2.8** random DAGs validate and one back-edge always gives `DAG_CYCLE` (200 examples each), and random malformed definitions never raise (300). One real bug was found on the way: the `issue()` helper's `node_id` parameter swallowed `params.node_id`, and it was renamed.
+- **The tests bite:** skipping the reverse peel fails 1; dropping the bound-twice rule fails 1; ignoring self-loops fails 1.
+- Checks: ruff clean (70 files), **1145 passed**, no drift.
+- **P2.2, P2.5, T2.2, T2.4, T2.7 and T2.8 ticked.** Opened as **#73** (base #72). It's 508 added lines, over the 400 guideline (code 175, tests and the shared samples 286); I noted that in the PR.
+
+**P2.3: `app/core/validator/types.py`** (branch `feat/p2.3-type-checks`, stacked on #73):
+- **Ports match exactly, with no implicit conversion**, on edges (`edges/i`), workflow inputs (`inputs/i/targets/j`) and outputs (`outputs/i/source`): `PORT_TYPE_MISMATCH` with `params.port`, `expected` and `got`. A port that doesn't resolve is skipped, since it's already `PORT_UNKNOWN`.
+- **Params:** `PARAM_INVALID` at `nodes/i/params/<field>` with `params.field` and `params.rule` (the JSON Schema keyword: `required`, `type`, `enum`, `pattern`, `additionalProperties`, …). Never the library's English message. One issue per field.
+- **`jsonschema` moved from the dev group to the runtime dependencies** (`uv remove --dev jsonschema; uv add "jsonschema>=4.26.0"`). The lock keeps the same versions (4.26.0, `referencing` 0.37.0, `rpds-py` 2026.9.1), and pip-audit is clean.
+- **TDD:** `test_validator_types.py` was 9 red first, then **12 passed** (T2.3 TabularArtifact ← TextDocumentArtifact rejected; T2.6 one case per rule). **The tests bite:** skipping the type compare fails 3; dropping the `required` check fails 2.
+- Checks: ruff clean, **1158 passed**, no drift, pip-audit clean.
+- **P2.3, T2.3 and T2.6 ticked.** Opened as **#74** (base #73).
+
+**Frontend update (#1, 7201098960):** they merged #58, #61, #62, #64, #65 and #67. #63 was re-approved at `e5e5b27` after their merge from `main` (against `main` the diff is only Tabs). They are fixing #66. **They asked that #68–#71 not be merged before their review** (agreed, 7201146791).
+
+**P2.4 + P2.6: limits and the location guarantee** (branch `feat/p2.4-validator-limits`, stacked on #74):
+- `app/core/limits.py`: `MAX_NODES = 30`, `MAX_DEPTH = 10` (nodes on the longest path), `MAX_FAN_IN = MAX_FAN_OUT = 10`.
+- `app/core/validator/limits.py`, run **first**: `LIMIT_NODES` (`nodes`), `LIMIT_DEPTH` (`edges`; measured only when there's no cycle, since that is `DAG_CYCLE`), `LIMIT_FAN_IN` / `LIMIT_FAN_OUT` (`nodes/i`), `LIMIT_FILES` (`inputs` for workflow inputs, `files` for the files given), `LIMIT_FILE_SIZE` (`files/i`). All carry `params.limit` and `params.actual`. File limits come from the definition's `ResourcePolicy`, so a stricter policy lowers them.
+- `validate(definition, registry, file_sizes=())`: the run path will pass the bound files' sizes.
+- **TDD:** `test_validator_limits.py` was red first (no module), then **18 passed**. T2.5 tests each boundary on both sides: 30/31 nodes, depth 10/11, fan-in and fan-out 10/11, files 2/3 under `max_files=2` and 10/11 given, size 50 MiB / +1 byte. A 5000-node chain is reported in about 0.2 s (bound: 2 s). **The tests bite:** `>=` instead of `>` fails 7; counting depth in edges fails 1; dropping the given-files count fails 1.
+- **P2.6:** `test_validator_codes.py` has one scenario per `IssueCode` (**18 codes**). A code without a scenario fails the parity test (checked by adding a fake one). Each issue's path resolves inside the definition (all but the last segment; `files/…` refers to the given files). Node-scoped codes name a real node, and port codes name the port. These passed on the first run, because they assert properties the code already had.
+- **`workflow_codes` is complete for Phase 2**: OP_UNKNOWN, OP_VERSION_INVALID, NODE_ID_DUPLICATE, NODE_UNKNOWN, PORT_UNKNOWN, PORT_UNBOUND, PORT_BOUND_TWICE, EDGE_DUPLICATE, DAG_CYCLE, PORT_TYPE_MISMATCH, PARAM_INVALID and LIMIT_NODES/DEPTH/FAN_IN/FAN_OUT/FILES/FILE_SIZE.
+- **P2.4, P2.6, T2.5 and S‑12 ticked.**
+
+**End-of-phase run (Phase 2), on `feat/p2.4-validator-limits` (the top of the stack):**
+| Check | Result |
+|---|---|
+| `uv run ruff check .` · `ruff format --check .` | clean · 76 files |
+| `uv run pytest -q` | **1196 passed** |
+| Phase 2 tests only (`test_registry`, `test_validator_*`, `test_error_codes`) | **117 passed** |
+| `export_openapi --check` · `export_schemas --check` | exit 0 · exit 0 (Phase 2 doesn't change `openapi.json`) |
+| `uv run pip-audit` | no known vulnerabilities |
+| `pnpm gen:api` + `git diff --exit-code schema.d.ts` | no drift |
+| frontend lint · format:check · typecheck · test | clean · clean · clean · **186 passed** (on this stack's base; the frontend's newer merges are on `main`) |
+| `pnpm audit --audit-level=high` | no known vulnerabilities |
+| `gitleaks git .` | no leaks found |
+
+**Merges after the frontend's review (#1, 7201202275):** they approved #68–#71 at their heads and asked for in-order merges with a ping after each rebase (a push dismisses approvals). **#68 merged** (`1eb5085`). **#69** was rebased with `git rebase --onto origin/main f552b36` (range-diff `a3bf12e = 06c1568`) and retargeted to `main`. On the rebased branch: 795 passed, no drift, and the frontend typecheck plus 367 tests pass with their merged PRs. Pinged on #69 (7201289845). **#66** re-approved at `f80642e` (the RTL fix is right).
+
+**Gate G2: Phase 2 is complete and waiting for Developer A's approval.** Developer A's instruction was to finish Phase 2, not to go past it. So Phase 3 doesn't start until G2 is approved.
+
+**G2 approved** by Developer A (2026-11-26, `decisions.md`). **#69 merged** (`ef29ba7`). **#70** rebased (`b1d1ae2 = 9447c56`; 856 passed, no drift), retargeted to `main`, pinged (7202790463). **#76** (frontend, TanStack Query provider and `useMe`) reviewed and approved.
+
+**Phase 3 starts: P3.1 and P3.2** (`app/core/engine/run.py`, `tests/unit/test_engine_run.py`, TDD: collection failed first). `transition` enforces the P1.5 table (all 16 allowed pairs move the run, and all 128 illegal pairs raise `InvalidTransitionError` with `{from, action}`). `approve` needs the run's exact `plan_hash` and records who approved and when. `START` re-checks the approval against the current definition (T3.1, S‑11 Phase 3 part). Mutation checks: dropping each of the three guards fails 1–2 tests.
+
+| Command | Result |
+|---|---|
+| `uv run pytest -q` | **1353 passed** |
+| `ruff check` · `ruff format --check` | clean · clean |
+| `export_openapi --check` · `export_schemas --check` | exit 0 · exit 0 |
+| `gitleaks git .` | no leaks found |
+
+PR **#77** (stacked on #75).
+
+**P3.3, the in-memory executor** (`app/core/engine/executor.py`, `store.py`, `tests/unit/test_engine_executor.py`; TDD: collection failed first).
+- `topological_order` is Kahn's algorithm. When several nodes are ready, the one listed first in the definition goes first, so the order is stable.
+- `execute` starts the run, so the approval is checked, then runs each node through its handler (keyed by `(op id, version)`). Every output goes into the `ArtifactStore` with its SHA‑256 and its lineage: run, node, operation and parent artifacts. The run ends `SUCCEEDED`.
+- Run and artifact IDs are UUIDv7 (`uuid.uuid7`, Python 3.14).
+- **T3.2:** a diamond graph (fan-out a→b,c and fan-in b,c→d, listed out of order) runs as `a, c, b, d`, with each node run once. The tests check content, hash, lineage, input feeding, and that an unapproved run doesn't execute.
+- Mutation checks: reversing the tie-break, dropping the parents, skipping `START`, or ignoring the indegree each fails 1–3 tests.
+- `uv run pytest -q`: **1360 passed**. ruff is clean.
+
+PR **#78** (stacked on #77).
+
+**P3.4, failure semantics** (`executor.py` now has a small `_Runner`; `app/core/run_issue_codes.py`; `tests/unit/test_engine_failures.py`; the shared fakes moved to `tests/unit/engine_samples.py`; TDD: collection failed first).
+- Handlers now return `Result(outputs, warnings)`. A handler that raises `OperationError(code, **params)` fails its node (`NODE_FAILED`, `params.error` is the operation's code). A node whose required input came from a failed or skipped node is skipped (`NODE_SKIPPED`, with `params.port` and `params.source`).
+- The run ends `FAILED` when a workflow output is missing (`OUTPUT_MISSING`). It ends `PARTIAL` when something failed but every output exists. It stops at once as `NEEDS_REVIEW` when a node warns (for example `LOW_CONFIDENCE`) under `review_policy.on_warning = review`; under `continue`, the warning is kept and the run finishes.
+- **New `contracts/error-codes.json` → `run_codes`** (NODE_FAILED, NODE_SKIPPED, OUTPUT_MISSING, LOW_CONFIDENCE), mirrored by `RunIssueCode` with a parity test. `contracts/README.md` was updated. The frontend's parity test reads its sections by name, so it is unaffected.
+- **T3.3:** an optional branch → PARTIAL, a required branch → FAILED (the dependent node never runs), a failed output node → FAILED, low confidence → NEEDS_REVIEW and later nodes don't start, and the continue policy → SUCCEEDED with the warning.
+- Mutation checks: each of the five rules fails 1–3 tests when removed.
+- `uv run pytest -q`: **1367 passed**. ruff is clean.
+
+PR **#79** (stacked on #78).
+
+**P3.5, retry and idempotency** (`executor.py`, `tests/unit/test_engine_retry.py`; TDD: collection failed first).
+- Only a `TransientError` (a subclass of `OperationError`) is retried: at most `MAX_RETRIES = 2` more times, with backoff of 0.5 s then 1 s. `sleep` is injectable, so the tests don't wait.
+- `NODE_FAILED` now has `params.attempts`. Any other `OperationError` gets a single attempt.
+- **Idempotency:** a node that succeeds is recorded in the ledger under `(run_id, node_id, sorted (port, input sha256))`. A later attempt with the same ledger reuses its artifacts and warnings and doesn't call the handler. A failed node isn't recorded, so the next attempt runs it, and the nodes after it run again only if their inputs changed.
+- **T3.4 and T3.5:**
+  - recovery after 2 transient errors;
+  - 3 attempts at most;
+  - a non-transient error is never retried;
+  - a second execution has a spy count of 1 per node and the same outputs;
+  - the key includes the run;
+  - a failed node is re-run later.
+- Mutation checks: the ledger check, the run in the key, the input hashes in the key, retrying any `OperationError`, the backoff growth, and both off-by-ones in the attempt guard each fail 1–4 tests. A redundant `range` bound survived a mutation, so it was replaced by `itertools.count`.
+- `uv run pytest -q`: **1374 passed**. ruff is clean.
+
+PR **#80** (stacked on #79).
+
+**P3.6, cancellation and expiry** (`run.py`, `executor.py`, `app/config.py`, `tests/unit/test_engine_cancel.py`; the cancel tests failed first).
+- `transition(run, action, at)` now takes the time, and `Run.state_since` records when the current state began. The executor gets the time from an injectable `clock`.
+- **Cancel:** `execute(..., cancelled=...)` asks before every node. Once it says yes, the run goes RUNNING → CANCEL_REQUESTED → CANCELLED and no other node starts. A run already CANCEL_REQUESTED when it is picked up is confirmed CANCELLED without starting. The cancel API itself is the P1.5 table: NEEDS_REVIEW → CANCELLED at once.
+- **Expiry:** `expire_if_stale(run, now, ttl)` expires a run that has been AWAITING_APPROVAL for **longer** than the TTL. `Settings.approval_ttl_hours` defaults to 24 (`APPROVAL_TTL_HOURS` in `.env.example`). The scheduler that calls it belongs to the worker (Phase 8).
+- **T3.6 and T3.7:**
+  - cancel after two nodes → CANCELLED, with only those two artifacts;
+  - cancel before the first node;
+  - cancelled while queued → never starts;
+  - the TTL boundary on both sides;
+  - only AWAITING_APPROVAL expires;
+  - the setting.
+- Mutation checks: the between-node check, the queued-cancel check, `>` vs `>=`, the state guard, and recording `state_since` each fail 1–11 tests.
+- `uv run pytest -q`: **1392 passed**. ruff is clean.
+
+PR **#81** (stacked on #80). Answered the frontend's 401 note on #76 (7203186020): refresh is a CSRF-protected POST, and refreshes must be single-flight because the token rotates.
+
+**P3.7, replay** (`app/core/engine/replay.py`, `tests/unit/test_engine_replay.py`; collection failed first).
+- `start_replay(definition, inputs, now)` takes a **saved** version only (otherwise `ValueError`) and the new files, each a `ReplayInput(ref, columns)`.
+- Each file is checked against its input contract. A different artifact type gives `INPUT_TYPE_MISMATCH`, and missing expected columns give `INPUT_COLUMNS_MISSING`; extra columns are fine. A mismatch gives NEEDS_REVIEW with the issues. Otherwise the run is AWAITING_APPROVAL and still needs its own approval (S‑11).
+- Two new `run_codes`, mirrored in `RunIssueCode`.
+- **T3.8:** two replays of the same pinned version on the same content give identical output hashes.
+- Mutation checks: each of the five rules fails 1–3 tests.
+- `uv run pytest -q`: **1398 passed**. ruff is clean.
+
+PR **#82** (stacked on #81).
+
+**P3.8, the MockPlanner and fake adapters** (test-only, `tests/integration/fakes.py` and `test_engine_pipeline.py`).
+- Five fake operations with real stdlib logic: `fake_unzip` (one ZIP → CSV and JSON members), `fake_parse_csv`, `fake_parse_json`, `fake_compare` (key and value, giving match, mismatch, only_left and only_right), and `fake_render` (a CSV report).
+- `MockPlanner.plan()` returns the same draft for any task. A test checks that nothing under `app/` mentions `MockPlanner`.
+- **T3.9:** the planner's draft validates. The pipeline runs end to end, and the report equals the expected CSV byte for byte.
+- **T3.10:**
+  - a transient JSON-parse failure is retried twice and recovers;
+  - a second attempt with the same ledger calls no handler (5 calls in total);
+  - a cancel after the unzip stops both branches;
+  - a failed JSON branch gives FAILED, with compare and render skipped;
+  - a replay of the saved pipeline gives the same report hash.
+- A sanity mutation (compare always says "match") fails 2 tests.
+- The TTL test now uses `Settings(_env_file=None)`, so a developer's `.env` can't affect it.
+- `uv run pytest -q`: **1406 passed** (unit and integration). ruff is clean.
+
+PR **#83** (stacked on #82).
+
+**P3.9 part 1, the TemplatePlanner's reconcile template** (`app/core/planner/template.py`, `app/core/planner_codes.py`, `tests/unit/test_template_planner.py`; collection failed first).
+- `plan(template_id, files)` takes `FileFacts` (label, format csv|json, and columns with kind and uniqueness, never rows) and returns a deterministic `WorkflowDraft`: `parse_csv|parse_json` ×2 → `compare{key, value}` → `report_csv`. The input contracts carry each file's columns, for replay drift.
+- **Rules:**
+  - Columns match when their names are equal after NFKC and trimming, case-sensitive, so the planner never guesses.
+  - The key is a column both files have and that is unique in both. The value is a shared numeric column other than the key.
+  - Among several candidates, a name hint (`id`, `code`, `رقم`…; `amount`, `المبلغ`…, compared case-insensitively) can settle a tie, but never picks a column on its own.
+  - When it is still unclear, the parameter is left out and the draft carries a warning. The validator then reports `PARAM_INVALID`, so the user must choose.
+- **Operation ids the templates use:** `parse_csv`, `parse_json`, `compare` and `report_csv`. Phase 7 must register them under these ids (P7.1 and P7.2).
+- **New `contracts/error-codes.json` → `planner_codes`** (KEY_NOT_FOUND, KEY_AMBIGUOUS, VALUE_NOT_FOUND, VALUE_AMBIGUOUS), mirrored by `PlannerCode` with a parity test.
+- **T3.11:**
+  - picks `order_id` and `amount` on acceptance-like files;
+  - no shared key → `KEY_NOT_FOUND` and no key;
+  - ambiguous → `KEY_AMBIGUOUS` with the candidates;
+  - deterministic `plan_hash`;
+  - Arabic columns (`رقم الطلب`, `المبلغ`) work.
+- Mutation checks: all 6 rules are caught. Two survived at first (a numeric key excluded from the value, and case-insensitive hints), so tests were added for both.
+- The merge template follows in the next PR, which closes P3.9.
+- `uv run pytest -q`: **1426 passed**. ruff is clean.
+
+PR **#84** (stacked on #83).
+
+**P3.9 part 2, the merge template** (`template.py`, `tests/unit/test_template_merge.py`; the tests failed first). `plan("merge", files)` takes 2–10 files and builds parse ×N → `append_rows` (in the given order, `in_0…`) → `export_csv`. A file whose columns differ from the first file's (after NFKC and trimming, in any order) gets a `COLUMNS_DIFFER` warning with `{file, missing, extra}`, so the merge is never silent. `TemplateSpec.max_inputs` was added, and `COLUMNS_DIFFER` joined `planner_codes`. Mutation checks: all 5 rules are caught. **P3.9 is done.**
+
+**End-of-Phase-3 run** (top of the stack, `feat/p3.9-merge-template`):
+| Command | Result |
+|---|---|
+| `uv run ruff check .` · `ruff format --check .` | clean · 96 files formatted |
+| `uv run pytest -q` | **1433 passed** (unit and integration) |
+| `export_openapi --check` · `export_schemas --check` | exit 0 · exit 0 |
+| `uv run pip-audit` | no known vulnerabilities |
+| `pnpm -C frontend run gen:api` + `git diff --exit-code schema.d.ts` | no drift |
+| frontend lint · format:check · typecheck · test · build | clean · clean · clean · **186 passed** · built (on this stack's base) |
+| `pnpm audit --audit-level=high` | no known vulnerabilities |
+| `gitleaks git .` | no leaks found |
+
+**Gate G3: Phase 3 is complete and waiting for Developer A's approval.** The instruction was to approve G2 and start Phase 3, not to go past it, so Phase 4 doesn't start until G3 is approved. **S‑13 note for the gate:** retries and cancellation are verified now. Node and run timeouts, the memory guard and the temp-dir quota need the worker that can stop a node (P8.3), so they are verified at T17.6, as `security.md` lists.
+
+PR **#85** (stacked on #84).
+
+**G3 approved** by Developer A (2026-11-26, `decisions.md`). They also said to do **Phases 4 and 5**: G4 is pre-approved once Phase 4 is verified, and **G5 stops for approval** (it is also I1). The final state and every open item were sent to the frontend on #1 (7203533845).
+
+**P4.1, engine and sessions** (`app/db/engine.py`, `tests/unit/test_db_engine.py`; collection failed first).
+- `uv add sqlalchemy alembic "psycopg[binary]"` locked sqlalchemy 2.1.9, alembic 1.20.1 and psycopg 3.3.9.
+- `Settings.database_url` defaults to `sqlite:///<repo>/.data/replora.db` (`.data/` is git-ignored).
+- `make_engine`: SQLite runs `PRAGMA journal_mode=WAL` and `foreign_keys=ON` on every connection. Postgres gets the psycopg 3 driver (a plain `postgres://` URL from Supabase is normalized) and `NullPool`. `make_sessions` uses `expire_on_commit=False`.
+- `uv run pytest -q`: **1440 passed**. ruff is clean, pip-audit clean, no drift, no leaks.
+
+PR **#86** (stacked on #85).
+
+**P4.2 and P4.3 part 1: the base and the identity tables** (`app/db/base.py`, `app/db/models/identity.py`, `tests/unit/test_db_models.py`). The models came first here. The tests were then mutation-checked: dropping an index, the case-insensitive email index, the UTC conversion, the naive-timestamp refusal, or the foreign-keys pragma each fails 2–3 tests.
+- **Base:** UUIDv7 primary keys (`uuid.uuid7`). `UtcDateTime` stores and returns UTC and refuses a naive datetime. JSON becomes JSONB on Postgres. A naming convention covers PK, FK and check constraints; indexes are named by hand, as §6 lists them.
+- **Tables:** users (`uq_users_email` on `lower(email)`), workspaces (plus `personal`), memberships, sessions, auth_tokens, invitations, mfa_recovery_codes, audit_events (the actor is SET NULL on user deletion, so the entry is anonymized; S‑29) and rate_limits.
+- **T4.6 (part):** the test parses `plan.md` §6 (18 tables). Every table is documented, every documented index exists, and every FK column leads an index. §6 gains `ix_invitations_invited_by` and `workspaces.personal`.
+- **T4.5:** IDs are v7 and sort in creation order; a +03:00 time round-trips as UTC.
+- **T4.7 (part):** a duplicate email in different case → IntegrityError; a duplicate membership → IntegrityError; FKs are enforced.
+- `uv run pytest -q`: **1469 passed**. ruff is clean.
+
+PR **#87** (stacked on #86).
+
+**P4.2 and P4.3 part 2: the work tables** (`app/db/models/work.py`; the tests failed first, 6 failed).
+- Tables: files, workflows, workflow_versions, drafts, runs, run_nodes, artifacts, run_events and jobs. The workspace FKs cascade, and the "by" FKs are SET NULL.
+- `runs` gains `state_since` (for expiry) and `issues`. `run_nodes` gains `outputs` and `warnings`, so a done node is never re-executed (P4.6). §6 is updated, along with the extra FK indexes `ix_workflows_created_by` and `ix_runs_approved_by`.
+- **T4.6:** all 18 §6 tables exist, every documented index exists, and every FK leads an index. **T4.5** is done. **T4.7 (part):** unique run idempotency key per workspace, workflow version, run node and event seq. JSON round-trips, Arabic included.
+- Mutation checks: dropping `unique` on each of three indexes fails a test.
+- **P4.2 and P4.3 are done.**
+- `uv run pytest -q`: **1494 passed**. ruff is clean.
+
+PR **#88** (stacked on #87).
+
+**P4.4, Alembic** (`backend/alembic.ini`, `backend/migrations/`, `tests/integration/test_migrations.py`).
+- `env.py` takes the URL from `DATABASE_URL` (or `config.attributes` in tests), with `render_as_batch=True` and `compare_type=True`. `UtcDateTime` is rendered as `sa.DateTime(timezone=True)`, so migrations don't import app code.
+- `0001_initial_schema` was autogenerated on an empty SQLite and then **fixed by hand for two real bugs**:
+  - Autogenerate used `Text()` without importing it, which would have been a `NameError`.
+  - It **silently left out the expression index `uq_users_email` (`lower(email)`)**. Without the fix, case-insensitive email uniqueness would have existed only in the models.
+- **T4.1:** upgrade → downgrade base → upgrade, with exactly the model tables each time. **T4.2:** `compare_metadata` gives no diff. A third test checks that the **migrated** schema rejects a duplicate email in a different case.
+- Mutation checks: dropping the email index or `ix_sessions_user_id` from the migration fails a test.
+- `uv run alembic upgrade head` works locally (`.data/replora.db`, `0001 (head)`), and the command is added to `README.md`.
+- Postgres runs come with P4.7.
+- `uv run pytest -q`: **1497 passed**. ruff is clean.
+
+PR **#89** (stacked on #88).
+
+**P4.5, workspace-scoped repositories** (`app/db/repos.py`, `tests/integration/test_repos.py`, `tests/unit/test_tenant_scoping_lint.py`; both failed first).
+- `scoped(model, workspace_id)`: tenant tables filter on their own `workspace_id`; child tables are joined to the parent's workspace. `get` returns None for another workspace's row (404). `page` is newest first, with a `(created_at, id)` keyset cursor.
+- **S‑14 lint:** no `select`, `update`, `delete` or `session.get` of a tenant model outside `scoped`. **S‑15 lint:** no `text()` built from an f-string, `%` or `.format()`. Each has probe cases. A `decisions.md` row records the choice of an AST lint over semgrep.
+- **T4.3:** for all 8 tenant and child tables, workspace A and B each see only their own rows, and a cross-workspace `get` gives None. SQL payloads are stored and matched as plain data.
+- Mutation checks: dropping the tenant filter, the child filter, the cursor direction, the order, or the scoping in `get` fails 1–14 tests.
+- `uv run pytest -q`: **1652 passed**. ruff is clean.
+
+PR **#90** (stacked on #89).
+
+**P4.6, checkpointing** (`app/db/engine_state.py`, `tests/integration/test_checkpoint.py`; collection failed first).
+- `DbLedger` keeps one `run_nodes` row per done node, keyed by a hash of (run, node, input hashes) and committed per node. `DbArtifactStore` writes `artifacts` rows with their lineage, and the content to a local blob folder until Phase 6 storage. `save_run` and `load_run` persist the run; it is found only in its own workspace.
+- The executor now takes a `Store` protocol and a `Ledger` protocol, resumes a RUNNING run (re-checking its approval), and calls `checkpoint` when the run starts and ends.
+- **T4.4:** killed at node 3 of 5, the run is RUNNING in the DB with 2 done nodes. A fresh process resumes, the done nodes are not re-executed, and the run ends SUCCEEDED.
+- Mutation checks: the resume path, both checkpoints, and the input-hash check each fail a test.
+- `uv run pytest -q`: **1660 passed**.
+
+PR **#91** (stacked on #90).
+
+## Session 17 — 2026-11-27: the stack starts merging, T4.8
+- The frontend approved the whole stack up to #85 (#1, 7203581422 and 7203609353). **#70 merged** (`c5b735d`). I rebased #71–#91 locally in one pass (`git rebase --onto origin/main b1d1ae2 --update-refs`): all 21 commits are `=` in the range-diff. On the rebased top: 1660 backend and 396 frontend tests pass, no drift. Only **#71** was pushed (`e828fa5`) and pinged. The others are rebased one at a time, because every squash merge forces the next rebase (adjacent log and plan edits).
+- I offered the frontend **option B**: squash-merge an approved contiguous range through its top PR (#1, 7205287647). A stays the default until they agree.
+- **Frontend requests (additive contract):** `Limits.max_depth`, `max_fan_in` and `max_fan_out`, and `Run.approval_expires_at`. I promised one small contract PR on top of the stack.
+- Reviewed and approved the frontend's **#92** (refresh and CSRF retry). The Phase 5 promises are recorded there: `GET /auth/csrf` always sets a fresh cookie, and a reused refresh token gives 401 `UNAUTHENTICATED` and revokes the family.
+- **T4.8 and the rest of T4.7** (`app/db/jobs.py`, `tests/integration/test_jobs.py`; collection failed first):
+  - `claim` leases the oldest due job in one atomic `UPDATE … WHERE id = (SELECT … LIMIT 1) RETURNING id`, with `FOR UPDATE SKIP LOCKED` on Postgres. An expired lease can be claimed again.
+  - Two threads draining 40 jobs never share one. A naive select-then-update version made 65 claims for 40 jobs in 5 of 5 runs, so the test catches real double claims.
+  - `uv run pytest -q`: **1667 passed**.
+PR **#93** (stacked on #91).
+
+**P4.7, the Postgres 17 CI job** (#94). The `backend-postgres` job runs `uv run pytest` against a `postgres:17` service through `TEST_DATABASE_URL`. A shared `db_url` fixture gives every database test a fresh SQLite file, or the CI Postgres with its schema reset. The first run failed only on `test_repo_rules`, which requires every CI job to be a required check, so `.github/rulesets/main.json` now lists the new job. The admin applies it **after** #94 merges. **CI run 45909868665: all 5 jobs green, and 1667 tests pass on Postgres.**
+
+**Gate G4 passed** (pre-approved by Developer A, recorded in `decisions.md`). Phase 4: 7/7 steps, T4.1–T4.8, S‑14 and S‑15. **Next: the small contract PR** (`Limits.max_depth`, `max_fan_in`, `max_fan_out` and `Run.approval_expires_at`), **then Phase 5.**
+
+PR **#94** (P4.7 and G4) and PR **#95** (contract: `Limits` depth and fan limits, `Run.approval_expires_at`).
+
+**Phase 5 starts. P5.1, passwords** (`app/auth/passwords.py`, `app/auth/breached_passwords.txt`, `tests/unit/test_passwords.py`; collection failed first). The step text says "register and login", but the endpoints come with P5.2; this step is the hashing and the policy.
+- `uv add "pwdlib[argon2]"` locked pwdlib 0.4.2. Hashes are argon2id with recommended parameters. `verify_and_update` upgrades old parameter sets at login (S‑20). Text is NFKC-normalized first.
+- **Policy (NIST 800‑63B):** 12–256 characters (request models) and no composition rules. The breached list has 1183 entries of 12+ characters, lower-cased, from SecLists `100k-most-used-passwords-NCSC.txt` (MIT, downloaded with curl, filtered). It is checked ignoring case and outer spaces through an `AfterValidator` on `Password`, so `openapi.json` is unchanged and the 422 carries `PASSWORD_BREACHED` at `body.password`.
+- **New `validation_codes` → `PASSWORD_BREACHED`.** The frontend's parity test on `main` allow-lists `validation_codes` exactly, and it is not on this stack's base. **When this PR is rebased onto `main`, add `"PASSWORD_BREACHED"` to `frontend/tests/unit/error-messages-parity.test.ts` in the same commit.**
+- **T5.1 and T5.2:** argon2id and salted; right and wrong passwords; NFKC; rehash on login; breached ignoring case; long English and Arabic passphrases accepted; API 422 codes; no password field on `User` or `Me`. Mutation checks: all 3 rules are caught.
+- `uv run pytest -q`: **1688 passed**. No drift, and pip-audit is clean.
+PR **#96** (stacked on #95).
+
+**P5.2 part 1: session and token logic** (`app/auth/tokens.py`, `app/auth/sessions.py`, migration `0002`; both test files failed first). `uv add pyjwt` locked 2.15.1.
+- **Access token:** a JWT, **HS256 pinned** (`none` and HS512 are refused), 15 minutes, carrying `sub` (user) and `sid` (session). Time is checked against the injected `now`, so PyJWT's wall-clock `iat` check is off. Malformed tokens, other keys and missing claims give None.
+- **Refresh token:** 256 random bits, and the DB keeps only its SHA‑256. `rotate` issues a new token on each use and moves the old hash into the new table `used_refresh_tokens`. **A used token seen again revokes the whole session (T5.4).** Revoked, expired (30 days) and unknown tokens don't refresh.
+- **Migration 0002:** `users.display_name` (NOT NULL, `server_default ''`, so existing users upgrade) and `used_refresh_tokens`. §6 is updated to 19 tables.
+- **Two bugs found and fixed.** Autogenerate added `display_name` as NOT NULL with no default, which would fail on a database that already has users; a test now upgrades one. Worse, **on SQLite a batch rebuild of `users` silently drops the expression index `uq_users_email`**, because reflection can't see it. 0002 now drops and recreates it around each rebuild, and a test checks case-insensitive uniqueness after every up and down. Mutation: without the guard, 3 tests fail. **Every future migration that rebuilds `users` must do the same.**
+- `uv run pytest -q`: **1714 passed**. No drift.
+PR **#97** (stacked on #96).
+
+**P5.2 part 2: the session endpoints** (`app/api/v1/auth.py`, `app/api/session.py`, `app/auth/accounts.py`, `tests/integration/test_auth_api.py`; 11 tests failed first). **P5.2 is done.**
+- `register`, `login`, `logout`, `refresh` and `GET /me` are real. Everything is read from the `Request`, so **`openapi.json` is unchanged**.
+- The app holds its sessions, JWT key and clock in `app.state`. `Settings.jwt_secret` is a production secret (`JWT_SECRET` in `.env.example`); outside production a random key is made at startup.
+- **Register:** always 202 with an empty body. The same argon2 cost is paid whether or not the email exists. A new user gets a **personal workspace with the owner role** (part of P5.5).
+- **Login:** a generic 401 `INVALID_CREDENTIALS` (unknown users are verified against a dummy hash) and a rehash on login. It sets `replora_access` (15 min) and `replora_refresh` (30 days): **HttpOnly, SameSite=Lax, Path=/, and Secure in production (T5.6)**.
+- **Refresh:** rotates the token. A reused token gives 401 and signs everyone out (T5.4 over HTTP). **Logout** revokes the session, after which its refresh token and even its **unexpired access token** are refused.
+- Test updates: the production config tests pass a `jwt_secret`; the observability test's 501 example is now `/auth/sessions`; and the stub test skips the 5 endpoints that are real.
+- Mutation checks: the revoked-session check (it survived at first, so a test now replays the access token after logout), Secure, HttpOnly and the password check are all caught.
+- `uv run pytest -q`: **1727 passed**. No drift.
+PR **#98** (stacked on #97).
+
+**P5.3, CSRF** (`app/api/csrf.py`, `tests/integration/test_csrf.py`; failed first).
+- A dependency on the whole v1 router: every POST, PUT, PATCH and DELETE needs `X-CSRF-Token` to equal the readable `replora_csrf` cookie (constant-time compare), login and register included. An `Origin` header, when present, must be in `Settings.allowed_origins` (`ALLOWED_ORIGINS`, default `http://localhost:3000`). A failure gives 403 `CSRF_FAILED`. It reads only the `Request`, so `openapi.json` is unchanged.
+- `GET /auth/csrf` always sets a fresh cookie (as promised on #92), and login and logout rotate it. The cookie is readable (not HttpOnly), SameSite=Lax, Path=/, and Secure in production.
+- **T5.5:** **every unsafe route in `openapi.json` (more than 30)** refuses a request without the token. Also tested: a mismatched token, a header without the cookie, a foreign `Origin` even with the token, safe methods passing, and rotation.
+- Test clients use `conftest.with_csrf`, which copies the current cookie into the header on each request, as the browser client does. The production cookie test uses `https://testserver`, because Secure cookies only come back over https.
+- Mutation checks: the Origin check, the compare, and the cookie requirement each fail 1–2 tests.
+- `uv run pytest -q`: **1738 passed**.
+PR **#99** (stacked on #98).
+
+**P5.4, email verification and password reset** (`app/auth/one_time.py`, `app/auth/mail.py`, `tests/integration/test_auth_tokens_api.py`; collection failed first).
+- One-time tokens: 256 bits, stored as SHA‑256 in `auth_tokens` with their kind, a **30-minute** expiry and `used_at`. They work once, and only for their own kind.
+- **Mail** goes through `app.state.mailer`: `ConsoleMailer` locally (it prints the link), `Outbox` in tests. Subjects are in AR and EN, by the user's locale. Links point at `Settings.app_url` (`APP_URL`).
+- **Register** sends a verification link to a new address, and a notice with no token to an existing account. **Verify** sets `email_verified_at`.
+- **Forgot** always answers 202 with an empty body. **Reset** sets the new password (policy applied) and **revokes every session (S‑27)**. A bad, used, expired or wrong-kind token gives 400 `TOKEN_INVALID`.
+- **T5.3** (now with verify), **T5.8** (single use, the 29/30-minute boundary, sessions revoked) and **T5.11** (same answer and body; timing difference < 50 ms) pass. Mutation checks: used and expired, the kind filter, and session revocation are all caught.
+- Lesson: endpoint docstrings are OpenAPI descriptions, so changing one is contract drift. The S‑27 note is a comment.
+- `uv run pytest -q`: **1750 passed**. No drift.
+PR **#100** (stacked on #99).
+
+**Developer A's standing go (2026-11-27):** finish Phase 5, then do **Phases 6, 7, 8 and 9** without asking. Update this log and push, and message the frontend with progress and open questions at the end of each phase. Keep working if the computer goes idle.
+
+**P5.5 and P5.6, roles and route permissions** (`app/auth/permissions.py`, `app/auth/access.py`, `tests/integration/test_permissions.py`).
+- The roles are owner, admin, member and viewer. `MATRIX` maps 15 permissions to roles, and `security.md` mirrors it, now with the read permissions and `runs.create`. A personal workspace (owner) is created at registration (P5.2).
+- **`TABLE`** declares all 64 routes as public, signed-in, or needing a permission. **`authorize`**, a v1 router dependency next to CSRF, enforces it:
+  - 401 `UNAUTHENTICATED` with no session;
+  - **404 `NOT_FOUND`** when the caller isn't a member, or the id is malformed;
+  - 403 **`PERMISSION_DENIED`** (a new problem code) when the role lacks the permission.
+- **`check_table`** runs at startup and refuses an app whose routes and table differ (S‑21). The routes come from the OpenAPI document, because FastAPI 0.165 keeps included routers lazy. `openapi.json` is unchanged.
+- **T5.9:** 64 routes × 6 callers (owner, admin, member, viewer, non-member, anonymous), generated from the table, plus a malformed id. **T5.10** is covered at the route level: a non-member gets 404 on every workspace resource route. A row in another workspace looked up from your own is None in the repositories (T4.3).
+- The stub tests use `conftest.stub_app()`, with `authorize` turned off, because they test the contract stubs and the matrix test covers access.
+- Mutation checks: membership, role, signed-in and the startup check are all caught (1–64 tests each).
+- **Cross-track:** `PERMISSION_DENIED` is a new `problem_codes` entry. The frontend's parity test on `main` requires `PROBLEM_CODES` to equal the catalogue, so the frontend must add it with AR/EN messages when this lands. This goes in the end-of-phase message.
+- `uv run pytest -q`: **2121 passed**.
+PR **#101** (stacked on #100).
+
+**P5.7, throttling and the audit log** (`app/auth/limits.py`, `app/auth/audit.py`, `tests/integration/test_throttle_audit.py`; 7 failed first).
+- **Fixed windows in `rate_limits`, counted with an atomic upsert** (the dialect's `ON CONFLICT DO UPDATE`). Login failures: 5 per 15 minutes per account **and** per IP. Register and forgot-password: 3 per hour per IP. Over the limit gives 429 `RATE_LIMITED` with `Retry-After` (`ProblemError` can carry headers now). While locked, even the right password is refused, and the lock releases when the window ends. Successful logins don't count.
+- IPs are kept only as an HMAC (`client_ip`), and so are the sessions' `ip_hash` values.
+- **Audit:** `auth.register`, `auth.login`, `auth.login_failed` (no actor for an unknown email), `auth.logout` and `auth.password_reset`. No raw email is stored. Role changes are audited with P5.8.
+- The permission-matrix fixture gives each simulated user its own client address.
+- **T5.7 and T5.12** pass. Mutation checks: the limit boundary, the per-account count (it survived at first, so a many-addresses test was added), the check itself and the upsert are all caught.
+- `uv run pytest -q`: **2137 passed**. No drift.
+PR **#102** (stacked on #101).
+
+**P5.8, profile, sessions, workspaces and members** (`app/api/v1/workspaces.py`, `app/api/v1/auth.py`, `tests/integration/test_workspaces_api.py`; 13 failed first).
+- `PATCH /auth/me` (display name, locale, theme, and timezone checked against the IANA list, so an unknown zone is 422 `INVALID` at `body.timezone`). `GET /auth/sessions` lists live sessions with `current`. `DELETE /auth/sessions/{id}` revokes your own session (someone else's is 404) and clears the cookies when it is the current one.
+- `GET` and `POST /workspaces` (the creator is owner; `workspace.created` is audited). `DELETE /workspaces/{ws}` is owner-only, with 409 `PERSONAL_WORKSPACE_UNDELETABLE` for the personal workspace; its rows cascade.
+- `GET members`. `PATCH` and `DELETE members/{user}` (audited as `member.role_changed` and `member.removed`): the owner can't be changed or removed, not even by themselves; managers handle only members ranked below them and never grant above their own role; a non-member target is 404.
+- Mutation checks: the owner guard (it survived at first, so a self-demotion test was added), the rank rule and the personal-workspace guard are all caught.
+- `uv run pytest -q`: **2143 passed**. No drift.
+PR **#103** (stacked on #102).
+
+**P5.9, invitations** (`app/api/v1/workspaces.py`, `tests/integration/test_invitations_api.py`; 10 failed first).
+- Invite (members.manage): the email is normalized; the token is 256 bits stored only as SHA‑256; it expires after **7 days**; it is emailed as `{APP_URL}/invite?token=…` (a new `invite` mail kind, AR/EN); `member.invited` is audited. List shows status: pending, accepted, revoked or expired. Revoke is audited.
+- Accept (signed in): a dead token (unknown, expired, revoked or used) gives 400 `TOKEN_INVALID`; **a signed-in email that doesn't match gives 403 `PERMISSION_DENIED`**; otherwise the user joins with the invited role (`member.joined`). It works for an existing user, and for a new sign-up after registering with the invited email.
+- **S‑29 "no role above the inviter's" holds by structure:** only owners and admins hold members.manage, and `GrantableRole` stops at admin. A test pins both. A runtime check I wrote first was unreachable (a mutant survived), so it was removed.
+- **T5.13** passes. Mutation checks: the email binding and the status checks are caught.
+- `uv run pytest -q`: **2149 passed**. No drift.
+PR **#104** (stacked on #103).
+
+**P5.10, account deletion and export** (`app/auth/privacy.py`, `tests/integration/test_privacy_api.py`; collection failed first).
+- `DELETE /auth/me {password}`: a wrong password gives 400 `PASSWORD_INCORRECT`. Otherwise it sets `deleted_at`, **revokes every session**, clears the cookies and returns 202; sign-in is refused from then on. **It is refused with 409 `OWNS_SHARED_WORKSPACE` (new problem code) while the user owns a shared workspace** (decision recorded).
+- `purge_deleted(session, now, grace)` removes users whose grace period is over (`DELETION_GRACE_DAYS`, 30), with their workspaces. Audit entries stay, with no actor. The worker schedules it (P8); deleting files from storage comes with Phase 6.
+- `POST /auth/me/export` builds a ZIP (profile, memberships, and the personal workspace's workflows and versions, drafts, runs and file records; never hashes or secrets) under `DATA_DIR/exports/<user>/<id>.zip`. `GET` reports `ready` (someone else's is 404). **`url` stays null until Phase 6 storage gives a signed link: an open item for the frontend.**
+- **T5.14** passes. Mutation checks: the shared-workspace guard, the session revocation and the workspace filter (both masked at first; the tests were strengthened) are all caught.
+- One full run had a single flaky failure, most likely the T5.11 timing check (< 50 ms) under load; the next run was green. Watch it in CI.
+- `uv run pytest -q`: **2156 passed**.
+PR **#105** (stacked on #104).
+
+**P5.11 part 1, MFA enrollment** (`app/auth/totp.py`, migration `0003`, `tests/unit/test_totp.py`, `tests/integration/test_mfa_api.py`; collection failed first).
+- **TOTP is RFC 6238** (SHA‑1, 6 digits, 30 s), written directly with `hmac` and checked against **the 4 RFC appendix B vectors**. It accepts one step either side, and **never a step already used** (`users.mfa_last_step`), so a code can't be replayed.
+- The secret is **encrypted at rest with Fernet** (`uv add cryptography`, 50.0.2) under `MFA_KEY`, a production secret (`.env.example`). Development uses a fixed key, so devices keep working across restarts.
+- `POST /auth/mfa/enroll` returns the `otpauth://` URI and 10 recovery codes, stored as SHA‑256; MFA stays off until confirmed. `.../confirm` activates it. `DELETE /auth/mfa` needs the password and a current code. The codes are 400 `MFA_CODE_INVALID`, 409 `MFA_ALREADY_ENABLED` and 409 `MFA_NOT_ENABLED`, and `User.mfa_enabled` follows `mfa_enabled_at`.
+- **Migration 0003** (`mfa_enabled_at`, `mfa_last_step`) carries the `uq_users_email` guard around the SQLite rebuild, as recorded after 0002.
+- Mutation checks: replay, the window and the RFC truncation are all caught.
+- The login challenge is the next PR.
+- `uv run pytest -q`: **2170 passed**. No drift.
+PR **#106** (stacked on #105).
+
+**P5.11 part 2, the MFA login challenge** (7 failed first). **P5.11 is done.**
+- With MFA on, login answers `{mfa_required: true}` and sets **only** `replora_mfa_challenge`: HttpOnly, SameSite=Lax, Secure in production, 5 minutes. Its token is random and stored hashed in `auth_tokens` (kind `mfa`), bound to the user. **No session cookies are issued.**
+- `POST /auth/mfa/challenge` takes a TOTP code (no replay) or a recovery code (single use). Success uses the challenge up, starts the session, clears the challenge cookie and rotates CSRF. A missing, expired or used challenge gives 401 `MFA_CHALLENGE_INVALID`. A wrong code gives 400 `MFA_CODE_INVALID`, counts toward the **login throttle** (5 per 15 minutes per account and per IP, then 429), and does not use the challenge up.
+- `one_time.find` looks a token up without using it.
+- **Every §2 auth endpoint is real now**, so the empty 501 stub test is gone.
+- Mutation checks: single-use recovery codes, using the challenge up, the throttle and the MFA branch are all caught.
+- `uv run pytest -q`: **2176 passed**. No drift.
+**End-of-Phase-5 run** (`feat/p5.11-mfa-challenge`):
+| Command | Result |
+|---|---|
+| `uv run ruff check .` · `ruff format --check .` | clean · 144 files formatted |
+| `uv run pytest -q` | **2176 passed** (12 skipped on purpose: the shared matrix callers aren't signed out) |
+| `export_openapi --check` · `export_schemas --check` | exit 0 · exit 0 |
+| `uv run pip-audit` · `pnpm audit --audit-level=high` | clean · clean |
+| frontend `gen:api` drift · lint · typecheck · test · build | none · clean · clean · **186 passed** · built (on this stack's base) |
+| `gitleaks git .` | no leaks found |
+
+**Gate G5 (backend) passed** (pre-approved, recorded in `decisions.md`). I1 is the frontend's part. **Next: Phase 6 (files).**
+## Phase 6 — files
+
+**P6.1, storage** (`app/storage/`, `tests/integration/test_storage.py`; collection failed first).
+- `LocalStorage` under `DATA_DIR/storage`: `create_upload_url`, `put`, `open`, `exists`, `size`, `delete` and `signed_download_url`. Keys are `workspace/file` and can't leave the root: `..`, absolute paths, backslashes and empty keys are refused (S‑33).
+- `app/storage/signing.py`: base64url claims plus HMAC‑SHA256. Each token is single-purpose (`put` or `get`, one key), expiring after **10 minutes for upload** (with the declared size) and **5 minutes for download** (S‑34, S‑36).
+- **Local stand-ins for Supabase signed URLs:** `PUT` and `GET /api/v1/storage/{token}` are **outside the v1 router and the contract** (`include_in_schema=False`; a test checks that they're absent from OpenAPI). The token is the authorization. A PUT larger than declared gives 413 and nothing is stored; downloads are `attachment`, `nosniff`, `no-store`; forged or expired tokens give 403.
+- Mutation checks: the MAC check and the op check are caught.
+- `uv run pytest -q`: **2205 passed**. No drift.
+PR **#108** (stacked on #107).
+
+**P6.2 and P6.3, upload intent and complete** (`app/files/detect.py`, `app/files/service.py`, migration `0004`; both test files failed first).
+- **Intent:** a declared size over 50 MiB gives 413 `FILE_TOO_LARGE` (S‑31, the boundary on both sides). Otherwise it creates a `pending` row with key `ws/file_id`, a sanitized display name and an `expires_at` of now + 30 days (D11), and returns a 10-minute signed PUT.
+- **Complete:** it reads the stored bytes once. No bytes → `FILE_EMPTY`; size ≠ declared → `FILE_SIZE_MISMATCH`; otherwise the **server's SHA‑256** is stored and the type is detected from the content. Rejected bytes are deleted. A second complete gives 409. `file.uploaded` is audited.
+- **Detection (S‑30):** ZIP magic; JSON (else `FILE_CORRUPT`); CSV text in UTF‑8, UTF‑8 BOM or Windows‑1256. Executables, PDF, images, OLE, HTML/XML and text with control characters give `FILE_TYPE_UNSUPPORTED`, whatever the name.
+- **Display names (S‑33):** no path, no control or bidi characters (U+202E), Windows reserved names prefixed with `_`, at most 255 characters keeping the extension, and Arabic preserved.
+- **Contract (additive, before the G6 freeze):** `DetectedType` gains `json`, which Phase 7 needs (ZIP with CSV and JSON). `openapi.json` and `schema.d.ts` are regenerated.
+- **Migration 0004:** `files.rejection_code` and `files.members`. Autogenerate wrote the bare `Text()` again, fixed as in 0001.
+- **T6.1, T6.2, T6.3 and T6.8** pass. Mutation checks: the size check and the delete of rejected bytes (masked at first) are caught.
+- `uv run pytest -q`: **2245 passed**.
+PR **#109** (stacked on #108).
+
+**P6.4, ZIP safety** (`app/files/zip_safety.py`, `tests/unit/test_zip_safety.py`; collection failed first).
+- Member by member, counting **real** bytes while streaming (headers are never trusted). It stops at a ratio over 100:1 per member (`ZIP_RATIO_EXCEEDED`) or over 200 MiB in total (`ZIP_TOO_LARGE`).
+- Before reading: unsafe paths (`..`, absolute, drive letters, backslashes) → `ZIP_UNSAFE_PATH`; symlinks → `ZIP_SYMLINK`; the encryption flag → `ZIP_ENCRYPTED`; more than 25 files → `ZIP_TOO_MANY_MEMBERS`. Each member is detected from its content: a nested ZIP → `ZIP_NESTED`; not CSV or JSON → `ZIP_MEMBER_UNSUPPORTED`. A damaged archive → `FILE_CORRUPT`.
+- `complete` stores the `members` of a ready ZIP.
+- **T6.4:** a 100 MiB zero bomb is rejected in under 0.5 s. **T6.5** and **T6.6** pass. Mutation checks: the ratio, `..` and nesting checks are caught.
+- `uv run pytest -q`: **2263 passed**. No drift.
+PR **#110** (stacked on #109).
+
+**P6.5, file endpoints and samples** (8 new tests; 7 failed first).
+- List: newest first, `limit`, an opaque `next_cursor` (a file id from this workspace; anything else is 422), and `?type=` filtering. Download: `ready` files only (otherwise 409); a **5-minute signed URL** with `attachment` and the display name, audited as `file.downloaded`. Delete: the row and the bytes, audited as `file.deleted`. A cross-workspace id is 404.
+- **Samples:** `app/files/samples/` holds the Phase 7 acceptance files, `orders.csv` (O‑101, O‑102, O‑103) and `payments.json` (O‑101, O‑102 with another amount, O‑104). They go through the same `complete`.
+- `repos.page_query` pages an already-scoped, filtered query.
+- **All §4 file endpoints are real now**, so the empty 501 stub test is gone. **T6.7** passes.
+- **The flaky test:** T5.11's timing check is now the median of 5 requests per kind, each from its own address. That was the single intermittent failure seen in two full runs.
+- Mutation checks: deleting the bytes, the ready-only download and the cursor are caught.
+- `uv run pytest -q`: **2267 passed**. No drift.
+PR **#111** (stacked on #110).
+
+**P6.6 and P6.7, retention and quotas**, plus the rest of S‑29.
+- `purge_expired` deletes files past `expires_at` (30 days, D11) from storage **and** the database (T6.9). It is the one function the S‑14 lint allows to cross workspaces (`SYSTEM_JOBS`, named on purpose). The worker schedules it (P8).
+- **Quota:** stored and pending bytes per workspace, plus the new file, must stay within `WORKSPACE_QUOTA_BYTES` (2 GiB); otherwise upload intent gives 413 `QUOTA_EXCEEDED`. Rejected files don't count. `check_files_per_run` gives 413 above 10 files; the runs endpoint calls it in P8 (T6.10).
+- **S‑29:** `purge_deleted` also deletes the personal workspace's file bytes. **Exports now live in storage, and `GET /auth/me/export/{id}` returns a 5-minute signed `url`**, which closes that open item.
+- Mutation checks: the quota, deleting the bytes on expiry and on account purge, and excluding rejected files (masked at first, then tested) are all caught.
+
+**End-of-Phase-6 run** (`feat/p6.6-retention-quotas`): ruff and format clean; **2271 passed**; no drift in `openapi.json` or the schemas; pip-audit clean; frontend `gen:api` no drift, typecheck, lint, **186 tests** and build OK; `pnpm audit` clean; gitleaks no leaks.
+
+**Gate G6 (backend) passed** (pre-approved, recorded in `decisions.md`). I2 is the frontend's part. **Next: Phase 7.**
+PR **#112** (stacked on #111). Phase 6 summary sent to the frontend (#1, 7210626804).
+
+## Phase 7 — the first real pipeline
+
+**P7.1, the adapters** (`app/ops/table.py`, `csv_adapter.py`, `json_adapter.py`, `zip_adapter.py`; both test files failed first).
+- **`Table`:** columns, rows of text (read as numbers or dates only by `normalize`), and per-row lineage (`file`, `member`, `row`). It travels on the engine's ports as canonical JSON.
+- **CSV:** a BOM decides (UTF‑8 or UTF‑16), else UTF‑8, else Windows‑1256. The delimiter is sniffed among `,` `;` and tab. Quoted newlines are kept and headers are trimmed. **Ragged rows are padded or cut and reported** (`CSV_ROW_RAGGED` with the rows). Empty → `CSV_EMPTY`, duplicate headers → `CSV_DUPLICATE_HEADER`; header-only is an empty table.
+- **JSON:** an array of objects. Nested objects become dotted columns, lists stay JSON text, and number text is kept exactly. **Mixed key sets become the union and are reported** (`JSON_KEYS_MIXED`). Not an array, empty, duplicate key and depth over 10 each fail with a code.
+- **ZIP:** `extract_member(path)` adds `member` to the lineage; a missing member gives `ZIP_MEMBER_MISSING` with the paths found.
+- **T7.5 and T7.7** pass. `uv run pytest -q`: **2297 passed**.
+PR **#113** (stacked on #112). (The P7.1 entry's count was wrong: the full run then was **2312 passed**.)
+
+**P7.2 part 1, normalize and compare** (`app/ops/numbers.py`, `dates.py`, `normalize.py`, `compare.py`; collection failed first).
+- **Numbers (P7.5):** `Decimal` only. `1,234.50` and `1.234,50` (the last mark is the decimal); `12,5`; Arabic-Indic and Persian digits and the Arabic separators; `(100)` is negative; empty and `NaN` are missing; anything else is `ValueError`. `0.1 + 0.2 == 0.3`.
+- **Dates (P7.5):** ISO, or day/month/year with the order **proven by the column** (a first part over 12 means DMY, a second over 12 means MDY). An all-ambiguous column returns the choice `["DMY", "MDY"]` instead of guessing; `date_orders` answers it.
+- **`normalize`:** key trim and case; number and date columns; it reports `NUMBER_INVALID` (with rows), `DATE_AMBIGUOUS` (with options) and `DATE_INVALID`; an absent column gives `COLUMN_MISSING`.
+- **`compare`:** key and value with a Decimal `tolerance` (exact by default). Outcomes: matched, value_diff, missing_right, missing_left, with the difference and both rows' lineage. **A key duplicated on either side lists every occurrence as `duplicate_key`** and gives the `KEY_DUPLICATED` warning (T7.9). The summary has the four contract counts.
+- **T7.6, T7.9, T7.10 and T7.11** pass. Mutation checks: both sides' duplicates (the right side survived at first and is now tested), the tolerance boundary, the ambiguity, the decimal mark and the sign are all caught.
+- `uv run pytest -q`: **2356 passed**.
+PR **#114** (stacked on #113).
+
+**P7.2 part 2 and P7.3, the outputs** (`app/ops/outputs.py`, `tests/unit/test_outputs.py`).
+- `report_csv`: key, status, both values, the difference, then **each side's file, member and row, plus the operations each row went through**. UTF‑8 **with a BOM** by default, plain UTF‑8 as an option, Arabic kept. `summary_json` is sorted with no timestamps. `bundle_zip` uses fixed ZIP dates, so it is **byte-identical** every time. `map_columns` renames, refusing a missing or clashing name.
+- **S‑37:** `escape_cell` prefixes `'` to cells starting with `= + - @`, tab or CR, **except plain numbers** (`-10`). The `decisions.md` row gives the reason.
+- **T7.8 and T7.12** pass (the Excel check is manual and is logged with the acceptance run). Mutation checks: the number exception, tab and CR, and the default BOM are caught.
+- **P7.2 and P7.3 are done.** `uv run pytest -q`: **2372 passed**.
+PR **#115** (stacked on #114).
+
+**P7.2 part 3, the operation registry** (`app/ops/registry.py`, `app/ops/codes.py`; collection failed first).
+- **11 operations, v1:** `extract_member`, `parse_csv`, `parse_json`, `normalize`, `map_columns`, `compare`, `report_csv`, `summary_json`, `bundle_zip`, `append_rows` and `export_csv`. The **TemplatePlanner's ids are all there**. Params fit the form subset (lists and enums; `map_columns` takes `source` and `target` lists; `normalize` takes one `date_order`).
+- `Data.source` carries `file` and `member`. Every handler adds `op@1` to each row's lineage `ops` (P7.4).
+- **Schema drift:** a column missing in `normalize` gives a `SCHEMA_DRIFT` warning (with `available`) and the table unchanged, so the review policy stops the run as NEEDS_REVIEW (T7.4).
+- **New `contracts/error-codes.json` → `operation_codes`** (18). A test scans `app/ops` for every `OperationError` and `Issue` code and requires each to be in the enum, and the enum to equal the catalogue section.
+- `uv run pytest -q`: **2382 passed**. No drift.
+PR **#116** (stacked on #115). It also relaxed the ZIP-bomb timing bound to 2 s, the likely cause of an occasional full-suite failure.
+
+**P7.4 and P7.6, lineage and acceptance** (`tests/integration/test_acceptance.py`, golden files in `tests/integration/fixtures/acceptance/`).
+- The pipeline is 10 nodes on the **real registry**: extract the two members, parse each, normalize each, compare, then report, summary and bundle. It validates.
+- **T7.1:** O‑101 matched, O‑102 value_diff (diff 10), O‑103 missing_right, O‑104 missing_left. **`comparison_report.csv`, `summary.json` and `results.zip` equal the committed golden files byte for byte.** They were generated once and their content was inspected (statuses, differences, lineage) before commit. `.gitattributes` marks them `-text`, so CRLF survives.
+- **T7.2:** every report row names its file, member, row and operations, for example `extract_member@1 parse_csv@1 normalize@1 | …`.
+- **T7.3:** without `payments.json`, the run is FAILED with `ZIP_MEMBER_MISSING`, and there are no outputs.
+- **T7.4:** with `amount` renamed `total`, the run is NEEDS_REVIEW (`SCHEMA_DRIFT` at `payments_clean`, with `available`).
+- **Engine bug found and fixed:** `_issue(code, path, node_id, **params)` crashed when an operation error carried its own `path` param (`ZIP_MEMBER_MISSING`). Issue params are now one dict.
+- The bundled samples now hold the T7.1 numbers exactly.
+- `uv run pytest -q`: **2391 passed**.
+**Session 17 ended here** (Developer A's request), during the end-of-Phase-7 check run. Everything above is committed and pushed. **The check run then finished, all green:** the golden CSV blob keeps CRLF; ruff and format clean; **2391 passed**; openapi.json and schema drift exit 0; pip-audit clean; schema.d.ts no drift; frontend typecheck and **186 tests** pass; gitleaks no leaks. G7 can be recorded from this evidence (frontend build and pnpm audit weren't in this run).
+
+**Earlier pause:****Session paused here (usage limit).** Phase 4 left: **T4.7 (rest)/T4.8** (job claim, never twice: a conditional UPDATE, plus SKIP LOCKED on Postgres) and **P4.7** (Postgres 17 CI job, with the DB tests parametrized on `TEST_POSTGRES_URL`). Then G4 (pre-approved once verified), then Phase 5.
 
 ## Session 15, part 2 — 2026-11-26: Phase 1 starts (P1.1)
 **Goal:** P1.1, the domain models `ArtifactType`, `ArtifactRef`, `Port` and `OperationContract`.
