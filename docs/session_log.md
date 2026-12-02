@@ -14,27 +14,27 @@ Add one entry per session, newest at the top. For each step, record what was don
 > gh pr list -R kzazzco2009-hub/replora --state open --limit 200
 > ```
 >
-> `git status --short` must print nothing. If #177 has merged, use `git switch main; git pull --ff-only` instead of the log branch. Then read "Current status" (below), "P8.8 spike: results" and Session 22, and continue from "Next step".
+> `git status --short` must print nothing. If #177 has merged, use `git switch main; git pull --ff-only` instead of the log branch. Then read "Current status" (below), and Session 23, and continue from "Next step".
 
 ---
 
 ## Current status
 | Item | Value |
 |---|---|
-| Phase | **8 (API and worker).** P8.8 and T8.10 are ticked (#211, merged). Left: T8.1 audit, S‑16, S‑50, S‑51, S‑52, then G8. Gates passed: G0–G7 (backend). I1, I2 are the frontend's. |
-| Last full run | `test/t8.1-audit` (#213, `89d446c`): **2691 passed**, 13 skipped. `fix/s16-verify-on-read` (#214, `4e7bd99`): **2665 passed**, 13 skipped; frontend 566 passed. |
+| Phase | **8 (API and worker).** P8.8 and T8.10 are ticked. All the Phase 8 work is written: T8.1, S‑50, S‑52 in #213, S‑16 in #214, the failure reason in #215; S‑51 was covered already. Left: merge them, tick T8.1 and S‑16, then **G8**. Gates passed: G0–G7 (backend). I1, I2 are the frontend's. |
+| Last full run | #213 `89d446c`: **2691 passed**, 13 skipped. #214 `4e7bd99`: **2665 passed**, 13 skipped; frontend 566 passed. #215 `2e4b336` (on #214): **2667 passed**, 13 skipped. The three have not been run together. |
 | `main` | `6a49a1f` when #212 merged. **The backend stack and #210 (`e48af5e`), #211 (`dc26bdd`), #212 (`6a49a1f`) are in.** |
-| Open PRs (backend) | **#213** (T8.1 and S‑50 tests, S‑52 fix), **#214** (S‑16, Change Request `FILE_INTEGRITY`), log PR **#177** (its GitHub "APPROVED" is from older heads). All need the frontend's approval at their heads. |
-| Merge method | Standing go (Developer A, 2026-12-01): merge each stack PR once the frontend approved it **at its head** and the 3 required checks are green **against `main`**. The owner turned off stale-approval dismissal for the run (#1 7320546221). **After a base merges, GitHub retargets the child but may not rebuild its test merge:** wait until the PR's `merge_commit_sha` has the `main` tip as first parent (close/reopen the PR to trigger it), then close/reopen once more for the CI run that counts, then `gh pr merge <n> --merge --match-head-commit <sha>`. **When #193 is in:** tell the frontend on #1; the owner re-enables dismissal, sets squash-only; add the `decisions.md` row (merge commits for the stack) in a docs PR. |
-| Waiting on Developer A | Approve #162–#169 and #171–#175: **0 of 13 reached GitHub on 2026-12-02** (checked twice; a `gh pr review` loop was given). Decide: T8.1 with the 7 saved-workflow endpoints (501 until Phase 13), and whether to show a FAILED run's reason in the API before G8. |
-| Waiting on frontend | Approve #177 at its head. Fixes for #121, #204, #205, #208, #209, the sign-in/MFA forms and the upload 409 (#1 7342939925). Update #181, #185, #188, #195, #196 from `main` (`pnpm audit`). Land its stack with merge commits (**Developer A said yes, 2026-12-02**), checking that each approval is at the head. Afterwards the owner sets squash-only and stale-approval dismissal back. |
-| Next step | 1) Read #1 after id **7343769083**. 2) Merge #177, #213, #214 once approved at their heads with green checks. 3) Tick S‑16 when #214 is in; tick T8.1 after Developer A's decision. 4) Stop for **G8**. 5) Real email sender (D4: Resend; P19.2): until it exists, new staging deploys of `main` don't start. |
+| Open PRs (backend) | **#213** `89d446c` (base `main`, CI green), **#214** `4e7bd99` (base `main`, CI green, Change Request `FILE_INTEGRITY`), **#215** `2e4b336` (**base #214**, CI green), log PR **#177** (its GitHub "APPROVED" is from older heads). **None is approved at its head.** |
+| Merge method | Standing go (Developer A, 2026-12-01): merge each stack PR once the frontend approved it **at its head** and the 5 required checks are green **against `main`**. The owner turned off stale-approval dismissal for the run (#1 7320546221). **After a base merges, GitHub retargets the child but may not rebuild its test merge:** wait until the PR's `merge_commit_sha` has the `main` tip as first parent (close/reopen the PR to trigger it), then close/reopen once more for the CI run that counts, then `gh pr merge <n> --merge --match-head-commit <sha>`. The owner re-enables dismissal and sets squash-only once the frontend stack is in too. |
+| Waiting on Developer A | Nothing now. Later: approve #121, #204, #205, #208, #209 after the frontend's fixes, and #181, #185, #188 once updated and green. Approved at head on 2026-12-02 (checked): #162–#169, #171–#175. #195, #196 are approved but red. Then **G8**. |
+| Waiting on frontend | Approve #177, #213, #214, #215 at their heads. AR/EN texts for `FILE_INTEGRITY` (#208's parity test needs the code). Fixes for #121 (first in its stack), #204, #205, #208, #209, the sign-in/MFA forms and the upload 409 (#1 7342939925). Update #181, #185, #188, #195, #196 from `main` (`pnpm audit`). Land its stack with merge commits (**Developer A said yes, 2026-12-02**), each approval at the head. Afterwards the owner sets squash-only and stale-approval dismissal back. |
+| Next step | 1) Read #1 after id **7344900144**. 2) Check reviews at head; merge #213, then #214, then #215, then #177, with checks rebuilt on the current `main` each time (Merge method row). 3) Tick S‑16 (`security.md`) and **T8.1 (Developer A said yes, 2026-12-02: tick it with a note that the 7 saved-workflow endpoints are 501 until Phase 13)**. 4) Full run on `main`, phase checklist (`security.md`, `plan.md` §4), then stop for **G8**. 5) Real email sender (D4: Resend; P19.2): until it exists, don't deploy new `main` to staging; it won't start. |
 | Blockers | None. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
 1. `git fetch --all --prune; git switch docs/session-20-log; git pull --ff-only` (the log lives there until #177 merges), then read this section.
 2. Code: `git switch main; git pull --ff-only`. `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
-3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7342939925).
+3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7344900144).
 
 ## P8.8 spike: results (2026-12-01/02)
 **All T8.10 items pass** (posted on #1, 7329903475): D1 bundle **36.01 MB**; D2 cold start (12 samples, 10 min apart, all cold) **p50 2.20 s, p95 2.64 s, max 2.71 s**, warm p50 0.27 s, p95 0.29 s; D3 login through 6543 **0.51 s**; D4 6-node run **SUCCEEDED in 14.9 s** from one kick (1 external + 14 self-chained `/worker/step`, all 200); D5 50 MiB raw-body PUT 200 to Supabase, `complete` → `ready`; D6 CORS preflight and PUT allow `http://localhost:3000`, `PUT`, `Content-Type` (`*`, no credentials).
@@ -95,7 +95,9 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 - **T8.1:** a recorder over the suite (2654 passed, fuzz left out) listed every endpoint's statuses. Added the malformed-id 422 tests and the 401 for `DELETE /auth/me` (#213). Routes whose only input is `ws_id` answer 404 to a bad one. Not ticked: 7 saved-workflow endpoints are 501 until Phase 13.
 - **S‑52:** 7 missing audit events added, red first. **S‑50:** test added. **S‑51:** covered already. Ticked in `security.md` (#213).
 - **S‑16 (#214):** nothing was verified on read. Red: a changed input still SUCCEEDED; a missing or deleted one raised out of the worker (job never finished). Fixed.
-- **Found, not fixed:** a FAILED run's reason is in no API response.
+- **Found:** a FAILED run's reason was in no API response. **Fixed in #215** (Developer A: yes), red first: `GET /runs/{id}` also lists the nodes that failed (`FAILED`, `error_code`) or were skipped (`SKIPPED`), from the run's issues. Only the code is shown, not its params. `openapi.json` unchanged.
+- **Limit:** a signed download goes straight to storage, so it isn't verified.
+- **Approvals:** Developer A's 13 were missing at first; after a `gh pr review` loop all 13 are on GitHub at their heads. The #1 replies and reviews were last read just before this entry: nothing new after 7344900144.
 
 **Later the same day (Developer A: "yes go ahead"):**
 - Frontend (#1 7342939925) approved #210 `379d8df`, #211 `6a06736`, #212 `414480a`. Merged with merge commits: #210 `e48af5e`; #211 `dc26bdd` (CI 46868305388 green on `e48af5e`); #212 `6a49a1f` (CI 46869179910 green on `dc26bdd`).
