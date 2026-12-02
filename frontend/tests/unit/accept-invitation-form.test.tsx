@@ -77,7 +77,7 @@ function renderForm(dir: "ltr" | "rtl") {
 }
 
 const SIGN_IN_WITH_RETURN_TO =
-  "/en/sign-in?returnTo=%2Fen%2Finvitations%2Faccept%3Ftoken%3Dinv-token-123";
+  "/en/sign-in?returnTo=%2Fen%2Finvite%3Ftoken%3Dinv-token-123";
 
 describe.each(["ltr", "rtl"] as const)(
   "AcceptInvitationForm (dir=%s)",
@@ -86,6 +86,21 @@ describe.each(["ltr", "rtl"] as const)(
     const i = messages.invitations;
 
     it("shows the confirm card and accepts the invitation", async () => {
+      server.use(
+        http.post("/api/v1/invitations/accept", () =>
+          HttpResponse.json(WORKSPACE_RESPONSE, { status: 200 }),
+        ),
+      );
+      renderForm(dir);
+
+      fireEvent.click(
+        await screen.findByRole("button", { name: i.acceptSubmit }),
+      );
+
+      await waitFor(() => expect(replace).toHaveBeenCalledWith("/en"));
+    });
+
+    it("treats an already-a-member 200 the same as a new join", async () => {
       server.use(
         http.post("/api/v1/invitations/accept", () =>
           HttpResponse.json(WORKSPACE_RESPONSE, { status: 200 }),
@@ -109,7 +124,7 @@ describe.each(["ltr", "rtl"] as const)(
       renderForm(dir);
 
       await waitFor(() =>
-        expect(replace).toHaveBeenCalledWith("/en/invitations/accept", {
+        expect(replace).toHaveBeenCalledWith("/en/invite", {
           scroll: false,
         }),
       );
@@ -155,7 +170,7 @@ describe.each(["ltr", "rtl"] as const)(
       );
     });
 
-    it("maps a 403 to its mapped message, never the detail", async () => {
+    it("maps a 403 PERMISSION_DENIED to the wrong-email message, never the detail", async () => {
       server.use(
         http.post("/api/v1/invitations/accept", () =>
           problem(403, "PERMISSION_DENIED"),
@@ -166,16 +181,14 @@ describe.each(["ltr", "rtl"] as const)(
         await screen.findByRole("button", { name: i.acceptSubmit }),
       );
 
-      expect(
-        await screen.findByText(messages.errors.problem.PERMISSION_DENIED),
-      ).toBeTruthy();
+      expect(await screen.findByText(i.acceptWrongEmail)).toBeTruthy();
       expect(screen.queryByText("internal detail")).toBeNull();
     });
 
-    it("maps a 409 with an undocumented code to the generic fallback, never the detail", async () => {
+    it("maps a 400 TOKEN_INVALID to its mapped message, never the detail", async () => {
       server.use(
         http.post("/api/v1/invitations/accept", () =>
-          problem(409, "SOME_FUTURE_CODE"),
+          problem(400, "TOKEN_INVALID"),
         ),
       );
       renderForm(dir);
@@ -183,7 +196,9 @@ describe.each(["ltr", "rtl"] as const)(
         await screen.findByRole("button", { name: i.acceptSubmit }),
       );
 
-      expect(await screen.findByText(messages.errors.generic)).toBeTruthy();
+      expect(
+        await screen.findByText(messages.errors.problem.TOKEN_INVALID),
+      ).toBeTruthy();
       expect(screen.queryByText("internal detail")).toBeNull();
     });
 
