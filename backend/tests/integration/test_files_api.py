@@ -2,6 +2,7 @@
 
 import hashlib
 import itertools
+from datetime import timedelta
 from uuid import UUID
 
 import pytest
@@ -92,6 +93,22 @@ def test_complete_without_any_upload_is_an_empty_file(web):
     file_id = intent(web, 10).json()["file_id"]
     file = web.post(f"/api/v1/workspaces/{web.ws}/files/{file_id}/complete").json()
     assert (file["status"], file["rejection_code"]) == ("rejected", "FILE_EMPTY")
+
+
+@pytest.mark.parametrize(("minutes", "status"), [(9, 200), (11, 409)])
+def test_complete_is_refused_10_minutes_after_the_intent(web, minutes, status):
+    """S-34: Supabase upload URLs last 2 hours, so the server enforces the window itself."""
+    created = intent(web, len(CSV)).json()
+    target = created["upload"]
+    web.request(target["method"], target["url"], content=CSV, headers=target["headers"])
+    later = web.app.state.clock() + timedelta(minutes=minutes)
+    web.app.state.clock = lambda: later
+    path = f"/api/v1/workspaces/{web.ws}/files/{created['file_id']}"
+    response = web.post(f"{path}/complete")
+    assert response.status_code == status
+    if status == 409:
+        assert response.json()["code"] == "INVALID_STATE_TRANSITION"
+        assert web.get(path).json()["status"] == "pending"
 
 
 def test_the_display_name_is_sanitized(web):
