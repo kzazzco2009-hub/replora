@@ -13,6 +13,11 @@ export interface ButtonProps extends ComponentProps<"button"> {
   variant?: ButtonVariant;
 }
 
+/** Shared with any link styled to look like a button (e.g. the landing page's CTAs). */
+export function buttonClassName(variant: ButtonVariant = "primary"): string {
+  return `inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-sm font-medium duration-[var(--duration-fast)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 ${VARIANT_CLASSES[variant]}`;
+}
+
 /** Touch target stays >= 44px tall (design.md §4) regardless of variant. */
 export function Button({
   variant = "primary",
@@ -24,7 +29,7 @@ export function Button({
     <button
       type={type}
       {...props}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-sm font-medium duration-[var(--duration-fast)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 ${VARIANT_CLASSES[variant]} ${className}`}
+      className={`${buttonClassName(variant)} ${className}`}
     />
   );
 }
