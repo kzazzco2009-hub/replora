@@ -8,33 +8,33 @@ Add one entry per session, newest at the top. For each step, record what was don
 > ```powershell
 > cd D:\Projects\replora
 > git fetch --all --prune
-> git switch docs/session-20-log
+> git switch main
 > git pull --ff-only
 > git status --short
 > gh pr list -R kzazzco2009-hub/replora --state open --limit 200
 > ```
 >
-> `git status --short` must print nothing. If #177 has merged, use `git switch main; git pull --ff-only` instead of the log branch. Then read "Current status" (below), and Session 23, and continue from "Next step".
+> `git status --short` must print nothing. If the Phase 8 docs PR (`docs/phase-8-close`) is still open, read its version of this file. Then read "Current status" and Session 24, and continue from "Next step".
 
 ---
 
 ## Current status
 | Item | Value |
 |---|---|
-| Phase | **8 (API and worker).** P8.8 and T8.10 are ticked. All the Phase 8 work is written: T8.1, S‑50, S‑52 in #213, S‑16 in #214, the failure reason in #215; S‑51 was covered already. Left: merge them, tick T8.1 and S‑16, then **G8**. Gates passed: G0–G7 (backend). I1, I2 are the frontend's. |
-| Last full run | #213 `89d446c`: **2691 passed**, 13 skipped. #214 `4e7bd99`: **2665 passed**, 13 skipped; frontend 566 passed. #215 `2e4b336` (on #214): **2667 passed**, 13 skipped. The three have not been run together. |
-| `main` | `6a49a1f` when #212 merged. **The backend stack and #210 (`e48af5e`), #211 (`dc26bdd`), #212 (`6a49a1f`) are in.** |
-| Open PRs (backend) | **#213** `89d446c` (base `main`, CI green), **#214** `4e7bd99` (base `main`, CI green, Change Request `FILE_INTEGRITY`), **#215** `2e4b336` (**base #214**, CI green), log PR **#177** (its GitHub "APPROVED" is from older heads). **None is approved at its head.** |
-| Merge method | Standing go (Developer A, 2026-12-01): merge each stack PR once the frontend approved it **at its head** and the 5 required checks are green **against `main`**. The owner turned off stale-approval dismissal for the run (#1 7320546221). **After a base merges, GitHub retargets the child but may not rebuild its test merge:** wait until the PR's `merge_commit_sha` has the `main` tip as first parent (close/reopen the PR to trigger it), then close/reopen once more for the CI run that counts, then `gh pr merge <n> --merge --match-head-commit <sha>`. The owner re-enables dismissal and sets squash-only once the frontend stack is in too. |
-| Waiting on Developer A | Nothing now. Later: approve #121, #204, #205, #208, #209 after the frontend's fixes, and #181, #185, #188 once updated and green. Approved at head on 2026-12-02 (checked): #162–#169, #171–#175. #195, #196 are approved but red. Then **G8**. |
-| Waiting on frontend | Approve #177, #213, #214, #215 at their heads. AR/EN texts for `FILE_INTEGRITY` (#208's parity test needs the code). Fixes for #121 (first in its stack), #204, #205, #208, #209, the sign-in/MFA forms and the upload 409 (#1 7342939925). Update #181, #185, #188, #195, #196 from `main` (`pnpm audit`). Land its stack with merge commits (**Developer A said yes, 2026-12-02**), each approval at the head. Afterwards the owner sets squash-only and stale-approval dismissal back. |
-| Next step | 1) Read #1 after id **7344900144**. 2) Check reviews at head; merge #213, then #214, then #215, then #177, with checks rebuilt on the current `main` each time (Merge method row). 3) Tick S‑16 (`security.md`) and **T8.1 (Developer A said yes, 2026-12-02: tick it with a note that the 7 saved-workflow endpoints are 501 until Phase 13)**. 4) Full run on `main`, phase checklist (`security.md`, `plan.md` §4), then stop for **G8**. 5) Real email sender (D4: Resend; P19.2): until it exists, don't deploy new `main` to staging; it won't start. |
+| Phase | **8 (API and worker): all steps, tests and security items are done. Waiting for Developer A's G8 approval.** Gates passed: G0–G7 (backend). I1, I2 are the frontend's. |
+| Last full run | `main` `1813375`: **2703 passed**, 13 skipped; drift 0; ruff clean. |
+| `main` | `1813375`: #213 `344c9f2`, #214 `0fb634b`, #215 `c6cd3ab`, #177 `1813375`. |
+| Open PRs (backend) | The Phase 8 docs PR (`docs/phase-8-close`). |
+| Merge method | Merge commits, only with approval **at the head** and the 5 required checks green **against the current `main`**. After a base merges: close/reopen, wait until the test merge's first parent is the `main` tip, and check in the CI log that both `Merge X into Y` **and `BASE_SHA`** name the current `main`; if not, close/reopen again. Stale-approval dismissal is off until the frontend stack is in; then the owner turns it on and sets squash-only. |
+| Waiting on Developer A | **G8.** The output-cleanup gap (Session 24). Approve #121 `259a4a5`, #204 `faa48d6`, #208 `8e10034`, #209 `eb6c507`, #216 `1de8902`. |
+| Waiting on frontend | Approve the Phase 8 docs PR. #205's CI. #181, #185, #188, #195, #196 green. Land its stack. |
+| Next step | 1) New #1 comments. 2) Merge the docs PR once approved. 3) G8. 4) Phase 12 (AI planner) after G8. 5) Email sender (Resend, P19.2): until it exists, a new production-mode deploy of `main` won't start. |
 | Blockers | None. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
-1. `git fetch --all --prune; git switch docs/session-20-log; git pull --ff-only` (the log lives there until #177 merges), then read this section.
+1. `git fetch --all --prune; git switch main; git pull --ff-only`, then read this section.
 2. Code: `git switch main; git pull --ff-only`. `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
-3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7344900144).
+3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7357231751).
 
 ## P8.8 spike: results (2026-12-01/02)
 **All T8.10 items pass** (posted on #1, 7329903475): D1 bundle **36.01 MB**; D2 cold start (12 samples, 10 min apart, all cold) **p50 2.20 s, p95 2.64 s, max 2.71 s**, warm p50 0.27 s, p95 0.29 s; D3 login through 6543 **0.51 s**; D4 6-node run **SUCCEEDED in 14.9 s** from one kick (1 external + 14 self-chained `/worker/step`, all 200); D5 50 MiB raw-body PUT 200 to Supabase, `complete` → `ready`; D6 CORS preflight and PUT allow `http://localhost:3000`, `PUT`, `Content-Type` (`*`, no credentials).
@@ -71,7 +71,7 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 5 Auth | 11/11 | 15/15 | 10/10 | ☑ G5 2026-11-27 (backend; pre-approved by Developer A; I1 with the frontend) |
 | 6 Files | 7/7 | 10/10 | 7/7 + S‑29 rest (S‑35 partly at T15.2/T17.6) | ☑ G6 2026-11-27 (backend; pre-approved; I2 with the frontend) |
 | 7 First pipeline | 6/6 | 12/12 | 1/1 (S‑37 CSV part; XLSX at T14.6) | ☑ G7 2026-11-27 (backend; pre-approved) |
-| 8 API + worker | 9/9 | 9/10 (T8.1 left) | 2/6 (S‑17, S‑53) | ☐ |
+| 8 API + worker | 9/9 | 10/10 | 6/6 | ☐ (waiting for Developer A) |
 | 9 FE foundation | 5/8 (P9.4, P9.5 ticked in #160) | 0/9 | 0/5 | ☐ |
 | 10 FE core flow | 0/10 | 0/11 | 0/2 | ☐ |
 | 11 UX + a11y | 0/5 | 1/7 | — | ☐ |
@@ -85,9 +85,20 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 19 Vercel | 0/8 | 0/8 | 0/8 | ☐ |
 
 ## Moved to the archive
-**Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 are in the archive too.
+**Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 20 are in the archive too.
 
 ---
+
+## Session 24 — 2026-12-02 (`D:\Projects\replora`): Phase 8 merged and closed, frontend reviews
+
+- **Merged (Developer A: yes), merge commits, approved at the head, CI green against the current `main`:** #213, #214, #215, #177.
+- **#177's `Contract freeze` failed once.** Cause: the event carried `BASE_SHA` `6a49a1f` (old `main`), so #214's change showed up as #177's. `git diff` against `c6cd3ab` is empty. A second close/reopen carried the right base; green with no code change.
+- **`main` `1813375`:** `uv run pytest -q` **2703 passed**, 13 skipped; `export_openapi --check` exit 0; ruff clean.
+- **T8.1 and S‑16 ticked.** Production checklist (`plan.md` §4) read against the code: SQLite-only and Postgres-only code only in `limits.py`, `engine.py`; files written only in `storage/` and the export scripts; config from the environment; no native binaries; every foreign key leads an index (`test_db_models.py`). `maxDuration` is 60 s and the node limit 120 s: P19.3 covers it.
+- **Found and proved, not fixed:** run outputs are never deleted from storage. A throwaway test: 6 of 6 left after 400 days (D11 says 90), and 6 of 6 left after an account purge (the uploads are deleted). From reading the code: exports and a deleted workspace's bytes aren't removed either, and nothing expires the audit log (D11: 1 year). Ask Developer A; it touches P6.6, S‑29 and T5.14.
+- **Frontend PRs reviewed at their heads:** #121, #204, #205, #208, #209, #216. All six merged together on `1813375`: typecheck and lint clean, **644 tests passed**, no duplicate message keys. Nothing blocking. Approvals are Developer A's.
+- **Phases 9–11:** the frontend answered (7338683598, 7340038586): not finished. P9.6 misses an ETag-aware fetch, P9.7 waits on its stack, P9.8 isn't started, nothing in Phase 10 is merged, and Phase 11 isn't started. The plan ticks match that.
+- **Cleanup:** local branches already in `main` deleted. 21 merged frontend branches are still on GitHub; asked the frontend.
 
 ## Session 23 — 2026-12-02 (`D:\Projects\replora`): backend stack in, two security fixes, frontend reviews
 
@@ -147,16 +158,3 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 - **P8.8 C2–C4 done:** project `khaledelsaidhagar/replora-api-staging`, system env vars exposed, 12 Preview env vars set. Next: confirm the bypass secret (C3), then deploy (C5).
 - **Session end (2026-12-01):** this log rewritten as the handover (Current status + "P8.8 spike: where we stopped"); a PowerShell double-quote bug had mangled earlier lines of this entry (backticks became control characters) and they were rewritten. Working tree clean; all branches pushed.
 - **Log:** shortened. Sessions 1–17, the old decisions table and the recorded versions moved verbatim to `session_log_archive.md`.
-
-## Session 20 — 2026-12-01 (`D:\Projects\replora`): registry and audit endpoints, frontend requests
-**Read:** frontend #1 comment 7252913379 (2026-11-29). They merged #158, #160 and **#72 (squash, `bafe240`)** and retargeted #73 to `main`; they approved #159, #161 and the rest of the stack at its heads; they opened #170 for the red Frontend check.
-- **#176** (`feat/p8.1-registry-endpoints`, on #161): finished Session 19's WIP `1f9b26b`. `GET /operations` (`REGISTRY.list()`), `GET /limits` (enforced limits plus the configured quota), both `public, max-age=3600`; `GET /workspaces/{ws}/audit` newest first, cursor-paged, `audit.read`. Commit `4d036ac`: a cursor from another workspace or not a UUID → 422 at `query.cursor` (the test fails when the workspace check is removed; restored); the workspace 501-stub test had an empty parameter set (skipped) and is removed. `openapi.json` and `schema.d.ts` unchanged after regenerating. Checks at `4d036ac`: ruff clean (194 files), drift exit 0, **2467 passed**, 12 skipped; gitleaks no leaks.
-- **Frontend requests:** #118 re-approved at `413bb9a` (same head; now `APPROVED`/`CLEAN`). **#170 reviewed and approved** at `45916af`: its `PROBLEM_CODES` and `VALIDATION_CODES` equal the stack-top `contracts/error-codes.json` exactly; CI 4/4. **#108:** the failed Backend job was a pypi read timeout in pip-audit (log checked); re-ran it, Backend and Postgres green, Frontend red until #170 merges.
-- **Session end:** all branches pushed (`feat/p8.1-registry-endpoints` `4d036ac`, `feat/p8.5-etag` `66e25df`, `docs/session-20-log`); working tree clean; handover file `D:\Projects\replora_handover_session20.md`.
-- **Merge method:** the frontend squashed #72, so the merge-commit proposal (7228305154) is treated as dropped: squash one PR at a time, rebasing the stack after each. Said so on #1 (7303966877) and asked them to object if they disagree.
-- Replied on #1 (7303966877) with all of the above.
-- **#178** (`feat/p8.5-etag`, on #176), **P8.5 and T8.4 ticked**: `app/api/caching.py`, one ASGI middleware for GETs under `/api/`. `Cache-Control` defaults to `private, no-cache` (the registry keeps `public, max-age=3600`); a 200 JSON body gets an `ETag` (the route's own, else a body hash); a matching `If-None-Match` (list, `W/`, `*`) gets 304 with no body; errors carry no `ETag`. Red first: 10 new tests failed (`KeyError: 'ETag'`).
-  - **Found while testing:** the draft `ETag` was its `plan_hash`, but a no-op PATCH drops the planner's `COLUMNS_DIFFER` warnings without changing it, so a 304 would serve a stale draft. It is now a hash of the whole `Draft` (for `If-Match` too); the test fails with the old tag. The frontend reads the header, so no change for them.
-  - **Found while testing:** `test_the_run_keeps_its_plan_when_the_draft_is_edited` passed while its PATCH got 412 (an `If-Match` built from `plan_hash`); it now asserts 200. Tests use `web.draft_etag()`.
-  - Told the frontend on #1 (7304265142): the draft `ETag` is opaque now, never built from `plan_hash`; #178 needs their review (shared `api_contract.md`).
-  - Checks at `c6b16fb`: ruff clean (196 files), drift exit 0, **2480 passed**, 12 skipped (collected 2479 → 2492: 10 new tests + 3 module scans of `caching.py`); gitleaks clean. `api_contract.md` §1 states the rule (shared file, frontend review). Moved onto #176 with `git rebase --onto 4d036ac b565fec` (only `session_log.md` differs from the tested commit).

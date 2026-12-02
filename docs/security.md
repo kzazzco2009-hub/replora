@@ -89,6 +89,7 @@ Reference frameworks: **OWASP Top 10:2025**, OWASP ASVS 5 (Level 2 target), OWAS
 | S‑16 | Idempotency and integrity | Unique `(workspace_id, idempotency_key)`. Artifacts are addressed by sha256 and verified on read. | T8.3 |
 | S‑17 | Safe failure | DB errors map to generic 500 problem responses with a correlation ID. The details go to logs only. | T8.8 |
 
+- [x] **S‑16:** an idempotent repeat returns the same run (T8.3). The server checks stored bytes against their SHA-256 whenever it reads them: a changed or missing input fails the run with `FILE_INTEGRITY` and its job ends (`test_integrity.py`, #214). Limit: a signed download goes straight to storage, so it isn't checked.
 - [x] **S‑17:** a database error (an `OperationalError` carrying SQL and a host) becomes a bare 500 `INTERNAL_ERROR` with only the correlation ID (`test_error_leaks.py`). Every error response of the whole suite is scanned for stack traces, SQL and paths (`tests/leaks.py`, run from `conftest.py`) (T8.8).
 
 ## Phase 5 — Authentication and authorization
