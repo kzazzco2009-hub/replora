@@ -8,33 +8,34 @@ Add one entry per session, newest at the top. For each step, record what was don
 > ```powershell
 > cd D:\Projects\replora
 > git fetch --all --prune
-> git switch main
+> git worktree remove .wt-fe
+> git switch feat/p12-ai-planner
 > git pull --ff-only
 > git status --short
 > gh pr list -R kzazzco2009-hub/replora --state open --limit 200
 > ```
 >
-> `git status --short` must print nothing. If the Phase 8 docs PR (`docs/phase-8-close`) is still open, read its version of this file. Then read "Current status" and Session 24, and continue from "Next step".
+> `git worktree remove .wt-fe` is only for the machine that has the `.wt-fe` folder (first machine); skip it elsewhere. `git status --short` must print nothing. **This file is newest on `feat/p12-ai-planner`** until that work merges. Then read "Current status" and Session 25, and continue from "Next step".
 
 ---
 
 ## Current status
 | Item | Value |
 |---|---|
-| Phase | **8 (API and worker): all steps, tests and security items are done. G8 approved by Developer A (2026-12-02) on condition that the deletion fix (#221) is in.** Tick G8 in `plan.md` once #221 merges. Gates passed: G0–G7 (backend). I1, I2 are the frontend's. |
-| Last full run | `main` `1813375`: **2703 passed**, 13 skipped; drift 0; ruff clean. |
+| Phase | **8 is finished and waits for two reviews** (#220, #221). G8 is approved by Developer A (2026-12-02) on condition that #221 is in: tick G8 in `plan.md` once it merges. **12 (AI planner) started** (Developer A: yes) on `feat/p12-ai-planner`: plan tasks 1–5 of 6 are written. **No Phase 12 merge before G8.** Gates passed: G0–G7 (backend). I1, I2 are the frontend's. |
+| Last full run | `main` `1813375`: **2703 passed**, 13 skipped. `feat/p12-ai-planner` `924ae04`: **2832 passed**, 13 skipped (SQLite, local); drift 0; ruff clean. **Not run on Postgres or in CI: no PR yet.** |
 | `main` | `1813375`: #213 `344c9f2`, #214 `0fb634b`, #215 `c6cd3ab`, #177 `1813375`. |
-| Open PRs (backend) | #220 (this log) and **#221** `53262da` (deletion fix, CI green, migration 0009). |
+| Open PRs (backend) | #220 `2293c73` (Session 24 log, T8.1, S‑16) and #221 `53262da` (deletion fix, migration 0009). Both CI green, **no reviews**. `feat/p12-ai-planner` (on #221, with #220 merged in) has no PR. |
 | Merge method | Merge commits, only with approval **at the head** and the 5 required checks green **against the current `main`**. After a base merges: close/reopen, wait until the test merge's first parent is the `main` tip, and check in the CI log that both `Merge X into Y` **and `BASE_SHA`** name the current `main`; if not, close/reopen again. Stale-approval dismissal is off until the frontend stack is in; then the owner turns it on and sets squash-only. |
-| Waiting on Developer A | Nothing. #121, #204, #208, #209, #216 are approved at their heads (checked). |
-| Waiting on frontend | Approve #220 and #221 at their heads. #205's CI. #181, #185, #188, #195, #196 green. Land its stack. |
-| Next step | 1) New #1 comments. 2) Merge #220 and #221 once approved. 3) Tick G8 and full run on `main`. 4) Phase 12 (AI planner) after G8. 5) Email sender (Resend, P19.2): until it exists, a new production-mode deploy of `main` won't start. |
+| Waiting on Developer A | 1) A free OpenRouter key and `OPENROUTER_MODEL` (must end in `:free`) in `.env`, for task 6. 2) Review the frontend's new #217 `04fb0cd`, #218 `e94472d`, #219 `b591506`. |
+| Waiting on frontend | 1) Approve #221 and #220 at their heads. 2) Yes or no to the Change Request (#1 7360664203: `PLANNER_BUDGET_EXCEEDED`, `PLANNER_UNAVAILABLE`, `AI_FALLBACK`), then AR/EN texts. 3) Yes or no to 90 days for exports (Developer A: yes). 4) #205's CI; #181, #185, #188, #195, #196 green; land its stack. 5) Its 21 merged remote branches. |
+| Next step | 1) Read #1 after id **7360664203**. 2) Merge #221, then #220, once approved at head (Merge method row). 3) Full run on `main`; tick G8. 4) When both owners agree: record 90 days for exports in `decisions.md`. 5) Review #217–#219; check #219's privacy text against the real AI and deletion behaviour. 6) Task 6 of `docs/superpowers/plans/2026-12-02-ai-planner.md`: 20 prompts, at least 17 valid. 7) After G8 and the Change Request: split `feat/p12-ai-planner` into PRs of ≤ 400 lines (label `contract-change` on the one with `contracts/`), each with CI. 8) Email sender (Resend, P19.2): until it exists, a new production-mode deploy of `main` won't start. |
 | Blockers | None. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
-1. `git fetch --all --prune; git switch main; git pull --ff-only`, then read this section.
-2. Code: `git switch main; git pull --ff-only`. `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
-3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7357231751).
+1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
+2. Code: stay on that branch for Phase 12, or `git switch main; git pull --ff-only`. `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
+3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7360664203).
 
 ## P8.8 spike: results (2026-12-01/02)
 **All T8.10 items pass** (posted on #1, 7329903475): D1 bundle **36.01 MB**; D2 cold start (12 samples, 10 min apart, all cold) **p50 2.20 s, p95 2.64 s, max 2.71 s**, warm p50 0.27 s, p95 0.29 s; D3 login through 6543 **0.51 s**; D4 6-node run **SUCCEEDED in 14.9 s** from one kick (1 external + 14 self-chained `/worker/step`, all 200); D5 50 MiB raw-body PUT 200 to Supabase, `complete` → `ready`; D6 CORS preflight and PUT allow `http://localhost:3000`, `PUT`, `Content-Type` (`*`, no credentials).
@@ -75,7 +76,7 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 9 FE foundation | 5/8 (P9.4, P9.5 ticked in #160) | 0/9 | 0/5 | ☐ |
 | 10 FE core flow | 0/10 | 0/11 | 0/2 | ☐ |
 | 11 UX + a11y | 0/5 | 1/7 | — | ☐ |
-| 12 AI planner | 0/5 | 0/6 | 0/5 | ☐ |
+| 12 AI planner | Written, not merged (plan tasks 1–5 of 6); nothing ticked yet | 0/6 | 0/5 | ☐ |
 | 13 Replay | 0/4 | 0/4 | — | ☐ |
 | 14 Formats A | 0/5 | 0/6 | 0/2 | ☐ |
 | 15 Formats B | 0/5 | 0/4 | 0/2 | ☐ |
@@ -85,9 +86,23 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 19 Vercel | 0/8 | 0/8 | 0/8 | ☐ |
 
 ## Moved to the archive
-**Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 20 are in the archive too.
+**Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17, 20 and 21 are in the archive too.
 
 ---
+
+## Session 25 — 2026-12-02/03 (`D:\Projects\replora\.wt-fe`): Phase 12 (AI planner), tasks 1–5
+
+- **Developer A decided:** start Phase 12 while #220 and #221 wait; **free OpenRouter models only**; `data_collection: deny`; template fallback; the rest of the design as written (`docs/superpowers/specs/2026-12-02-ai-planner-design.md`). 90 days for exports: yes. Both owners' agreement on exports is not in yet, so `decisions.md` is unchanged.
+- **Done, test first, on `feat/p12-ai-planner` (pushed, not merged):**
+  - `354647f` task 1, privacy filter: no cell values by default; 5 rows a file with consent.
+  - `21028fb` tasks 2–4: request with file text in one escaped JSON block; OpenRouter client (`:free` only, 20 s, one retry, key never logged); the answer goes through our validator; 200,000 tokens a workspace a UTC day (migration 0010).
+  - `924ae04` task 5: `POST /drafts` with `planner: "ai"`, template fallback with `AI_FALLBACK`, 503, 429, `planner.called` audited with the consent, `ai_disclosure` saved (migration 0011). **The new codes are in `contracts/` on this branch only, until the frontend agrees.**
+- **Full runs:** the first at tasks 2–4 had 2 failures: the 429 code wasn't in the catalogue (`budget.wait` now returns seconds and task 5 raises), and `planner_usage` wasn't under `scoped` (it is now). Then **2811 passed**; at `924ae04` **2832 passed**, 13 skipped; drift 0; gitleaks clean.
+- **Bug found and fixed on this branch only:** planning crashed for a file name over 100 characters (`main` still has it).
+- **Not proven:** no real AI was called (all tests use a fake); no Postgres run. `strict` is `false` in the JSON schema request; our validator is the check. The daily limit can be passed slightly by requests at the same moment.
+- **Correction:** the plan file had task 4 ticked as passing on Postgres. It had only run on SQLite; the tick is fixed.
+- **Frontend:** Change Request posted (#1 7360664203), no answer. New PRs #217 (security headers), #218 (landing page), #219 (privacy and terms) are open with green CI and **not reviewed yet**.
+- **Log:** #220's branch is merged into this one so the logs agree; #220 itself was not touched. Session 21 moved to the archive.
 
 ## Session 24 — 2026-12-02 (`D:\Projects\replora`): Phase 8 merged and closed, frontend reviews
 
@@ -139,23 +154,3 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 - **Frontend reviews (comments, approvals are Developer A's):** #195, #196, #205, #206, #194 fine; **#204 blocking**: the page is `/invitations/accept` but the email links `/invite?token=…` (`decisions.md` 2026-11-27). #195/#196 red only on `pnpm audit` (`cross-spawn`, fixed on `main` by #179). Developer A approved #120; their approvals of #194–#196 and #206 didn't reach GitHub.
 - **Posted on #1:** answers (#191 raw PUT and CORS, #192, #204 codes: 400 `TOKEN_INVALID`, 403 `PERMISSION_DENIED`, no 409) 7326951317; everything pending 7327145961; merge status 7329471469; Phase 9–11 status for them to check 7329802055; P8.8 results and D9 7329903475.
 - **Local cleanup:** 71 merged branches deleted (each tip equal to its merged PR head).
-
-## Session 21 — 2026-12-01 (`D:\Projects\replora`): stack rebased onto `main`, #178 Postgres fix, S‑53 body cap, frontend requests
-**Read:** #1 7304998804 (frontend: #170 merged as `b4cae41`; #118 merged `main` in as `0f399dc`; a new cross-spawn advisory → #179) and their #178 review 7305034303 (the draft ETag fails on Postgres).
-- **Stack rebase:** `git rebase --update-refs --onto origin/main f123066` (#72's pre-squash head) from `feat/p8.5-etag`, with no conflicts. **range-diff 81/81 `=`**; the log branch `--onto` gave 3/3 `=`. New top vs old top over `backend contracts .github docs` (minus `docs/frontend`): only #158 and #160 from `main`. Checks at the top: backend **2528 passed**, 12 skipped, drift 0, ruff clean; frontend typecheck OK, **496 tests**, `schema.d.ts` unchanged after `gen:api`; gitleaks clean. Pushed atomically with per-branch leases (58 branches + log), and every remote head equals the local one. Posted on #1 (7305391769).
-- **#178 Postgres ETag. Root cause:** JSONB doesn't keep key order. The CI log showed `response.json() == created.json()` passing while the `ETag` differed. **Red first on SQLite:** a test re-orders the stored `drafts.draft` keys and expects the create `ETag` on GET; it failed (`"58988ba5…" != "5c101ea5…"`). It needs `flag_modified`, because SQLAlchemy skips the UPDATE for an equal dict. **Fix** `96a0fa8`: `_etag` hashes the draft with sorted keys. **Postgres 17 job green** at `6ea7a46` (the same fix before the rebase). Replied on #178 (7305278271).
-- **Frontend requests:** #179 reviewed: cross-spawn is dev-only via eslint, and the "no Windows" wording should say "dev tooling only". #118 re-reviewed at `0f399dc` (`--remerge-diff`: `main`'s side in the 4 conflicting files, nothing dropped). **Developer A approved both.** #171–#175 reviewed with no blockers: the MSW samples should be `orders.csv` + `payments.json`, an admin should see no controls on another admin's row (the backend answers 403), and members never return 409. Status posted on #1 (7305278885).
-- **#180 S‑53 part 1** (`feat/s53-body-cap` `9b9d118`, on #178): `BodyCapMiddleware`, 1 MiB per request body under `/api/`, storage PUT exempt; 413 `BODY_TOO_LARGE` (new code in `error-codes.json`, `api_contract.md` §1). Red first (422 instead of 413; `KeyError` in the catalogue test); a mutation check proves the streamed path is tested. Full suite **2537 passed**, 12 skipped; drift 0; gitleaks clean. **S‑53 not ticked:** per-user rate limits on drafts and runs are still missing (part 2).
-- **#179 merged** (`c375960`, Developer A's go; approved at `8676855`, CI 4/4). The stack was rebased onto it while no PR had an approval at its head: **range-diff 83/83 `=`**, log 4/4 `=`; the only non-frontend change was `pnpm-workspace.yaml`; `pnpm audit` exit 0. Pushed atomically (59 branches).
-- **#182 S‑53 part 2** (`feat/s53-rate-limits`, on #180): 30 drafts and 30 runs per user per hour on the P5.7 limiter; 429 `RATE_LIMITED` + `Retry-After`. Red first (4 failed). **Found while testing:** a route dependency counted before FastAPI reported 422s (and crashed the stub app with no caller), so `limits.spend()` is called in the route body after the 501 checks. **S‑53 ticked** (all four parts).
-- **#73 squash-merged** (`619cdf9`; frontend approval at `8a068eb`, CI 4/4, Developer A's go). Rebased onto it: 83/83 `=`, log 6/6 `=`, non-frontend top byte-identical. Developer A gave a **standing go for merges** (approval at head + CI 4/4, in order) and decided to **propose merge commits** for the stack (#1 7307444704).
-- **#184** (`fix/storage-put-once`, on #182), the frontend's review notes: single-use upload URLs (exclusive create; a second PUT gets 403 `TOKEN_INVALID`). **`compare_digest` on non-ASCII `str` gave a 500 in three places:** the storage token, the CSRF header, and **TOTP** (`OtpCode`'s `\d` accepts Arabic-Indic digits); all now compare bytes. An idempotent replay and an unknown `template_id` no longer spend budget; the body cap never replaces a started response. FastAPI's native `max_body_size` was tried and reverted (a declared over-size body gets `text/plain` 413; noted on #180). **Mistake:** the #180/#182 push ran in the same command as the review check; no harm (non-`main` bases keep approvals).
-- **#74 squash-merged** (`b52c7e9`, approved at `aa80e4a`, standing go). Rebased: 85/85 `=`, log 8/8. Pushed (59 branches).
-- **#186 P8.6** (on #184): `test_problem_audit.py`, an AST scan of every `ProblemError`/`ProblemDetails` code against the catalogue status, OpenAPI error media types, and framework errors at runtime; no violations (`app/storage`, outside the contract, excluded); a mutation (428 → 400) is caught. **#187 P8.7** (label `contract-change`): `API_VERSION` 1.0.0; CI job `Contract freeze (v1)`; `main.json` requires it. **Found:** the live ruleset lacks `Backend on Postgres 17`.
-- **#189** (T8.5 + T8.8): a suite-wide leak scan (`tests/leaks.py`, wrapped into `TestClient.request` by `conftest.py`); **S‑17 ticked**. **Bug found:** the cursor was a looked-up row id, so deleting that row between pages gave 422; cursors now encode `(workspace, created_at, id)`. **#190** (T8.2): schemathesis 4.34 over 60 operations, signed in; **found 2 contract errors** (register and forgot 202 documented as JSON), fixed. A stale `frontend/.next` broke the typecheck hook; it was moved out (and is gone; a build cache).
-- **P8.8 Part A done** by Developer A (see "P8.8 spike: where we stopped"). **Part B:** #191 SupabaseStorage + `prepare_threshold=None`; #192 `/api/internal/worker/step` and `/boot`, `app/vercel.py`, `vercel.json` (fra1), a 6-node run to SUCCEEDED in 7 steps locally (found: the router needed a tag); #193 the scripts. Full suite **2647 passed**. **Correction:** Claude's sandbox writes outside the repo don't reach the disk, so the steps file is in the repo root (git-excluded).
-- **#75 squash-merged** (`09139f6`, approved at `7c6000b`, standing go); rebased in a separate worktree (Developer A was deploying in the main clone): 88/88 `=`, log 11/11; pushed 62 branches. **#191–#193 not rebased yet.** This dismissed #77's approval from the frontend's 12:23 batch.
-- **Frontend (#1 7311072454):** re-approved at the post-#74 heads; #186/#187 fine; **no files/drafts/runs fixtures needed: T8.2 closes**; Arabic digits handled (#188). **Developer A's approvals on #119 and #183 never reached GitHub**; asked again. **Merge commits:** the repo setting is on, but ruleset 28143100 is still `[squash]`; asked the admin to add Merge (7311186264). Until then: no merges or rebases.
-- **P8.8 C2–C4 done:** project `khaledelsaidhagar/replora-api-staging`, system env vars exposed, 12 Preview env vars set. Next: confirm the bypass secret (C3), then deploy (C5).
-- **Session end (2026-12-01):** this log rewritten as the handover (Current status + "P8.8 spike: where we stopped"); a PowerShell double-quote bug had mangled earlier lines of this entry (backticks became control characters) and they were rewritten. Working tree clean; all branches pushed.
-- **Log:** shortened. Sessions 1–17, the old decisions table and the recorded versions moved verbatim to `session_log_archive.md`.
