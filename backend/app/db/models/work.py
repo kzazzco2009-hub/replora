@@ -1,6 +1,6 @@
 """Files, artifacts, workflows, drafts, runs and jobs (P4.2), indexed as `plan.md` §6 lists."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
@@ -148,6 +148,17 @@ class RunNode(IdMixin, Base):
     started_at: Mapped[datetime | None]
     finished_at: Mapped[datetime | None]
     error_code: Mapped[str | None] = mapped_column(String(64))
+
+
+class PlannerUsage(IdMixin, Base):
+    """The AI planner's tokens, per workspace and UTC day (S-73)."""
+
+    __tablename__ = "planner_usage"
+    __table_args__ = (Index("uq_planner_usage_ws_day", "workspace_id", "day", unique=True),)
+
+    workspace_id: Mapped[UUID] = _workspace()
+    day: Mapped[date]
+    tokens: Mapped[int] = mapped_column(default=0)
 
 
 class Artifact(IdMixin, CreatedMixin, Base):

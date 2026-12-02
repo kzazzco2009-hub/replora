@@ -43,7 +43,7 @@ def shared_file(label: str, format_: Literal["csv", "json"], content: bytes,
     facts = file_facts(label, format_, content)
     sample = table.rows[:MAX_SAMPLE_ROWS] if share_samples else []
     return SharedFile(
-        label=label, format=format_, row_count=len(table.rows),
+        label=facts.label, format=format_, row_count=len(table.rows),
         columns=[SharedColumn(name=c.name, kind=c.kind) for c in facts.columns],
         sample_rows=[[cell[:MAX_CELL] for cell in row] for row in sample],
     )  # fmt: skip

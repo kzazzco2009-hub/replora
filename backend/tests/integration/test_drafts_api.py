@@ -183,3 +183,10 @@ def test_a_write_from_a_stale_read_is_refused(web, db_url):
 
     with pytest.raises(StaleDataError):
         second.commit()
+
+
+def test_a_long_file_name_is_cut_for_the_plans_label(web):
+    response = create(web, ("n" * 150 + ".csv", ORDERS), ("payments.json", PAYMENTS))
+
+    assert response.status_code == 201
+    assert response.json()["definition"]["inputs"][0]["label"] == "n" * 100

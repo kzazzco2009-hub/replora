@@ -30,20 +30,20 @@
 ### Task 2: Request builder (P12.3, S-71)
 **Files:** create `backend/app/planner/prompt.py`; test `backend/tests/unit/test_planner_prompt.py`
 **Produces:** `build_messages(prompt: str, files: list[SharedFile], contracts: list[OperationContract], locale: str) -> list[dict]`; `sent_fields(files) -> list[str]`
-- [ ] Tests fail: file text is only inside one JSON data block in the user message; an injected `</data>` can't close it; the system message holds no file text
-- [ ] Implement; tests pass; commit
+- [x] Tests fail: file text is only inside one JSON data block in the user message; an injected `</data>` can't close it; the system message holds no file text
+- [x] Implement; tests pass; commit
 
 ### Task 3: OpenRouter client and answer check (P12.1, T12.1, T12.4, S-70, S-74)
 **Files:** create `backend/app/planner/openrouter.py`, `backend/app/planner/ai.py`; modify `backend/app/config.py` (`openrouter_model`); tests `test_openrouter.py`, `test_ai_planner.py`
 **Produces:** `OpenRouter(key: SecretStr, model: str).complete(messages, schema) -> Completion(text, tokens)`; `PlannerFailed(Exception)`; `plan_with_ai(client, prompt, files, locale) -> tuple[WorkflowDraft, int]`
-- [ ] Tests fail: a non-`:free` model is refused; the provider options are sent; one retry on timeout, 5xx and 429; the key is never in logs; schema or validator failure raises `PlannerFailed`
-- [ ] Implement; tests pass; commit
+- [x] Tests fail: a non-`:free` model is refused; the provider options are sent; one retry on timeout, 5xx and 429; the key is never in logs; schema or validator failure raises `PlannerFailed`
+- [x] Implement; tests pass; commit
 
 ### Task 4: Daily budget (P12.4, T12.5, S-73)
 **Files:** migration `0010_planner_usage.py`; `PlannerUsage(workspace_id, day, tokens)` in `work.py`; create `backend/app/planner/budget.py`; `docs/plan.md` §6; test `test_planner_budget.py`
-**Produces:** `check(session, ws_id, now)` raises the 429; `spend(session, ws_id, tokens, now)` is an upsert
-- [ ] Tests fail: at 200,000 it raises; the next UTC day it passes; two spends add up
-- [ ] Implement; tests pass on SQLite and Postgres; commit
+**Produces:** `wait(session, ws_id, now) -> int | None` (seconds until the AI may be used again; Task 5 raises the 429); `spend(session, ws_id, tokens, now)` is an upsert
+- [x] Tests fail: at 200,000 it gives the wait; the next UTC day it is None; two spends add up
+- [x] Implement; tests pass on SQLite and Postgres; commit
 
 ### Task 5: API, fallback and disclosure (T12.2, T12.3, T12.4)
 **Files:** modify `backend/app/api/v1/drafts.py`, `contracts/error-codes.json` (Change Request: `PLANNER_BUDGET_EXCEEDED`, `PLANNER_UNAVAILABLE`, warning `AI_FALLBACK`); test `test_ai_drafts_api.py`
