@@ -19,9 +19,14 @@ interface AlertMessage {
 }
 
 /**
- * RATE_LIMITED shows the Retry-After seconds when the client exposed one,
- * a 422 body-shape error shows its form-level message, everything else
- * (including an undocumented 403/409 code) falls back to mapProblem.
+ * RATE_LIMITED shows the Retry-After seconds when the client exposed one.
+ * PERMISSION_DENIED here only ever means the invitation was sent to another
+ * email (the backend's only 403 for this endpoint), so it gets its own
+ * message instead of the role-based generic one. A 422 body-shape error
+ * shows its form-level message. Everything else (TOKEN_INVALID for an
+ * unknown, expired, cancelled or already-used token; NOT_IMPLEMENTED; …)
+ * falls back to mapProblem. There is no 409: a caller who is already a
+ * member gets 200 back, the same success path as a new join.
  */
 function acceptErrorMessage(error: unknown): AlertMessage {
   if (!isApiError(error)) return { messageKey: "errors.generic" };
@@ -33,6 +38,9 @@ function acceptErrorMessage(error: unknown): AlertMessage {
         params: { seconds },
       };
     }
+  }
+  if (error.problem.code === "PERMISSION_DENIED") {
+    return { messageKey: "invitations.acceptWrongEmail" };
   }
   if (error.problem.code === "VALIDATION_FAILED") {
     const [formError] = mapFieldErrors(error.problem).form;
@@ -55,14 +63,13 @@ export function AcceptInvitationForm() {
   const [token] = useState(() => searchParams.get("token"));
 
   useEffect(() => {
-    if (token)
-      router.replace(`/${locale}/invitations/accept`, { scroll: false });
+    if (token) router.replace(`/${locale}/invite`, { scroll: false });
   }, [token, locale, router]);
 
   const redirectToSignIn = useCallback(() => {
     const selfPath = token
-      ? `/${locale}/invitations/accept?token=${encodeURIComponent(token)}`
-      : `/${locale}/invitations/accept`;
+      ? `/${locale}/invite?token=${encodeURIComponent(token)}`
+      : `/${locale}/invite`;
     const signInUrl = new URL(`/${locale}/sign-in`, window.location.origin);
     const returnTo = safeReturnTo(selfPath, locale);
     if (returnTo) signInUrl.searchParams.set("returnTo", returnTo);

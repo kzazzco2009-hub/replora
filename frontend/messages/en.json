@@ -119,6 +119,7 @@
     "acceptSubmitPending": "Joining…",
     "acceptLoading": "Checking your invitation…",
     "acceptMissingToken": "This invitation link is missing its token. Request a new invite.",
-    "acceptRateLimitedSeconds": "Too many attempts. Try again in {seconds} seconds."
+    "acceptRateLimitedSeconds": "Too many attempts. Try again in {seconds} seconds.",
+    "acceptWrongEmail": "This invitation was sent to a different email address. Sign in with the invited account to accept it."
   }
 }

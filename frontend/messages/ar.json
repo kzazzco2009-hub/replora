@@ -119,6 +119,7 @@
     "acceptSubmitPending": "جارٍ الانضمام…",
     "acceptLoading": "جارٍ التحقق من دعوتك…",
     "acceptMissingToken": "رابط الدعوة هذا بلا رمز. اطلب دعوة جديدة.",
-    "acceptRateLimitedSeconds": "محاولات كثيرة. حاول مرة أخرى بعد {seconds} ثانية."
+    "acceptRateLimitedSeconds": "محاولات كثيرة. حاول مرة أخرى بعد {seconds} ثانية.",
+    "acceptWrongEmail": "تم إرسال هذه الدعوة إلى بريد إلكتروني آخر. سجّل الدخول بالحساب المدعو لقبولها."
   }
 }
