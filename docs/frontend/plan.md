@@ -117,8 +117,9 @@ frontend/
 - [x] P9.5 Components: Button, Input, Select, Dialog, Sheet, Toast, Tabs, Table, Badge, StatusChip (icon plus text), EmptyState, ErrorState, and Skeleton variants per layout. Each has a Vitest test in LTR and RTL.
   - Done: #48 (Button, Input, Badge), #49 (Dialog, Sheet), #54 (Toast), #62 (Select), #63 (Tabs), #64 (StatusChip, Skeleton), #65 (EmptyState, ErrorState), #66 (Table). All merged.
 - [ ] P9.6 The generated client (openapi-fetch) with CSRF header injection (on app start, call `GET /auth/csrf` if the `replora_csrf` cookie is missing; login and register send the token too; re-read the cookie after login and logout because the token rotates), an ETag-aware fetch and a 401 → refresh → retry-once flow. TanStack Query provider. MSW handlers from `contracts/fixtures`, with scenario switches (each run state, slow network, each error code). An error-code → AR/EN message mapper with a parity test against `contracts/error-codes.json`, and a CI check that `ar.json` and `en.json` have the same keys.
-  - (done: #53 MSW auth handlers, #58 typed client/CSRF/Idempotency-Key, #76 Query provider + useMe, #67 error mapper, #92 session refresh + CSRF retry; open: #117 field-level validation messages)
-- [ ] Tests T9.1, T9.4
+  - Done: #53 (MSW auth handlers), #58 (typed client, CSRF, Idempotency-Key), #67 (error mapper), #76 (Query provider + useMe), #92 (session refresh + CSRF retry), #117 (field-level validation messages, merged).
+  - Not ticked: `src/lib/api/client.ts` has no ETag-aware fetch — it only lets a `304` pass through (`if (response.status === 304) return`), with no ETag storage and no automatic `If-None-Match`/`If-Match` header. Everything else in this step is verified (checked against `main` in Session 12).
+- [x] Tests T9.1, T9.4
 
 ### F3 — Auth screens and loading routes (P9.7–P9.8) · Gate G9
 - [ ] P9.7 Sign in, sign up, verify email, forgot and reset password, and the MFA challenge. Route protection runs in the Next.js request proxy, and `returnTo` accepts only relative same-origin paths.
@@ -177,6 +178,25 @@ frontend/
 - [ ] P19.4 Nonce-based CSP and security headers verified on the production domain.
 - [ ] P19.6 Smoke tests and the E2E suite on the production URL (phone, tablet and laptop × AR and EN).
 - [ ] Tests T19.F1–T19.F4 · Security S‑61, S‑66, S‑80…S‑82, S‑84 · **Gate G19 (joint)**
+
+### PR title → plan step mapping
+
+PR titles follow their own running numbers, not the master plan's step numbers. Reference, so the master plan stays the number people look up:
+
+| PR title | Master plan step |
+|---|---|
+| P11.1.x | P10.5 (run detail) |
+| P12.1.x | P10.6 (results) |
+| P13.x (files, runs history, home, settings, members, invitations, accept page) | P10.7 (app pages) |
+| #145 | P10.2 (describe) |
+| #162 | P10.6 (results) |
+| #185 | P10.7 (app pages) |
+| #188 | P9.7 (auth: MFA Arabic-Indic digits) |
+| #204, #205 | P10.7 (invitation-accept page, at `/invite`) |
+| #206 | P9.7 (auth: SessionGuard) |
+| #208 | error codes catch-up (cross-cutting, not a single step) |
+
+P9.8 (`loading.tsx` + Suspense) is not started.
 
 ---
 

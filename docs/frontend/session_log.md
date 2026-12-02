@@ -286,3 +286,22 @@ Next / waiting:
 - Queue: invitations PR 2 (invite form and cancel), `PERMISSION_DENIED` special-case removal in members once #170 is in that branch, remaining Settings items, invitation-accept page, QR for MFA, SessionGuard, saved-workflow UI, a11y/perf/e2e polish.
 
 Next step: wait for the backend developer to approve #119 and #183; once #119 merges, update #120–#122 from `main` with `git merge origin/main` (we do not rebase), one at a time, then ask the backend developer to re-approve.
+
+---
+
+## Session 12 — 2026-12-02
+Docs-only (this PR): tick Tests T9.1/T9.4, record why P9.6 stays unticked, add a PR-title-to-plan-step mapping. No code changes.
+
+Landed today:
+- Merged: #119 sign-in (`6fb446d`), #183 `BODY_TOO_LARGE` ahead-of-contract mapping (`bab1ad3`), #120 MFA challenge (`8380af1`), #194 Session 11 log (`0ec316e`), #206 SessionGuard (`4ea8139`).
+- Opened: #204 invitation-accept page (at `/invite`), #205 its test update, #208 error codes catch-up (`operation_codes`, 18 codes, mapped with a parity test; the stale `AHEAD_OF_MAIN_PROBLEM_CODES`/`AHEAD_OF_MAIN_VALIDATION_CODES` entries removed now that the contract has them — closes the Session 11 "Next" item).
+- #121 (sign-up) updated from `main` and pushed (`259a4a5`): resolved conflicts from #119/#120 landing on `main` as squashes while #121's branch still had their pre-squash commits; the real diff against `main` is the 5 files / +282 lines the PR always claimed.
+
+Checked this session, P9.6 is still not ticked: everything in its description is verified against `main` except the ETag-aware fetch. `frontend/src/lib/api/client.ts` only has `if (response.status === 304) return` (treats 304 as non-error); there is no ETag read/cache and no automatic `If-None-Match`/`If-Match` header anywhere in `src/`. Tests T9.1 (UI kit RTL/LTR, 236 passed) and T9.4 (error-mapper parity + `ar.json`/`en.json` key parity, both in CI) are independently verified and ticked.
+
+Decisions (recorded here, not yet in `decisions.md`):
+- The merge-commit proposal for the stacked frontend PRs (#72→#159 etc., `docs/session_log.md` Session 20) is still waiting on Developer A's yes/no.
+- D9 (production worker) is agreed by the owner as Vercel, including a Vercel Pro plan.
+- The `main` ruleset's required status checks now include "Contract freeze (v1)" and "Backend on Postgres 17" (confirmed in `.github/rulesets/main.json`).
+
+Next: an ETag-aware fetch (read/cache `ETag` on GET, send `If-None-Match`/`If-Match`) to actually finish and tick P9.6; then continue the auth-screens/app-pages queue from Session 11.
