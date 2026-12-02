@@ -22,13 +22,13 @@ Add one entry per session, newest at the top. For each step, record what was don
 | Item | Value |
 |---|---|
 | Phase | **8 (API and worker).** P8.8 and T8.10 are ticked (#211, merged). Left: T8.1 audit, S‑16, S‑50, S‑51, S‑52, then G8. Gates passed: G0–G7 (backend). I1, I2 are the frontend's. |
-| Last full run | `fix/s34-upload-window` (#210), before its rebase onto #193: **2654 passed**, 13 skipped. `fix/s02-real-mailer` (#212), before a formatting-only fix: **2652 passed**, 13 skipped. |
+| Last full run | `test/t8.1-audit` (#213, `89d446c`): **2691 passed**, 13 skipped. `fix/s16-verify-on-read` (#214, `4e7bd99`): **2665 passed**, 13 skipped; frontend 566 passed. |
 | `main` | `6a49a1f` when #212 merged. **The backend stack and #210 (`e48af5e`), #211 (`dc26bdd`), #212 (`6a49a1f`) are in.** |
-| Open PRs (backend) | Only the log PR **#177**. Its GitHub "APPROVED" is from older heads: it needs the frontend's approval at its current head. |
+| Open PRs (backend) | **#213** (T8.1 and S‑50 tests, S‑52 fix), **#214** (S‑16, Change Request `FILE_INTEGRITY`), log PR **#177** (its GitHub "APPROVED" is from older heads). All need the frontend's approval at their heads. |
 | Merge method | Standing go (Developer A, 2026-12-01): merge each stack PR once the frontend approved it **at its head** and the 3 required checks are green **against `main`**. The owner turned off stale-approval dismissal for the run (#1 7320546221). **After a base merges, GitHub retargets the child but may not rebuild its test merge:** wait until the PR's `merge_commit_sha` has the `main` tip as first parent (close/reopen the PR to trigger it), then close/reopen once more for the CI run that counts, then `gh pr merge <n> --merge --match-head-commit <sha>`. **When #193 is in:** tell the frontend on #1; the owner re-enables dismissal, sets squash-only; add the `decisions.md` row (merge commits for the stack) in a docs PR. |
-| Waiting on Developer A | Approve the reviewed frontend PRs on GitHub (Session 23): #162–#169 and #171–#175 first. Wait for the announced fixes on #121, #204, #205, #208, #209, and for green checks on #181, #185, #188. |
+| Waiting on Developer A | Approve #162–#169 and #171–#175: **0 of 13 reached GitHub on 2026-12-02** (checked twice; a `gh pr review` loop was given). Decide: T8.1 with the 7 saved-workflow endpoints (501 until Phase 13), and whether to show a FAILED run's reason in the API before G8. |
 | Waiting on frontend | Approve #177 at its head. Fixes for #121, #204, #205, #208, #209, the sign-in/MFA forms and the upload 409 (#1 7342939925). Update #181, #185, #188, #195, #196 from `main` (`pnpm audit`). Land its stack with merge commits (**Developer A said yes, 2026-12-02**), checking that each approval is at the head. Afterwards the owner sets squash-only and stale-approval dismissal back. |
-| Next step | 1) Read #1 after id **7342939925**. 2) Merge #177 once approved at its head with green checks. 3) T8.1 coverage audit. 4) Verify S‑16, S‑50, S‑51, S‑52, then stop for **G8** (Developer A). 5) Real email sender (D4: Resend; now in P19.2): until it exists, new staging deploys of `main` don't start. |
+| Next step | 1) Read #1 after id **7343769083**. 2) Merge #177, #213, #214 once approved at their heads with green checks. 3) Tick S‑16 when #214 is in; tick T8.1 after Developer A's decision. 4) Stop for **G8**. 5) Real email sender (D4: Resend; P19.2): until it exists, new staging deploys of `main` don't start. |
 | Blockers | None. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
@@ -90,6 +90,12 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 ---
 
 ## Session 23 — 2026-12-02 (`D:\Projects\replora`): backend stack in, two security fixes, frontend reviews
+
+**Phase 8 checks (Developer A: go ahead; `FILE_INTEGRITY` approved):**
+- **T8.1:** a recorder over the suite (2654 passed, fuzz left out) listed every endpoint's statuses. Added the malformed-id 422 tests and the 401 for `DELETE /auth/me` (#213). Routes whose only input is `ws_id` answer 404 to a bad one. Not ticked: 7 saved-workflow endpoints are 501 until Phase 13.
+- **S‑52:** 7 missing audit events added, red first. **S‑50:** test added. **S‑51:** covered already. Ticked in `security.md` (#213).
+- **S‑16 (#214):** nothing was verified on read. Red: a changed input still SUCCEEDED; a missing or deleted one raised out of the worker (job never finished). Fixed.
+- **Found, not fixed:** a FAILED run's reason is in no API response.
 
 **Later the same day (Developer A: "yes go ahead"):**
 - Frontend (#1 7342939925) approved #210 `379d8df`, #211 `6a06736`, #212 `414480a`. Merged with merge commits: #210 `e48af5e`; #211 `dc26bdd` (CI 46868305388 green on `e48af5e`); #212 `6a49a1f` (CI 46869179910 green on `dc26bdd`).
