@@ -63,6 +63,8 @@ def complete_upload(ws_id: UUID, file_id: UUID, request: Request) -> File:
         row = _file(session, ws_id, file_id)
         if row.status != "pending":
             raise ProblemError(409, "INVALID_STATE_TRANSITION", "The file is already complete")
+        if now(request) > row.created_at + service.UPLOAD_WINDOW:
+            raise ProblemError(409, "INVALID_STATE_TRANSITION", "The upload window has expired")
         service.complete(row, request.app.state.storage)
         if row.status == "ready":
             audit.record(session, "file.uploaded", request.state.caller.user.id,

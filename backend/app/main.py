@@ -5,11 +5,11 @@ from datetime import UTC, datetime
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
-from app.api import problem, v1
+from app.api import internal, problem, v1
 from app.api.body_cap import BodyCapMiddleware
 from app.api.caching import ConditionalGetMiddleware
 from app.auth.access import check_table
-from app.auth.mail import ConsoleMailer
+from app.auth.mail import ConsoleMailer, Mailer
 from app.auth.tokens import new_secret
 from app.config import Settings
 from app.db.engine import make_engine, make_sessions
@@ -27,10 +27,12 @@ def operation_id(route: APIRoute) -> str:
     return f"{route.tags[0]}_{route.name}"
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, mailer: Mailer | None = None) -> FastAPI:
     """Build the Replora API. Interactive docs and the live OpenAPI are off in production."""
     settings = settings or Settings()
     docs = settings.app_env != "production"
+    if mailer is None and not docs:
+        raise ValueError("production needs a real email sender: the console one logs tokens")
     app = FastAPI(
         title="Replora API",
         version=API_VERSION,
@@ -49,10 +51,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         settings.mfa_key.get_secret_value() if settings.mfa_key else "replora-development-mfa-key"
     )
     app.state.clock = lambda: datetime.now(UTC)
-    app.state.mailer = ConsoleMailer()
+    app.state.mailer = mailer or ConsoleMailer()
     app.state.storage = _storage(settings, app.state.jwt_key + ":storage")
     app.include_router(v1.router)
     app.include_router(storage_routes.router)
+    app.include_router(internal.router)
     problem.install(app)
     paths = app.openapi()["paths"]
     check_table((method.upper(), path) for path, ops in paths.items() for method in ops)
