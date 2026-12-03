@@ -64,7 +64,7 @@ export const resultsHandlers = [
             row: index + 7,
           }))
         : scenario === "unknown"
-          ? [{ ...rows[0], status: "duplicate_key" }]
+          ? [{ ...rows[0], status: "future_status" }]
           : scenario === "empty"
             ? []
             : rows;
