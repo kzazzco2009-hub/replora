@@ -5,10 +5,9 @@ import json
 import logging
 
 import pytest
+from conftest import stub_app, with_csrf
 from fastapi.testclient import TestClient
 
-from app.config import Settings
-from app.main import create_app
 from app.observability import JsonFormatter
 
 PASSWORD = "correct horse battery staple"
@@ -20,10 +19,10 @@ def _boom() -> None:
 
 
 @pytest.fixture(scope="module")
-def client() -> TestClient:
-    app = create_app(Settings(_env_file=None))
+def client(stub_db) -> TestClient:
+    app = stub_app(stub_db)
     app.add_api_route("/test/boom", _boom, tags=["test"])
-    return TestClient(app, raise_server_exceptions=False)
+    return with_csrf(TestClient(app, raise_server_exceptions=False))
 
 
 @pytest.fixture
@@ -42,7 +41,7 @@ REQUESTS = [
     ("get", "/api/v1/health", 200),
     ("get", "/api/v1/nope", 404),
     ("post", "/api/v1/auth/login", 422),
-    ("get", "/api/v1/auth/me", 501),
+    ("get", "/api/v1/workspaces/01937a5e-7f00-7000-8000-000000000001/workflows", 501),
     ("get", "/test/boom", 500),
 ]
 
