@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 import { DraftNotice } from "@/components/features/legal/draft-notice";
 import { LegalSection } from "@/components/features/legal/legal-section";
 
-/** P17.8, D14: bilingual privacy policy (Egypt PDPL + GDPR-ready practices). */
+/** P17.8, D14: bilingual privacy policy (Egypt PDPL). */
 export default function PrivacyPage() {
   const t = useTranslations("privacy");
 
@@ -23,13 +23,14 @@ export default function PrivacyPage() {
       />
       <LegalSection
         title={t("aiProcessing.title")}
-        paragraphs={[t("aiProcessing.p1"), t("aiProcessing.p2")]}
+        paragraphs={[t("aiProcessing.p1")]}
       />
       <LegalSection
         title={t("retentionAndDeletion.title")}
         paragraphs={[
           t("retentionAndDeletion.p1"),
           t("retentionAndDeletion.p2"),
+          t("retentionAndDeletion.p3"),
         ]}
       />
       <LegalSection

@@ -127,22 +127,22 @@
     },
     "aiProcessing": {
       "title": "AI processing",
-      "p1": "By default, the AI planner receives only metadata about your files, such as file names, types and column names, never cell values. [DRAFT - needs legal review]",
-      "p2": "Sample rows are sent to the AI planner only with your explicit, per-run consent. [DRAFT - needs legal review]"
+      "p1": "Replora does not send your data to any AI service today. AI-assisted planning will be introduced later; before it is, this policy will be updated to say what is sent and when your consent is asked. [DRAFT - needs legal review]"
     },
     "retentionAndDeletion": {
       "title": "Retention and deletion",
-      "p1": "Files are kept for the retention period your workspace selects, then expire automatically. [DRAFT - needs legal review]",
-      "p2": "Deleting your account revokes your sessions, purges your files after a grace period, and anonymizes your name in the audit trail. [DRAFT - needs legal review]"
+      "p1": "Uploaded files are kept for 30 days, then deleted. Run outputs and data exports are kept for 90 days, and the audit log for 1 year. [DRAFT - needs legal review]",
+      "p2": "When you delete your account, your sessions end and you can no longer sign in. Files, outputs and exports of your personal workspace are deleted after 30 days. Deleting a shared workspace deletes its files and outputs right away. You cannot delete your account while you own a shared workspace. [DRAFT - needs legal review]",
+      "p3": "If you delete a single file, copies of it inside your earlier runs stay until their own retention period ends. [DRAFT - needs legal review]"
     },
     "yourRights": {
       "title": "Your rights",
-      "p1": "You can export a copy of your own data, or delete your account, at any time from Settings. [DRAFT - needs legal review]",
-      "p2": "These rights follow Egypt's Personal Data Protection Law (151/2020) and GDPR-ready practices. [DRAFT - needs legal review]"
+      "p1": "You can export a copy of your data or delete your account at any time from Settings. The export contains your profile, your memberships and your personal workspace's workflows, drafts, run records and file records. It does not contain the contents of your files or your run outputs. [DRAFT - needs legal review]",
+      "p2": "These rights follow Egypt's Personal Data Protection Law (151/2020). [DRAFT - needs legal review]"
     },
     "security": {
       "title": "Security",
-      "p1": "Your data is encrypted in transit and at rest, and access to it is limited to what each workspace role needs. [DRAFT - needs legal review]"
+      "p1": "Access to a workspace is limited by role, and the secrets of two-factor authentication are stored encrypted. Details about encryption in transit and at rest will be added once they are verified for production. [DRAFT - needs legal review]"
     },
     "contact": {
       "title": "Contact us",
@@ -159,7 +159,7 @@
     "theService": {
       "title": "The service",
       "p1": "Replora turns a description of a repetitive file task into a typed workflow of known operations, which you approve before it runs. [DRAFT - needs legal review]",
-      "p2": "No model-generated code is ever executed; every operation comes from a fixed, reviewed set. [DRAFT - needs legal review]"
+      "p2": "Every operation a workflow runs comes from a fixed, reviewed set. [DRAFT - needs legal review]"
     },
     "accountsAndSecurity": {
       "title": "Accounts and security",
