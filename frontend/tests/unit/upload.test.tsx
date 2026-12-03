@@ -35,6 +35,9 @@ describe("useLimits", () => {
       max_file_size: 52_428_800,
       max_files_per_run: 10,
       max_nodes: 30,
+      max_depth: 10,
+      max_fan_in: 10,
+      max_fan_out: 10,
       workspace_quota: 524_288_000,
     });
   });
@@ -45,6 +48,9 @@ describe("validateBeforeUpload", () => {
     max_file_size: 1000,
     max_files_per_run: 2,
     max_nodes: 30,
+    max_depth: 10,
+    max_fan_in: 10,
+    max_fan_out: 10,
     workspace_quota: 1_000_000,
   };
 
