@@ -10,6 +10,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/en",
   useRouter: () => ({ replace: vi.fn() }),
   useParams: () => ({ locale: "en" }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/i18n/routing", () => ({
   usePathname: () => "/",
