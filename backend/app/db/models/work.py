@@ -156,6 +156,7 @@ class Artifact(IdMixin, CreatedMixin, Base):
         Index("ix_artifacts_run_id", "run_id"),
         Index("ix_artifacts_ws_created", "workspace_id", "created_at"),
         Index("ix_artifacts_sha256", "sha256"),
+        Index("ix_artifacts_created_at", "created_at"),
     )
 
     workspace_id: Mapped[UUID] = _workspace()

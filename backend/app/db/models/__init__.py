@@ -3,6 +3,7 @@
 from app.db.models.identity import (
     AuditEvent,
     AuthToken,
+    Export,
     Invitation,
     Membership,
     MfaRecoveryCode,
@@ -29,6 +30,7 @@ __all__ = [
     "AuditEvent",
     "AuthToken",
     "Draft",
+    "Export",
     "File",
     "Invitation",
     "Job",

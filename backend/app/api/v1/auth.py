@@ -304,10 +304,12 @@ def disable_mfa(body: MfaDisableRequest, request: Request) -> None:
 def start_export(request: Request) -> ExportAccepted:
     """Start an export of the user's data."""
     user, export_id = request.state.caller.user, uuid7()
+    key = privacy.export_key(user.id, export_id)
     with database(request).begin() as session:
         data = privacy.export_archive(session, session.get(m.User, user.id))
+        session.add(m.Export(id=export_id, user_id=user.id, storage_key=key))
         audit.record(session, "auth.export_started", user.id, ip_hash=client_ip(request))
-    request.app.state.storage.put(privacy.export_key(user.id, export_id), data)
+    request.app.state.storage.put(key, data)
     return ExportAccepted(export_id=export_id)
 
 

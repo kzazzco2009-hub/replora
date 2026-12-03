@@ -405,7 +405,7 @@ Every foreign key is indexed. Every list query uses `(workspace_id, created_at D
 | used_refresh_tokens | id, session_id, token_hash, used_at | `uq_used_refresh_hash`, `ix_used_refresh_session_id` |
 | auth_tokens | id, user_id, kind (verify/reset), token_hash, expires_at, used_at | `uq_auth_tokens_hash`, `ix_auth_tokens_user_kind` |
 | files | id, workspace_id, uploaded_by, storage_key, display_name, detected_type, size, sha256, status, rejection_code, members (JSON), expires_at, created_at | `ix_files_ws_created (workspace_id,created_at)`, `ix_files_ws_sha256`, `ix_files_expires_at`, `ix_files_uploaded_by` |
-| artifacts | id, workspace_id, run_id, node_id, type, format, sha256, storage_key, lineage (JSON), created_at | `ix_artifacts_run_id`, `ix_artifacts_ws_created`, `ix_artifacts_sha256` |
+| artifacts | id, workspace_id, run_id, node_id, type, format, sha256, storage_key, lineage (JSON), created_at | `ix_artifacts_run_id`, `ix_artifacts_ws_created`, `ix_artifacts_sha256`, `ix_artifacts_created_at` |
 | workflows | id, workspace_id, name, created_by, latest_version, created_at, deleted_at | `ix_workflows_ws_created`, `ix_workflows_ws_name`, `ix_workflows_created_by` |
 | workflow_versions | id, workflow_id, version, definition (JSON), plan_hash, created_at | `uq_wfv_workflow_version`, `ix_wfv_plan_hash` |
 | drafts | id, workspace_id, created_by, prompt, draft (JSON), plan_hash, planner, created_at | `ix_drafts_ws_created`, `ix_drafts_created_by` |
@@ -413,7 +413,8 @@ Every foreign key is indexed. Every list query uses `(workspace_id, created_at D
 | run_nodes | id, run_id, node_id, state, attempt, idempotency_key, outputs (JSON), warnings (JSON), started_at, finished_at, error_code | `uq_run_nodes_run_node (run_id,node_id)`, `uq_run_nodes_idem`, `ix_run_nodes_state` |
 | run_events | id, run_id, seq, type, payload (JSON), created_at | `uq_run_events_run_seq (run_id,seq)` |
 | jobs | id, kind, payload (JSON), run_at, locked_until, attempts, status | `ix_jobs_status_run_at (status,run_at)`, `ix_jobs_locked_until` |
-| audit_events | id, workspace_id, actor_id, action, target_type, target_id, ip_hash, created_at | `ix_audit_ws_created`, `ix_audit_actor_created`, `ix_audit_target` |
+| audit_events | id, workspace_id, actor_id, action, target_type, target_id, ip_hash, created_at | `ix_audit_ws_created`, `ix_audit_actor_created`, `ix_audit_target`, `ix_audit_created_at` |
+| exports | id, user_id, storage_key, created_at | `ix_exports_user_id`, `ix_exports_created_at` |
 | rate_limits | key, window_start, count | PK `(key, window_start)`, `ix_rate_limits_window_start` |
 
 ---
