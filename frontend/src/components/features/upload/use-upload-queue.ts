@@ -19,7 +19,7 @@ export interface UploadItem {
   file: File;
   status: UploadItemStatus;
   progress: number;
-  detectedType?: "csv" | "zip" | null;
+  detectedType?: "csv" | "json" | "zip" | null;
   rejectionCode?: RejectionCode;
   blockedIssue?: UploadLimitIssue;
   problem?: Problem;
