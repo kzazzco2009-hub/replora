@@ -1,14 +1,15 @@
 """Application settings, read from environment variables (and the repo-root `.env` locally)."""
 
+from datetime import timedelta
 from pathlib import Path
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
-from pydantic import SecretStr, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-PRODUCTION_SECRETS = ("openrouter_api_key",)
+PRODUCTION_SECRETS = ("openrouter_api_key", "jwt_secret", "mfa_key")
 """S-02: production refuses to start without these. Each phase adds the secrets it needs."""
 
 
@@ -25,6 +26,41 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "production"] = "development"
     debug: bool = False
     openrouter_api_key: SecretStr | None = None
+    app_url: str = "http://localhost:3000"
+    """P5.4: where emailed links point (the frontend)."""
+    allowed_origins: list[str] = ["http://localhost:3000"]
+    """P5.3: an unsafe request that sends `Origin` must come from one of these (S-25)."""
+    mfa_key: SecretStr | None = None
+    """P5.11: encrypts TOTP secrets at rest (S-28). Outside production a fixed development key is
+    used, so enrolled devices keep working across restarts."""
+    jwt_secret: SecretStr | None = None
+    """P5.2: signs access tokens (HS256, 256+ bits). Outside production a random key is made at
+    startup, so a restart ends access tokens (15 minutes), not sessions."""
+    database_url: str = f"sqlite:///{(REPO_ROOT / '.data' / 'replora.db').as_posix()}"
+    """P4.1: SQLite under `.data/` locally; the Supabase pooler URL in production (Phase 18)."""
+    data_dir: Path = REPO_ROOT / ".data"
+    """Local data (exports until Phase 6 storage). Git-ignored."""
+    workspace_quota_bytes: Annotated[int, Field(ge=1)] = 2 * 1024**3
+    """P6.7: stored bytes per workspace (default 2 GiB). Over it, upload intents are 413."""
+    deletion_grace_days: Annotated[int, Field(ge=0)] = 30
+    """P5.10: an account is purged this long after the user deletes it."""
+    approval_ttl_hours: Annotated[int, Field(ge=1)] = 24
+    """P3.6: a run awaiting approval for longer than this expires."""
+    supabase_url: str | None = None
+    """P8.8: Supabase Storage (`https://<ref>.supabase.co`). Unset, files stay under `data_dir`."""
+    supabase_secret_key: SecretStr | None = None
+    """P8.8: the server-side `sb_secret_…` key (or the legacy `service_role`). Never the browser."""
+    supabase_bucket: str = "replora-files"
+    worker_secret: SecretStr | None = None
+    """P8.8: guards `/api/internal/worker/step`, the serverless node chain. Unset, it is off."""
+
+    @property
+    def deletion_grace(self) -> timedelta:
+        return timedelta(days=self.deletion_grace_days)
+
+    @property
+    def approval_ttl(self) -> timedelta:
+        return timedelta(hours=self.approval_ttl_hours)
 
     @model_validator(mode="after")
     def _production_is_safe(self) -> Self:
