@@ -32,6 +32,8 @@
       "MFA_ALREADY_ENABLED": "Two-factor authentication is already on for this account.",
       "MFA_NOT_ENABLED": "Two-factor authentication isn't on for this account.",
       "RATE_LIMITED": "Too many attempts. Please wait a moment and try again.",
+      "PLANNER_BUDGET_EXCEEDED": "Something went wrong. Please try again.",
+      "PLANNER_UNAVAILABLE": "Something went wrong. Please try again.",
       "FILE_TOO_LARGE": "This file is larger than the allowed size. Use a smaller file or split it.",
       "BODY_TOO_LARGE": "This request is too large. Please try again.",
       "QUOTA_EXCEEDED": "This workspace has run out of storage. Delete some files or ask the workspace owner to add more space.",

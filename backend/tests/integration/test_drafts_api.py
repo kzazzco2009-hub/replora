@@ -119,13 +119,6 @@ def test_a_file_from_another_workspace_is_not_found(web, db_url, tmp_path):
     assert response.status_code == 404
 
 
-def test_the_ai_planner_is_not_implemented_yet(web):
-    mine = upload(web, "orders.csv", ORDERS)["id"]
-    body = {"file_ids": [mine], "planner": "ai", "prompt": "compare"}
-
-    assert web.post(f"/api/v1/workspaces/{web.ws}/drafts", json=body).status_code == 501
-
-
 def edited(draft, key="amount"):
     definition = json.loads(json.dumps(draft["definition"]))
     next(n for n in definition["nodes"] if n["id"] == "compare")["params"]["key"] = key
