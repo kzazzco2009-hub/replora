@@ -110,6 +110,51 @@
       "submit": "Verify",
       "submitPending": "Verifying…",
       "back": "Back to sign in"
+    },
+    "signUp": {
+      "heading": "Create your account",
+      "emailLabel": "Email",
+      "displayNameLabel": "Display name",
+      "passwordLabel": "Password",
+      "submit": "Create account",
+      "submitPending": "Creating your account…",
+      "haveAccount": "Already have an account? Sign in",
+      "checkEmailHeading": "Check your email",
+      "checkEmailBody": "If that email can be used, we've sent a link to verify it. Check your inbox and follow the link to finish creating your account.",
+      "backToSignIn": "Back to sign in"
+    },
+    "verifyEmail": {
+      "loadingHeading": "Verifying your email",
+      "loadingBody": "Just a moment…",
+      "successHeading": "Email verified",
+      "successBody": "Your email address is verified. You can now sign in.",
+      "failureHeading": "We couldn't verify that link",
+      "missingTokenHeading": "Verification link missing",
+      "missingTokenBody": "This link is missing its verification code. Check the link in your email, or request a new one.",
+      "toSignIn": "Go to sign in",
+      "toSignUp": "Create a new account"
+    },
+    "forgotPassword": {
+      "heading": "Reset your password",
+      "emailLabel": "Email",
+      "submit": "Send reset link",
+      "submitPending": "Sending…",
+      "checkEmailHeading": "Check your email",
+      "checkEmailBody": "If that email can be used, we've sent a link to reset your password. Check your inbox and follow the link to choose a new one.",
+      "backToSignIn": "Back to sign in"
+    },
+    "resetPassword": {
+      "heading": "Choose a new password",
+      "passwordLabel": "New password",
+      "passwordHint": "Use at least 12 characters.",
+      "submit": "Reset password",
+      "submitPending": "Resetting your password…",
+      "successHeading": "Password updated",
+      "successBody": "Your password has been changed. You can now sign in with your new password.",
+      "toSignIn": "Go to sign in",
+      "missingTokenHeading": "Reset link incomplete",
+      "missingTokenBody": "This link is missing its reset code. Check the link in your email, or request a new one.",
+      "toForgotPassword": "Request a new link"
     }
   }
 }
