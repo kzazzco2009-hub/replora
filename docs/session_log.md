@@ -8,7 +8,6 @@ Add one entry per session, newest at the top. For each step, record what was don
 > ```powershell
 > cd D:\Projects\replora
 > git fetch --all --prune
-> Remove-Item -Recurse -Force .wt-fe
 > git worktree remove .wt-fix
 > git switch feat/p12-ai-planner
 > git pull --ff-only
@@ -16,27 +15,27 @@ Add one entry per session, newest at the top. For each step, record what was don
 > gh pr list -R kzazzco2009-hub/replora --state open --limit 200
 > ```
 >
-> The `.wt-fe` and `.wt-fix` lines are only for the machine that has those folders (first machine); skip them elsewhere. `.wt-fe` is a leftover: Git no longer lists it, and its four root files match committed ones. `.wt-fix` is clean and pushed (#222). `git status --short` must print nothing. **This file is newest on `feat/p12-ai-planner`** until that work merges. Then read "Current status" and Session 26, and continue from "Next step".
+> The `.wt-fix` line is only for the machine that has that folder (first machine); skip it elsewhere. It is clean and pushed (#222). `git status --short` must print nothing. **This file is newest on `feat/p12-ai-planner`** until that work merges. Then read "Current status" and Session 27, and continue from "Next step".
 
 ---
 
 ## Current status
 | Item | Value |
 |---|---|
-| Phase | **8 is finished but not merged:** #221 and #220 are approved and green. G8 is approved by Developer A (2026-12-02) on condition that #221 is in: tick G8 in `plan.md` once it merges. **12 (AI planner)** is on `feat/p12-ai-planner`: plan tasks 1–5 of 6 are written. **No Phase 12 merge before G8.** Gates passed: G0–G7 (backend). I1, I2 are the frontend's. |
-| Last full run | `main` `1813375`: **2703 passed**, 13 skipped. `feat/p12-ai-planner` `924ae04`: **2832 passed**, 13 skipped (SQLite, local); drift 0; ruff clean. **Not run on Postgres or in CI: no PR yet.** |
-| `main` | `ac65f96`. Since `1813375` the frontend merged #121 `888ec4a`, #122 `f42ef2d`, #135 `942f7fa`, #136 `ac65f96`. Local `main` is 16 commits behind. |
-| Open PRs (backend) | #221 `53262da`: approved, `CLEAN`, all checks green in run 47108561751 with the test merge and `BASE_SHA` on `ac65f96`. #220 `2293c73`: approved, green on an old base. #222 `330faa9` (flaky test): new, CI and review pending. `feat/p12-ai-planner` has no PR. |
+| Phase | **8 is finished and merged** (#221 `8e966fd`, #220 `2178353`). The G8 tick is in #223, which waits for the frontend's approval. **12 (AI planner)** is on `feat/p12-ai-planner`: all 6 plan tasks are written. **No Phase 12 merge before #223.** Gates passed: G0–G7 (backend), G8 approved by Developer A. I1, I2 are the frontend's. |
+| Last full run | `main` `2178353`: **2718 passed**, 13 skipped (SQLite); CI run 47206239854 green on the same tree, Postgres included. `feat/p12-ai-planner` (Session 27 commit): **2835 passed**, 13 skipped (SQLite); drift 0; ruff clean. **Phase 12 has not run on Postgres: no PR yet.** |
+| `main` | `bc8175b` (#137, frontend, after #220). Local `main` is behind. |
+| Open PRs (backend) | #223 `0d48db7` (G8 and 90 days for exports) and #222 `330faa9` (flaky test): both green on an older `main`, both wait for approval; rerun their checks on the current `main` before merging. `feat/p12-ai-planner` has no PR. |
 | Merge method | Merge commits, only with approval **at the head** and the 5 required checks green **against the current `main`**. After a base merges: close/reopen, wait until the test merge's first parent is the `main` tip, and check in the CI log that both `Merge X into Y` **and `BASE_SHA`** name the current `main`; if not, close/reopen again. Stale-approval dismissal is off until the frontend stack is in; then the owner turns it on and sets squash-only. |
-| Waiting on Developer A | 1) Go to merge #221 and #220 (given on 2026-12-03, then stopped to end the session). 2) Approve #137 at `abf9132`. 3) Review #217, #218, and #219 after its rewrite. 4) A free OpenRouter key and `OPENROUTER_MODEL` (must end in `:free`) in `.env`, for task 6. 5) Delete `.wt-fe`. 6) Look at the critical Dependabot alert 1 (not read yet). |
-| Waiting on frontend | 1) Review #222. 2) AR/EN texts for the three planner codes (Change Request: **yes**, 7375142535). 3) Rewrite #219's privacy text. 4) #181, #185, #188, #195, #196 green; land its stack. 5) Its 21 merged remote branches. |
-| Next step | 1) Read #1 after id **7378901397**. 2) Ask Developer A, then merge #221 first (if `main` moved, rebuild its CI), then #220 (close/reopen first; Merge method row). 3) Full run on `main`; tick G8. 4) Record 90 days for exports in `decisions.md` (**both owners: yes**). 5) Merge #222 once approved and green. 6) Review #217–#219; check #219 against the real AI and deletion behaviour. 7) Task 6 of `docs/superpowers/plans/2026-12-02-ai-planner.md`: 20 prompts, at least 17 valid. 8) Split `feat/p12-ai-planner` into PRs of ≤ 400 lines (label `contract-change` on the one with `contracts/`), each with CI. 9) Email sender (Resend, P19.2): until it exists, a new production-mode deploy of `main` won't start. |
+| Waiting on Developer A | 1) Review #217, #218, and #219 after its rewrite. 2) Choose the AI model for real users (Baidu is for made-up data only). 3) Remove `.wt-fix`. |
+| Waiting on frontend | 1) Approve #223 (asked: 7393263058). 2) Review #222. 3) Dependabot alert 1 (critical): `cross-spawn` in `pnpm-lock.yaml`, fixed in 7.1.0. 4) AR/EN texts for the three planner codes. 5) Rewrite #219's privacy text. 6) #181, #185, #188, #195, #196 green; land its stack. 7) Its 21 merged remote branches. |
+| Next step | 1) Read #1 after id **7393263058**. 2) Split `feat/p12-ai-planner` into six PRs of ≤ 400 lines, in order: privacy filter and label fix; OpenRouter client; prompt and answer checks; budget (0010); API, 0011 and `contracts/` (label `contract-change`, plus the frontend names and `schema.d.ts`); the 20 prompts. CI on each. 3) When #223 is approved: rerun its checks, merge. 4) #222 the same way. 5) Review #217–#219. 6) Email sender (Resend, P19.2): until it exists, a new production-mode deploy of `main` won't start. |
 | Blockers | None. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
 2. Code: stay on that branch for Phase 12, or `git switch main; git pull --ff-only`. `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
-3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7378901397).
+3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7393263058).
 
 ## P8.8 spike: results (2026-12-01/02)
 **All T8.10 items pass** (posted on #1, 7329903475): D1 bundle **36.01 MB**; D2 cold start (12 samples, 10 min apart, all cold) **p50 2.20 s, p95 2.64 s, max 2.71 s**, warm p50 0.27 s, p95 0.29 s; D3 login through 6543 **0.51 s**; D4 6-node run **SUCCEEDED in 14.9 s** from one kick (1 external + 14 self-chained `/worker/step`, all 200); D5 50 MiB raw-body PUT 200 to Supabase, `complete` → `ready`; D6 CORS preflight and PUT allow `http://localhost:3000`, `PUT`, `Content-Type` (`*`, no credentials).
@@ -77,7 +76,7 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 9 FE foundation | 5/8 (P9.4, P9.5 ticked in #160) | 0/9 | 0/5 | ☐ |
 | 10 FE core flow | 0/10 | 0/11 | 0/2 | ☐ |
 | 11 UX + a11y | 0/5 | 1/7 | — | ☐ |
-| 12 AI planner | Written, not merged (plan tasks 1–5 of 6); nothing ticked yet | 0/6 | 0/5 | ☐ |
+| 12 AI planner | Written, not merged (plan tasks 1–6 of 6); nothing ticked yet | 0/6 | 0/5 | ☐ |
 | 13 Replay | 0/4 | 0/4 | — | ☐ |
 | 14 Formats A | 0/5 | 0/6 | 0/2 | ☐ |
 | 15 Formats B | 0/5 | 0/4 | 0/2 | ☐ |
@@ -87,9 +86,20 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 19 Vercel | 0/8 | 0/8 | 0/8 | ☐ |
 
 ## Moved to the archive
-**Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 20–22 are in the archive too.
+**Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 20–23 are in the archive too.
 
 ---
+
+## Session 27 — 2026-12-03 (`D:\Projectseplora`): Phase 8 merged, AI planner tested with a real model
+
+- **Merged (Developer A: yes), merge commits, approved at the head:** #221 `8e966fd`, #220 `2178353`. #220's first rebuild had the old `BASE_SHA` `1813375`; the second, 47206239854, had `8e966fd` and passed.
+- **`main` `2178353`** (worktree `.wt-main`): 2718 passed, 13 skipped; drift 0; ruff clean. Every Phase 8 item is ticked except the gate line, so **#223** ticks G8 and adds the G8 and exports rows to `decisions.md`.
+- **AI key and model:** a free-tier OpenRouter key works for every model. With `data_collection: deny`, only `baidu/ernie-5.5-flash-preview:free` answered. `nvidia/nemotron-3.5-super-vl`, `particle-1` and `lfm-3-1.7b` were refused by the data rule; the two `gemma-4` models and `flint` (2 names) can't take our request settings. Baidu's own policy was not read.
+- **Task 6, T12.6 (made-up data, no samples):** `uv run python -m scripts.eval_planner`: **19/20 valid**; `en-03` had no answer from the provider.
+- **Found by reading the plans:** five valid plans had no report step (two of them gave only a `ComparisonReport` again on a repeat); `ar-11` had a tolerance nobody asked for. **Fixed (Developer A: yes), red first (3 failed):** a plan must have an `OutputFile` output; the prompt asks for a file and for no tolerance unless the request wants one. Rerun: **19/20 valid**, every valid plan has a report step, only the two prompts that ask have a tolerance; `en-07` didn't match the schema.
+- **Full run with the fixes:** 2835 passed, 13 skipped; drift 0; ruff clean.
+- **Limits:** "valid" isn't "good", and no plan was run. The tolerance rule is only an instruction to the AI. `en-10` still doesn't make `A-1` and `a-1` the same. One request in each run failed, so users will sometimes get the template.
+- **Posted on #1:** 7393263058. **Log:** Session 23 moved to the archive.
 
 ## Session 26 — 2026-12-03 (`D:\Projects\replora`, `.wt-fix`): frontend requests, flaky test
 
@@ -133,27 +143,3 @@ Developer A said yes to merging #221 and #220, then ended the session while CI r
 - **Frontend PRs reviewed at their heads:** #121, #204, #205, #208, #209, #216. All six merged together on `1813375`: typecheck and lint clean, **644 tests passed**, no duplicate message keys. Nothing blocking. Approvals are Developer A's.
 - **Phases 9–11:** the frontend answered (7338683598, 7340038586): not finished. P9.6 misses an ETag-aware fetch, P9.7 waits on its stack, P9.8 isn't started, nothing in Phase 10 is merged, and Phase 11 isn't started. The plan ticks match that.
 - **Cleanup:** local branches already in `main` deleted. 21 merged frontend branches are still on GitHub; asked the frontend.
-
-## Session 23 — 2026-12-02 (`D:\Projects\replora`): backend stack in, two security fixes, frontend reviews
-
-**Phase 8 checks (Developer A: go ahead; `FILE_INTEGRITY` approved):**
-- **T8.1:** a recorder over the suite (2654 passed, fuzz left out) listed every endpoint's statuses. Added the malformed-id 422 tests and the 401 for `DELETE /auth/me` (#213). Routes whose only input is `ws_id` answer 404 to a bad one. Not ticked: 7 saved-workflow endpoints are 501 until Phase 13.
-- **S‑52:** 7 missing audit events added, red first. **S‑50:** test added. **S‑51:** covered already. Ticked in `security.md` (#213).
-- **S‑16 (#214):** nothing was verified on read. Red: a changed input still SUCCEEDED; a missing or deleted one raised out of the worker (job never finished). Fixed.
-- **Found:** a FAILED run's reason was in no API response. **Fixed in #215** (Developer A: yes), red first: `GET /runs/{id}` also lists the nodes that failed (`FAILED`, `error_code`) or were skipped (`SKIPPED`), from the run's issues. Only the code is shown, not its params. `openapi.json` unchanged.
-- **Limit:** a signed download goes straight to storage, so it isn't verified.
-- **Approvals:** Developer A's 13 were missing at first; after a `gh pr review` loop all 13 are on GitHub at their heads. The #1 replies and reviews were last read just before this entry: nothing new after 7344900144.
-
-**Later the same day (Developer A: "yes go ahead"):**
-- Frontend (#1 7342939925) approved #210 `379d8df`, #211 `6a06736`, #212 `414480a`. Merged with merge commits: #210 `e48af5e`; #211 `dc26bdd` (CI 46868305388 green on `e48af5e`); #212 `6a49a1f` (CI 46869179910 green on `dc26bdd`).
-- Frontend questions answered: T8.2's note in `testing.md` was stale (the frontend dropped those fixtures in 7311072454), corrected; no entrypoint passes a real mailer yet, added to P19.2 in `plan.md`.
-- Developer A agreed to merge commits for the frontend stack. No local tests run: docs only.
-**Read:** #1 after 7329903475: D9 agreed with Vercel Pro and the 10-minute check (7338728173); the frontend's merge-commit proposal (7338658181); #177 not re-approved at `adab08f`.
-- **Merged (Developer A's go):** #192 (`373e4ef`) and #193 (`f366245`), each approved at its head, CI green against the current `main`. #192's red Frontend check had tested the old base `18e939c`; it passed after the rebuild.
-- **#210** (S‑34): `complete` more than 10 minutes after the intent gives 409 `INVALID_STATE_TRANSITION`; no new code. Red first (200). Drift 0. The Supabase URL still accepts a PUT for 2 hours, and late bytes stay until the 30-day purge.
-- **#211:** D9 row, merge-method row; ticks P8.8 and T8.10.
-- **#212** (P8.8 finding 2): `create_app` refuses production without an email sender. Red first (`DID NOT RAISE`). **Effect:** `app/vercel.py` passes none, so a new staging deploy won't start until a sender exists.
-- **Reviews by reading the diffs (comments only; approvals are Developer A's):** #121, #162–#169, #171–#175, #181, #185, #188, #204, #205, #208, #209. Nothing blocking. Follow-ups: no error shown when a request never reaches the server (#121, #172, #204); #204 sends users to sign-in on any `/auth/me` error; #175's error shows behind its dialog; #181 and #204 both add `invitations.ts` and an `invitations` message section; the pages use `memberships[0]` only.
-- **Checked:** the live ruleset requires `Contract freeze (v1)` and `Backend on Postgres 17`, and stale-approval dismissal is still off.
-- **Note:** Developer A interrupted the command that posted the last nine review notes, but they had all reached GitHub; none was posted twice.
-- **Posted on #1:** 7341199150 (stack in, #210–#212, #177 on hold).

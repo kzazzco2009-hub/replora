@@ -63,6 +63,8 @@ def test_a_good_answer_is_a_draft_with_our_own_input_contracts():
     assert (second.name, second.label) == ("second", "b.csv")
 
 
+REPORT_ONLY = {"name": "report", "artifact_type": "ComparisonReport",
+               "source": {"node_id": "compare", "port": "report"}}  # fmt: skip
 BAD = {
     "not json": "sorry, I can't",
     "a list": "[]",
@@ -75,6 +77,8 @@ BAD = {
     "its own review policy": changed(lambda a: a.update(review_policy={"on_warning": "continue"})),
     "an approval": changed(lambda a: a.update(approved=True)),
     "an empty explanation": changed(lambda a: a.update(explanation="")),
+    "no outputs": changed(lambda a: a.update(outputs=[])),
+    "no output file": changed(lambda a: a.update(outputs=[REPORT_ONLY])),
 }
 
 

@@ -54,4 +54,4 @@
 
 ### Task 6: 20 test prompts (T12.6)
 **Files:** create `backend/scripts/eval_planner.py`, `backend/tests/fixtures/planner_prompts.json` (10 AR, 10 EN)
-- [ ] With a real key: at least 17 of 20 drafts valid; record the model and result in the session log
+- [x] With a real key: at least 17 of 20 drafts valid; record the model and result in the session log

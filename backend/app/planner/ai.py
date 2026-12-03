@@ -55,6 +55,8 @@ def plan_with_ai(client, prompt: str, files: list[SharedFile], sizes: list[int],
         raise PlannerFailed("the answer doesn't match the schema", done.tokens) from None
     if definition is None or not _columns_known(definition, files):
         raise PlannerFailed("the answer uses unknown files or columns", done.tokens)
+    if all(out.artifact_type is not ArtifactType.OUTPUT_FILE for out in definition.outputs):
+        raise PlannerFailed("the plan gives no file", done.tokens)
     if not validate(definition, REGISTRY, sizes).valid:
         raise PlannerFailed("the plan isn't valid", done.tokens)
     draft = WorkflowDraft(definition=definition, explanation=Explanation(text=answer.explanation))

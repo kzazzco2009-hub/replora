@@ -28,6 +28,13 @@ def test_the_system_message_lists_the_operations_and_the_language():
     assert "Arabic" in system["content"]
 
 
+def test_the_system_message_asks_for_a_file_and_no_uninvited_tolerance():
+    system, _ = messages()
+
+    assert "at least one output must be an OutputFile" in system["content"]
+    assert "Leave out `tolerance` unless `request` asks" in system["content"]
+
+
 def test_the_request_and_the_files_are_one_data_block():
     _, user = messages()
 
