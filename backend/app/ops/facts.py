@@ -9,6 +9,8 @@ from app.ops.json_adapter import parse_json
 from app.ops.numbers import read_decimal
 
 PARSERS = {"csv": parse_csv, "json": parse_json}
+MAX_LABEL = 100
+"""A file name can be 255 characters; a label in a plan can't."""
 
 
 def file_facts(label: str, format_: Literal["csv", "json"], content: bytes) -> FileFacts:
@@ -19,7 +21,7 @@ def file_facts(label: str, format_: Literal["csv", "json"], content: bytes) -> F
         values = [row[index] for row in table.rows if row[index].strip()]
         columns.append(Column(name=name, kind=_kind(values),
                               unique=bool(values) and len(set(values)) == len(values)))  # fmt: skip
-    return FileFacts(label=label, format=format_, columns=columns)
+    return FileFacts(label=label[:MAX_LABEL], format=format_, columns=columns)
 
 
 def _kind(values: list[str]) -> Literal["text", "number", "date"]:
