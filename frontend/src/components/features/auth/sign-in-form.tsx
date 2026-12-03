@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { Info, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
@@ -27,6 +27,7 @@ export function SignInForm() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const sessionExpired = searchParams.get("sessionExpired") === "1";
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -78,6 +79,20 @@ export function SignInForm() {
 
   return (
     <AuthCard heading={t("auth.signIn.heading")}>
+      {sessionExpired ? (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-panel border border-line bg-surface-raised p-3 text-sm text-ink"
+        >
+          <Info
+            aria-hidden="true"
+            size={20}
+            strokeWidth={1.75}
+            className="mt-0.5 shrink-0 text-ink-muted"
+          />
+          <p>{t("errors.problem.UNAUTHENTICATED")}</p>
+        </div>
+      ) : null}
       <form
         ref={formRef}
         className="flex flex-col gap-4"
