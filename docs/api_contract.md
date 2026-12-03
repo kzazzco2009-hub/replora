@@ -1,6 +1,6 @@
 # Replora — API Contract v1 (Backend ⇄ Frontend)
 
-This contract is what lets the two developers work at the same time. **Draft agreed at Gate G0. Frozen as `contracts/openapi.json` at P8.7.** Any change after freezing follows §9.
+This contract is what lets the two developers work at the same time. **Draft agreed at Gate G0. Frozen as `contracts/openapi.json` at P8.7 (2026-12-01, `info.version` 1.0.0).** Any change now follows §9, and CI enforces it.
 
 **Revision 2026-11-24 (issue #1 G0 agreement):** `GET /auth/csrf` (§2); server-side sha256, so `sha256` is removed from `upload-intent` (§4); `GET /limits` (§5); full-definition PATCH, the `params_schema` subset and `explanation` keys (§6); draft shapes for `Column`, `RunSummary`, `OutputArtifact`, `Lineage` and `AuditEvent`; preview `status`/`q` instead of `filter=` (§7); staged freeze and `openapi.json` generated from stubs (§0, §10).
 
@@ -19,7 +19,7 @@ This contract is what lets the two developers work at the same time. **Draft agr
 - **Auth:** the `replora_access` and `replora_refresh` cookies are HttpOnly. The `replora_csrf` cookie is readable, and its value is sent as the `X-CSRF-Token` header on POST, PUT, PATCH and DELETE, **including** `login` and `register` (login CSRF). The client gets the cookie from `GET /auth/csrf` when the app starts and the cookie is missing. The token is rotated after login and logout.
 - **Workspace scope:** workspace resources live under `/workspaces/{ws_id}/...`.
 - **Pagination:** cursor-based. Request `?limit=25&cursor=<opaque>`; the response has `{ "items": [...], "next_cursor": "…" | null }`. `limit` ≤ 100.
-- **Caching:** GET responses carry an `ETag`. The client sends `If-None-Match` and gets a 304 if nothing changed.
+- **Caching:** GET responses carry an `ETag`. The client sends `If-None-Match` and gets a 304 if nothing changed. Every successful JSON GET has an opaque `ETag` that changes whenever any field of the body does; error responses have none. Treat it as opaque (a draft's `ETag` is not its `plan_hash`). `Cache-Control` is `private, no-cache` unless an endpoint states otherwise (`/operations` and `/limits`: `public, max-age=3600`). The browser's HTTP cache does the revalidation by itself, so the client needs no code for it.
 - **Idempotency:** `Idempotency-Key: <uuid>` is required on `POST /runs` and `POST /runs/{id}/approve`.
 - **Optimistic concurrency:** `PATCH` on drafts and workflows **requires** `If-Match: <etag>`. A missing header gives 428 and a stale ETag gives 412 `PRECONDITION_FAILED`.
 - **Correlation:** every response has an `X-Request-ID` header, and problem+json includes it as `correlation_id`.
@@ -31,7 +31,7 @@ This contract is what lets the two developers work at the same time. **Draft agr
 ```
   The frontend shows translated messages keyed by `code` (`contracts/error-codes.json`), never `detail`.
 - **401 vs 400:** 401 always means "no session (or it expired), go to sign-in": `UNAUTHENTICATED`, or `INVALID_CREDENTIALS` on login, `MFA_CHALLENGE_INVALID` on the challenge. A wrong secret while a session or a challenge exists is **400** (`MFA_CODE_INVALID`, `PASSWORD_INCORRECT`, `TOKEN_INVALID`), and the user stays on the form.
-- **Status codes:** 200, 201, 202 (accepted async), 204, 304, 400, 401, 403 (CSRF or authenticated but not allowed in this workspace), 404 (missing **or not yours**), 409 (conflict or idempotency mismatch), 413, 415, 422, 429 (with `Retry-After`), 500.
+- **Status codes:** 200, 201, 202 (accepted async), 204, 304, 400, 401, 403 (CSRF or authenticated but not allowed in this workspace), 404 (missing **or not yours**), 409 (conflict or idempotency mismatch), 413 (`FILE_TOO_LARGE`, `QUOTA_EXCEEDED`, or `BODY_TOO_LARGE`: any request body under `/api/` over 1 MiB, except the storage upload PUT; S‑53), 415, 422, 429 (with `Retry-After`), 500.
 
 ## 2. Auth
 | Method | Path | Body | Response |
@@ -109,7 +109,7 @@ Both endpoints are **public**: no session is needed, and the answer is the same 
 
 `OperationContract = {id, version, title_key, inputs: [Port], outputs: [Port], params_schema (JSON Schema)}` · `Port = {name, artifact_type, required}`
 `artifact_type` is one of the 11 kinds (P1.1): `RawFile`, `ArchiveManifest`, `TabularArtifact`, `TextDocumentArtifact`, `PagedArtifact`, `PresentationArtifact`, `ImageArtifact`, `StructuredObjectArtifact`, `ValidationReport`, `ComparisonReport`, `OutputFile`. Ports connect only when the types match exactly.
-`Limits = {max_file_size, max_files_per_run, max_nodes, workspace_quota}` (bytes and counts). The frontend reads limits from here and never hard-codes them.
+`Limits = {max_file_size, max_files_per_run, max_nodes, max_depth, max_fan_in, max_fan_out, workspace_quota}` (bytes and counts; today 50 MiB, 10, 30, 10, 10, 10, and the quota). The frontend reads limits from here and never hard-codes them.
 
 **Supported `params_schema` subset** (so the frontend can render a form from it): `string`, `integer`, `boolean`, `enum`, and `array` of strings. Decimals are `string` with a `pattern`. `x-replora-widget: "column"` means "pick a column from an input port". No `oneOf`, `anyOf` or `$ref`.
 
@@ -151,7 +151,7 @@ Both endpoints are **public**: no session is needed, and the answer is the same 
 | GET | `/workspaces/{ws}/runs/{id}/outputs/{artifact_id}/download` | — | `{url, expires_at}` |
 | GET | `/workspaces/{ws}/runs/{id}/outputs/{artifact_id}/rows/{row}/lineage` | — | `Lineage` |
 
-`Run = {id, state, plan_hash, definition, nodes: [{node_id, operation_id, state, attempt, started_at, finished_at, error_code?, warnings[]}], summary?: {matched, value_diff, missing_left, missing_right}, approved_by?, approved_at?, created_at, finished_at?, review_issues: [Issue]}`
+`Run = {id, state, plan_hash, definition, nodes: [{node_id, operation_id, state, attempt, started_at, finished_at, error_code?, warnings[]}], summary?: {matched, value_diff, missing_left, missing_right}, approved_by?, approved_at?, approval_expires_at?, created_at, finished_at?, review_issues: [Issue]}`. `approval_expires_at` is set only while `AWAITING_APPROVAL` (`state_since + APPROVAL_TTL_HOURS`, default 24 h); after it the run is `EXPIRED`.
 `state ∈ DRAFT | VALIDATED | AWAITING_APPROVAL | QUEUED | RUNNING | NEEDS_REVIEW | SUCCEEDED | PARTIAL | FAILED | CANCEL_REQUESTED | CANCELLED | EXPIRED`
 **State rules:**
 - `POST /runs` from a draft whose `validation.valid` is `false` returns 422 `DRAFT_INVALID` with the validation issues in `errors`. No run is created.
@@ -180,7 +180,12 @@ Both endpoints are **public**: no session is needed, and the answer is the same 
   - `action`: `workspace.created`, `member.invited`, `member.invitation_revoked`, `member.joined`, `member.role_changed`, `member.removed`, `file.uploaded`, `file.downloaded`, `file.deleted`, `workflow.saved`, `workflow.deleted`, `run.created`, `run.approved`, `run.cancelled`, `output.downloaded`, `planner.called`. Auth events (login, logout, reset) are audited too (P5.7) but have no workspace, so this endpoint never returns them.
   - `target_type`: `workspace`, `invitation`, `member` (`target_id` is the user id), `file`, `workflow`, `draft`, `run`, `output`.
 
-`RunEvent = {seq, type: "state_changed"|"node_started"|"node_finished"|"warning", node_id?, payload, created_at}`
+`RunEvent = {seq, type, node_id?, payload, created_at}`, a union discriminated by `type` (agreed on #1, 7218456147):
+- `state_changed`: `payload = {state: RunState}`; `node_id` is null. Every state the run enters gets one, `RUNNING` included.
+- `node_finished`: `payload = {warnings: Issue[]}`; `node_id` is required.
+- `warning`: `payload = {issue: Issue}`.
+
+`seq` is 1, 2, … within a run, strictly increasing (unique per run in the DB). There is no `node_started`: the worker records a node only when it finishes, so the node after the last finished one is the running one.
 
 **Stub details (P0.5 parts 4c and 4d, proposed):**
 - `Idempotency-Key` is a required UUID header. When it's missing, the answer is 422 `MISSING` at `header.Idempotency-Key`. A reuse with a different body is 409 `IDEMPOTENCY_KEY_MISMATCH`.
@@ -212,6 +217,7 @@ Both endpoints are **public**: no session is needed, and the answer is the same 
 1. Open a PR that edits `contracts/` **only**, with the label `contract-change`, describing the change, the reason and the impact on the other side.
 2. It must be backward compatible within v1 (add optional fields or new endpoints). A breaking change requires `/api/v2`.
 3. Both developers approve. The backend updates fixtures and tests, and the frontend regenerates the client. The merge happens only when both sides are green.
+4. **Enforced by CI (P8.7):** the `Contract freeze (v1)` job fails on any pull request that changes `contracts/` without the `contract-change` label. The `openapi.json` drift check still requires the file to match the code exactly.
 
 ## 10. Shared artifacts in `contracts/`
 ```
