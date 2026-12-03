@@ -38,12 +38,48 @@ Reference frameworks: **OWASP Top 10:2025**, OWASP ASVS 5 (Level 2 target), OWAS
 - [x] **S‑05:** CODEOWNERS and the PR template are in. The repo is public (2026-11-26), and the admin applied `.github/rulesets/main.json` as ruleset `main` (id 28143100, active, no bypass). `gh api repos/kzazzco2009-hub/replora/rules/branches/main` shows `deletion`, `non_fast_forward`, `pull_request` (1 approval, stale approvals dismissed, squash only) and `required_status_checks` (the 3 CI jobs). Squash is the only merge method. Secret scanning with push protection, Dependabot alerts and fork-PR approval were turned on by the admin (#1, 7185394516).
 
 ## Phase 1–3 — Core engine (secure by design)
+**Phase 1 status** (the evidence is in `session_log.md`, Session 16):
+- [x] **S‑10:** `test_no_code_execution.py` parses every file in `app/` and fails on `eval`, `exec`, `compile`, `__import__`, `breakpoint`, the `pickle`/`dill`/`marshal`/`shelve`/`importlib`/`runpy`/`code` modules (only `importlib.metadata` is allowed, for the version), and `import_module`/`load_module`/`exec_module`. 14 probe cases show each form is caught. Ruff's `S` rules also flag `eval`, `exec` and `pickle`. Every workflow model is closed (`extra="forbid"`, T1.2), so no field like `code` gets in.
+- [x] **S‑11 (Phase 1 part):** `plan_hash` is the canonical SHA‑256 (T1.3, T1.4). `approve` and `resolve` both need the `plan_hash` the user saw, and `resolve` leads to a new hash that must be approved again (P1.5 table). `Run` has `approved_by` and `approved_at`. **Storing and checking them is T3.1 (Phase 3)**, so S‑11 is re-verified at G3.
+- [x] **S‑11 (Phase 3 part, T3.1):** the engine's `approve` rejects a wrong `plan_hash` and stores the approver and time (`app/core/engine/run.py`). `START` re-checks the approval against the run's current definition, so a plan changed after approval can't run. Mutation-checked: removing any of the three guards fails a test. Persisting the approval is Phase 4.
+- [x] **S‑13 (Phase 3 part, T3.4):** only `TransientError` is retried, at most 2 more times with backoff (`app/core/engine/executor.py`, mutation-checked). Cancellation is honoured between nodes (T3.6). **Node and run timeouts (120 s and 900 s, already in `ResourcePolicy`), the memory guard and the 500 MiB temp-dir quota** need the out-of-process worker that can stop a node (P8.3), so they are verified with T17.6. The in-memory executor can't pre-empt a handler.
+- [x] **S‑10 (re-checked):** the engine runs only handlers registered by `(id, version)`. The AST scan covers `app/core/engine/` and `app/core/planner/`, and `MockPlanner` can't be imported from `app/` (a test enforces this).
+
+**Phase 4 status** (the evidence is in `session_log.md`, Session 16):
+- [x] **S‑14:** `app/db/repos.py` `scoped(model, workspace_id)` is the only builder of queries on tenant tables (files, workflows, drafts, runs, artifacts) and their children (workflow_versions, run_nodes, run_events, joined to their parent's workspace). `get` and `page` use it. `tests/unit/test_tenant_scoping_lint.py` parses `app/` and fails on any `select`, `update`, `delete` or `session.get` of a tenant model outside `scoped`. T4.3: for every tenant and child table, workspace A never sees B's rows, and `get` of B's id from A is `None` (404). The lint matches model names, so dynamic queries (`select(model)`) are covered by the repository tests; mutation-checked.
+- [x] **S‑15:** queries use SQLAlchemy bound parameters only. The same lint fails on `text()` given an f-string, `%` or `.format()` (an AST check instead of semgrep, like S‑10; decision 2026-11-26). Payloads (`' OR 1=1--`, `'; DROP TABLE workflows; --`, `%' OR '%`) are stored and matched as plain data. Whitelisted sort and filter fields are API work, tested with schemathesis at T8.2.
+
+**Phase 5 status** (the evidence is in `session_log.md`, Session 17):
+- [x] **S‑20:** argon2id (pwdlib), rehashed at login when the parameters change; NFKC first (T5.1).
+- [x] **S‑21:** one matrix in code (`app/auth/permissions.py`), every route declared in `app/auth/access.py` `TABLE`, and a startup check that refuses an undeclared route. T5.9: 64 routes × 6 callers.
+- [x] **S‑22:** a non-member gets 404 on every workspace route, and a malformed id is 404 too (T5.10). Inside a workspace, rows from another workspace resolve to None in the repositories (T4.3).
+- [x] **S‑23 (roles):** the owner can't be reassigned or removed; managers act only on lower ranks; the grantable roles stop at admin. Request models forbid extra fields (P1.7). T8.1 completes it with the Phase 8 bodies.
+- [x] **S‑24:** HS256-pinned 15-minute JWTs; refresh tokens stored as SHA‑256 and rotated, **with reuse revoking the session**; HttpOnly, SameSite=Lax, Path=/, Secure in production (T5.3, T5.4, T5.6).
+- [x] **S‑25:** double-submit `X-CSRF-Token` on every unsafe route, plus an Origin allow-list (T5.5 over all of them).
+- [x] **S‑26:** database rate limits with an atomic upsert (login 5/15 min per account and per IP, register and forgot 3/hour per IP); generic answers; equal cost for known and unknown emails; an audit log of auth events (T5.7, T5.11, T5.12).
+- [x] **S‑27:** single-use, hashed, 30-minute verify and reset tokens; every session revoked on reset; no security questions (T5.8).
+- [x] **S‑28:** RFC 6238 TOTP (RFC vectors), no step reused, the secret encrypted with Fernet under `MFA_KEY`, single-use hashed recovery codes, codes throttled with the login limit, and a 5-minute hashed single-use HttpOnly challenge cookie with no session before it succeeds (T5.15). The "prompt owners and admins to enroll" part is UI (frontend).
+- [x] **S‑29:** the export holds only the user's own data; deletion revokes sessions, and after the grace period the purge removes the user and personal workspace and the audit actor becomes NULL; invitations are hashed, single-use, bound to an email, 7 days, with no role above the inviter's (T5.13, T5.14). Purging files from storage: done in Phase 6 (below).
+
+**Phase 6 status** (the evidence is in `session_log.md`, Session 17):
+- [x] **S‑30:** magic bytes plus a structural check (JSON parse, text rules); the extension and client MIME are ignored; the allow-list is CSV, JSON and ZIP today (T6.1).
+- [x] **S‑31:** 50 MiB checked at intent (declared), on the PUT (no more than declared) and at complete (actual equals declared) (T6.2, T6.8). The bucket limit is T18.4.
+- [x] **S‑32:** streaming counters per member (ratio 100:1, total 200 MiB), 25 members, no nesting, no `..`/absolute/drive paths, no symlinks, encryption refused (T6.4–T6.6).
+- [x] **S‑33:** storage keys are `workspace_id/file_id`, and the root can't be escaped; display names are sanitized for display only (T6.3).
+- [x] **S‑34:** the server computes the SHA‑256 at complete; upload URLs are single-purpose (one key, one declared size) and last 10 minutes (T6.7, T6.8).
+- [x] **S‑35 (Phase 6 part):** uploaded bytes are only read in memory by the detector and the ZIP inspector; nothing is executed, extracted to disk, or sent anywhere. **Parser temp-dir quotas and timeouts** come with the worker and the real parsers (T15.2, T17.6).
+- [x] **S‑36:** every download goes through the API's permission check to a 5-minute signed URL with `Content-Disposition: attachment`, `nosniff` and `no-store` (T6.7).
+- [x] **S‑37 (CSV part):** `comparison_report.csv` prefixes `'` to every cell starting with `= + - @`, tab or CR, except plain numbers like `-10` (`decisions.md`, 2026-11-27); `summary.json` holds no spreadsheet cells. T7.8: `tests/unit/test_outputs.py` (`test_formula_cells_are_escaped_but_plain_numbers_are_not`, `test_injected_cells_are_escaped_in_the_report`). The XLSX writer is T14.6.
+- [x] **S‑29 (the rest):** the account purge now deletes the personal workspace's file bytes from storage. Exports live in storage behind a signed 5-minute link. **Completed 2026-12-02:** run outputs, the runs' copies of their inputs, and exports were never deleted. The account purge and deleting a workspace now remove all their bytes (`test_retention.py`).
+
 | ID | Control | Implementation | Verify |
 |---|---|---|---|
-| S‑10 | **No arbitrary code execution** | Only registered operations run. There is no `eval`, `exec` or `pickle`, and no dynamic imports from user or AI data. A semgrep rule bans those calls in `app/`. | semgrep in CI |
+| S‑10 | **No arbitrary code execution** | Only registered operations run. There is no `eval`, `exec` or `pickle`, and no dynamic imports from user or AI data. An AST scan of `app/` bans those calls and imports (`backend/tests/unit/test_no_code_execution.py`; decision 2026-11-26). | AST scan in CI (pytest) |
 | S‑11 | Approval integrity | Approval is bound to `plan_hash` (canonical SHA‑256). Any change invalidates it. The approver ID and time are stored. | T1.3, T1.4, T3.1 |
 | S‑12 | Resource-exhaustion limits in the validator | Limits on nodes, depth, fan-in and fan-out, file counts and sizes are enforced **before** execution. | T2.5 |
 | S‑13 | Execution limits | Node timeout of 120 s and run timeout of 900 s, a memory guard and a temp-dir quota (500 MiB). Retries happen only for transient errors (at most 2). | T3.4, T17.6 |
+**Phase 2 status** (the evidence is in `session_log.md`, Session 16):
+- [x] **S‑12:** the validator checks the limits first: ≤ 30 nodes, depth ≤ 10 (nodes on the longest path), fan-in and fan-out ≤ 10, and the file count and size from the definition's `ResourcePolicy` (`LIMIT_*` codes). T2.5 tests each boundary on both sides. Every check is linear in nodes plus edges (Kahn), and a 5000-node chain is reported in about 0.2 s (the test allows 2 s). Still open for later phases: a request body size cap on the API (Phase 8), so a huge JSON is refused before it is parsed.
 
 ## Phase 4 — Persistence
 | ID | Control | Implementation | Verify |
@@ -52,6 +88,9 @@ Reference frameworks: **OWASP Top 10:2025**, OWASP ASVS 5 (Level 2 target), OWAS
 | S‑15 | **SQL injection prevention** | SQLAlchemy Core and ORM bound parameters only. There is no f-string or `%` SQL, and `text()` is allowed only with bind params (semgrep rule). Sort and filter fields are whitelisted enums, never raw column names from requests. | semgrep, schemathesis T8.2, manual payload test (`' OR 1=1--`, `; DROP TABLE`) in filters and sort |
 | S‑16 | Idempotency and integrity | Unique `(workspace_id, idempotency_key)`. Artifacts are addressed by sha256 and verified on read. | T8.3 |
 | S‑17 | Safe failure | DB errors map to generic 500 problem responses with a correlation ID. The details go to logs only. | T8.8 |
+
+- [x] **S‑16:** an idempotent repeat returns the same run (T8.3). The server checks stored bytes against their SHA-256 whenever it reads them: a changed or missing input fails the run with `FILE_INTEGRITY` and its job ends (`test_integrity.py`, #214). Limit: a signed download goes straight to storage, so it isn't checked.
+- [x] **S‑17:** a database error (an `OperationalError` carrying SQL and a host) becomes a bare 500 `INTERNAL_ERROR` with only the correlation ID (`test_error_leaks.py`). Every error response of the whole suite is scanned for stack traces, SQL and paths (`tests/leaks.py`, run from `conftest.py`) (T8.8).
 
 ## Phase 5 — Authentication and authorization
 | ID | Control | Implementation | Verify |
@@ -67,18 +106,22 @@ Reference frameworks: **OWASP Top 10:2025**, OWASP ASVS 5 (Level 2 target), OWAS
 | S‑28 | MFA (TOTP) | RFC 6238 TOTP. The secret is encrypted at rest (an app-level key from the environment). Recovery codes are hashed and single-use. Codes are throttled. Owners and admins are prompted to enroll. The login challenge is an HttpOnly, Secure, SameSite=Lax `replora_mfa_challenge` cookie: random, stored hashed, bound to the user, valid 5 minutes and single use. No session cookies are issued before the challenge succeeds. | T5.15 |
 | S‑29 | Privacy rights and invitations | Data export holds only the user's own data. Deletion revokes sessions, purges files after a grace period and anonymizes the audit actor. Invite tokens are hashed, single-use and bound to an email, expire after 7 days, and cannot grant a role above the inviter's. | T5.13, T5.14 |
 
-**Permission matrix (initial)**
+**Permission matrix** (in code: `backend/app/auth/permissions.py`; which route needs what: `backend/app/auth/access.py` `TABLE`)
 
 | Permission | owner | admin | member | viewer |
 |---|:-:|:-:|:-:|:-:|
-| workspace.manage / delete | ✔ | — | — | — |
-| members.manage | ✔ | ✔ | — | — |
-| files.upload / delete | ✔ | ✔ | ✔ | — |
-| files.read / download | ✔ | ✔ | ✔ | ✔ |
+| workspace.read (members list) | ✔ | ✔ | ✔ | ✔ |
+| workspace.delete | ✔ | — | — | — |
+| members.manage (members, invitations) | ✔ | ✔ | — | — |
+| files.upload / files.delete | ✔ | ✔ | ✔ | — |
+| files.read (list, get, download, samples) | ✔ | ✔ | ✔ | ✔ |
 | drafts.create / workflows.save | ✔ | ✔ | ✔ | — |
-| runs.approve / cancel | ✔ | ✔ | ✔ (own runs) | — |
-| runs.read / outputs.download | ✔ | ✔ | ✔ | ✔ |
+| drafts.read / workflows.read | ✔ | ✔ | ✔ | ✔ |
+| runs.create / runs.approve / runs.cancel | ✔ | ✔ | ✔ (approve and cancel: own runs) | — |
+| runs.read (runs, events, outputs) | ✔ | ✔ | ✔ | ✔ |
 | audit.read | ✔ | ✔ | — | — |
+
+Not a member gives 404 `NOT_FOUND`. A member without the permission gives 403 `PERMISSION_DENIED`. No session gives 401 `UNAUTHENTICATED`.
 
 ## Phase 6–7 — File intake and processing
 | ID | Control | Implementation | Verify |
@@ -100,6 +143,11 @@ Reference frameworks: **OWASP Top 10:2025**, OWASP ASVS 5 (Level 2 target), OWAS
 | S‑51 | Error handling | RFC 9457 problem+json with a stable `code`. No stack traces, SQL or paths. Unhandled errors are logged with a correlation ID. | T8.8 |
 | S‑52 | Audit logging | Approve, cancel, delete, role change, download, auth events and planner calls. Logs hold no passwords, tokens or file contents, and IPs are stored hashed. | T5.12, review |
 | S‑53 | Request limits | Max JSON body 1 MB, pagination `limit` ≤ 100, prompt length ≤ 4,000 characters, plus per-user rate limits on expensive endpoints (drafts, runs). | T8.5 |
+
+- [x] **S‑50:** the API sends no CORS headers to any origin, on a plain request or a preflight (`test_csrf.py`), because the browser reaches it on its own origin. Unsafe requests also need an `Origin` from `ALLOWED_ORIGINS` when they send one (S‑25). The upload PUT's CORS was measured in the P8.8 spike (D6).
+- [x] **S‑51:** every error is problem+json with a catalogued `code` (`test_problem_audit.py`), every error of the suite is scanned for leaks (T8.8), and an unhandled error is a bare 500 with a correlation ID, its traceback only in the log (`test_error_leaks.py`).
+- [x] **S‑52:** approve, cancel, file delete, role change, downloads and auth events are recorded. The Phase 8 review found these missing and added them: MFA on and off, email verified, reset requested, session revoked, export started, workspace deleted (kept with no workspace, so it outlives it). Emails and IPs are never stored in clear (`test_throttle_audit.py`). Saved workflows (Phase 13) and AI planner calls (Phase 12) are audited when they are built.
+- [x] **S‑53:** a request body under `/api/` over 1 MiB gets 413 `BODY_TOO_LARGE`, declared or streamed; the storage upload PUT is exempt (`test_body_cap.py`, #180). `limit` 1–100 gets 422 `LESS_THAN_EQUAL` (`test_file_stubs.py`, `test_output_stubs.py`). `prompt` ≤ 4,000 gets 422 `STRING_TOO_LONG` (`test_draft_stubs.py`). Each user may make 30 drafts and 30 runs per hour; over that is 429 `RATE_LIMITED` with `Retry-After`. Only a request that reaches the work counts: not one that fails validation or names an unknown template, and not an idempotent replay (`test_user_rate_limits.py`).
 
 ## Phase 9–11 — Frontend
 | ID | Control | Implementation | Verify |
