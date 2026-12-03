@@ -22,16 +22,41 @@ function problem(code: string): Problem {
   };
 }
 
+/**
+ * Codes we map here ahead of `contracts/error-codes.json` on `main`. A
+ * backend PR (from #96 up, e.g. feat/p8.1-resolve) adds these to the
+ * contract; each entry is removed once the contract on `main` contains it.
+ */
+const AHEAD_OF_MAIN_PROBLEM_CODES = [
+  "OWNS_SHARED_WORKSPACE",
+  "PERMISSION_DENIED",
+  // #180 (feat/s53-body-cap, S-53 1 MiB body cap). Remove once the
+  // contract on main has it.
+  "BODY_TOO_LARGE",
+] as const;
+
+const AHEAD_OF_MAIN_VALIDATION_CODES = ["PASSWORD_BREACHED"] as const;
+
+function union(a: readonly string[], b: readonly string[]): string[] {
+  return [...new Set([...a, ...b])];
+}
+
 describe("error-messages vs contracts/error-codes.json", () => {
-  it("maps exactly the contract's problem_codes, no more and no fewer", () => {
+  it("maps exactly the contract's problem_codes, plus any not-yet-landed AHEAD_OF_MAIN_PROBLEM_CODES", () => {
     expect([...PROBLEM_CODES].sort()).toEqual(
-      Object.keys(errorCodes.problem_codes).sort(),
+      union(
+        Object.keys(errorCodes.problem_codes),
+        AHEAD_OF_MAIN_PROBLEM_CODES,
+      ).sort(),
     );
   });
 
-  it("maps exactly the contract's validation_codes, no more and no fewer", () => {
+  it("maps exactly the contract's validation_codes, plus any not-yet-landed AHEAD_OF_MAIN_VALIDATION_CODES", () => {
     expect([...VALIDATION_CODES].sort()).toEqual(
-      Object.keys(errorCodes.validation_codes).sort(),
+      union(
+        Object.keys(errorCodes.validation_codes),
+        AHEAD_OF_MAIN_VALIDATION_CODES,
+      ).sort(),
     );
   });
 

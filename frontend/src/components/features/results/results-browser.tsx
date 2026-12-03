@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   CircleMinus,
+  Copy,
   ListFilter,
 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
@@ -37,6 +38,7 @@ const icons = {
   value_diff: AlertTriangle,
   missing_left: CircleMinus,
   missing_right: CircleMinus,
+  duplicate_key: Copy,
 };
 function changeQuery(values: Record<string, string | null>) {
   const url = new URL(window.location.href);

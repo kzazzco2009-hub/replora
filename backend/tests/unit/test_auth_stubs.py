@@ -1,4 +1,8 @@
-"""P0.5: the §2 auth contract is served as 501 stubs and documented in OpenAPI."""
+"""P0.5: the §2 auth contract is documented in OpenAPI.
+
+Every endpoint is real since P5.11; their behaviour is tested in tests/integration/ (auth_api,
+auth_tokens_api, csrf, throttle_audit, workspaces_api, privacy_api, mfa_api).
+"""
 
 import re
 
@@ -46,21 +50,6 @@ def test_auth_endpoint_is_documented_with_its_success_status(openapi, method, pa
     operation = openapi["paths"][openapi_path(path)][method]
 
     assert str(status) in operation["responses"]
-
-
-@pytest.mark.parametrize(("method", "path", "status", "body"), AUTH_ENDPOINTS)
-def test_auth_stub_answers_501_problem_json(client, method, path, status, body):
-    response = client.request(method, path, json=body)
-
-    assert response.status_code == 501
-    assert response.headers["content-type"] == "application/problem+json"
-    assert response.json() == {
-        "type": "about:blank",
-        "title": "Not implemented",
-        "status": 501,
-        "code": "NOT_IMPLEMENTED",
-        "correlation_id": response.headers["x-request-id"],
-    }
 
 
 def test_all_contract_auth_paths_and_nothing_else(openapi):
@@ -277,7 +266,8 @@ def test_mfa_challenge_field_errors_use_form_field_paths(client, body, field):
 def test_mfa_challenge_accepts_a_recovery_code(client):
     response = client.post("/api/v1/auth/mfa/challenge", json={"recovery_code": "abcd-efgh"})
 
-    assert response.status_code == 501
+    # The body is valid; with no challenge cookie the real endpoint refuses it.
+    assert (response.status_code, response.json()["code"]) == (401, "MFA_CHALLENGE_INVALID")
 
 
 def test_email_keeps_its_openapi_format(openapi):
@@ -293,7 +283,7 @@ def test_register_answers_like_forgot_password_so_it_never_reveals_an_account(op
 
     assert "201" not in register
     assert register["202"] == forgot["202"]
-    assert register["202"]["content"]["application/json"]["schema"] == {}
+    assert "content" not in register["202"]  # 202 with no body at all (api_contract.md §2)
 
 
 # Endpoints that check a secret answer 400 when it is wrong; 401 only means "no session".
