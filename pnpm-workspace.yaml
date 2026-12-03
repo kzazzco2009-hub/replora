@@ -3,3 +3,11 @@ packages:
 allowBuilds:
   '@parcel/watcher': false
   '@swc/core': false
+# TEMPORARY: cross-spawn's command-injection fix (7.1.0) only matters on
+# Windows (batch-file argument escaping); we have no Windows CI or deploy
+# target, so this is Windows-only exposure we don't carry. Patched 7.1.0
+# published 2026-11-28, so pnpm's 7-day minimumReleaseAge still excludes it.
+# Remove this ignore on/after 2026-12-05 and pin cross-spawn 7.1.0 exactly.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-ghv9-86vm-4v8m
