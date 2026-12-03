@@ -8,6 +8,9 @@ import pytest
 from app.api.problem import FALLBACK_VALIDATION_CODE, VALIDATION_CODES
 from app.api.v1.file_models import RejectionCode
 from app.config import REPO_ROOT
+from app.core.issue_codes import IssueCode
+from app.core.planner_codes import PlannerCode
+from app.core.run_issue_codes import RunIssueCode
 
 
 @pytest.fixture(scope="module")
@@ -16,7 +19,25 @@ def error_codes() -> dict:
 
 
 def test_has_the_agreed_sections(error_codes):
-    assert set(error_codes) == {"problem_codes", "validation_codes", "rejection_codes"}
+    assert set(error_codes) == {
+        "problem_codes", "validation_codes", "rejection_codes", "workflow_codes", "run_codes",
+        "planner_codes", "operation_codes",
+    }  # fmt: skip
+
+
+def test_workflow_codes_are_exactly_the_validator_issue_codes(error_codes):
+    assert set(error_codes["workflow_codes"]) == set(IssueCode)
+    assert all(entry["description"] for entry in error_codes["workflow_codes"].values())
+
+
+def test_run_codes_are_exactly_the_engine_issue_codes(error_codes):
+    assert set(error_codes["run_codes"]) == set(RunIssueCode)
+    assert all(entry["description"] for entry in error_codes["run_codes"].values())
+
+
+def test_planner_codes_are_exactly_the_draft_warning_codes(error_codes):
+    assert set(error_codes["planner_codes"]) == set(PlannerCode)
+    assert all(entry["description"] for entry in error_codes["planner_codes"].values())
 
 
 def test_rejection_codes_are_exactly_the_file_rejection_codes(error_codes):
@@ -55,6 +76,8 @@ def test_validation_codes_are_exactly_what_the_api_emits(error_codes):
         ("PASSWORD_INCORRECT", 400),
         ("TOKEN_INVALID", 400),
         ("CSRF_FAILED", 403),
+        ("PERMISSION_DENIED", 403),
+        ("OWNS_SHARED_WORKSPACE", 409),
         ("EMAIL_NOT_VERIFIED", 403),
         ("MFA_ALREADY_ENABLED", 409),
         ("MFA_NOT_ENABLED", 409),
@@ -71,6 +94,8 @@ def test_validation_codes_are_exactly_what_the_api_emits(error_codes):
         ("IDEMPOTENCY_KEY_MISMATCH", 409),
         # §8 workflows: versions are immutable, a new one builds on the latest.
         ("BASE_VERSION_STALE", 409),
+        # S‑53 request limits.
+        ("BODY_TOO_LARGE", 413),
     ],
 )
 def test_agreed_problem_codes_are_listed(error_codes, code, status):
