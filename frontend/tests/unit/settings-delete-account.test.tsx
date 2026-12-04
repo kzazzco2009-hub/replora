@@ -104,7 +104,7 @@ describe.each([
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it("explains OWNS_SHARED_WORKSPACE as any non-personal workspace, pointing to its settings", async () => {
+  it("explains OWNS_SHARED_WORKSPACE as any non-personal workspace without pointing to a delete", async () => {
     server.use(
       http.delete("/api/v1/auth/me", () =>
         HttpResponse.json(
@@ -128,7 +128,7 @@ describe.each([
     expect(alert.textContent).not.toContain("workspace 42");
     const text = messages.errors.problem.OWNS_SHARED_WORKSPACE;
     expect(text).toMatch(/other than your personal|غير مساحتك الشخصية/);
-    expect(text).toMatch(/settings|إعداداتها/);
+    expect(text).not.toMatch(/delete that|settings|احذف|إعداداتها/i);
     expect(text).not.toMatch(/shared with|مشتركة/);
     expect(replace).not.toHaveBeenCalled();
   });
