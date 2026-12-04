@@ -7,6 +7,7 @@ import pytest
 from sqlalchemy import select
 from web import draft_etag, signed_in, upload
 
+from app.auth import limits
 from app.core.plan_hash import plan_hash
 from app.core.workflow import WorkflowDefinition
 from app.db import models as m
@@ -147,3 +148,27 @@ def test_another_workspace_sees_nothing(web, tmp_path):
 
     assert other.get(f"/api/v1/workspaces/{other.ws}/workflows/{flow['id']}").status_code == 404
     assert other.get(f"/api/v1/workspaces/{other.ws}/workflows").json()["items"] == []
+
+
+def test_a_name_search_takes_percent_and_underscore_literally(web):
+    draft = make_draft(web)
+    for name in ("100% match", "1000 rows", "a_b", "axb"):
+        save(web, name, draft)
+
+    percent = web.get(flows(web), params={"q": "0%"}).json()["items"]
+    underscore = web.get(flows(web), params={"q": "_"}).json()["items"]
+
+    assert [f["name"] for f in percent] == ["100% match"]
+    assert [f["name"] for f in underscore] == ["a_b"]
+
+
+def test_saving_spends_the_drafts_limit(web):
+    draft = make_draft(web)
+    user = web.get("/api/v1/auth/me").json()["id"]
+    with web.app.state.sessions.begin() as session:
+        for _ in range(limits.DRAFTS.limit - 1):  # the draft above used one
+            limits.hit(session, limits.DRAFTS, user, web.app.state.clock())
+
+    response = save(web, draft=draft)
+
+    assert (response.status_code, response.json()["code"]) == (429, "RATE_LIMITED")
