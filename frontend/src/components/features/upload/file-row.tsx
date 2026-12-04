@@ -12,7 +12,7 @@ import { useTranslations } from "next-intl";
 import { mapProblem } from "@/lib/api/error-messages";
 import { mapRejectionCode } from "@/lib/api/rejection-messages";
 import { UPLOAD_LIMIT_MESSAGE_KEYS } from "@/lib/api/upload";
-import { formatBytes } from "./format-bytes";
+import { useFormatters } from "@/lib/use-formatters";
 import type { UploadItem } from "./use-upload-queue";
 
 type StatusTone = "muted" | "ok" | "missing" | "diff";
@@ -47,6 +47,7 @@ export interface FileRowProps {
 
 export function FileRow({ item, onRemove }: FileRowProps) {
   const t = useTranslations();
+  const { formatBytes, formatNumber } = useFormatters();
   const Icon = STATUS_ICON[item.status];
   const tone = TONE_CLASSES[STATUS_TONE[item.status]];
 
@@ -54,7 +55,7 @@ export function FileRow({ item, onRemove }: FileRowProps) {
   switch (item.status) {
     case "uploading":
       statusText = t("upload.uploading", {
-        percent: Math.round(item.progress * 100),
+        percent: formatNumber(Math.round(item.progress * 100)),
       });
       break;
     case "ready":

@@ -368,6 +368,10 @@
     "save": "Save changes",
     "saved": "Changes saved.",
     "loadError": "Your profile couldn’t be loaded.",
+    "digits": "Digits",
+    "digits_latn": "Western (0-9)",
+    "digits_arab": "Arabic-Indic (٠-٩)",
+    "digitsHelp": "Only changes how numbers and dates are shown on this device. It does not change your data or what is sent to the server.",
     "saveError": "Changes couldn’t be saved. Try saving again."
   },
   "members": {

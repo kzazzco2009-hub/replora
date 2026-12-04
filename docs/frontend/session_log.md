@@ -286,3 +286,11 @@ Next / waiting:
 - Queue: invitations PR 2 (invite form and cancel), `PERMISSION_DENIED` special-case removal in members once #170 is in that branch, remaining Settings items, invitation-accept page, QR for MFA, SessionGuard, saved-workflow UI, a11y/perf/e2e polish.
 
 Next step: wait for the backend developer to approve #119 and #183; once #119 merges, update #120–#122 from `main` with `git merge origin/main` (we do not rebase), one at a time, then ask the backend developer to re-approve.
+
+---
+
+## Session 14 — 2026-12-04
+P10.10 dates and numbers, `frontend/p10-10-a-dates-timezone` (on #234). Local commit only until "go".
+- New `src/lib/format.ts` (Intl: `formatDate`, `formatDateTime`, `formatNumber`, `formatBytes`; user timezone from the profile, invalid or missing falls back to the browser zone; `numberingSystem` latn by default) and the `useFormatters` / `useDigits` hooks (`src/lib/use-formatters.ts`). The digits preference (`latn` | `arab`) is display-only, in `localStorage` (`replora.digits`, try/catch), never sent to the API. A "Digits" choice in profile settings applies at once.
+- Replaced the five ad-hoc `Intl.DateTimeFormat` uses (home, files, runs, workflows, members invitations), `formatBytes` (file row, upload step, files page; old `upload/format-bytes.ts` removed), the results row count, the upload percent and the files-per-run hint.
+- `formatRelative` is not added: nothing shows a relative time. `ICU {n}` placeholders stay Western (no other numbers are shown through them).
