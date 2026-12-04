@@ -772,6 +772,8 @@ export interface paths {
         /**
          * Update
          * @description Replace the whole definition. It is re-validated and gets a new `plan_hash`.
+         *
+         *     The planner's warnings were about its own choices, so the edited draft drops them.
          */
         patch: operations["drafts_update"];
         trace?: never;
@@ -839,6 +841,8 @@ export interface paths {
          *
          *     Only from `NEEDS_REVIEW`; otherwise 409 `INVALID_STATE_TRANSITION`.
          *     409 `PLAN_HASH_MISMATCH` if the plan changed since it was reviewed.
+         *     Every question (an issue with `params.options`) needs one of its options. The run's recorded
+         *     nodes are dropped, so the approved run computes everything again with the answers.
          */
         post: operations["runs_resolve"];
         delete?: never;
@@ -937,6 +941,9 @@ export interface paths {
         /**
          * Preview
          * @description A page of an output table, optionally filtered by reconciliation status or text.
+         *
+         *     `row` is the row's place in the file (0 is the first row after the header). Cells are text,
+         *     exactly as in the file (formula cells keep their S-37 `'`).
          */
         get: operations["outputs_preview"];
         put?: never;
@@ -976,7 +983,10 @@ export interface paths {
         };
         /**
          * Lineage
-         * @description The source rows and operations behind one output row.
+         * @description The source rows and operations behind one output row (P7.4).
+         *
+         *     A reconciliation report row has a source on each side it was found on. An output without
+         *     row lineage (one not made from a comparison report), or a row past its end, is a 404.
          */
         get: operations["outputs_lineage"];
         put?: never;
@@ -1326,7 +1336,7 @@ export interface components {
              * Detected Type
              * @description Set on `complete`
              */
-            detected_type: ("csv" | "zip") | null;
+            detected_type: ("csv" | "json" | "zip") | null;
             /** Size */
             size: number;
             /**
@@ -1370,7 +1380,7 @@ export interface components {
              * Detected Type
              * @enum {string}
              */
-            detected_type: "csv" | "zip";
+            detected_type: "csv" | "json" | "zip";
             /** Size */
             size: number;
         };
@@ -1506,6 +1516,21 @@ export interface components {
              * @description Most nodes in one workflow
              */
             max_nodes: number;
+            /**
+             * Max Depth
+             * @description Most nodes on one path through a workflow
+             */
+            max_depth: number;
+            /**
+             * Max Fan In
+             * @description Most edges into one node
+             */
+            max_fan_in: number;
+            /**
+             * Max Fan Out
+             * @description Most edges out of one node
+             */
+            max_fan_out: number;
             /**
              * Workspace Quota
              * @description Bytes of storage per workspace
@@ -1668,6 +1693,32 @@ export interface components {
             /** Label */
             label?: string | null;
         };
+        /** NodeFinishedEvent */
+        NodeFinishedEvent: {
+            /**
+             * Seq
+             * @description 1, 2, … within the run; strictly increasing
+             */
+            seq: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "node_finished";
+            /** Node Id */
+            node_id: string;
+            payload: components["schemas"]["NodeFinishedPayload"];
+        };
+        /** NodeFinishedPayload */
+        NodeFinishedPayload: {
+            /** Warnings */
+            warnings: components["schemas"]["Issue"][];
+        };
         /**
          * OperationContract
          * @description A known operation. The frontend renders its parameter form from `params_schema`.
@@ -1795,7 +1846,7 @@ export interface components {
              * Status
              * @description Null outside a reconciliation
              */
-            status: ("matched" | "value_diff" | "missing_left" | "missing_right") | null;
+            status: ("matched" | "value_diff" | "missing_left" | "missing_right" | "duplicate_key") | null;
             /** Cells */
             cells: (string | number | boolean | null)[];
         };
@@ -1959,6 +2010,11 @@ export interface components {
             /** Approved At */
             approved_at?: string | null;
             /**
+             * Approval Expires At
+             * @description When an `AWAITING_APPROVAL` run expires (`APPROVAL_TTL_HOURS`); else null
+             */
+            approval_expires_at?: string | null;
+            /**
              * Created At
              * Format: date-time
              */
@@ -1986,27 +2042,7 @@ export interface components {
             /** Missing Right */
             missing_right: number;
         };
-        /** RunEvent */
-        RunEvent: {
-            /** Seq */
-            seq: number;
-            /**
-             * Type
-             * @enum {string}
-             */
-            type: "state_changed" | "node_started" | "node_finished" | "warning";
-            /** Node Id */
-            node_id?: string | null;
-            /** Payload */
-            payload: {
-                [key: string]: unknown;
-            };
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-        };
+        RunEvent: components["schemas"]["StateChangedEvent"] | components["schemas"]["NodeFinishedEvent"] | components["schemas"]["WarningEvent"];
         /**
          * RunEvents
          * @description Poll with `after=last_seq` while the state is `QUEUED`, `RUNNING` or `CANCEL_REQUESTED`.
@@ -2121,6 +2157,31 @@ export interface components {
             expires_at: string;
             /** Current */
             current: boolean;
+        };
+        /** StateChangedEvent */
+        StateChangedEvent: {
+            /**
+             * Seq
+             * @description 1, 2, … within the run; strictly increasing
+             */
+            seq: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "state_changed";
+            /** Node Id */
+            node_id?: null;
+            payload: components["schemas"]["StateChangedPayload"];
+        };
+        /** StateChangedPayload */
+        StateChangedPayload: {
+            state: components["schemas"]["RunState"];
         };
         /** Template */
         Template: {
@@ -2262,6 +2323,31 @@ export interface components {
             errors: components["schemas"]["Issue"][];
             /** Warnings */
             warnings: components["schemas"]["Issue"][];
+        };
+        /** WarningEvent */
+        WarningEvent: {
+            /**
+             * Seq
+             * @description 1, 2, … within the run; strictly increasing
+             */
+            seq: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "warning";
+            /** Node Id */
+            node_id?: string | null;
+            payload: components["schemas"]["WarningPayload"];
+        };
+        /** WarningPayload */
+        WarningPayload: {
+            issue: components["schemas"]["Issue"];
         };
         /** Workflow */
         Workflow: {
@@ -2570,9 +2656,7 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": unknown;
-                };
+                content?: never;
             };
             /** @description `UNAUTHENTICATED` (no session, or it expired): go to sign-in */
             401: {
@@ -3194,9 +3278,7 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": unknown;
-                };
+                content?: never;
             };
             /** @description `UNAUTHENTICATED` (no session, or it expired): go to sign-in */
             401: {
@@ -5180,7 +5262,7 @@ export interface operations {
                 /** @description Opaque `next_cursor` from the previous page */
                 cursor?: string | null;
                 limit?: number;
-                type?: ("csv" | "zip") | null;
+                type?: ("csv" | "json" | "zip") | null;
             };
             header?: never;
             path: {
@@ -6624,7 +6706,7 @@ export interface operations {
             query?: {
                 offset?: number;
                 limit?: number;
-                status?: ("matched" | "value_diff" | "missing_left" | "missing_right") | null;
+                status?: ("matched" | "value_diff" | "missing_left" | "missing_right" | "duplicate_key") | null;
                 /** @description Text search in cells */
                 q?: string | null;
             };
