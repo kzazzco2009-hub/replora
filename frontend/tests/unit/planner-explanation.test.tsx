@@ -119,6 +119,31 @@ describe.each([
     expect(screen.queryByText(t.sentHeading)).toBeNull();
   });
 
+  it.each([
+    [["request", "file_names", "file_types", "columns", "row_counts"], false],
+    [["request", "file_names", "sample_rows"], true],
+  ])(
+    "shows the notice and what the failed AI call received (%j, samples %s)",
+    (sent_fields, samples_sent) => {
+      show({ ...fallback, ai_disclosure: { sent_fields, samples_sent } });
+      expect(screen.getByRole("status").textContent).toBe(t.fallback);
+      expect(screen.getByText(t.sentHeading)).toBeTruthy();
+      for (const field of sent_fields) {
+        const label = t.fields[field as keyof typeof t.fields];
+        expect(screen.getByText(label)).toBeTruthy();
+      }
+      expect(screen.queryByText(t.fields.sample_rows) !== null).toBe(
+        samples_sent,
+      );
+      expect(
+        screen.getByText(samples_sent ? t.samplesSent : t.samplesNotSent),
+      ).toBeTruthy();
+      expect(screen.getByText(messages.templates.reconcile.title)).toBeTruthy();
+      expect(screen.queryByText(t.badge)).toBeNull();
+      expect(screen.queryByText(t.writtenByAi)).toBeNull();
+    },
+  );
+
   it("shows the panel after the describe step creates an AI draft", async () => {
     server.use(
       http.post("/api/v1/workspaces/ws-1/drafts", () =>
