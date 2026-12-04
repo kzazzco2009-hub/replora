@@ -4,7 +4,8 @@
 mode doesn't see formulas or merged ranges, so one streaming pass over the sheet's XML (with
 `defusedxml`) finds them. A sheet over `MAX_CELLS` fails, first by its declared size, then by
 counting while reading. The declared size can lie, and read-only mode would stop at it and drop the
-rest silently, so it is reset before reading.
+rest silently, so it is reset before reading. A damaged workbook, or a part with a DTD or entities
+(S-38), fails as `SHEET_INVALID`.
 """
 
 import io
@@ -12,7 +13,7 @@ import zipfile
 from collections.abc import Iterator
 from typing import Any
 
-from defusedxml.ElementTree import iterparse
+from defusedxml.ElementTree import ParseError, iterparse
 from openpyxl import load_workbook
 
 from app.core.engine.executor import OperationError
@@ -26,6 +27,13 @@ MAIN = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 
 def parse_xlsx(data: bytes, source: dict[str, Any],
                sheet: str | None = None) -> tuple[Table, list[Issue]]:  # fmt: skip
+    try:
+        return _parse(data, source, sheet)
+    except (ValueError, KeyError, ParseError, zipfile.BadZipFile) as error:
+        raise OperationError("SHEET_INVALID") from error
+
+
+def _parse(data: bytes, source: dict[str, Any], sheet: str | None) -> tuple[Table, list[Issue]]:
     book = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
     try:
         worksheet = book[_chosen(book, sheet)]
