@@ -144,7 +144,7 @@ def _from_workflow(session: Session, ws_id: UUID, body: RunFromWorkflow, request
     given = {contract.name: ReplayInput(type=ArtifactType.RAW_FILE, columns=columns)
              for contract, columns in zip(definition.inputs, found, strict=True)}  # fmt: skip
     run, issues = start_replay(definition, given, at)
-    return run, issues, {"workflow_version_id": version.id,
+    return run, issues, {"workflow_version_id": version.id, "definition": version.definition,
                          "file_ids": [str(i) for i in body.file_ids]}  # fmt: skip
 
 
