@@ -2,7 +2,7 @@
 
 import { UploadCloud } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLimits, type Limits } from "@/lib/api/upload";
 import { formatBytes } from "./format-bytes";
@@ -24,6 +24,7 @@ export interface UploadStepProps {
 export function UploadStep({ items, addFiles, removeItem }: UploadStepProps) {
   const t = useTranslations();
   const inputRef = useRef<HTMLInputElement>(null);
+  const browseId = useId();
   const { data: limits } = useLimits();
   const [dragOver, setDragOver] = useState(false);
   const [announcement, setAnnouncement] = useState("");
@@ -76,12 +77,17 @@ export function UploadStep({ items, addFiles, removeItem }: UploadStepProps) {
           className="text-ink-muted"
         />
         <p className="text-sm text-ink-muted">{t("upload.dropHint")}</p>
-        <Button variant="secondary" onClick={() => inputRef.current?.click()}>
+        <Button
+          id={browseId}
+          variant="secondary"
+          onClick={() => inputRef.current?.click()}
+        >
           {t("upload.browse")}
         </Button>
         <input
           ref={inputRef}
           type="file"
+          aria-labelledby={browseId}
           multiple
           className="sr-only"
           onChange={(event) => {

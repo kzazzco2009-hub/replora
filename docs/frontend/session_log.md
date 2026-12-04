@@ -298,7 +298,7 @@ P11.4 accessibility audit harness, `frontend/p11-4-a-axe-audit` (on #234). Local
 
 | Page | Locale | Rule | Impact | Description | Nodes |
 |---|---|---|---|---|---|
-| new-run (upload step) | en | `label` | critical | Form elements must have labels: the hidden `input type="file"` (`upload-step.tsx`, `sr-only`) has no label | 1 |
-| new-run (upload step) | ar | `label` | critical | same | 1 |
+| new-run (upload step) | en | `label` | critical | Form elements must have labels: the `sr-only` `input type="file"` (`upload-step.tsx`) had no label. **Fixed** (p11-4-b): `aria-labelledby` points to the visible "Choose files" button | 1 |
+| new-run (upload step) | ar | `label` | critical | same. **Fixed** | 1 |
 
-All other screens: 0 serious or critical violations.
+All other screens: 0 serious or critical violations. The `KNOWN` allow-list is now empty.
