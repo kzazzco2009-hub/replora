@@ -220,7 +220,7 @@
       "PASSWORD_INCORRECT": "That password doesn't match your current one. Please try again.",
       "TOKEN_INVALID": "This link has expired or was already used. Request a new one.",
       "CSRF_FAILED": "This session needs to refresh. Please try again.",
-      "OWNS_SHARED_WORKSPACE": "Your account can’t be deleted while you own a workspace shared with other people. Ownership transfer isn’t available, and the app doesn’t offer a way to delete a shared workspace.",
+      "OWNS_SHARED_WORKSPACE": "Your account can’t be deleted while you own a workspace other than your personal one, even if nobody else is in it. Delete that workspace from its settings, then try again.",
       "PERMISSION_DENIED": "Your role in this workspace doesn't allow this action.",
       "EMAIL_NOT_VERIFIED": "Please verify your email address to continue.",
       "MFA_ALREADY_ENABLED": "Two-factor authentication is already on for this account.",
