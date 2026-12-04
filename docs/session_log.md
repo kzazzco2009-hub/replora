@@ -22,20 +22,20 @@ Add one entry per session, newest at the top. For each step, record what was don
 ## Current status
 | Item | Value |
 |---|---|
-| Phase | **8 done: G8 ticked on `main`** (#223 `c00da34`; I3 still needs G10). **12 (AI planner):** backend chain #224 → #225 → #227 → #226 → #228 → #229 → #230 merging (script, one at a time, each green on the current `main`); then tick P12.1–P12.4, T12, S-70…S-74 with evidence. **G12 waits for P12.5** (frontend #238/#239 + flag PR). **13 (replay), backend done in drafts** (Developer A's exception): #246 design → #247 save/list/get/delete → #248 replay-check → #249 run from a workflow → #251 mapping → new version. No contract change. None merges before G12. |
+| Phase | **8 done: G8 ticked on `main`** (#223 `c00da34`; I3 still needs G10). **12 (AI planner):** backend chain #224 → #225 → #227 → #226 → #228 → #229 → #230 merging (script, one at a time, each green on the current `main`); then tick P12.1–P12.4, T12, S-70…S-74 with evidence. **G12 waits for P12.5** (frontend #238/#239 + flag PR). **13 (replay): backend done and ticked in #251 (P13.1–P13.3, T13.1–T13.3)**, drafts (Developer A's exception): #246 design → #247 save/list/get/delete → #248 replay-check → #249 run from a workflow → #251 mapping → new version. No contract change. None merges before G12. |
 | Last full run | `feat/p13-5-mapping` `32a145a` (on `main` `c00da34` + PRs 2–5): **2755 passed**, 13 skipped (SQLite); drift 0; ruff clean. `feat/p12-ai-planner`: 2835 passed (Session 28). |
 | `main` | Moving: the frontend is merging its stack (#138 `09e7f22`, #139 `896a225`). #222 `bd8b10c`, #223 `c00da34`, #235 `983f757`. |
 | Open PRs (backend) | Chain #224–#230 (approved at heads, merging). #250 `92e049a` AI-off `decisions.md` row (needs the frontend's review). Drafts #246, #247, #248, #249, #251 (Phase 13). |
 | Merge method | Merge commits, only with approval **at the head** and the 5 required checks green **against the current `main`**. GitHub recomputes a PR's base lazily: before close/reopen, wait until `pulls/{n}` shows `base.sha` = `main` tip and `mergeable` not null; then check `BASE_SHA` in the CI log. A reopen right after a merge tested the old base twice this session (#222, #224). Script: `merge-chain.ps1` logic in Session 29. |
 | Waiting on Developer A | Nothing open. AI-off decided and agreed (#250). |
 | Waiting on frontend | 1) Review #250. 2) Merge their stack bottom-up (Developer A approved all heads, #237 at `5a81158`). 3) G9: merge #245 (P9.6) and #234 (P9.8), tick P9.6–P9.8, refresh their status. 4) P12.5: #238/#239 + `NEXT_PUBLIC_AI_PLANNER` flag PR. 5) Review #246 and #247–#251. |
-| Next step | 1) Read #1 after id **7426272530** and #246 after **7426265369**. 2) Check the chain result; if a STOP, read the reason and rerun. 3) After the chain: tick Phase 12 backend items with evidence (full run on `main`, S-74 bundle grep on `main`). 4) When P12.5 is in: ask both for G12; then Phase 13 PRs become ready for review and merge in order (#246 → #247 → … → #251). 5) Email sender (Resend, P19.2) before any production-mode deploy. |
+| Next step | 1) Read #1 after id **7426381637** and #246 after **7426265369**. 2) Check the chain result; if a STOP, read the reason and rerun. 3) After the chain: tick Phase 12 backend items with evidence (full run on `main`, S-74 bundle grep on `main`). 4) When P12.5 is in: ask both for G12; then Phase 13 PRs become ready for review and merge in order (#246 → #247 → … → #251). 5) Email sender (Resend, P19.2) before any production-mode deploy. |
 | Blockers | None. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
 2. Code: stay on that branch for Phase 12, or `git switch main; git pull --ff-only`. `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
-3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7426272530).
+3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7426381637).
 
 ## P8.8 spike: results (2026-12-01/02)
 **All T8.10 items pass** (posted on #1, 7329903475): D1 bundle **36.01 MB**; D2 cold start (12 samples, 10 min apart, all cold) **p50 2.20 s, p95 2.64 s, max 2.71 s**, warm p50 0.27 s, p95 0.29 s; D3 login through 6543 **0.51 s**; D4 6-node run **SUCCEEDED in 14.9 s** from one kick (1 external + 14 self-chained `/worker/step`, all 200); D5 50 MiB raw-body PUT 200 to Supabase, `complete` → `ready`; D6 CORS preflight and PUT allow `http://localhost:3000`, `PUT`, `Content-Type` (`*`, no credentials).
@@ -104,7 +104,10 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 - **Flint (Recursive, free on OpenRouter):** no published data policy for the free endpoint; tested in Session 27: both names refused our request settings. AI-off stands.
 - **Frontend state read:** P9.1–P9.5, P9.6 PRs 1–6, all of P9.7 merged; #245 (P9.6) and #234 (P9.8) open. Phase 10 and 11 all open in the stack (P10.8 not started; P11.4 started). P12.5 #238/#239 open. P13.4 not started.
 - **Local branch `feat/p12-ai-planner`:** merged `origin/main` so its docs show G8 ticked.
-
+- **Phase 13 completed on the backend (Developer A: "complete phase 13"):** gaps closed, each red or mutation-checked: `%`/`_` literal in the name search (#247 `a495cee`), saving and mapping spend the drafts limit (#247, #251 `c41ccc6`), a run from a workflow pins `runs.definition` (#249 `cc9d7f1`). Full suite at `c41ccc6`: **2758 passed**, 13 skipped; drift 0. **Ticked in #251 (`9dcecd9`): P13.1–P13.3, T13.1–T13.3**, S-52 note. P13.4/T13.4 and G13 are the frontend's.
+- **Asked the frontend (#1 7426381637)** for a step-by-step status of P9.6–P11.5 with evidence; rule from Developer A: tick a step as soon as it is finished.
+- **Dependabot alert 1 (critical) on `main`:** cross-spawn GHSA-ghv9-86vm-4v8m (< 7.1.0), dev-only through eslint; fixed by the agreed 7.1.2 pin (frontend, on/after 2026-12-06 03:57 UTC).
+- **Merge chain:** stopped twice without merging (#224's `base.sha` lags while the frontend merges #138–#141). Script now follows `main` while waiting (up to 2 hours per PR).
 ## Session 28 — 2026-12-04 (`D:\Projects\replora`): every frontend comment answered, merges blocked by the audit
 
 - **Read on #1:** 7394957752 to 7418306756 (8 comments). The frontend approved #222, #223 and #224–#230 at their heads and accepted the #229 Change Request. Developer A approved #235 and said yes to merging #223, #222 and the chain.
