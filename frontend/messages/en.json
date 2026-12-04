@@ -329,6 +329,21 @@
         "differ": "Compare the amounts in the two files and show every row where the amount differs by more than 1.",
         "unmatched": "Find the payments that have no matching order and tell me how many there are."
       },
+      "fallback": "The AI planner wasn’t available, so this plan comes from a template.",
+      "badge": "AI",
+      "writtenByAi": "Written by the AI, check it before approving.",
+      "sentHeading": "What was sent to the AI",
+      "fields": {
+        "request": "Your request text",
+        "file_names": "File names",
+        "file_types": "File types",
+        "columns": "Column names",
+        "row_counts": "Row counts",
+        "sample_rows": "Sample rows",
+        "other": "Other information about your files"
+      },
+      "samplesSent": "Sample rows were sent (up to 5 per file).",
+      "samplesNotSent": "No sample rows were sent.",
       "filesUsed": "Files used:",
       "consent": "Also send up to 5 sample rows per file",
       "disclosureHeading": "What will be sent to the AI",
