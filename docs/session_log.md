@@ -22,20 +22,20 @@ Add one entry per session, newest at the top. For each step, record what was don
 ## Current status
 | Item | Value |
 |---|---|
-| Phase | **8 is finished and merged** (#221 `8e966fd`, #220 `2178353`). The G8 tick is in #223, which waits for the frontend's approval. **12 (AI planner)** is on `feat/p12-ai-planner`: all 6 plan tasks are written and split into #224–#230. **No Phase 12 merge before #223.** **13 (replay) is not started:** it needs Developer A's exception, because G12 isn't passed. Gates passed: G0–G7 (backend), G8 approved by Developer A. I1, I2 are the frontend's. |
-| Last full run | `main` `2178353`: **2718 passed**, 13 skipped (SQLite); CI run 47206239854 green on the same tree, Postgres included. `feat/p12-ai-planner` (Session 27 commit): **2835 passed**, 13 skipped (SQLite); drift 0; ruff clean. CI is green on all of #224–#230, Postgres included; #230 holds the whole chain. |
-| `main` | `bc8175b` (#137, frontend, after #220). Local `main` is behind. |
-| Open PRs (backend) | #223 `0d48db7` (G8 and 90 days for exports) and #222 `330faa9` (flaky test): **approved at head**; rebuilt on `bc8175b` (runs 47429746044, 47429768591): backend, Postgres, contract, gitleaks green, Frontend red on audit only. Phase 12 is a chain of seven, each on the one before: #224 → #225 → #227 → #226 → #228 → #229 (`contract-change`, CR accepted) → #230. Heads: #224 `b0f1df9`, #225 `135a90c`, #227 `c99b501`, #226 `a43a601`, #228 `a94d06a`, #229 `9a7304b`, #230 `c6f56ee`. **All approved at their heads** (2026-12-04). |
-| Merge method | Merge commits, only with approval **at the head** and the 5 required checks green **against the current `main`**. After a base merges: close/reopen, wait until the test merge's first parent is the `main` tip, and check in the CI log that both `Merge X into Y` **and `BASE_SHA`** name the current `main`; if not, close/reopen again. Stale-approval dismissal is off until the frontend stack is in; then the owner turns it on and sets squash-only. |
-| Waiting on Developer A | 1) Reviews of #217–#219 are posted as notes (not approvals). 2) AI model: decided **option 1** (AI off in production, templates only; posted 7425476741, waiting for the frontend to agree, then a `decisions.md` row). 3) Remove `.wt-fix`. 4) Say "start Phase 13" to allow it before G12: design first, then code from `main`, and no merge before G8 and G12. 5) Agree or not: tick P12.1–P12.4 after their PRs merge. |
-| Waiting on frontend | 1) **Audit fix** (asked: 7424988528, plan 7425298725, Developer A agreed): add GHSA-w3gc-668g-rf8f to the ignore in #235 (Developer A re-approves the new head); on/after 2026-12-06 03:57 UTC drop all `cross-spawn` ignores and pin **7.1.2** (7.1.0 is still vulnerable and breaks `%~dp0` batch files). 2) AR/EN texts for the planner codes (their own PR after #229). 3) Answer the notes on #217–#219 (after their stack). 4) Replies to the notes on #231–#245. 5) Its 21 merged remote branches. |
-| Next step | 1) Read #1 after id **7425476741**. 2) When the Frontend check is green on `main`: close/reopen #223, check `BASE_SHA`, merge; then #222. Developer A said yes (Session 28). 3) Then #224 → #230 in chain order, all approved at their heads (7407476020); after each merge set the next base to `main` and rebuild its CI. 4) Developer A approves the frontend stack heads (#138–#196, verified in Session 28) and #235's new head. 5) Email sender (Resend, P19.2): until it exists, a new production-mode deploy of `main` won't start. |
-| Blockers | **Required Frontend check red on every PR** (`pnpm audit`, two `cross-spawn` advisories). Frontend's track. |
+| Phase | **8 done: G8 ticked on `main`** (#223 `c00da34`; I3 still needs G10). **12 (AI planner):** backend chain #224 → #225 → #227 → #226 → #228 → #229 → #230 merging (script, one at a time, each green on the current `main`); then tick P12.1–P12.4, T12, S-70…S-74 with evidence. **G12 waits for P12.5** (frontend #238/#239 + flag PR). **13 (replay), backend done in drafts** (Developer A's exception): #246 design → #247 save/list/get/delete → #248 replay-check → #249 run from a workflow → #251 mapping → new version. No contract change. None merges before G12. |
+| Last full run | `feat/p13-5-mapping` `32a145a` (on `main` `c00da34` + PRs 2–5): **2755 passed**, 13 skipped (SQLite); drift 0; ruff clean. `feat/p12-ai-planner`: 2835 passed (Session 28). |
+| `main` | Moving: the frontend is merging its stack (#138 `09e7f22`, #139 `896a225`). #222 `bd8b10c`, #223 `c00da34`, #235 `983f757`. |
+| Open PRs (backend) | Chain #224–#230 (approved at heads, merging). #250 `92e049a` AI-off `decisions.md` row (needs the frontend's review). Drafts #246, #247, #248, #249, #251 (Phase 13). |
+| Merge method | Merge commits, only with approval **at the head** and the 5 required checks green **against the current `main`**. GitHub recomputes a PR's base lazily: before close/reopen, wait until `pulls/{n}` shows `base.sha` = `main` tip and `mergeable` not null; then check `BASE_SHA` in the CI log. A reopen right after a merge tested the old base twice this session (#222, #224). Script: `merge-chain.ps1` logic in Session 29. |
+| Waiting on Developer A | Nothing open. AI-off decided and agreed (#250). |
+| Waiting on frontend | 1) Review #250. 2) Merge their stack bottom-up (Developer A approved all heads, #237 at `5a81158`). 3) G9: merge #245 (P9.6) and #234 (P9.8), tick P9.6–P9.8, refresh their status. 4) P12.5: #238/#239 + `NEXT_PUBLIC_AI_PLANNER` flag PR. 5) Review #246 and #247–#251. |
+| Next step | 1) Read #1 after id **7426272530** and #246 after **7426265369**. 2) Check the chain result; if a STOP, read the reason and rerun. 3) After the chain: tick Phase 12 backend items with evidence (full run on `main`, S-74 bundle grep on `main`). 4) When P12.5 is in: ask both for G12; then Phase 13 PRs become ready for review and merge in order (#246 → #247 → … → #251). 5) Email sender (Resend, P19.2) before any production-mode deploy. |
+| Blockers | None. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
 2. Code: stay on that branch for Phase 12, or `git switch main; git pull --ff-only`. `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
-3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7394037274).
+3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7426272530).
 
 ## P8.8 spike: results (2026-12-01/02)
 **All T8.10 items pass** (posted on #1, 7329903475): D1 bundle **36.01 MB**; D2 cold start (12 samples, 10 min apart, all cold) **p50 2.20 s, p95 2.64 s, max 2.71 s**, warm p50 0.27 s, p95 0.29 s; D3 login through 6543 **0.51 s**; D4 6-node run **SUCCEEDED in 14.9 s** from one kick (1 external + 14 self-chained `/worker/step`, all 200); D5 50 MiB raw-body PUT 200 to Supabase, `complete` → `ready`; D6 CORS preflight and PUT allow `http://localhost:3000`, `PUT`, `Content-Type` (`*`, no credentials).
@@ -89,6 +89,21 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 **Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 20–23 are in the archive too.
 
 ---
+
+## Session 29 — 2026-12-04/05 (`D:\Projects\replora`, `.wt-p13`, `.wt-docs`): merges, Phase 13 backend, AI-off agreed
+
+- **Merged (Developer A: yes), merge commits, approved at the head:** #223 `c00da34` (G8 on `main`), #222 `bd8b10c`. #222's first rebuild tested `bc8175b` (old base; audit red), the second `c00da34`, green (run 47439393635).
+- **Phase 12 chain:** a script merges #224 → #230 in order. First try stopped safely: #224 green but on old base `bc8175b`; script now waits for GitHub's `base.sha` to equal the `main` tip and retries if `main` moves.
+- **Phase 13 (Developer A: "go with phase 13 steps"), red first each time, from worktree `.wt-p13`:**
+  - #247 (P13.1): save (valid draft only, else 422 `DRAFT_INVALID`; version 1 pinned with `workflow_id`/`workflow_version`), list (`q`, cursor, newest first), get with `versions`, get version, soft delete (404 after). 9 failed (501) → 9 passed.
+  - #248 (P13.2): `replay-check`, `app/core/drift.py` (normalized name first, else difflib 0.6). 6 + 5 tests, red first.
+  - #249 (P13.2): `POST /runs {workflow_id, version, file_ids}`; drift → `NEEDS_REVIEW` with `INPUT_COLUMNS_MISSING`; same report sha256 as the first run. `ReplayInput` now carries the artifact type, not a ref. 5 failed → 5 passed.
+  - #251 (P13.3): `POST /versions` mapping → `map_columns` inserted after the input's parser (`app/core/remap.py`), stale base 409, 422 cases, validator, new `plan_hash`. 9 failed → 9 passed; full suite at `32a145a` 2755 passed, 13 skipped; drift 0.
+  - `/resolve` can't move a drift run on (choices must answer an issue with `options`), approve gives 409: only cancel or mapping.
+- **Frontend (#1 7425712069, 7425851543; #246 7425819280):** #237 re-approved by Developer A at `5a81158`; frontend agreed to AI-off (build flag `NEXT_PUBLIC_AI_PLANNER`). Row in **#250**. Replied: #246 7426265369; #1 7426272530 (replies, state of both tracks, requests).
+- **Flint (Recursive, free on OpenRouter):** no published data policy for the free endpoint; tested in Session 27: both names refused our request settings. AI-off stands.
+- **Frontend state read:** P9.1–P9.5, P9.6 PRs 1–6, all of P9.7 merged; #245 (P9.6) and #234 (P9.8) open. Phase 10 and 11 all open in the stack (P10.8 not started; P11.4 started). P12.5 #238/#239 open. P13.4 not started.
+- **Local branch `feat/p12-ai-planner`:** merged `origin/main` so its docs show G8 ticked.
 
 ## Session 28 — 2026-12-04 (`D:\Projects\replora`): every frontend comment answered, merges blocked by the audit
 
