@@ -286,3 +286,19 @@ Next / waiting:
 - Queue: invitations PR 2 (invite form and cancel), `PERMISSION_DENIED` special-case removal in members once #170 is in that branch, remaining Settings items, invitation-accept page, QR for MFA, SessionGuard, saved-workflow UI, a11y/perf/e2e polish.
 
 Next step: wait for the backend developer to approve #119 and #183; once #119 merges, update #120–#122 from `main` with `git merge origin/main` (we do not rebase), one at a time, then ask the backend developer to re-approve.
+
+---
+
+## Session 15 — 2026-12-04
+P11.4 accessibility audit harness, `frontend/p11-4-a-axe-audit` (on #234). Local commit only until "go". No page or component was changed.
+- Dev dependency: `axe-core` **4.14.1**, pinned exactly (published 2026-11-16, 18 days old; MPL-2.0; it was already in the tree through `eslint-plugin-jsx-a11y`, so the lockfile only gains the direct entry). `pnpm audit --audit-level=high`: 1 high (cross-spawn, GHSA-m6qr-m48x-3xhh, the known advisory, via `eslint-config-next`) and 1 ignored critical; nothing involves axe-core.
+- `tests/helpers/axe.ts` (`seriousViolations`) and `tests/unit/a11y-axe.test.tsx`: 29 screens × `ar` (rtl) and `en` (ltr), light theme: 6 auth screens inside the real auth layout; 12 app screens: home, new-run (upload and describe steps), runs, run detail, review, results, files, workflows, settings, members and security inside the real app shell; the 11 `loading.tsx` skeletons. Fails on serious or critical. A positive-control test proves the helper flags an unlabelled input.
+- `color-contrast` is disabled (jsdom has no layout or CSS); contrast stays with the token contrast test (T11.3). Not covered: the dark theme (no CSS in jsdom), open dialogs and sheets, and states that need user input (upload with files, review questions, results with rows).
+- Known violations are an exact-match allow-list (`KNOWN` in the test): fixing a page fails the test until its entry is removed.
+
+| Page | Locale | Rule | Impact | Description | Nodes |
+|---|---|---|---|---|---|
+| new-run (upload step) | en | `label` | critical | Form elements must have labels: the hidden `input type="file"` (`upload-step.tsx`, `sr-only`) has no label | 1 |
+| new-run (upload step) | ar | `label` | critical | same | 1 |
+
+All other screens: 0 serious or critical violations.
