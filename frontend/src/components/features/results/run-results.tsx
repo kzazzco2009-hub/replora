@@ -1,5 +1,6 @@
 "use client";
 
+import { Clock } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,18 @@ import {
 import { useRun, type Run } from "@/lib/api/runs";
 import { DownloadOutput } from "./download-output";
 import { ResultsBrowser } from "./results-browser";
+
+/** Outputs are kept for 90 days; an older run still opens but has none. */
+function ExpiredOutputs() {
+  const t = useTranslations("results");
+  return (
+    <EmptyState
+      icon={Clock}
+      title={t("expiredTitle")}
+      description={t("expiredBody")}
+    />
+  );
+}
 
 function OutputFiles({ wsId, runId }: { wsId: string; runId: string }) {
   const t = useTranslations();
@@ -34,8 +47,7 @@ function OutputFiles({ wsId, runId }: { wsId: string; runId: string }) {
         }
       />
     );
-  if (query.data.length === 0)
-    return <EmptyState title={t("results.noFiles")} />;
+  if (query.data.length === 0) return <ExpiredOutputs />;
   const previews = query.data.filter(isTabular);
   return (
     <section className="min-w-0 space-y-3">
@@ -128,7 +140,9 @@ export function RunResults({ wsId, runId }: { wsId: string; runId: string }) {
       {run.data.state === "PARTIAL" && (
         <p>{t("runProgress.outcome.partial")}</p>
       )}
-      {ready ? (
+      {run.data.state === "EXPIRED" ? (
+        <ExpiredOutputs />
+      ) : ready ? (
         <>
           {run.data.summary && <StatusSummary summary={run.data.summary} />}
           <OutputFiles wsId={wsId} runId={runId} />

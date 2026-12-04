@@ -116,10 +116,45 @@ describe.each([
     expect(request).toHaveBeenCalledTimes(2);
   });
 
-  it("shows an empty output state", async () => {
+  it("shows the expired state, not an error or an empty list, when outputs are gone", async () => {
     setScenario("outputs_list", "empty");
     show();
-    expect(await screen.findByText(messages.results.noFiles)).toBeTruthy();
+    expect(await screen.findByText(messages.results.expiredTitle)).toBeTruthy();
+    expect(screen.getByText(messages.results.expiredBody)).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("shows the expired state for an expired run", async () => {
+    server.use(
+      http.get(path, () => HttpResponse.json({ ...run, state: "EXPIRED" })),
+    );
+    show();
+    expect(await screen.findByText(messages.results.expiredBody)).toBeTruthy();
+  });
+
+  it("treats a 404 on download as expired and never shows the problem detail", async () => {
+    server.use(
+      http.get(download, () =>
+        HttpResponse.json(
+          {
+            type: "about:blank",
+            title: "Not found",
+            code: "NOT_FOUND",
+            status: 404,
+            detail: "internal detail",
+          },
+          { status: 404 },
+        ),
+      ),
+    );
+    show();
+    fireEvent.click(
+      await screen.findByRole("button", { name: new RegExp(artifact.name) }),
+    );
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      messages.results.expiredBody,
+    );
+    expect(screen.queryByText("internal detail")).toBeNull();
   });
 
   it.each(["unknown", "501", "invalid"])(
