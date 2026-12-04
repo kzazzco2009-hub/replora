@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { StatusChip } from "@/components/ui/status-chip";
 import {
   isTabular,
+  outputsPastRetention,
   resultsErrorKey,
   runCountStatuses,
   useOutputs,
@@ -30,7 +31,15 @@ function ExpiredOutputs() {
   );
 }
 
-function OutputFiles({ wsId, runId }: { wsId: string; runId: string }) {
+function OutputFiles({
+  wsId,
+  runId,
+  run,
+}: {
+  wsId: string;
+  runId: string;
+  run: Run;
+}) {
   const t = useTranslations();
   const format = useFormatter();
   const query = useOutputs({ wsId, runId });
@@ -47,7 +56,12 @@ function OutputFiles({ wsId, runId }: { wsId: string; runId: string }) {
         }
       />
     );
-  if (query.data.length === 0) return <ExpiredOutputs />;
+  if (query.data.length === 0)
+    return outputsPastRetention(run) ? (
+      <ExpiredOutputs />
+    ) : (
+      <EmptyState title={t("results.noFiles")} />
+    );
   const previews = query.data.filter(isTabular);
   return (
     <section className="min-w-0 space-y-3">
@@ -140,12 +154,10 @@ export function RunResults({ wsId, runId }: { wsId: string; runId: string }) {
       {run.data.state === "PARTIAL" && (
         <p>{t("runProgress.outcome.partial")}</p>
       )}
-      {run.data.state === "EXPIRED" ? (
-        <ExpiredOutputs />
-      ) : ready ? (
+      {ready ? (
         <>
           {run.data.summary && <StatusSummary summary={run.data.summary} />}
-          <OutputFiles wsId={wsId} runId={runId} />
+          <OutputFiles wsId={wsId} runId={runId} run={run.data} />
         </>
       ) : (
         <EmptyState title={t("results.notReady")} />
