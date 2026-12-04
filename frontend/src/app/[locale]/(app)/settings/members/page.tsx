@@ -152,11 +152,21 @@ function MembersTable({
     return !(selfRole === "admin" && member.role === "admin");
   }
 
-  const actionError = updateRole.isError
+  /** Role-change errors show on the page; removal errors show in the dialog. */
+  const roleError = updateRole.isError
     ? memberErrorKey(updateRole.error)
-    : removeMember.isError
-      ? memberErrorKey(removeMember.error)
-      : undefined;
+    : undefined;
+
+  function openRemoveDialog(member: Member) {
+    setNotice(undefined);
+    removeMember.reset();
+    setRemoveTarget(member);
+  }
+
+  function closeRemoveDialog() {
+    removeMember.reset();
+    setRemoveTarget(null);
+  }
 
   const columns: TableColumn<ColumnKey>[] = [
     { key: "name", header: t("members.name"), rowHeader: true },
@@ -208,10 +218,7 @@ function MembersTable({
           <Button
             variant="secondary"
             className="border-missing text-missing"
-            onClick={() => {
-              setNotice(undefined);
-              setRemoveTarget(member);
-            }}
+            onClick={() => openRemoveDialog(member)}
           >
             {t("members.remove")}
           </Button>
@@ -239,7 +246,7 @@ function MembersTable({
 
   return (
     <div className="flex flex-col gap-3">
-      {actionError && <FormAlert title={t(actionError)} />}
+      {roleError && <FormAlert title={t(roleError)} />}
       <p role="status">{notice}</p>
       <Table
         caption={t("members.heading")}
@@ -260,7 +267,7 @@ function MembersTable({
       <Dialog
         open={removeTarget !== null}
         onOpenChange={(open) => {
-          if (!open) setRemoveTarget(null);
+          if (!open) closeRemoveDialog();
         }}
         title={t("members.removeTitle")}
         closeLabel={t("members.close")}
@@ -274,8 +281,11 @@ function MembersTable({
                 ({removeTarget.email})
               </bdi>
             </p>
+            {removeMember.isError && (
+              <FormAlert title={t(memberErrorKey(removeMember.error))} />
+            )}
             <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => setRemoveTarget(null)}>
+              <Button variant="secondary" onClick={closeRemoveDialog}>
                 {t("members.cancel")}
               </Button>
               <Button
@@ -286,7 +296,7 @@ function MembersTable({
                   const userId = removeTarget.user_id;
                   removeMember.mutate(userId, {
                     onSuccess: () => {
-                      setRemoveTarget(null);
+                      closeRemoveDialog();
                       setNotice(t("members.removed"));
                     },
                   });

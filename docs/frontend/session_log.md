@@ -286,3 +286,10 @@ Next / waiting:
 - Queue: invitations PR 2 (invite form and cancel), `PERMISSION_DENIED` special-case removal in members once #170 is in that branch, remaining Settings items, invitation-accept page, QR for MFA, SessionGuard, saved-workflow UI, a11y/perf/e2e polish.
 
 Next step: wait for the backend developer to approve #119 and #183; once #119 merges, update #120–#122 from `main` with `git merge origin/main` (we do not rebase), one at a time, then ask the backend developer to re-approve.
+
+---
+
+## Session 16 — 2026-12-04
+Two review follow-ups, stacked on #234. Local commits only until "go".
+
+PR a — `frontend/p13-21-a-members-dialog-errors` (#175 review): a failed member removal now shows its error inside the open confirmation dialog (mapped through `memberErrorKey` → `mapProblem`, never `detail`); the dialog stays open and the confirm button retries. Role-change errors stay on the page (changing a role has no dialog). The two errors no longer share one slot, so a role error cannot mask a removal error. `removeMember` is reset when the dialog opens or closes. New tests: removal error in the dialog then retry; role error on the page only; role error does not hide a later removal error, and closing clears it (each in ltr and rtl; they fail on the old code).
