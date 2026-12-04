@@ -46,10 +46,11 @@ const COLOR_CLASSES: Record<StatusColor, string> = {
   muted: "text-ink-muted",
 };
 
-/** design.md §3: matched/succeeded, value_diff/partial, missing/failed and
- * needs-review map to the four defined status colours. AWAITING_APPROVAL
- * gets saffron (reserved for "approval and attention"); the remaining
- * lifecycle states have no defined colour, so they stay muted. */
+/** design.md §3: matched/succeeded, value_diff/partial/duplicate_key, missing/failed
+ * and needs-review map to the four defined status colours (a duplicated key is a
+ * row-level reconciliation problem, like value_diff, not an absent row).
+ * AWAITING_APPROVAL gets saffron (reserved for "approval and attention"); the
+ * remaining lifecycle states have no defined colour, so they stay muted. */
 const STATUS_STYLES: Record<
   StatusChipStatus,
   { icon: LucideIcon; color: StatusColor }

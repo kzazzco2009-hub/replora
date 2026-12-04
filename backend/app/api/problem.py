@@ -27,6 +27,7 @@ VALIDATION_CODES = {
         "model_attributes_type",
         "string_type",
         "string_too_short",
+        "password_breached",
         "string_too_long",
         "string_pattern_mismatch",
         "literal_error",
@@ -67,9 +68,23 @@ class ProblemDetails(ApiModel):
 class ProblemError(Exception):
     """Raise to answer with a problem+json response."""
 
-    def __init__(self, status: int, code: str, title: str) -> None:
+    def __init__(
+        self,
+        status: int,
+        code: str,
+        title: str,
+        headers: dict[str, str] | None = None,
+        errors: list[ProblemItem] | None = None,
+    ) -> None:
         super().__init__(code)
-        self.problem = ProblemDetails(status=status, code=code, title=title)
+        self.problem = ProblemDetails(status=status, code=code, title=title, errors=errors)
+        self.headers = headers
+
+
+def invalid(path: str, code: str, **params: Any) -> ProblemError:
+    """A 422 `VALIDATION_FAILED` about one request field, like the schema's own field errors."""
+    item = ProblemItem(path=path, code=code, params=params)
+    return ProblemError(422, "VALIDATION_FAILED", "Validation failed", errors=[item])
 
 
 def not_implemented() -> ProblemError:
@@ -121,7 +136,7 @@ def install(app: FastAPI) -> None:
 
 
 async def _handle_problem(_: Request, error: ProblemError) -> JSONResponse:
-    return _problem_response(error.problem)
+    return problem_response(error.problem, error.headers)
 
 
 async def _handle_validation(_: Request, error: RequestValidationError) -> JSONResponse:
@@ -137,18 +152,18 @@ async def _handle_validation(_: Request, error: RequestValidationError) -> JSONR
     problem = ProblemDetails(
         status=422, code="VALIDATION_FAILED", title="Validation failed", errors=items
     )
-    return _problem_response(problem)
+    return problem_response(problem)
 
 
 async def _handle_http(_: Request, error: HTTPException) -> JSONResponse:
     """Routing 404/405 and any HTTPException. `detail` is not sent: clients translate `code`."""
-    return _problem_response(_status_problem(error.status_code), error.headers)
+    return problem_response(_status_problem(error.status_code), error.headers)
 
 
 async def _handle_unexpected(_: Request, error: Exception) -> JSONResponse:
     """An unhandled error. Nothing about it is sent; the traceback goes to the log (S‑17)."""
     logger.error("unhandled error", exc_info=error)
-    return _problem_response(_status_problem(500, code="INTERNAL_ERROR"))
+    return problem_response(_status_problem(500, code="INTERNAL_ERROR"))
 
 
 def validation_code(error_type: str) -> str:
@@ -161,7 +176,7 @@ def _status_problem(status: int, code: str | None = None) -> ProblemDetails:
     return ProblemDetails(status=status, code=code or http_status.name, title=http_status.phrase)
 
 
-def _problem_response(
+def problem_response(
     problem: ProblemDetails, headers: dict[str, str] | None = None
 ) -> JSONResponse:
     """The body carries `correlation_id`, and the response its `X-Request-ID` header.
