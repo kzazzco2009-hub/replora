@@ -9,8 +9,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { StatusChip } from "@/components/ui/status-chip";
 import {
   isTabular,
-  resultStatuses,
   resultsErrorKey,
+  runCountStatuses,
   useOutputs,
 } from "@/lib/api/results";
 import { useRun, type Run } from "@/lib/api/runs";
@@ -85,7 +85,7 @@ function StatusSummary({ summary }: { summary: NonNullable<Run["summary"]> }) {
     <section className="space-y-2">
       <h2 className="text-lg font-semibold">{t("summary")}</h2>
       <dl className="flex flex-wrap gap-3">
-        {resultStatuses.map((status) => (
+        {runCountStatuses.map((status) => (
           <div
             key={status}
             className="flex items-center gap-2 rounded-control border border-line p-2"

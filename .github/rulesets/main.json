@@ -29,8 +29,10 @@
         "strict_required_status_checks_policy": false,
         "do_not_enforce_on_create": false,
         "required_status_checks": [
+          { "context": "Contract freeze (v1)" },
           { "context": "Secret scan (gitleaks)" },
           { "context": "Backend (lint, test, audit)" },
+            { "context": "Backend on Postgres 17" },
           { "context": "Frontend (lint, typecheck, test, audit)" }
         ]
       }
