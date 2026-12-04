@@ -37,8 +37,8 @@ def test_endpoint_is_documented(openapi, method, path, status, body, operation_i
         assert documented["responses"][error]["content"] == PROBLEM
 
 
-STUBS = [e for e in ENDPOINTS if e[4] in {"workflows_replay_check", "workflows_create_version"}]
-"""The routes Phase 13 hasn't implemented yet (docs/replay_design.md, PRs 3 and 5)."""
+STUBS = [e for e in ENDPOINTS if e[4] == "workflows_create_version"]
+"""The route Phase 13 hasn't implemented yet (docs/replay_design.md, PR 5)."""
 
 
 @pytest.mark.parametrize(("method", "path", "status", "body", "operation_id"), STUBS)
