@@ -1,12 +1,25 @@
-"""§8 workflows and replay (docs/api_contract.md). 501 stubs until Phase 13."""
+"""§8 workflows and replay (docs/api_contract.md, docs/replay_design.md).
+
+A workflow is a name and its immutable versions (P13.1). Version 1 is a valid draft's definition,
+pinned with the workflow's id and version, so it has its own `plan_hash`. Delete is soft.
+"""
 
 from typing import Annotated
-from uuid import UUID
+from uuid import UUID, uuid7
 
-from fastapi import APIRouter, Path, Query
+from fastapi import APIRouter, Path, Query, Request
+from sqlalchemy.orm import Session
 
 from app.api.models import Cursor, Limit
-from app.api.problem import ERROR_RESPONSES, NOT_FOUND_RESPONSE, not_implemented
+from app.api.problem import (
+    ERROR_RESPONSES,
+    NOT_FOUND_RESPONSE,
+    ProblemError,
+    ProblemItem,
+    not_implemented,
+)
+from app.api.session import cursor_position, database, now
+from app.api.v1.drafts import checked
 from app.api.v1.workflow_models import (
     ReplayCheck,
     ReplayCheckRequest,
@@ -16,7 +29,13 @@ from app.api.v1.workflow_models import (
     WorkflowPage,
     WorkflowVersion,
     WorkflowVersionCreate,
+    WorkflowVersionInfo,
 )
+from app.auth import audit, limits
+from app.auth.access import not_found
+from app.core.plan_hash import plan_hash
+from app.db import models as m
+from app.db.repos import cursor_of, get, page_query, scoped
 
 router = APIRouter(
     prefix="/workspaces/{ws_id}/workflows",
@@ -26,34 +45,76 @@ router = APIRouter(
 
 
 @router.post("", status_code=201, name="create")
-def create_workflow(ws_id: UUID, body: WorkflowCreate) -> Workflow:
+def create_workflow(ws_id: UUID, body: WorkflowCreate, request: Request) -> Workflow:
     """Save a draft as a workflow (version 1)."""
-    raise not_implemented()
+    limits.spend(request, limits.DRAFTS)
+    user = request.state.caller.user
+    with database(request).begin() as session:
+        draft = get(session, m.Draft, ws_id, body.draft_id)
+        if draft is None:
+            raise not_found()
+        drafted, report = checked(session, ws_id, draft)
+        if not report.valid:
+            items = [ProblemItem(path=i.path, code=i.code, params=i.params) for i in report.errors]
+            raise ProblemError(422, "DRAFT_INVALID", "The draft is not valid", errors=items)
+        flow = m.Workflow(id=uuid7(), workspace_id=ws_id, name=body.name, created_by=user.id,
+                          latest_version=1, created_at=now(request))  # fmt: skip
+        definition = drafted.definition.model_copy(
+            update={"workflow_id": flow.id, "workflow_version": 1}
+        )
+        session.add(flow)
+        session.add(m.WorkflowVersion(workflow_id=flow.id, version=1, created_at=flow.created_at,
+                                      definition=definition.model_dump(mode="json"),
+                                      plan_hash=plan_hash(definition)))  # fmt: skip
+        audit.record(session, "workflow.created", user.id, workspace_id=ws_id,
+                     target_type="workflow", target_id=str(flow.id))  # fmt: skip
+        return to_workflow(flow)
 
 
 @router.get("", name="list")
 def list_workflows(
     ws_id: UUID,
+    request: Request,
     cursor: Cursor = None,
     limit: Limit = 25,
     q: Annotated[str | None, Query(max_length=100, description="Search by name")] = None,
 ) -> WorkflowPage:
     """The workspace workflows, newest first."""
-    raise not_implemented()
+    with database(request)() as session:
+        after = cursor_position(ws_id, cursor)
+        query = scoped(m.Workflow, ws_id).where(m.Workflow.deleted_at.is_(None))
+        if q:
+            query = query.where(m.Workflow.name.icontains(q, autoescape=True))
+        rows = page_query(session, query, m.Workflow, limit + 1, after)
+    more = len(rows) > limit
+    rows = rows[:limit]
+    return WorkflowPage(items=[to_workflow(row) for row in rows],
+                        next_cursor=cursor_of(ws_id, rows[-1]) if more else None)  # fmt: skip
 
 
 @router.get("/{workflow_id}", name="get")
-def get_workflow(ws_id: UUID, workflow_id: UUID) -> WorkflowDetail:
+def get_workflow(ws_id: UUID, workflow_id: UUID, request: Request) -> WorkflowDetail:
     """One workflow with its version history."""
-    raise not_implemented()
+    with database(request)() as session:
+        flow = workflow(session, ws_id, workflow_id)
+        rows = session.scalars(scoped(m.WorkflowVersion, ws_id)
+                               .where(m.WorkflowVersion.workflow_id == flow.id)
+                               .order_by(m.WorkflowVersion.version)).all()  # fmt: skip
+        versions = [WorkflowVersionInfo(version=v.version, plan_hash=v.plan_hash,
+                                        created_at=v.created_at) for v in rows]  # fmt: skip
+        return WorkflowDetail(**to_workflow(flow).model_dump(), versions=versions)
 
 
 @router.get("/{workflow_id}/versions/{version}", name="get_version")
 def get_workflow_version(
-    ws_id: UUID, workflow_id: UUID, version: Annotated[int, Path(ge=1)]
+    ws_id: UUID, workflow_id: UUID, version: Annotated[int, Path(ge=1)], request: Request
 ) -> WorkflowVersion:
     """One immutable version, with its definition."""
-    raise not_implemented()
+    with database(request)() as session:
+        row = pinned(session, ws_id, workflow(session, ws_id, workflow_id), version)
+        return WorkflowVersion(workflow_id=row.workflow_id, version=row.version,
+                               definition=row.definition, plan_hash=row.plan_hash,
+                               created_at=row.created_at)  # fmt: skip
 
 
 @router.post("/{workflow_id}/replay-check", name="replay_check")
@@ -71,6 +132,33 @@ def create_workflow_version(
 
 
 @router.delete("/{workflow_id}", status_code=204, name="delete")
-def delete_workflow(ws_id: UUID, workflow_id: UUID) -> None:
+def delete_workflow(ws_id: UUID, workflow_id: UUID, request: Request) -> None:
     """Soft delete. Past runs keep their pinned version."""
-    raise not_implemented()
+    user = request.state.caller.user
+    with database(request).begin() as session:
+        flow = workflow(session, ws_id, workflow_id)
+        flow.deleted_at = now(request)
+        audit.record(session, "workflow.deleted", user.id, workspace_id=ws_id,
+                     target_type="workflow", target_id=str(flow.id))  # fmt: skip
+
+
+def workflow(session: Session, ws_id: UUID, workflow_id: UUID) -> m.Workflow:
+    """A workflow of this workspace that isn't deleted, or 404."""
+    row = get(session, m.Workflow, ws_id, workflow_id)
+    if row is None or row.deleted_at is not None:
+        raise not_found()
+    return row
+
+
+def pinned(session: Session, ws_id: UUID, flow: m.Workflow, version: int) -> m.WorkflowVersion:
+    """One version of the workflow, or 404."""
+    versions = scoped(m.WorkflowVersion, ws_id).where(m.WorkflowVersion.workflow_id == flow.id)
+    row = session.scalars(versions.where(m.WorkflowVersion.version == version)).first()
+    if row is None:
+        raise not_found()
+    return row
+
+
+def to_workflow(row: m.Workflow) -> Workflow:
+    return Workflow(id=row.id, name=row.name, latest_version=row.latest_version,
+                    created_by=row.created_by, created_at=row.created_at)  # fmt: skip
