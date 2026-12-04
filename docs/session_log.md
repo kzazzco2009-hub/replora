@@ -25,12 +25,12 @@ Add one entry per session, newest at the top. For each step, record what was don
 | Phase | **8 is finished and merged** (#221 `8e966fd`, #220 `2178353`). The G8 tick is in #223, which waits for the frontend's approval. **12 (AI planner)** is on `feat/p12-ai-planner`: all 6 plan tasks are written and split into #224–#230. **No Phase 12 merge before #223.** **13 (replay) is not started:** it needs Developer A's exception, because G12 isn't passed. Gates passed: G0–G7 (backend), G8 approved by Developer A. I1, I2 are the frontend's. |
 | Last full run | `main` `2178353`: **2718 passed**, 13 skipped (SQLite); CI run 47206239854 green on the same tree, Postgres included. `feat/p12-ai-planner` (Session 27 commit): **2835 passed**, 13 skipped (SQLite); drift 0; ruff clean. CI is green on all of #224–#230, Postgres included; #230 holds the whole chain. |
 | `main` | `bc8175b` (#137, frontend, after #220). Local `main` is behind. |
-| Open PRs (backend) | #223 `0d48db7` (G8 and 90 days for exports) and #222 `330faa9` (flaky test): both green on an older `main`, neither approved; rerun their checks on the current `main` before merging. Phase 12 is a chain of seven, each on the one before: #224 → #225 → #227 → #226 → #228 → #229 (`contract-change`) → #230. Heads: #224 `b0f1df9`, #225 `135a90c`, #227 `c99b501`, #226 `a43a601`, #228 `a94d06a`, #229 `9a7304b`, #230 `c6f56ee`. All green, none reviewed. GitHub shows "review required" only on PRs based on `main`, so check approvals by hand on the others. |
+| Open PRs (backend) | #223 `0d48db7` (G8 and 90 days for exports) and #222 `330faa9` (flaky test): **approved at head**; rebuilt on `bc8175b` (runs 47429746044, 47429768591): backend, Postgres, contract, gitleaks green, Frontend red on audit only. Phase 12 is a chain of seven, each on the one before: #224 → #225 → #227 → #226 → #228 → #229 (`contract-change`, CR accepted) → #230. Heads: #224 `b0f1df9`, #225 `135a90c`, #227 `c99b501`, #226 `a43a601`, #228 `a94d06a`, #229 `9a7304b`, #230 `c6f56ee`. **All approved at their heads** (2026-12-04). |
 | Merge method | Merge commits, only with approval **at the head** and the 5 required checks green **against the current `main`**. After a base merges: close/reopen, wait until the test merge's first parent is the `main` tip, and check in the CI log that both `Merge X into Y` **and `BASE_SHA`** name the current `main`; if not, close/reopen again. Stale-approval dismissal is off until the frontend stack is in; then the owner turns it on and sets squash-only. |
 | Waiting on Developer A | 1) Reviews of #217–#219 are posted as notes (not approvals). 2) Choose the AI model for real users (Baidu is for made-up data only). 3) Remove `.wt-fix`. 4) Say "start Phase 13" to allow it before G12: design first, then code from `main`, and no merge before G8 and G12. 5) Agree or not: tick P12.1–P12.4 after their PRs merge. |
-| Waiting on frontend | 1) Approve #223 (asked: 7393263058). 2) Review #222, and #224–#230 in chain order (asked: 7394037274). 3) Dependabot alert 1 (critical): `cross-spawn` in `pnpm-lock.yaml`, fixed in 7.1.0. 4) AR/EN texts for the three planner codes. 5) Answer the notes on #217–#219. 6) #181, #185, #188, #195, #196 green; land its stack. 7) Its 21 merged remote branches. |
-| Next step | 1) Read #1 after id **7394037274**. 2) When #223 is approved at its head: rerun its checks on the current `main`, then merge (ask Developer A first). 3) #222 the same way. 4) Then #224–#230 in chain order, each approved at its head; after each merge, set the next PR's base to `main` and rebuild its CI. 5) Read the answers to the notes on #217–#219. 6) Email sender (Resend, P19.2): until it exists, a new production-mode deploy of `main` won't start. |
-| Blockers | None. |
+| Waiting on frontend | 1) **Audit fix** (asked: 7424988528): add GHSA-w3gc-668g-rf8f (`cross-spawn` <7.1.1) to the ignore in #235, later pin 7.1.1. 2) AR/EN texts for the planner codes (their own PR after #229). 3) Answer the notes on #217–#219 (after their stack). 4) Replies to the notes on #231–#245. 5) Its 21 merged remote branches. |
+| Next step | 1) Read #1 after id **7424988528**. 2) When the Frontend check is green on `main`: close/reopen #223, check `BASE_SHA`, merge; then #222. Developer A said yes (Session 28). 3) Then #224 → #230 in chain order, all approved at their heads (7407476020); after each merge set the next base to `main` and rebuild its CI. 4) Developer A approves the frontend stack heads (#138–#196, verified in Session 28) and #235's new head. 5) Email sender (Resend, P19.2): until it exists, a new production-mode deploy of `main` won't start. |
+| Blockers | **Required Frontend check red on every PR** (`pnpm audit`, two `cross-spawn` advisories). Frontend's track. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
@@ -90,6 +90,15 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 
 ---
 
+## Session 28 — 2026-12-04 (`D:\Projects\replora`): every frontend comment answered, merges blocked by the audit
+
+- **Read on #1:** 7394957752 to 7418306756 (8 comments). The frontend approved #222, #223 and #224–#230 at their heads and accepted the #229 Change Request. Developer A approved #235 and said yes to merging #223, #222 and the chain.
+- **Rebuilt #223 and #222 on `main` `bc8175b`:** backend, Postgres, contract and gitleaks green; the required Frontend check fails on `pnpm audit`, on two `cross-spawn` advisories: GHSA-m6qr-m48x-3xhh (fixed 7.1.0, the one #235 ignores) and **GHSA-w3gc-668g-rf8f** (fixed only in 7.1.1). `mergeStateStatus` BLOCKED. **Nothing merged.**
+- **Frontend stack heads (#138–#175, #181–#196) checked:** all match their tables; own commits are only `d3bc86f`, `209b576`, `d3bde25`; `git show --remerge-diff` on every merge shows hand resolutions only in #145 `f1be506` and #162 `10da4d6`, both correct.
+- **New frontend PRs #231–#245 read against the backend** (no tests run); notes on each. Findings: #231 a node's `error_code` is an operation code (map via `operation_codes`); #237 the backend refuses deletion for any owned non-personal workspace, not only shared ones. Everything else matches (S-72 consent audited as `planner.called`; 5 rows, 200 characters; 90-day output purge; 409s from `complete`).
+- **Log:** Sessions 25 and 24 moved to the archive.
+- **Answered on #1 (7424988528):** no transfer endpoint (decisions.md 2026-11-27); `DELETE /workspaces/{ws}` already gives the way out, frontend only. ETag: no GET varies by request header. No `expires_at` on exports, no explanation on `Run` for v1 (each would be a CR). Offered a `duplicate_key` count in `RunCounts` (CR) if they want it.
+
 ## Session 27 — 2026-12-03/04 (`D:\Projects\replora`): Phase 8 merged, AI planner tested with a real model
 
 - **Merged (Developer A: yes), merge commits, approved at the head:** #221 `8e966fd`, #220 `2178353`. #220's first rebuild had the old `BASE_SHA` `1813375`; the second, 47206239854, had `8e966fd` and passed.
@@ -122,28 +131,3 @@ Developer A said yes to merging #221 and #220, then ended the session while CI r
 - **Not done:** merges, full run on `main`, G8, the `decisions.md` row, reviews of #217–#219, Phase 12 task 6 and its PRs.
 - **Log:** Session 22 moved to the archive.
 
-## Session 25 — 2026-12-02/03 (`D:\Projects\replora\.wt-fe`): Phase 12 (AI planner), tasks 1–5
-
-- **Developer A decided:** start Phase 12 while #220 and #221 wait; **free OpenRouter models only**; `data_collection: deny`; template fallback; the rest of the design as written (`docs/superpowers/specs/2026-12-02-ai-planner-design.md`). 90 days for exports: yes. Both owners' agreement on exports is not in yet, so `decisions.md` is unchanged.
-- **Done, test first, on `feat/p12-ai-planner` (pushed, not merged):**
-  - `354647f` task 1, privacy filter: no cell values by default; 5 rows a file with consent.
-  - `21028fb` tasks 2–4: request with file text in one escaped JSON block; OpenRouter client (`:free` only, 20 s, one retry, key never logged); the answer goes through our validator; 200,000 tokens a workspace a UTC day (migration 0010).
-  - `924ae04` task 5: `POST /drafts` with `planner: "ai"`, template fallback with `AI_FALLBACK`, 503, 429, `planner.called` audited with the consent, `ai_disclosure` saved (migration 0011). **The new codes are in `contracts/` on this branch only, until the frontend agrees.**
-- **Full runs:** the first at tasks 2–4 had 2 failures: the 429 code wasn't in the catalogue (`budget.wait` now returns seconds and task 5 raises), and `planner_usage` wasn't under `scoped` (it is now). Then **2811 passed**; at `924ae04` **2832 passed**, 13 skipped; drift 0; gitleaks clean.
-- **Bug found and fixed on this branch only:** planning crashed for a file name over 100 characters (`main` still has it).
-- **Not proven:** no real AI was called (all tests use a fake); no Postgres run. `strict` is `false` in the JSON schema request; our validator is the check. The daily limit can be passed slightly by requests at the same moment.
-- **Correction:** the plan file had task 4 ticked as passing on Postgres. It had only run on SQLite; the tick is fixed.
-- **Frontend:** Change Request posted (#1 7360664203), no answer. New PRs #217 (security headers), #218 (landing page), #219 (privacy and terms) are open with green CI and **not reviewed yet**.
-- **Log:** #220's branch is merged into this one so the logs agree; #220 itself was not touched. Session 21 moved to the archive.
-
-## Session 24 — 2026-12-02 (`D:\Projects\replora`): Phase 8 merged and closed, frontend reviews
-
-- **Merged (Developer A: yes), merge commits, approved at the head, CI green against the current `main`:** #213, #214, #215, #177.
-- **#177's `Contract freeze` failed once.** Cause: the event carried `BASE_SHA` `6a49a1f` (old `main`), so #214's change showed up as #177's. `git diff` against `c6cd3ab` is empty. A second close/reopen carried the right base; green with no code change.
-- **`main` `1813375`:** `uv run pytest -q` **2703 passed**, 13 skipped; `export_openapi --check` exit 0; ruff clean.
-- **T8.1 and S‑16 ticked.** Production checklist (`plan.md` §4) read against the code: SQLite-only and Postgres-only code only in `limits.py`, `engine.py`; files written only in `storage/` and the export scripts; config from the environment; no native binaries; every foreign key leads an index (`test_db_models.py`). `maxDuration` is 60 s and the node limit 120 s: P19.3 covers it.
-- **Found and proved (fixed in #221):** run outputs are never deleted from storage. A throwaway test: 6 of 6 left after 400 days (D11 says 90), and 6 of 6 left after an account purge (the uploads are deleted). From reading the code: exports and a deleted workspace's bytes aren't removed either, and nothing expires the audit log (D11: 1 year). It touches P6.6, S‑29 and T5.14.
-- **#221** (Developer A: fix it), red first (9 of 10 new tests failed): uploads and the runs' copies of them 30 days, outputs and exports 90 days, audit events 1 year; the account purge and deleting a workspace remove their bytes. Migration 0009. At `53262da`: **2718 passed**, 13 skipped; drift 0; CI green, Postgres included. Not covered: deleting one file leaves the runs' copies until 30 or 90 days; earlier exports have no row.
-- **Frontend PRs reviewed at their heads:** #121, #204, #205, #208, #209, #216. All six merged together on `1813375`: typecheck and lint clean, **644 tests passed**, no duplicate message keys. Nothing blocking. Approvals are Developer A's.
-- **Phases 9–11:** the frontend answered (7338683598, 7340038586): not finished. P9.6 misses an ETag-aware fetch, P9.7 waits on its stack, P9.8 isn't started, nothing in Phase 10 is merged, and Phase 11 isn't started. The plan ticks match that.
-- **Cleanup:** local branches already in `main` deleted. 21 merged frontend branches are still on GitHub; asked the frontend.

@@ -63,6 +63,32 @@ The lockfiles (`uv.lock`, `pnpm-lock.yaml`) are the source of truth once they ex
 
 ---
 
+## Session 25 — 2026-12-02/03 (`D:\Projects\replora\.wt-fe`): Phase 12 (AI planner), tasks 1–5
+
+- **Developer A decided:** start Phase 12 while #220 and #221 wait; **free OpenRouter models only**; `data_collection: deny`; template fallback; the rest of the design as written (`docs/superpowers/specs/2026-12-02-ai-planner-design.md`). 90 days for exports: yes. Both owners' agreement on exports is not in yet, so `decisions.md` is unchanged.
+- **Done, test first, on `feat/p12-ai-planner` (pushed, not merged):**
+  - `354647f` task 1, privacy filter: no cell values by default; 5 rows a file with consent.
+  - `21028fb` tasks 2–4: request with file text in one escaped JSON block; OpenRouter client (`:free` only, 20 s, one retry, key never logged); the answer goes through our validator; 200,000 tokens a workspace a UTC day (migration 0010).
+  - `924ae04` task 5: `POST /drafts` with `planner: "ai"`, template fallback with `AI_FALLBACK`, 503, 429, `planner.called` audited with the consent, `ai_disclosure` saved (migration 0011). **The new codes are in `contracts/` on this branch only, until the frontend agrees.**
+- **Full runs:** the first at tasks 2–4 had 2 failures: the 429 code wasn't in the catalogue (`budget.wait` now returns seconds and task 5 raises), and `planner_usage` wasn't under `scoped` (it is now). Then **2811 passed**; at `924ae04` **2832 passed**, 13 skipped; drift 0; gitleaks clean.
+- **Bug found and fixed on this branch only:** planning crashed for a file name over 100 characters (`main` still has it).
+- **Not proven:** no real AI was called (all tests use a fake); no Postgres run. `strict` is `false` in the JSON schema request; our validator is the check. The daily limit can be passed slightly by requests at the same moment.
+- **Correction:** the plan file had task 4 ticked as passing on Postgres. It had only run on SQLite; the tick is fixed.
+- **Frontend:** Change Request posted (#1 7360664203), no answer. New PRs #217 (security headers), #218 (landing page), #219 (privacy and terms) are open with green CI and **not reviewed yet**.
+- **Log:** #220's branch is merged into this one so the logs agree; #220 itself was not touched. Session 21 moved to the archive.
+
+## Session 24 — 2026-12-02 (`D:\Projects\replora`): Phase 8 merged and closed, frontend reviews
+
+- **Merged (Developer A: yes), merge commits, approved at the head, CI green against the current `main`:** #213, #214, #215, #177.
+- **#177's `Contract freeze` failed once.** Cause: the event carried `BASE_SHA` `6a49a1f` (old `main`), so #214's change showed up as #177's. `git diff` against `c6cd3ab` is empty. A second close/reopen carried the right base; green with no code change.
+- **`main` `1813375`:** `uv run pytest -q` **2703 passed**, 13 skipped; `export_openapi --check` exit 0; ruff clean.
+- **T8.1 and S‑16 ticked.** Production checklist (`plan.md` §4) read against the code: SQLite-only and Postgres-only code only in `limits.py`, `engine.py`; files written only in `storage/` and the export scripts; config from the environment; no native binaries; every foreign key leads an index (`test_db_models.py`). `maxDuration` is 60 s and the node limit 120 s: P19.3 covers it.
+- **Found and proved (fixed in #221):** run outputs are never deleted from storage. A throwaway test: 6 of 6 left after 400 days (D11 says 90), and 6 of 6 left after an account purge (the uploads are deleted). From reading the code: exports and a deleted workspace's bytes aren't removed either, and nothing expires the audit log (D11: 1 year). It touches P6.6, S‑29 and T5.14.
+- **#221** (Developer A: fix it), red first (9 of 10 new tests failed): uploads and the runs' copies of them 30 days, outputs and exports 90 days, audit events 1 year; the account purge and deleting a workspace remove their bytes. Migration 0009. At `53262da`: **2718 passed**, 13 skipped; drift 0; CI green, Postgres included. Not covered: deleting one file leaves the runs' copies until 30 or 90 days; earlier exports have no row.
+- **Frontend PRs reviewed at their heads:** #121, #204, #205, #208, #209, #216. All six merged together on `1813375`: typecheck and lint clean, **644 tests passed**, no duplicate message keys. Nothing blocking. Approvals are Developer A's.
+- **Phases 9–11:** the frontend answered (7338683598, 7340038586): not finished. P9.6 misses an ETag-aware fetch, P9.7 waits on its stack, P9.8 isn't started, nothing in Phase 10 is merged, and Phase 11 isn't started. The plan ticks match that.
+- **Cleanup:** local branches already in `main` deleted. 21 merged frontend branches are still on GitHub; asked the frontend.
+
 ## Session 19 — 2026-11-27 (`D:\Projects\replora`): frontend replies on #1, the event union
 **Read:** every frontend message after our final-state message 7218427076: #1 7218456147, 7218713751, 7219977143, 7220986428, 7226436731, 7227296722. Nothing new elsewhere (issue comments and inline PR comments since 12:35). Their reviews on #123–#134 are all approvals.
 - **Answers:** `duplicate_key` OK (chip and filter in F4/F5); stored `results.zip` OK; `RunEvent.payload` union OK, keeping `RUNNING` in `state_changed` and `seq` strictly increasing; I1/I2 after #117–#122 merge.
