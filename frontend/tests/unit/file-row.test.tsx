@@ -7,16 +7,17 @@ import messages from "../../messages/en.json";
 
 function renderRow(item: UploadItem, dir: "ltr" | "rtl" = "ltr") {
   const onRemove = vi.fn();
+  const onRetry = vi.fn();
   render(
     <div dir={dir}>
       <NextIntlClientProvider locale="en" messages={messages}>
         <ul>
-          <FileRow item={item} onRemove={onRemove} />
+          <FileRow item={item} onRemove={onRemove} onRetry={onRetry} />
         </ul>
       </NextIntlClientProvider>
     </div>,
   );
-  return onRemove;
+  return Object.assign(onRemove, { onRetry });
 }
 
 function baseItem(overrides: Partial<UploadItem>): UploadItem {
@@ -53,6 +54,20 @@ describe.each(["ltr", "rtl"] as const)("FileRow (dir=%s)", (dir) => {
 
     const status = screen.getByText(/Ready — detected as CSV/);
     expect(status.querySelector("svg")).not.toBeNull();
+  });
+
+  it("offers a re-upload action with a 44px target when the upload expired", () => {
+    const item = baseItem({ status: "expired" });
+    const { onRetry } = renderRow(item, dir);
+
+    const status = screen.getByText(messages.upload.expired);
+    expect(status.querySelector("svg")).not.toBeNull();
+    const retry = screen.getByRole("button", {
+      name: messages.upload.reupload,
+    });
+    expect(retry.className).toContain("min-h-11");
+    fireEvent.click(retry);
+    expect(onRetry).toHaveBeenCalledWith(item);
   });
 
   it("shows the rejection_code message on rejected", () => {
