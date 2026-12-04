@@ -424,6 +424,9 @@
     },
     "XML_FIELDS_MIXED": {
       "description": "Warning: records have different fields; missing ones were left empty (params.fields)."
+    },
+    "SHEET_INVALID": {
+      "description": "The workbook can't be read: it is damaged, or one of its parts is unsafe XML (operation failure)."
     }
   }
 }
