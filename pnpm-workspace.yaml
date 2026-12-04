@@ -3,13 +3,16 @@ packages:
 allowBuilds:
   '@parcel/watcher': false
   '@swc/core': false
-# TEMPORARY: both advisories are Windows-only cross-spawn issues (batch-file
-# command injection, and argument injection via backslashes before a double
-# quote). We have no Windows CI or deploy target, so this is exposure we
-# don't carry. The patched 7.1.0 was published 2026-11-28 and clears pnpm's
-# 7-day minimumReleaseAge on 2026-12-05. Remove BOTH ignores on/after
-# 2026-12-05, together with pinning cross-spawn 7.1.0 exactly.
+# TEMPORARY: all three ignored advisories are Windows-only cross-spawn issues
+# (batch-file command injection, argument injection via backslashes before a
+# double quote). cross-spawn is reached only through the eslint dev tool, and
+# nothing in production uses it. We have no Windows CI or deploy target, so
+# this is exposure we don't carry. 7.1.0 is still affected by
+# GHSA-w3gc-668g-rf8f; the fixed 7.1.2 clears pnpm's 7-day minimumReleaseAge on
+# 2026-12-06 03:57 UTC. Remove ALL the ignores on/after that time, together
+# with pinning cross-spawn to exactly 7.1.2.
 auditConfig:
   ignoreGhsas:
     - GHSA-ghv9-86vm-4v8m
     - GHSA-m6qr-m48x-3xhh
+    - GHSA-w3gc-668g-rf8f
