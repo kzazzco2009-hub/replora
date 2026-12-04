@@ -78,6 +78,7 @@ def test_a_replay_on_compatible_files_runs_the_pinned_plan_to_the_same_report(we
     with make_sessions(make_engine(web.db_url))() as session:
         row = session.get(m.Run, UUID(run["id"]))
         assert row.draft_id is None
+        assert row.definition == version["definition"]  # pinned on the run, like a draft run
         assert session.get(m.WorkflowVersion, row.workflow_version_id).version == 1
 
 
