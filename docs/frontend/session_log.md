@@ -286,3 +286,11 @@ Next / waiting:
 - Queue: invitations PR 2 (invite form and cancel), `PERMISSION_DENIED` special-case removal in members once #170 is in that branch, remaining Settings items, invitation-accept page, QR for MFA, SessionGuard, saved-workflow UI, a11y/perf/e2e polish.
 
 Next step: wait for the backend developer to approve #119 and #183; once #119 merges, update #120–#122 from `main` with `git merge origin/main` (we do not rebase), one at a time, then ask the backend developer to re-approve.
+
+---
+
+## Session 13 — 2026-12-04
+P12.5 AI planner UI, two stacked PRs on #234. Local commits only until "go".
+
+PR a — `frontend/p12-5-a-prompt-consent`: describe step gets a "Use a template" / "Describe it in words" choice (`aria-pressed` buttons + check icon). The AI choice shows a free-text prompt (required after trim, `maxLength` 4000 from `DraftCreate`), three example prompts, the sample-rows consent (off by default, reset on every mode change and every new run) and an always-visible "What will be sent to the AI" disclosure. It sends `planner: "ai"` with all uploaded `file_ids`; `share_samples` only when ticked.
+- `PLANNER_BUDGET_EXCEEDED` / `PLANNER_UNAVAILABLE` are read raw in `planner-errors.ts` (not added to `PROBLEM_CODES` or `errors.problem.*`, so the parity tests are untouched and #229 won't conflict); texts live under `describe.ai.*`. The budget message shows the wait from `ApiError.retryAfter`, Western digits in AR.
