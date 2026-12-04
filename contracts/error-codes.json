@@ -226,6 +226,15 @@
     },
     "ZIP_MEMBER_UNSUPPORTED": {
       "description": "A file inside the ZIP is not a supported type."
+    },
+    "FILE_MACROS": {
+      "description": "The workbook contains macros (.xlsm or a VBA project); macro files are refused (S-39)."
+    },
+    "FILE_ENCRYPTED": {
+      "description": "The file is password-protected, so its content can't be read."
+    },
+    "FILE_UNSAFE": {
+      "description": "The XML declares a DTD or entities, which are refused for safety (S-38)."
     }
   },
   "workflow_codes": {
@@ -381,6 +390,54 @@
     },
     "FILE_INTEGRITY": {
       "description": "A stored file is missing or no longer matches its recorded SHA-256; upload it again and start a new run."
+    },
+    "TXT_EMPTY": {
+      "description": "The text file has no content (operation failure)."
+    },
+    "SHEET_EMPTY": {
+      "description": "The selected sheet has no data (operation failure, params.sheet)."
+    },
+    "SHEET_NOT_FOUND": {
+      "description": "The workbook has no sheet with that name (params.sheet, params.sheets)."
+    },
+    "SHEET_DUPLICATE_HEADER": {
+      "description": "Two sheet columns have the same name, so they can't be told apart (params.columns)."
+    },
+    "SHEET_TOO_LARGE": {
+      "description": "The sheet has more cells than allowed (params.limit: 1,000,000)."
+    },
+    "SHEET_FORMULAS": {
+      "description": "Warning: formulas were read as their last saved values; ones never calculated are empty (params.cells, params.uncached)."
+    },
+    "SHEET_MERGED": {
+      "description": "Warning: merged cells keep their value only in the top-left cell (params.ranges)."
+    },
+    "SHEETS_IGNORED": {
+      "description": "Warning: only one sheet was read; the others, hidden ones included, were not (params.sheets)."
+    },
+    "SHEET_CELL_ERRORS": {
+      "description": "Warning: error cells such as #N/A were read as empty (params.cells)."
+    },
+    "XML_INVALID": {
+      "description": "The XML file can't be read (operation failure)."
+    },
+    "XML_NO_RECORDS": {
+      "description": "The XML file has no repeated records to read as rows."
+    },
+    "XML_RECORD_PATH_NOT_FOUND": {
+      "description": "No element matches the record path (params.record_path)."
+    },
+    "XML_DUPLICATE_FIELD": {
+      "description": "Two fields of a record have the same name once namespaces are dropped (params.fields)."
+    },
+    "XML_TOO_DEEP": {
+      "description": "The XML is nested deeper than allowed (params.limit: 100)."
+    },
+    "XML_NESTED_SKIPPED": {
+      "description": "Warning: fields nested inside a record field were not read (params.fields)."
+    },
+    "XML_FIELDS_MIXED": {
+      "description": "Warning: records have different fields; missing ones were left empty (params.fields)."
     }
   }
 }
