@@ -15,16 +15,19 @@ function cachedResponse({ etag, body, contentType }: Entry): Response {
   return new Response(body, { status: 200, headers });
 }
 
+const JSON_TYPE = /^application\/(?:[\w.-]+\+)?json\s*(?:;|$)/i;
+
 async function store(url: string, response: Response, started: number) {
   const etag = response.headers.get("ETag");
-  if (!etag) {
+  const contentType = response.headers.get("Content-Type");
+  // Only JSON is buffered: a download or stream is never read or kept.
+  if (!etag || !contentType || !JSON_TYPE.test(contentType)) {
     cache.delete(url);
     return;
   }
   const body = await response.clone().text();
   // A clear that landed while this GET was in flight means the body may predate it.
   if (started !== generation) return;
-  const contentType = response.headers.get("Content-Type");
   cache.set(url, { etag, body, contentType });
 }
 

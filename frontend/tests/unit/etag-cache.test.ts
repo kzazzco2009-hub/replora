@@ -1,7 +1,7 @@
 import { http, HttpResponse } from "msw";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getApiClient } from "../../src/lib/api/client";
-import { clearEtagCache } from "../../src/lib/api/etag-cache";
+import { clearEtagCache, etagFetch } from "../../src/lib/api/etag-cache";
 import { server } from "../msw/server";
 
 const client = getApiClient();
@@ -72,6 +72,86 @@ describe("etagFetch", () => {
     const { data } = await client.GET(ME);
     expect(seen).toEqual([null, null]);
     expect(data).toEqual(BODY);
+  });
+
+  it("never reads or caches a 200 with an ETag that is not JSON", async () => {
+    const seen: Array<string | null> = [];
+    const bytes = new Uint8Array([1, 2, 3, 255]);
+    server.use(
+      http.get(ME, ({ request }) => {
+        seen.push(request.headers.get("If-None-Match"));
+        return new HttpResponse(bytes, {
+          headers: {
+            ETag: '"bin"',
+            "Content-Type": "application/octet-stream",
+          },
+        });
+      }),
+    );
+    const first = await client.GET(ME, { parseAs: "arrayBuffer" });
+    const second = await client.GET(ME, { parseAs: "arrayBuffer" });
+    expect(seen).toEqual([null, null]);
+    expect(new Uint8Array(first.data as ArrayBuffer)).toEqual(bytes);
+    expect(new Uint8Array(second.data as ArrayBuffer)).toEqual(bytes);
+  });
+
+  it("does not touch the body of a non-JSON response", async () => {
+    const response = new Response(new Uint8Array([1, 2]), {
+      headers: { ETag: '"bin"', "Content-Type": "application/octet-stream" },
+    });
+    const clone = vi.spyOn(response, "clone");
+    const result = await etagFetch(
+      new Request("http://x.test/f"),
+      async () => response,
+    );
+    expect(clone).not.toHaveBeenCalled();
+    expect(result).toBe(response);
+    expect(response.bodyUsed).toBe(false);
+  });
+
+  it("caches nothing when a 200 with an ETag has no Content-Type", async () => {
+    const seen: Array<string | null> = [];
+    server.use(
+      http.get(ME, ({ request }) => {
+        seen.push(request.headers.get("If-None-Match"));
+        const response = new HttpResponse(null, { headers: { ETag: '"x"' } });
+        response.headers.delete("Content-Type");
+        return response;
+      }),
+    );
+    await client.GET(ME, { parseAs: "text" });
+    await client.GET(ME, { parseAs: "text" });
+    expect(seen).toEqual([null, null]);
+  });
+
+  it("caches a +json type (with a charset) but not a problem+json error", async () => {
+    const seen: Array<string | null> = [];
+    let status = 200;
+    server.use(
+      http.get(ME, ({ request }) => {
+        seen.push(request.headers.get("If-None-Match"));
+        const type =
+          status === 200
+            ? "application/vnd.api+json; charset=utf-8"
+            : "application/problem+json";
+        const body =
+          status === 200
+            ? BODY
+            : { ...UNAUTHENTICATED, status, code: "INTERNAL_ERROR" };
+        return new HttpResponse(JSON.stringify(body), {
+          status,
+          headers: { ETag: '"j"', "Content-Type": type },
+        });
+      }),
+    );
+    await client.GET(ME);
+    await client.GET(ME);
+    expect(seen).toEqual([null, '"j"']);
+    clearEtagCache();
+    status = 500;
+    await client.GET(ME).catch(() => undefined);
+    await client.GET(ME).catch(() => undefined);
+    expect(seen.slice(2)).toEqual([null, null]);
   });
 
   it("does not cache error responses", async () => {
