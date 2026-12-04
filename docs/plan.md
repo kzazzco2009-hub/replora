@@ -283,7 +283,7 @@ Goal: frozen domain models that both developers rely on.
   - a 50 MiB signed upload.
   Record the results. **Decide D9.** Tear down or keep it as staging.
 - [x] P8.9 `If-Match` (ETag) required on PATCH of drafts and workflows. A stale version gets 412 `PRECONDITION_FAILED`.
-- [ ] Tests T8.* pass · Security S‑16, S‑17, S‑50…S‑53 verified · **Gate G8 (backend MVP complete + production path proven)**
+- [x] Tests T8.* pass · Security S‑16, S‑17, S‑50…S‑53 verified · **Gate G8 (backend MVP complete + production path proven)**
 
 ### Phase 9 — Frontend foundation (M) *(runs in parallel with Phases 4–8, see frontend_plan.md)*
 - [x] P9.1 Design tokens from `design.md` as CSS variables. Tailwind v4 `@theme`. Light and dark palettes.

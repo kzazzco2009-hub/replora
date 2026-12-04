@@ -8,8 +8,8 @@ import messages from "../../messages/en.json";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/en",
-  useParams: () => ({ locale: "en" }),
   useRouter: () => ({ replace: vi.fn() }),
+  useParams: () => ({ locale: "en" }),
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/i18n/routing", () => ({
@@ -29,7 +29,9 @@ window.matchMedia = vi.fn().mockImplementation((query: string) => ({
 
 describe("AppLayout", () => {
   it("wraps its children in the app shell", () => {
-    const client = new QueryClient();
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
     render(
       <NextIntlClientProvider locale="en" messages={messages}>
         <QueryClientProvider client={client}>
