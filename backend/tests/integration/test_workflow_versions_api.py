@@ -7,6 +7,7 @@ import pytest
 from sqlalchemy import select
 from web import signed_in, upload
 
+from app.auth import limits
 from app.db import models as m
 from app.db.engine import make_engine, make_sessions
 from app.worker import work_once
@@ -116,3 +117,15 @@ def test_a_deleted_workflow_is_404(web):
     web.delete(flows(web, f"/{flow['id']}"))
 
     assert map_columns(web, flow).status_code == 404
+
+
+def test_a_mapping_spends_the_drafts_limit(web):
+    flow = saved(web)
+    user = web.get("/api/v1/auth/me").json()["id"]
+    with web.app.state.sessions.begin() as session:
+        for _ in range(limits.DRAFTS.limit - 2):  # the draft and the save used two
+            limits.hit(session, limits.DRAFTS, user, web.app.state.clock())
+
+    response = map_columns(web, flow)
+
+    assert (response.status_code, response.json()["code"]) == (429, "RATE_LIMITED")
