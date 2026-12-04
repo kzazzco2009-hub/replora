@@ -261,3 +261,30 @@ def test_the_operation_is_registered_with_its_params():
     assert Table.from_data(result.outputs["table"]).lineage == [
         {"file": "o.xlsx", "sheet": "Orders", "row": 2, "ops": ["parse_xlsx@1"]},
     ]  # fmt: skip
+
+
+def with_sheet_xml(data: bytes, change) -> bytes:
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as source, zipfile.ZipFile(out, "w") as target:
+        for item in source.infolist():
+            content = source.read(item)
+            if item.filename == "xl/worksheets/sheet1.xml":
+                content = change(content)
+            target.writestr(item, content)
+    return out.getvalue()
+
+
+XXE = b'<?xml version="1.0"?><!DOCTYPE x [<!ENTITY e SYSTEM "file:///etc/passwd">]>'
+
+
+@pytest.mark.parametrize("change", [
+    lambda xml: XXE + xml[xml.find(b"<worksheet"):],
+    lambda xml: xml[: len(xml) // 2],
+])  # fmt: skip
+def test_an_unsafe_or_damaged_sheet_fails_cleanly(change):
+    data = with_sheet_xml(book(("S", [["a"], [1]])), change)
+
+    with pytest.raises(OperationError) as error:
+        parse_xlsx(data, SOURCE)
+
+    assert error.value.code == "SHEET_INVALID"
