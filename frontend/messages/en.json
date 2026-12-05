@@ -439,7 +439,10 @@
     "digits_latn": "Western (0-9)",
     "digits_arab": "Arabic-Indic (٠-٩)",
     "digitsHelp": "Only changes how numbers and dates are shown on this device. It does not change your data or what is sent to the server.",
-    "saveError": "Changes couldn’t be saved. Try saving again."
+    "saveError": "Changes couldn’t be saved. Try saving again.",
+    "gettingStarted": "Getting started",
+    "gettingStartedHelp": "Show the sample-files walkthrough on Home again. It stays there until you dismiss it.",
+    "showGettingStarted": "Show getting started again"
   },
   "members": {
     "heading": "Members",
