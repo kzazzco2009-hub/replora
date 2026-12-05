@@ -325,7 +325,29 @@
     "creatingDraft": "Creating draft…",
     "draftCreatedHeading": "Draft created",
     "draftId": "Draft ID",
-    "review": "Review"
+    "review": "Review",
+    "ai": {
+      "modeLabel": "How do you want to build the plan?",
+      "useTemplate": "Use a template",
+      "useAi": "Describe it in words",
+      "promptLabel": "Describe what you want",
+      "examplesHeading": "Try an example",
+      "examples": {
+        "match": "Match the orders file with the payments file by order number and list the orders that have no payment.",
+        "differ": "Compare the amounts in the two files and show every row where the amount differs by more than 1.",
+        "unmatched": "Find the payments that have no matching order and tell me how many there are."
+      },
+      "filesUsed": "Files used:",
+      "consent": "Also send up to 5 sample rows per file",
+      "disclosureHeading": "What will be sent to the AI",
+      "disclosureDefault": "By default the AI receives only your request text, the file names, file types, column names, row counts and the list of operations. It never receives cell values.",
+      "samplesOff": "No sample rows will be sent.",
+      "samplesOn": "Up to 5 rows per file will be sent, each cell cut to 200 characters. Your consent is recorded in the audit log.",
+      "safety": "The AI never approves or runs anything: our validator checks its plan and you still approve it. Only free AI models are used.",
+      "budgetExceeded": "Today’s AI limit for this workspace is used. Use a template, or try again later.",
+      "budgetExceededWait": "Today’s AI limit for this workspace is used. Use a template, or try again in about {wait}.",
+      "unavailable": "The AI planner isn’t available right now. Use a template or try again later."
+    }
   },
   "newRunWizard": {
     "stepsLabel": "New run steps",
