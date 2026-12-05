@@ -289,8 +289,11 @@ Next step: wait for the backend developer to approve #119 and #183; once #119 me
 
 ---
 
-## Session 14 — 2026-12-04
-P10.10 dates and numbers, `frontend/p10-10-a-dates-timezone` (on #234). Local commit only until "go".
-- New `src/lib/format.ts` (Intl: `formatDate`, `formatDateTime`, `formatNumber`, `formatBytes`; user timezone from the profile, invalid or missing falls back to the browser zone; `numberingSystem` latn by default) and the `useFormatters` / `useDigits` hooks (`src/lib/use-formatters.ts`). The digits preference (`latn` | `arab`) is display-only, in `localStorage` (`replora.digits`, try/catch), never sent to the API. A "Digits" choice in profile settings applies at once.
-- Replaced the five ad-hoc `Intl.DateTimeFormat` uses (home, files, runs, workflows, members invitations), `formatBytes` (file row, upload step, files page; old `upload/format-bytes.ts` removed), the results row count, the upload percent and the files-per-run hint.
-- `formatRelative` is not added: nothing shows a relative time. `ICU {n}` placeholders stay Western (no other numbers are shown through them).
+## Session 12 — 2026-12-04
+P10.7 remaining parts, split in two PRs stacked on #234 (`frontend/p9-8-a-loading-skeletons`): a) export my data, b) delete account. Local commits only; nothing pushed.
+
+PR a — `frontend/p10-7-a-export-data`:
+- New page `settings/data` ("Your data"), linked from Settings. `POST /auth/me/export` then polls `GET /auth/me/export/{id}` every 2 s until `ready` or `failed`; the download is an `<a href download>` to the returned `url`, checked by `isSafeDownloadUrl` (moved out of `download-output.tsx` so both share it).
+- Contract facts: `ExportStatus` is `{status: pending|ready|failed, url?}` with **no expiry field**, so the page states "kept for 90 days" in words and shows no date. The export id is held in page state only (no list endpoint), so a reload forgets it; the user can export again.
+- Errors go through `mapProblem` (RATE_LIMITED etc.); `detail` is never rendered.
+- Tests: `tests/unit/settings-export.test.tsx` (5 cases × AR/EN).

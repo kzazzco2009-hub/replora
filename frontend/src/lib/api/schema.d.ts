@@ -5766,7 +5766,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description `RATE_LIMITED` (see `Retry-After`) */
+            /** @description `RATE_LIMITED` or `PLANNER_BUDGET_EXCEEDED` (see `Retry-After`) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -5777,6 +5777,15 @@ export interface operations {
             };
             /** @description Not implemented yet (contract stub) */
             501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description `PLANNER_UNAVAILABLE`: the AI planner failed and no template fits */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

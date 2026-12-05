@@ -159,6 +159,12 @@ export default function SettingsPage() {
       >
         {t("members.heading")}
       </Link>
+      <Link
+        href={`/${locale}/settings/data`}
+        className="inline-flex items-center justify-self-start rounded-control text-petrol underline [min-block-size:44px] [min-inline-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
+      >
+        {t("dataExport.heading")}
+      </Link>
       <form
         onSubmit={(event) => {
           event.preventDefault();
