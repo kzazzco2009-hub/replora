@@ -8,6 +8,7 @@ import {
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { OnboardingCard } from "@/components/features/home/onboarding-card";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -119,6 +120,12 @@ export default function Home() {
           {t("home.newReconciliation")}
         </Link>
       </div>
+      {workspaceId ? (
+        <OnboardingCard
+          wsId={workspaceId}
+          show={runs.status === "success" && runs.data.items.length === 0}
+        />
+      ) : null}
       <div className="grid gap-4 lg:grid-cols-2">
         <HomeList
           id="runs"
