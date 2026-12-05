@@ -3,6 +3,7 @@ import {
   Ban,
   CheckCircle2,
   Clock,
+  Copy,
   Eye,
   FileEdit,
   Loader2,
@@ -16,6 +17,7 @@ export type StatusChipStatus =
   | "value_diff"
   | "missing_left"
   | "missing_right"
+  | "duplicate_key"
   | "DRAFT"
   | "VALIDATED"
   | "AWAITING_APPROVAL"
@@ -40,10 +42,11 @@ const COLOR_CLASSES: Record<StatusColor, string> = {
   muted: "text-ink-muted",
 };
 
-/** design.md §3: matched/succeeded, value_diff/partial, missing/failed and
- * needs-review map to the four defined status colours. AWAITING_APPROVAL
- * gets saffron (reserved for "approval and attention"); the remaining
- * lifecycle states have no defined colour, so they stay muted. */
+/** design.md §3: matched/succeeded, value_diff/partial/duplicate_key, missing/failed
+ * and needs-review map to the four defined status colours (a duplicated key is a
+ * row-level reconciliation problem, like value_diff, not an absent row).
+ * AWAITING_APPROVAL gets saffron (reserved for "approval and attention"); the
+ * remaining lifecycle states have no defined colour, so they stay muted. */
 const STATUS_STYLES: Record<
   StatusChipStatus,
   { icon: LucideIcon; color: StatusColor }
@@ -54,6 +57,7 @@ const STATUS_STYLES: Record<
   PARTIAL: { icon: AlertTriangle, color: "diff" },
   missing_left: { icon: XCircle, color: "missing" },
   missing_right: { icon: XCircle, color: "missing" },
+  duplicate_key: { icon: Copy, color: "diff" },
   FAILED: { icon: XCircle, color: "missing" },
   NEEDS_REVIEW: { icon: Eye, color: "review" },
   DRAFT: { icon: FileEdit, color: "muted" },

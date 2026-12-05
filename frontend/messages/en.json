@@ -35,6 +35,20 @@
     }
   },
   "results": {
+    "chooseOutput": "Preview file",
+    "preview": "Output table",
+    "search": "Search table",
+    "filter": "Filter by status",
+    "all": "All",
+    "row": "Row",
+    "status": "Status",
+    "yes": "Yes",
+    "no": "No",
+    "unavailable": "Preview not available for this file.",
+    "noRows": "No rows match these filters.",
+    "count": "Rows found {count}",
+    "previous": "Previous page",
+    "next": "Next page",
     "heading": "Run results",
     "loading": "Loading run results",
     "files": "Output files",
@@ -51,6 +65,7 @@
       "value_diff": "Different",
       "missing_left": "Missing on the left",
       "missing_right": "Missing on the right",
+      "duplicate_key": "Duplicate key",
       "unknown": "Unrecognized status",
       "none": "No reconciliation status"
     }

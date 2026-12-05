@@ -21,11 +21,22 @@ export const resultStatuses = [
   "value_diff",
   "missing_left",
   "missing_right",
+  "duplicate_key",
 ] as const satisfies readonly ResultStatus[];
 
 export function isResultStatus(status: string | null): status is ResultStatus {
   return resultStatuses.some((known) => known === status);
 }
+
+/** `RunCounts` has no `duplicate_key` field (contract gap): the run-level
+ * summary only ever has these four keys, unlike the per-row `resultStatuses`. */
+type RunCounts = components["schemas"]["RunCounts"];
+export const runCountStatuses = [
+  "matched",
+  "value_diff",
+  "missing_left",
+  "missing_right",
+] as const satisfies readonly (keyof RunCounts)[];
 
 export function isTabular(output: OutputArtifact) {
   return (
