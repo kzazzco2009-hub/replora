@@ -18,6 +18,8 @@ export const PROBLEM_CODES = [
   "MFA_ALREADY_ENABLED",
   "MFA_NOT_ENABLED",
   "RATE_LIMITED",
+  "PLANNER_BUDGET_EXCEEDED",
+  "PLANNER_UNAVAILABLE",
   "FILE_TOO_LARGE",
   "BODY_TOO_LARGE",
   "QUOTA_EXCEEDED",
@@ -61,6 +63,8 @@ const PROBLEM_MESSAGE_KEYS: {
   MFA_ALREADY_ENABLED: "errors.problem.MFA_ALREADY_ENABLED",
   MFA_NOT_ENABLED: "errors.problem.MFA_NOT_ENABLED",
   RATE_LIMITED: "errors.problem.RATE_LIMITED",
+  PLANNER_BUDGET_EXCEEDED: "errors.problem.PLANNER_BUDGET_EXCEEDED",
+  PLANNER_UNAVAILABLE: "errors.problem.PLANNER_UNAVAILABLE",
   FILE_TOO_LARGE: "errors.problem.FILE_TOO_LARGE",
   BODY_TOO_LARGE: "errors.problem.BODY_TOO_LARGE",
   QUOTA_EXCEEDED: "errors.problem.QUOTA_EXCEEDED",
@@ -96,8 +100,15 @@ export interface MappedProblem {
  * not something shown to users.
  */
 export function mapProblem(problem: Problem): MappedProblem {
-  const messageKey = isProblemCode(problem.code)
-    ? PROBLEM_MESSAGE_KEYS[problem.code]
+  return {
+    messageKey: errorCodeMessageKey(problem.code),
+    correlationId: problem.correlation_id ?? null,
+  };
+}
+
+/** Message key for a bare error code (such as a node's `error_code`); unknown or missing codes map to the generic text. */
+export function errorCodeMessageKey(code?: string | null) {
+  return code && isProblemCode(code)
+    ? PROBLEM_MESSAGE_KEYS[code]
     : GENERIC_ERROR_MESSAGE_KEY;
-  return { messageKey, correlationId: problem.correlation_id ?? null };
 }

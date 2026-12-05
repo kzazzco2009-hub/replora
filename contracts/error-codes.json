@@ -64,6 +64,14 @@
       "status": 429,
       "description": "Too many requests. Wait for the Retry-After header (seconds) before trying again."
     },
+    "PLANNER_BUDGET_EXCEEDED": {
+      "status": 429,
+      "description": "The workspace has used today's AI planner tokens. Wait for the Retry-After header (seconds), or use a template."
+    },
+    "PLANNER_UNAVAILABLE": {
+      "status": 503,
+      "description": "The AI planner failed or is off, and no template fits the files. Try again later, or use a template."
+    },
     "FILE_TOO_LARGE": {
       "status": 413,
       "description": "The file is larger than the per-file limit (see GET /limits)."
@@ -308,6 +316,9 @@
     },
     "COLUMNS_DIFFER": {
       "description": "Draft warning (merge): a file's columns are not the first file's, so merging it may leave gaps (path inputs/<i>, params.file, params.missing, params.extra)."
+    },
+    "AI_FALLBACK": {
+      "description": "Draft warning: the AI planner failed or is off, so this plan comes from a template (path empty)."
     }
   },
   "operation_codes": {
@@ -364,6 +375,9 @@
     },
     "SCHEMA_DRIFT": {
       "description": "Review: a column the workflow expects isn't in the file, for example renamed; choose how to continue (params.column, params.available)."
+    },
+    "FILE_INTEGRITY": {
+      "description": "A stored file is missing or no longer matches its recorded SHA-256; upload it again and start a new run."
     }
   }
 }

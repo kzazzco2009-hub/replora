@@ -1,4 +1,202 @@
 {
+  "operations": {
+    "extract_member": {
+      "title": "Extract a file from an archive"
+    },
+    "parse_csv": {
+      "title": "Read a CSV file"
+    },
+    "parse_json": {
+      "title": "Read a JSON file"
+    },
+    "normalize": {
+      "title": "Standardize data"
+    },
+    "map_columns": {
+      "title": "Match columns"
+    },
+    "compare": {
+      "title": "Compare data"
+    },
+    "report_csv": {
+      "title": "Create a CSV report"
+    },
+    "summary_json": {
+      "title": "Create a JSON summary"
+    },
+    "bundle_zip": {
+      "title": "Package files in a ZIP archive"
+    },
+    "append_rows": {
+      "title": "Combine rows"
+    },
+    "export_csv": {
+      "title": "Export a CSV file"
+    }
+  },
+  "results": {
+    "lineage": {
+      "title": "Row lineage",
+      "loading": "Loading row lineage",
+      "empty": "No lineage is available for this row.",
+      "sources": "Source rows",
+      "operations": "Operations",
+      "file": "File",
+      "page": "Page",
+      "version": "Version",
+      "actions": "Actions",
+      "open": "Inspect row",
+      "openRow": "Inspect row {row}"
+    },
+    "chooseOutput": "Preview file",
+    "preview": "Output table",
+    "search": "Search table",
+    "filter": "Filter by status",
+    "all": "All",
+    "row": "Row",
+    "status": "Status",
+    "yes": "Yes",
+    "no": "No",
+    "unavailable": "Preview not available for this file.",
+    "noRows": "No rows match these filters.",
+    "count": "Rows found {count}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "heading": "Run results",
+    "loading": "Loading run results",
+    "files": "Output files",
+    "summary": "Reconciliation summary",
+    "noFiles": "This run produced no output files.",
+    "expiredTitle": "Results expired",
+    "expiredBody": "These results have expired. Outputs are kept for 90 days.",
+    "notReady": "Results are available after the run finishes.",
+    "download": "Download",
+    "downloadFile": "Download {filename}",
+    "preparingDownload": "Preparing download…",
+    "downloadExpired": "The download link expired. Select Download to get a fresh link.",
+    "requestFailed": "Results could not be loaded.",
+    "statuses": {
+      "matched": "Matched",
+      "value_diff": "Different",
+      "missing_left": "Missing on the left",
+      "missing_right": "Missing on the right",
+      "duplicate_key": "Duplicate key",
+      "unknown": "Unrecognized status",
+      "none": "No reconciliation status"
+    }
+  },
+  "workflowList": {
+    "caption": "Saved workflows",
+    "loading": "Loading workflows",
+    "search": "Search by name",
+    "name": "Workflow name",
+    "version": "Latest version",
+    "created": "Created",
+    "more": "Load more",
+    "empty": "No saved workflows.",
+    "noResults": "No workflows match your search.",
+    "noWorkspace": "No workspace is available."
+  },
+  "fileList": {
+    "caption": "Workspace files",
+    "loading": "Loading files",
+    "filter": "Filter by type",
+    "all": "All types",
+    "name": "File name",
+    "type": "Type",
+    "size": "Size",
+    "created": "Created",
+    "unknown": "Unknown type",
+    "more": "Load more",
+    "empty": "No files found.",
+    "noWorkspace": "No workspace is available."
+  },
+  "runHistory": {
+    "heading": "Run history",
+    "loading": "Loading runs",
+    "filter": "Filter by status",
+    "all": "All statuses",
+    "run": "Run",
+    "status": "Status",
+    "created": "Created",
+    "finished": "Finished",
+    "unfinished": "Not finished",
+    "more": "Load more",
+    "empty": "No runs found.",
+    "noWorkspace": "No workspace is available."
+  },
+  "runProgress": {
+    "cancel": "Cancel run",
+    "confirmCancel": "Cancel this run?",
+    "viewResults": "View results",
+    "alreadyFinished": "This run has already finished.",
+    "outcome": {
+      "succeeded": "The run finished successfully.",
+      "partial": "The run finished with warnings. Review the warnings before using the results.",
+      "failed": "The run could not finish. Start a new run to try again.",
+      "cancelled": "The run was cancelled.",
+      "expired": "The run expired. Start a new run to continue."
+    },
+    "heading": "Run progress",
+    "loading": "Loading run progress",
+    "states": {
+      "DRAFT": "Draft",
+      "VALIDATED": "Validated",
+      "AWAITING_APPROVAL": "Awaiting approval",
+      "QUEUED": "Queued",
+      "RUNNING": "Running",
+      "NEEDS_REVIEW": "Needs review",
+      "SUCCEEDED": "Succeeded",
+      "PARTIAL": "Partial results",
+      "FAILED": "Failed",
+      "CANCEL_REQUESTED": "Cancellation requested",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Expired"
+    },
+    "station": {
+      "done": "Done",
+      "active": "In progress",
+      "waiting": "Waiting",
+      "warning": "Warning",
+      "failed": "Failed",
+      "skipped": "Skipped because an earlier step failed"
+    },
+    "requestFailed": "Run progress could not be loaded."
+  },
+  "runReview": {
+    "heading": "Review the plan",
+    "planHash": "Plan fingerprint",
+    "approve": "Approve and run",
+    "confirmTitle": "Approve this plan?",
+    "close": "Close",
+    "approving": "Approving the plan…",
+    "approved": "Run started. Run ID:",
+    "openRun": "Open run",
+    "reloadPlan": "Reload plan",
+    "expired": "This plan expired. Create a new run from the draft.",
+    "alreadyApproved": "This plan has already been approved.",
+    "cancelled": "This run was cancelled.",
+    "needsReview": "This run needs further review.",
+    "unavailable": "This run is no longer awaiting approval.",
+    "openingReview": "Opening review…",
+
+    "loadingPlan": "Loading plan",
+    "retry": "Try again",
+    "pipeline": "Plan steps",
+    "emptyPlan": "This plan has no steps.",
+    "unknownOperation": "Workflow step",
+    "inputs": "Inputs",
+    "outputs": "Outputs",
+    "noPorts": "None listed",
+    "warnings": "Warnings",
+    "issues": "Review issues",
+    "genericIssue": "This issue needs attention.",
+    "answerQuestions": "Answer review questions",
+    "submitAnswers": "Submit answers",
+    "answersPlanChanged": "This plan changed. Reload it and review the questions again.",
+
+    "requestFailed": "The request failed. Please try again."
+  },
   "theme": {
     "toggle": {
       "groupLabel": "Theme",
@@ -33,6 +231,8 @@
       "MFA_ALREADY_ENABLED": "Two-factor authentication is already on for this account.",
       "MFA_NOT_ENABLED": "Two-factor authentication isn't on for this account.",
       "RATE_LIMITED": "Too many attempts. Please wait a moment and try again.",
+      "PLANNER_BUDGET_EXCEEDED": "Something went wrong. Please try again.",
+      "PLANNER_UNAVAILABLE": "Something went wrong. Please try again.",
       "FILE_TOO_LARGE": "This file is larger than the allowed size. Use a smaller file or split it.",
       "BODY_TOO_LARGE": "This request is too large. Please try again.",
       "QUOTA_EXCEEDED": "This workspace has run out of storage. Delete some files or ask the workspace owner to add more space.",
@@ -48,14 +248,15 @@
       "NOT_IMPLEMENTED": "This feature isn't available yet."
     },
     "validation": {
+      "DATE_AMBIGUOUS": "Choose the date order for this column.",
       "MISSING": "This field is required.",
       "EXTRA_FORBIDDEN": "This field isn't recognized.",
       "JSON_INVALID": "This request couldn't be read. Please try again.",
       "MODEL_ATTRIBUTES_TYPE": "This request couldn't be read. Please try again.",
       "STRING_TYPE": "Enter text here.",
-      "STRING_TOO_SHORT": "Enter at least {min_length} characters.",
+      "STRING_TOO_SHORT": "Enter at least {min_length, plural, one {# character} other {# characters}}.",
       "PASSWORD_BREACHED": "This password appears in known data breaches. Please choose another one.",
-      "STRING_TOO_LONG": "Enter no more than {max_length} characters.",
+      "STRING_TOO_LONG": "Enter no more than {max_length, plural, one {# character} other {# characters}}.",
       "STRING_PATTERN_MISMATCH": "This doesn't match the expected format.",
       "LITERAL_ERROR": "Choose one of the allowed options.",
       "UUID_PARSING": "This isn't a valid ID.",
@@ -66,13 +267,204 @@
       "GREATER_THAN": "Enter a number greater than {gt}.",
       "GREATER_THAN_EQUAL": "Enter {ge} or more.",
       "LESS_THAN_EQUAL": "Enter {le} or less.",
-      "TOO_SHORT": "Add at least {min_length} items.",
-      "TOO_LONG": "Keep this to {max_length} items or fewer.",
+      "TOO_SHORT": "Add at least {min_length, plural, one {# item} other {# items}}.",
+      "TOO_LONG": "Keep this to {max_length, plural, one {# item} other {# items}} or fewer.",
       "INVALID": "This value isn't valid."
+    },
+    "rejection": {
+      "FILE_EMPTY": "This file has no content. Check the export and upload it again.",
+      "FILE_SIZE_MISMATCH": "This file changed while it was uploading. Upload it again.",
+      "FILE_TYPE_UNSUPPORTED": "This file's content isn't a supported type, whatever its name says. Upload a CSV or ZIP file.",
+      "FILE_CORRUPT": "This file is damaged and can't be read. Re-export it and upload the new copy.",
+      "ZIP_ENCRYPTED": "This ZIP is password-protected. Remove the password and upload it again.",
+      "ZIP_TOO_MANY_MEMBERS": "This ZIP has more files inside it than allowed. Split it into smaller ZIPs.",
+      "ZIP_TOO_LARGE": "This ZIP is larger than allowed once unpacked. Split it into smaller ZIPs.",
+      "ZIP_RATIO_EXCEEDED": "This ZIP unpacks to far more than its compressed size, so it was refused as unsafe. Upload the original files instead.",
+      "ZIP_NESTED": "This ZIP contains another ZIP inside it. Upload the inner files directly, not nested.",
+      "ZIP_UNSAFE_PATH": "A file inside this ZIP has an unsafe path. Re-create the ZIP without folders outside it.",
+      "ZIP_SYMLINK": "This ZIP contains a shortcut (symbolic link) instead of a real file. Replace it with the actual file and upload again.",
+      "ZIP_MEMBER_UNSUPPORTED": "A file inside this ZIP isn't a supported type. Remove it and upload the ZIP again."
     }
   },
+  "upload": {
+    "tooManyFiles": "That's more files than this run allows. Remove some and try again.",
+    "remove": "Remove {name}",
+    "uploading": "Uploading… {percent}%",
+    "ready": "Ready — detected as {type}",
+    "rejected": "Rejected",
+    "failed": "Upload failed",
+    "expired": "This upload expired. Choose the file again to upload it.",
+    "reupload": "Upload again",
+    "heading": "Upload your files",
+    "dropHint": "Drag and drop files here, or",
+    "browse": "Choose files",
+    "limitsHint": "Up to {maxFiles} files, {maxSize} each"
+  },
+  "templates": {
+    "reconcile": {
+      "title": "Match orders with payments",
+      "description": "Compare two files row by row and show what matches and what differs.",
+      "inputs": {
+        "0": "Orders",
+        "1": "Payments"
+      }
+    },
+    "merge": {
+      "title": "Combine files into one",
+      "description": "Stack two files with the same columns into a single result.",
+      "inputs": {
+        "0": "First file",
+        "1": "Second file"
+      }
+    }
+  },
+  "describe": {
+    "chooseTemplate": "Choose a template",
+    "selectFile": "Select a file",
+    "back": "Back",
+    "createDraft": "Create draft",
+    "creatingDraft": "Creating draft…",
+    "draftCreatedHeading": "Draft created",
+    "draftId": "Draft ID",
+    "review": "Review"
+  },
+  "newRunWizard": {
+    "stepsLabel": "New run steps",
+    "stepUpload": "Upload",
+    "stepDescribe": "Describe",
+    "next": "Next: Describe"
+  },
   "home": {
-    "title": "Replora"
+    "title": "Replora",
+    "newReconciliation": "New reconciliation",
+    "recentRuns": "Recent runs",
+    "viewAllRuns": "View all runs",
+    "viewAllWorkflows": "View all workflows",
+    "runsError": "Recent runs couldn’t be loaded.",
+    "workflowsError": "Saved workflows couldn’t be loaded."
+  },
+  "onboarding": {
+    "heading": "Try it with sample files",
+    "body": "Load two ready-made sample files and walk through a run with no setup.",
+    "tryIt": "Try it",
+    "creating": "Loading sample files…",
+    "dismiss": "Dismiss",
+    "takeTheTour": "Take the tour"
+  },
+  "security": {
+    "heading": "Security",
+    "loading": "Loading security settings",
+    "enabled": "Two-step verification is on.",
+    "disabled": "Two-step verification is off.",
+    "enable": "Enable two-step verification",
+    "setupKey": "Authenticator setup key",
+    "copyKey": "Copy setup key",
+    "openApp": "Open authenticator app",
+    "recoveryCodes": "Recovery codes",
+    "recoveryWarning": "Save these recovery codes in a safe place. They will not be shown again.",
+    "copyCodes": "Copy all recovery codes",
+    "copied": "Copied to clipboard.",
+    "confirm": "Confirm",
+    "disable": "Disable two-step verification",
+    "invalidCode": "That verification code didn’t match. Try again."
+  },
+  "settings": {
+    "profile": "Profile",
+    "loading": "Loading profile",
+    "display_name": "Display name",
+    "locale": "Language",
+    "timezone": "Time zone",
+    "save": "Save changes",
+    "saved": "Changes saved.",
+    "loadError": "Your profile couldn’t be loaded.",
+    "saveError": "Changes couldn’t be saved. Try saving again."
+  },
+  "members": {
+    "heading": "Members",
+    "loading": "Loading members",
+    "loadError": "Members couldn’t be loaded.",
+    "noWorkspace": "No workspace is available.",
+    "empty": "No members yet.",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "member": "Member",
+      "viewer": "Viewer"
+    },
+    "manageNote": "Only owners and admins can manage members.",
+    "actions": "Actions",
+    "changeRole": "Change role",
+    "roleUpdated": "Role updated.",
+    "remove": "Remove",
+    "removeTitle": "Remove member?",
+    "removeBody": "This removes the member below from the workspace. They’ll lose access immediately.",
+    "removeConfirm": "Remove member",
+    "removed": "Member removed.",
+    "cancel": "Cancel",
+    "close": "Close",
+    "permissionDenied": "You don’t have permission to manage members.",
+    "actionError": "This action couldn’t be completed. Please try again."
+  },
+  "invitations": {
+    "heading": "Invitations",
+    "loading": "Loading invitations",
+    "empty": "No invitations yet.",
+    "email": "Email",
+    "role": "Role",
+    "status": "Status",
+    "expires": "Expires",
+    "statuses": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "revoked": "Revoked",
+      "expired": "Expired"
+    },
+    "permissionDenied": "You don’t have permission to manage invitations.",
+    "actionError": "This action couldn’t be completed. Please try again.",
+    "inviteEmailLabel": "Email",
+    "inviteRoleLabel": "Role",
+    "inviteSubmit": "Send invite",
+    "inviteSubmitPending": "Sending…",
+    "inviteSuccess": "Invitation sent.",
+    "rateLimitedSeconds": "Too many attempts. Try again in {seconds} seconds.",
+    "actions": "Actions",
+    "cancel": "Cancel",
+    "cancelFor": "Cancel invitation for {email}",
+    "cancelTitle": "Cancel invitation?",
+    "cancelBody": "This invitation will no longer be usable.",
+    "cancelConfirm": "Cancel invitation",
+    "cancelPending": "Cancelling…",
+    "keepInvitation": "Keep invitation",
+    "cancelled": "Invitation cancelled.",
+    "acceptHeading": "Accept invitation",
+    "acceptBody": "Join this workspace with your account.",
+    "acceptSubmit": "Accept invitation",
+    "acceptSubmitPending": "Joining…",
+    "acceptLoading": "Checking your invitation…",
+    "acceptMissingToken": "This invitation link is missing its token. Request a new invite.",
+    "acceptRateLimitedSeconds": "Too many attempts. Try again in {seconds} seconds.",
+    "acceptWrongEmail": "This invitation was sent to a different email address. Sign in with the invited account to accept it."
+  },
+  "dataExport": {
+    "heading": "Your data",
+    "intro": "Download a copy of the personal data held in your account.",
+    "includesHeading": "What the export contains",
+    "includes": {
+      "profile": "Your profile",
+      "memberships": "Your workspace memberships",
+      "personal": "In your personal workspace: workflows, drafts, run records and file records"
+    },
+    "excluded": "It does not contain the contents of your files or the output files your runs produced.",
+    "retention": "Exports are kept for 90 days. After that, request a new one.",
+    "start": "Export my data",
+    "again": "Export again",
+    "preparing": "Preparing your export. This can take a moment.",
+    "ready": "Your export is ready.",
+    "download": "Download export",
+    "failed": "The export couldn’t be prepared. Try again."
   },
   "nav": {
     "home": "Home",
@@ -85,7 +477,9 @@
   },
   "shell": {
     "primaryNav": "Primary navigation",
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to main content",
+    "signOut": "Sign out",
+    "signOutPending": "Signing out…"
   },
   "localeSwitch": {
     "groupLabel": "Language",
@@ -111,16 +505,51 @@
       "submit": "Verify",
       "submitPending": "Verifying…",
       "back": "Back to sign in"
+    },
+    "signUp": {
+      "heading": "Create your account",
+      "emailLabel": "Email",
+      "displayNameLabel": "Display name",
+      "passwordLabel": "Password",
+      "submit": "Create account",
+      "submitPending": "Creating your account…",
+      "haveAccount": "Already have an account? Sign in",
+      "checkEmailHeading": "Check your email",
+      "checkEmailBody": "If that email can be used, we've sent a link to verify it. Check your inbox and follow the link to finish creating your account.",
+      "backToSignIn": "Back to sign in"
+    },
+    "verifyEmail": {
+      "loadingHeading": "Verifying your email",
+      "loadingBody": "Just a moment…",
+      "successHeading": "Email verified",
+      "successBody": "Your email address is verified. You can now sign in.",
+      "failureHeading": "We couldn't verify that link",
+      "missingTokenHeading": "Verification link missing",
+      "missingTokenBody": "This link is missing its verification code. Check the link in your email, or request a new one.",
+      "toSignIn": "Go to sign in",
+      "toSignUp": "Create a new account"
+    },
+    "forgotPassword": {
+      "heading": "Reset your password",
+      "emailLabel": "Email",
+      "submit": "Send reset link",
+      "submitPending": "Sending…",
+      "checkEmailHeading": "Check your email",
+      "checkEmailBody": "If that email can be used, we've sent a link to reset your password. Check your inbox and follow the link to choose a new one.",
+      "backToSignIn": "Back to sign in"
+    },
+    "resetPassword": {
+      "heading": "Choose a new password",
+      "passwordLabel": "New password",
+      "passwordHint": "Use at least 12 characters.",
+      "submit": "Reset password",
+      "submitPending": "Resetting your password…",
+      "successHeading": "Password updated",
+      "successBody": "Your password has been changed. You can now sign in with your new password.",
+      "toSignIn": "Go to sign in",
+      "missingTokenHeading": "Reset link incomplete",
+      "missingTokenBody": "This link is missing its reset code. Check the link in your email, or request a new one.",
+      "toForgotPassword": "Request a new link"
     }
-  },
-  "invitations": {
-    "acceptHeading": "Accept invitation",
-    "acceptBody": "Join this workspace with your account.",
-    "acceptSubmit": "Accept invitation",
-    "acceptSubmitPending": "Joining…",
-    "acceptLoading": "Checking your invitation…",
-    "acceptMissingToken": "This invitation link is missing its token. Request a new invite.",
-    "acceptRateLimitedSeconds": "Too many attempts. Try again in {seconds} seconds.",
-    "acceptWrongEmail": "This invitation was sent to a different email address. Sign in with the invited account to accept it."
   }
 }
