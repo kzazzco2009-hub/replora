@@ -198,7 +198,7 @@ Both endpoints are **public**: no session is needed, and the answer is the same 
 ## 8. Workflows and replay (Phase 13)
 | Method | Path | Body | Response |
 |---|---|---|---|
-| POST | `/workspaces/{ws}/workflows` | `{name, draft_id}` | 201 `Workflow` (version 1) |
+| POST | `/workspaces/{ws}/workflows` | `{name, draft_id}`; optional `Idempotency-Key` (CR 2026-12-06) | 201 `Workflow` (version 1); a retry with the same key answers the same workflow; 409 `IDEMPOTENCY_KEY_MISMATCH` for another name or draft |
 | GET | `/workspaces/{ws}/workflows` | `?cursor&limit&q` | page of `Workflow` |
 | GET | `/workspaces/{ws}/workflows/{id}` | — | `Workflow` + `versions[]` |
 | GET | `/workspaces/{ws}/workflows/{id}/versions/{v}` | — | `WorkflowVersion` |

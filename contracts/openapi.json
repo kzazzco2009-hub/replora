@@ -5765,6 +5765,25 @@
               "format": "uuid",
               "title": "Ws Id"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional, one per save, reused on retry: a retry answers the same workflow. A reuse with another name or draft is 409",
+              "title": "Idempotency-Key"
+            },
+            "description": "Optional, one per save, reused on retry: a retry answers the same workflow. A reuse with another name or draft is 409"
           }
         ],
         "requestBody": {

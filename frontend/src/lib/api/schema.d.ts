@@ -7077,7 +7077,10 @@ export interface operations {
     workflows_create: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional, one per save, reused on retry: a retry answers the same workflow. A reuse with another name or draft is 409 */
+                "Idempotency-Key"?: string | null;
+            };
             path: {
                 ws_id: string;
             };
