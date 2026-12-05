@@ -416,7 +416,13 @@
       "expired": "منتهية"
     },
     "permissionDenied": "لا تملك إذن إدارة الدعوات.",
-    "actionError": "تعذّر إتمام هذا الإجراء. حاول مرة أخرى."
+    "actionError": "تعذّر إتمام هذا الإجراء. حاول مرة أخرى.",
+    "inviteEmailLabel": "البريد الإلكتروني",
+    "inviteRoleLabel": "الدور",
+    "inviteSubmit": "إرسال الدعوة",
+    "inviteSubmitPending": "جارٍ الإرسال…",
+    "inviteSuccess": "تم إرسال الدعوة.",
+    "rateLimitedSeconds": "محاولات كثيرة. حاول مرة أخرى بعد {seconds} ثانية."
   },
   "nav": {
     "home": "الرئيسية",

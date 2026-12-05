@@ -416,7 +416,13 @@
       "expired": "Expired"
     },
     "permissionDenied": "You don’t have permission to manage invitations.",
-    "actionError": "This action couldn’t be completed. Please try again."
+    "actionError": "This action couldn’t be completed. Please try again.",
+    "inviteEmailLabel": "Email",
+    "inviteRoleLabel": "Role",
+    "inviteSubmit": "Send invite",
+    "inviteSubmitPending": "Sending…",
+    "inviteSuccess": "Invitation sent.",
+    "rateLimitedSeconds": "Too many attempts. Try again in {seconds} seconds."
   },
   "nav": {
     "home": "Home",

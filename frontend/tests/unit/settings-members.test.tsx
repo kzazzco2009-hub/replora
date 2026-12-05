@@ -87,11 +87,12 @@ describe.each([
   it("lists the members with their role, name and email", async () => {
     renderPage(dir, messages);
 
-    expect(await screen.findByText(members[0].display_name)).toBeTruthy();
-    expect(screen.getByText(members[0].email)).toBeTruthy();
-    expect(screen.getByText(m.roles.owner)).toBeTruthy();
-    expect(screen.getByText(members[1].display_name)).toBeTruthy();
-    expect(screen.getByText(m.roles.admin)).toBeTruthy();
+    await screen.findByText(members[0].display_name);
+    const table = within(screen.getByRole("table", { name: m.heading }));
+    expect(table.getByText(members[0].email)).toBeTruthy();
+    expect(table.getByText(m.roles.owner)).toBeTruthy();
+    expect(table.getByText(members[1].display_name)).toBeTruthy();
+    expect(table.getByText(m.roles.admin)).toBeTruthy();
   });
 
   it("shows the empty state when there are no members", async () => {

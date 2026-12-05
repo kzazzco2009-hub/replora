@@ -1,12 +1,19 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useState, type ReactNode } from "react";
+import {
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { FormAlert } from "@/components/features/auth/form-alert";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
+import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusChip } from "@/components/ui/status-chip";
@@ -19,7 +26,12 @@ import {
   GENERIC_ERROR_MESSAGE_KEY,
   mapProblem,
 } from "@/lib/api/error-messages";
-import { useInvitations } from "@/lib/api/invitations";
+import { mapFieldErrors } from "@/lib/api/field-errors";
+import {
+  type InvitationRequest,
+  useCreateInvitation,
+  useInvitations,
+} from "@/lib/api/invitations";
 import {
   type Member,
   type UpdateMemberRequest,
@@ -32,11 +44,14 @@ import { useMe } from "@/lib/api/use-me";
 import MembersLoading from "./loading";
 
 type ManageRole = UpdateMemberRequest["role"];
+type InviteRole = InvitationRequest["role"];
 type ColumnKey = "name" | "email" | "role" | "actions";
 type InvitationColumnKey = "email" | "role" | "status" | "expires";
 
 const MANAGE_ROLES: ManageRole[] = ["admin", "member", "viewer"];
+const INVITE_ROLES: InviteRole[] = ["member", "admin", "viewer"];
 const NEUTRAL_PROBLEM_STATUSES = new Set([403, 404, 409, 422]);
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * TODO(#170): PERMISSION_DENIED will join the shared PROBLEM_CODES map in
@@ -64,6 +79,45 @@ function invitationErrorKey(error: unknown): string {
     NEUTRAL_PROBLEM_STATUSES.has(error.problem.status)
     ? "invitations.actionError"
     : messageKey;
+}
+
+interface ActionMessage {
+  key: string;
+  params?: Record<string, unknown>;
+}
+
+/**
+ * Error message for the invite mutation: Retry-After seconds (when the
+ * client exposed one) on a 429, per-field messages for a 422 with no
+ * form-level entry, else the same mapping as the list (invitationErrorKey).
+ */
+function invitationActionMessage(error: unknown): ActionMessage | null {
+  if (!isApiError(error)) return { key: "errors.generic" };
+  if (error.problem.code === "RATE_LIMITED") {
+    const seconds = Number(error.retryAfter);
+    if (Number.isFinite(seconds) && seconds > 0) {
+      return { key: "invitations.rateLimitedSeconds", params: { seconds } };
+    }
+  }
+  if (error.problem.code === "VALIDATION_FAILED") {
+    const [formError] = mapFieldErrors(error.problem).form;
+    return formError
+      ? { key: formError.messageKey, params: formError.params }
+      : null;
+  }
+  return { key: invitationErrorKey(error) };
+}
+
+function focusFirstInvalid(
+  formRef: RefObject<HTMLFormElement | null>,
+  alertRef: RefObject<HTMLDivElement | null>,
+): void {
+  requestAnimationFrame(() => {
+    const invalid = formRef.current?.querySelector<HTMLElement>(
+      '[aria-invalid="true"]',
+    );
+    (invalid ?? alertRef.current)?.focus();
+  });
 }
 
 function MembersTable({
@@ -250,12 +304,67 @@ function InvitationsSection({ workspaceId }: { workspaceId: string }) {
   const t = useTranslations();
   const locale = useLocale();
   const invitations = useInvitations(workspaceId);
+  const invite = useCreateInvitation(workspaceId);
+
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<InviteRole>("member");
+  const [emailError, setEmailError] = useState<string>();
+  const [notice, setNotice] = useState<string>();
+  const formRef = useRef<HTMLFormElement>(null);
+  const alertRef = useRef<HTMLDivElement>(null);
 
   const dateFormat = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
     numberingSystem: "latn",
   });
+
+  const inviteApiError = isApiError(invite.error) ? invite.error : null;
+  const inviteFieldErrors =
+    inviteApiError?.problem.code === "VALIDATION_FAILED"
+      ? mapFieldErrors(inviteApiError.problem)
+      : null;
+  const serverEmailError = inviteFieldErrors?.fields.email;
+  const emailMessage =
+    emailError ??
+    (serverEmailError
+      ? t(
+          serverEmailError.messageKey,
+          serverEmailError.params as Record<string, string | number>,
+        )
+      : undefined);
+
+  const actionAlert = invite.isError
+    ? invitationActionMessage(invite.error)
+    : null;
+
+  function handleInviteSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = email.trim();
+    if (!trimmed) {
+      setEmailError(t("errors.validation.MISSING"));
+      focusFirstInvalid(formRef, alertRef);
+      return;
+    }
+    if (!EMAIL_PATTERN.test(trimmed)) {
+      setEmailError(t("errors.validation.INVALID_EMAIL"));
+      focusFirstInvalid(formRef, alertRef);
+      return;
+    }
+    setEmailError(undefined);
+    setNotice(undefined);
+    invite.mutate(
+      { email: trimmed, role },
+      {
+        onSuccess: () => {
+          setEmail("");
+          setRole("member");
+          setNotice(t("invitations.inviteSuccess"));
+        },
+        onError: () => focusFirstInvalid(formRef, alertRef),
+      },
+    );
+  }
 
   const columns: TableColumn<InvitationColumnKey>[] = [
     { key: "email", header: t("invitations.email"), rowHeader: true },
@@ -325,6 +434,57 @@ function InvitationsSection({ workspaceId }: { workspaceId: string }) {
           emptyState={<EmptyState title={t("invitations.empty")} />}
         />
       )}
+      <form
+        ref={formRef}
+        noValidate
+        className="flex flex-col gap-3 sm:flex-row sm:items-end"
+        onSubmit={handleInviteSubmit}
+      >
+        {actionAlert ? (
+          <div ref={alertRef} tabIndex={-1} className="w-full">
+            <FormAlert
+              title={t(
+                actionAlert.key,
+                actionAlert.params as
+                  Record<string, string | number> | undefined,
+              )}
+            />
+          </div>
+        ) : null}
+        <div className="flex-1">
+          <Input
+            label={t("invitations.inviteEmailLabel")}
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setEmailError(undefined);
+            }}
+            error={emailMessage}
+          />
+        </div>
+        <Select
+          label={t("invitations.inviteRoleLabel")}
+          value={role}
+          onValueChange={(value) => setRole(value as InviteRole)}
+          options={INVITE_ROLES.map((inviteRole) => ({
+            value: inviteRole,
+            label: t(`members.roles.${inviteRole}`),
+          }))}
+        />
+        <Button
+          type="submit"
+          aria-busy={invite.isPending}
+          disabled={invite.isPending}
+        >
+          {invite.isPending
+            ? t("invitations.inviteSubmitPending")
+            : t("invitations.inviteSubmit")}
+        </Button>
+      </form>
+      <p role="status">{notice}</p>
     </div>
   );
 }
