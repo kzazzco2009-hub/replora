@@ -177,3 +177,15 @@ export function resultsErrorKey(error: unknown) {
     ? "errors.problem.RATE_LIMITED"
     : mapProblem(error.problem).messageKey;
 }
+
+/** Outputs are kept for 90 days. */
+export const OUTPUT_RETENTION_DAYS = 90;
+
+/** True once the run is past the retention window, counted from `finished_at` (or `created_at` while unfinished). `now` is injectable for tests. */
+export function outputsPastRetention(
+  run: { finished_at?: string | null; created_at: string },
+  now = Date.now(),
+) {
+  const since = Date.parse(run.finished_at ?? run.created_at);
+  return now - since > OUTPUT_RETENTION_DAYS * 86_400_000;
+}

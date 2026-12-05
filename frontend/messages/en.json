@@ -67,6 +67,8 @@
     "files": "Output files",
     "summary": "Reconciliation summary",
     "noFiles": "This run produced no output files.",
+    "expiredTitle": "Results expired",
+    "expiredBody": "These results have expired. Outputs are kept for 90 days.",
     "notReady": "Results are available after the run finishes.",
     "download": "Download",
     "downloadFile": "Download {filename}",

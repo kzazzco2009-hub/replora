@@ -5,6 +5,7 @@ import { Download } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { getApiClient } from "@/lib/api/client";
+import { isApiError } from "@/lib/api/problem";
 import {
   outputPath,
   resultsErrorKey,
@@ -42,11 +43,15 @@ export function DownloadOutput({
       return "started";
     },
   });
-  const error = download.isError
-    ? t(resultsErrorKey(download.error))
-    : download.data === "expired"
-      ? t("results.downloadExpired")
-      : null;
+  const gone =
+    isApiError(download.error) && download.error.problem.status === 404;
+  const error = gone
+    ? t("results.expiredBody")
+    : download.isError
+      ? t(resultsErrorKey(download.error))
+      : download.data === "expired"
+        ? t("results.downloadExpired")
+        : null;
   return (
     <div>
       <Button
