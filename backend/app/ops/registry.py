@@ -17,6 +17,8 @@ from app.core.validation import Issue
 from app.ops import outputs
 from app.ops.compare import compare
 from app.ops.csv_adapter import parse_csv
+from app.ops.document import Document, table_of
+from app.ops.docx_adapter import parse_docx
 from app.ops.json_adapter import parse_json
 from app.ops.normalize import normalize
 from app.ops.pdf_adapter import parse_pdf
@@ -54,6 +56,9 @@ CONTRACTS = [
     _contract("parse_xml", [("file", T.RAW_FILE, True)], [("table", T.TABULAR)],
               record_path={"type": "string", "pattern": r"^[^/]+(/[^/]+)*$"}),
     _contract("parse_pdf", [("file", T.RAW_FILE, True)], [("text", T.TEXT_DOCUMENT)]),
+    _contract("parse_docx", [("file", T.RAW_FILE, True)], [("text", T.TEXT_DOCUMENT)]),
+    _contract("document_table", [("text", T.TEXT_DOCUMENT, True)], [("table", T.TABULAR)],
+              table={"type": "integer", "minimum": 1}),
     _contract("normalize", [("table", T.TABULAR, True)], [("table", T.TABULAR)], key=TEXT,
               key_case={"type": "string", "enum": ["upper", "lower", "as_is"]}, numbers=LIST,
               dates=LIST, date_order={"type": "string", "enum": ["DMY", "MDY"]}),
@@ -123,6 +128,16 @@ def _parse_document(parse: Callable, op: str, port: str) -> Handler:
         return Result({port: document.to_data()}, warnings)
 
     return handle
+
+
+def _document_table(inputs, params) -> Result:
+    document = Document.from_data(inputs["text"])
+    number, tables = params.get("table", 1), document.tables
+    if number > len(tables):
+        raise OperationError("TABLE_NOT_FOUND", table=number, tables=len(tables))
+    table, warnings = table_of(tables[number - 1], {"table": number}, document.source)
+    others = [Issue(code="TABLES_IGNORED", path="text", params={"count": len(tables) - 1})]
+    return _table("document_table", table, [*(others if len(tables) > 1 else []), *warnings])
 
 
 def _normalize(inputs, params) -> Result:
@@ -207,6 +222,8 @@ HANDLERS: dict[tuple[str, int], Handler] = {
     ("parse_xls", 1): _parse(parse_xls, "parse_xls"),
     ("parse_xml", 1): _parse(parse_xml, "parse_xml"),
     ("parse_pdf", 1): _parse_document(parse_pdf, "parse_pdf", "text"),
+    ("parse_docx", 1): _parse_document(parse_docx, "parse_docx", "text"),
+    ("document_table", 1): _document_table,
     ("normalize", 1): _normalize,
     ("map_columns", 1): _map,
     ("compare", 1): _compare,
