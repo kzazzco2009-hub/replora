@@ -8595,6 +8595,19 @@
           "definition": {
             "$ref": "#/components/schemas/WorkflowDefinition"
           },
+          "draft_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Id",
+            "description": "The draft this run was started from; null for a replay (its `definition` names the workflow and version) or when the draft was deleted"
+          },
           "nodes": {
             "items": {
               "$ref": "#/components/schemas/RunNode"

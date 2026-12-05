@@ -93,6 +93,11 @@ class Run(ApiModel):
     state: RunState
     plan_hash: PlanHash
     definition: WorkflowDefinition
+    draft_id: UUID | None = Field(
+        default=None,
+        description="The draft this run was started from; null for a replay (its `definition` "
+        "names the workflow and version) or when the draft was deleted",
+    )
     nodes: list[RunNode]
     summary: RunCounts | None = None
     approved_by: UUID | None = None

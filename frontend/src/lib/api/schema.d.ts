@@ -2002,6 +2002,11 @@ export interface components {
              */
             plan_hash: string;
             definition: components["schemas"]["WorkflowDefinition"];
+            /**
+             * Draft Id
+             * @description The draft this run was started from; null for a replay (its `definition` names the workflow and version) or when the draft was deleted
+             */
+            draft_id?: string | null;
             /** Nodes */
             nodes: components["schemas"]["RunNode"][];
             summary?: components["schemas"]["RunCounts"] | null;
