@@ -415,6 +415,7 @@ Every foreign key is indexed. Every list query uses `(workspace_id, created_at D
 | jobs | id, kind, payload (JSON), run_at, locked_until, attempts, status | `ix_jobs_status_run_at (status,run_at)`, `ix_jobs_locked_until` |
 | audit_events | id, workspace_id, actor_id, action, target_type, target_id, ip_hash, created_at | `ix_audit_ws_created`, `ix_audit_actor_created`, `ix_audit_target`, `ix_audit_created_at` |
 | exports | id, user_id, storage_key, created_at | `ix_exports_user_id`, `ix_exports_created_at` |
+| planner_usage | id, workspace_id, day, tokens | `uq_planner_usage_ws_day (workspace_id,day)` |
 | rate_limits | key, window_start, count | PK `(key, window_start)`, `ix_rate_limits_window_start` |
 
 ---
