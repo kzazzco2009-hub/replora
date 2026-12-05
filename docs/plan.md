@@ -408,12 +408,12 @@ Every foreign key is indexed. Every list query uses `(workspace_id, created_at D
 | artifacts | id, workspace_id, run_id, node_id, type, format, sha256, storage_key, lineage (JSON), created_at | `ix_artifacts_run_id`, `ix_artifacts_ws_created`, `ix_artifacts_sha256`, `ix_artifacts_created_at` |
 | workflows | id, workspace_id, name, created_by, latest_version, created_at, deleted_at | `ix_workflows_ws_created`, `ix_workflows_ws_name`, `ix_workflows_created_by` |
 | workflow_versions | id, workflow_id, version, definition (JSON), plan_hash, created_at | `uq_wfv_workflow_version`, `ix_wfv_plan_hash` |
-| drafts | id, workspace_id, created_by, prompt, draft (JSON), plan_hash, planner, created_at | `ix_drafts_ws_created`, `ix_drafts_created_by` |
+| drafts | id, workspace_id, created_by, prompt, draft (JSON), plan_hash, planner, sent_fields, created_at | `ix_drafts_ws_created`, `ix_drafts_created_by` |
 | runs | id, workspace_id, workflow_version_id, draft_id, state, state_since, plan_hash, approved_by, approved_at, idempotency_key, issues (JSON), created_at, finished_at | `ix_runs_ws_created`, `ix_runs_ws_state`, `uq_runs_ws_idem (workspace_id,idempotency_key)`, `ix_runs_wfv_id`, `ix_runs_draft_id`, `ix_runs_approved_by` |
 | run_nodes | id, run_id, node_id, state, attempt, idempotency_key, outputs (JSON), warnings (JSON), started_at, finished_at, error_code | `uq_run_nodes_run_node (run_id,node_id)`, `uq_run_nodes_idem`, `ix_run_nodes_state` |
 | run_events | id, run_id, seq, type, payload (JSON), created_at | `uq_run_events_run_seq (run_id,seq)` |
 | jobs | id, kind, payload (JSON), run_at, locked_until, attempts, status | `ix_jobs_status_run_at (status,run_at)`, `ix_jobs_locked_until` |
-| audit_events | id, workspace_id, actor_id, action, target_type, target_id, ip_hash, created_at | `ix_audit_ws_created`, `ix_audit_actor_created`, `ix_audit_target`, `ix_audit_created_at` |
+| audit_events | id, workspace_id, actor_id, action, target_type, target_id, ip_hash, detail, created_at | `ix_audit_ws_created`, `ix_audit_actor_created`, `ix_audit_target`, `ix_audit_created_at` |
 | exports | id, user_id, storage_key, created_at | `ix_exports_user_id`, `ix_exports_created_at` |
 | planner_usage | id, workspace_id, day, tokens | `uq_planner_usage_ws_day (workspace_id,day)` |
 | rate_limits | key, window_start, count | PK `(key, window_start)`, `ix_rate_limits_window_start` |

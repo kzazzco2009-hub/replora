@@ -88,6 +88,8 @@ class Draft(IdMixin, CreatedMixin, Base):
     """The files for the definition's inputs, in the same order (P8.1)."""
     plan_hash: Mapped[str] = mapped_column(String(64))
     planner: Mapped[str] = mapped_column(String(16))
+    sent_fields: Mapped[str | None] = mapped_column(String(255))
+    """What left for the AI, comma-separated; NULL when nothing did (`ai_disclosure`)."""
 
     __mapper_args__ = {"version_id_col": plan_hash, "version_id_generator": False}
     """An update is `… WHERE plan_hash = <the one read>`, so of two concurrent edits from the same
