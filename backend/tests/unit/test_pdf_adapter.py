@@ -1,0 +1,133 @@
+"""P15.1 `parse_pdf` (T15.1, S-41, formats_b_design.md decisions 3–6): one text block per page."""
+
+import itertools
+
+import pytest
+from pypdf import PageObject
+
+from app.core.engine.executor import OperationError
+from app.core.engine.store import Data
+from app.ops.document import Document
+from app.ops.pdf_adapter import MAX_PAGES, parse_pdf
+from app.ops.registry import HANDLERS
+
+SOURCE = {"file": "report.pdf", "file_id": "f-1"}
+
+
+def text_pdf(pages: list[str], catalog_extra: str = "") -> bytes:
+    """A real PDF, built by hand: one Helvetica line per page; an empty string is a blank page."""
+    count = len(pages)
+    kids = " ".join(f"{3 + 2 * i} 0 R" for i in range(count))
+    font = 3 + 2 * count
+    objects = [f"<< /Type /Catalog /Pages 2 0 R {catalog_extra}>>",
+               f"<< /Type /Pages /Kids [{kids}] /Count {count} >>"]  # fmt: skip
+    for i, text in enumerate(pages):
+        stream = f"BT /F1 12 Tf 20 100 Td ({text}) Tj ET" if text else ""
+        objects += [f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents {4 + 2 * i}"
+                    f" 0 R /Resources << /Font << /F1 {font} 0 R >> >> >>",
+                    f"<< /Length {len(stream)} >>\nstream\n{stream}\nendstream"]  # fmt: skip
+    objects.append("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+    out, offsets = bytearray(b"%PDF-1.7\n"), []
+    for number, body in enumerate(objects, 1):
+        offsets.append(len(out))
+        out += f"{number} 0 obj\n{body}\nendobj\n".encode("latin-1")
+    xref = len(out)
+    out += f"xref\n0 {len(objects) + 1}\n0000000000 65535 f \n".encode()
+    out += "".join(f"{o:010d} 00000 n \n" for o in offsets).encode()
+    out += (
+        f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    )
+    return bytes(out)
+
+
+def test_each_page_is_a_block_with_its_page_number():
+    document, warnings = parse_pdf(text_pdf(["Invoice 1001", "Total 250"]), SOURCE)
+
+    assert [(b["page"], b["text"]) for b in document.blocks] == [
+        (1, "Invoice 1001"), (2, "Total 250"),
+    ]  # fmt: skip
+    assert document.source == SOURCE
+    assert warnings == []
+
+
+def test_a_scanned_pdf_needs_ocr():
+    with pytest.raises(OperationError) as error:
+        parse_pdf(text_pdf(["", ""]), SOURCE)
+
+    assert error.value.code == "PDF_NEEDS_OCR"
+
+
+def test_pages_without_text_are_named_and_skipped():
+    document, [warning] = parse_pdf(text_pdf(["Cover", "", "Terms", ""]), SOURCE)
+
+    assert [b["page"] for b in document.blocks] == [1, 3]
+    assert (warning.code, warning.params) == (
+        "PDF_PAGES_WITHOUT_TEXT",
+        {"pages": [2, 4], "count": 2},
+    )
+
+
+def test_100_pages_are_read_and_101_fail():
+    assert MAX_PAGES == 100
+    document, _ = parse_pdf(text_pdf([f"p{i}" for i in range(100)]), SOURCE)
+    assert len(document.blocks) == 100
+
+    with pytest.raises(OperationError) as error:
+        parse_pdf(text_pdf([f"p{i}" for i in range(101)]), SOURCE)
+    assert (error.value.code, error.value.params) == (
+        "PDF_TOO_MANY_PAGES",
+        {"pages": 101, "limit": 100},
+    )
+
+
+def test_a_broken_xref_is_rebuilt():
+    data = text_pdf(["Still readable"])
+    broken = data[: data.rindex(b"startxref")] + b"startxref\n999999\n%%EOF\n"
+
+    document, _ = parse_pdf(broken, SOURCE)
+
+    assert document.blocks[0]["text"] == "Still readable"
+
+
+def test_a_damaged_pdf_is_invalid():
+    with pytest.raises(OperationError) as error:
+        parse_pdf(b"%PDF-1.7\nnothing else", SOURCE)
+
+    assert error.value.code == "PDF_INVALID"
+
+
+def test_javascript_and_actions_are_never_run_only_text_is_read():
+    action = "/OpenAction << /S /JavaScript /JS (app.alert\\(1\\)) >> "
+
+    document, _ = parse_pdf(text_pdf(["Hello"], catalog_extra=action), SOURCE)
+
+    assert [b["text"] for b in document.blocks] == ["Hello"]
+
+
+def test_reading_stops_after_the_time_limit():
+    ticks = itertools.count(0, 25)  # each page "takes" 25 s
+
+    with pytest.raises(OperationError) as error:
+        parse_pdf(text_pdf(["a", "b", "c", "d"]), SOURCE, clock=lambda: next(ticks))
+
+    assert (error.value.code, error.value.params) == ("PDF_TIMEOUT", {"seconds": 60})
+
+
+def test_arabic_text_is_flagged_for_review(monkeypatch):
+    monkeypatch.setattr(PageObject, "extract_text", lambda self, **kw: "فاتورة رقم 1001")
+
+    document, [warning] = parse_pdf(text_pdf(["x"]), SOURCE)
+
+    assert document.blocks[0]["text"] == "فاتورة رقم 1001"
+    assert (warning.code, warning.params) == ("PDF_TEXT_ORDER_UNCERTAIN", {"pages": [1]})
+
+
+def test_the_operation_gives_a_text_document_with_its_lineage():
+    data = Data(text_pdf(["Hello"]), "pdf", {**SOURCE, "ops": ["extract_member@1"]})
+
+    result = HANDLERS["parse_pdf", 1]({"file": data}, {})
+
+    document = Document.from_data(result.outputs["text"])
+    assert result.outputs["text"].format == "document"
+    assert document.source == {**SOURCE, "ops": ["extract_member@1", "parse_pdf@1"]}
+    assert document.blocks == [{"page": 1, "text": "Hello"}]
