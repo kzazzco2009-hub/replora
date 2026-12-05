@@ -1,14 +1,19 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { FormAlert } from "@/components/features/auth/form-alert";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, type TableColumn } from "@/components/ui/table";
+import {
+  Table,
+  type TableColumn,
+  type TableRowData,
+} from "@/components/ui/table";
 import {
   GENERIC_ERROR_MESSAGE_KEY,
   mapProblem,
@@ -17,6 +22,7 @@ import {
   type Member,
   type UpdateMemberRequest,
   useMembers,
+  useRemoveMember,
   useUpdateMemberRole,
 } from "@/lib/api/members";
 import { isApiError } from "@/lib/api/problem";
@@ -24,6 +30,7 @@ import { useMe } from "@/lib/api/use-me";
 import MembersLoading from "./loading";
 
 type ManageRole = UpdateMemberRequest["role"];
+type ColumnKey = "name" | "email" | "role" | "actions";
 
 const MANAGE_ROLES: ManageRole[] = ["admin", "member", "viewer"];
 const NEUTRAL_PROBLEM_STATUSES = new Set([403, 404, 409, 422]);
@@ -56,54 +63,80 @@ function MembersTable({
   const t = useTranslations();
   const members = useMembers(workspaceId);
   const updateRole = useUpdateMemberRole(workspaceId);
+  const removeMember = useRemoveMember(workspaceId);
+  const [removeTarget, setRemoveTarget] = useState<Member | null>(null);
   const [notice, setNotice] = useState<string>();
 
   function manageable(member: Member): boolean {
     return canManage && member.role !== "owner" && member.user_id !== selfId;
   }
 
-  const columns = [
+  const actionError = updateRole.isError
+    ? memberErrorKey(updateRole.error)
+    : removeMember.isError
+      ? memberErrorKey(removeMember.error)
+      : undefined;
+
+  const columns: TableColumn<ColumnKey>[] = [
     { key: "name", header: t("members.name"), rowHeader: true },
     { key: "email", header: t("members.email") },
     { key: "role", header: t("members.role") },
-  ] satisfies TableColumn[];
+  ];
+  if (canManage) {
+    columns.push({
+      key: "actions",
+      header: t("members.actions"),
+      align: "end",
+    });
+  }
 
-  const rows = (members.data ?? []).map((member) => {
+  const rows: TableRowData<ColumnKey>[] = (members.data ?? []).map((member) => {
     const manage = manageable(member);
-    return {
-      id: member.user_id,
-      cells: {
-        name: <bdi className="wrap-anywhere">{member.display_name}</bdi>,
-        email: (
-          <bdi dir="ltr" className="wrap-anywhere">
-            {member.email}
-          </bdi>
-        ),
-        role: manage ? (
-          <Select
-            label={t("members.changeRole")}
-            value={member.role}
-            disabled={
-              updateRole.isPending &&
-              updateRole.variables?.userId === member.user_id
-            }
-            options={MANAGE_ROLES.map((role) => ({
-              value: role,
-              label: t(`members.roles.${role}`),
-            }))}
-            onValueChange={(role) => {
+    const cells: Record<ColumnKey, ReactNode> = {
+      name: <bdi className="wrap-anywhere">{member.display_name}</bdi>,
+      email: (
+        <bdi dir="ltr" className="wrap-anywhere">
+          {member.email}
+        </bdi>
+      ),
+      role: manage ? (
+        <Select
+          label={t("members.changeRole")}
+          value={member.role}
+          disabled={
+            updateRole.isPending &&
+            updateRole.variables?.userId === member.user_id
+          }
+          options={MANAGE_ROLES.map((role) => ({
+            value: role,
+            label: t(`members.roles.${role}`),
+          }))}
+          onValueChange={(role) => {
+            setNotice(undefined);
+            updateRole.mutate(
+              { userId: member.user_id, role: role as ManageRole },
+              { onSuccess: () => setNotice(t("members.roleUpdated")) },
+            );
+          }}
+        />
+      ) : (
+        t(`members.roles.${member.role}`)
+      ),
+      actions:
+        canManage && manage ? (
+          <Button
+            variant="secondary"
+            className="border-missing text-missing"
+            onClick={() => {
               setNotice(undefined);
-              updateRole.mutate(
-                { userId: member.user_id, role: role as ManageRole },
-                { onSuccess: () => setNotice(t("members.roleUpdated")) },
-              );
+              setRemoveTarget(member);
             }}
-          />
-        ) : (
-          t(`members.roles.${member.role}`)
-        ),
-      },
+          >
+            {t("members.remove")}
+          </Button>
+        ) : null,
     };
+    return { id: member.user_id, cells };
   });
 
   if (members.isError) {
@@ -125,9 +158,7 @@ function MembersTable({
 
   return (
     <div className="flex flex-col gap-3">
-      {updateRole.isError && (
-        <FormAlert title={t(memberErrorKey(updateRole.error))} />
-      )}
+      {actionError && <FormAlert title={t(actionError)} />}
       <p role="status">{notice}</p>
       <Table
         caption={t("members.heading")}
@@ -145,6 +176,47 @@ function MembersTable({
         }
         emptyState={<EmptyState title={t("members.empty")} />}
       />
+      <Dialog
+        open={removeTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setRemoveTarget(null);
+        }}
+        title={t("members.removeTitle")}
+        closeLabel={t("members.close")}
+      >
+        {removeTarget && (
+          <>
+            <p>{t("members.removeBody")}</p>
+            <p className="font-medium">
+              <bdi className="wrap-anywhere">{removeTarget.display_name}</bdi>{" "}
+              <bdi dir="ltr" className="wrap-anywhere">
+                ({removeTarget.email})
+              </bdi>
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setRemoveTarget(null)}>
+                {t("members.cancel")}
+              </Button>
+              <Button
+                variant="secondary"
+                className="border-missing text-missing"
+                disabled={removeMember.isPending}
+                onClick={() => {
+                  const userId = removeTarget.user_id;
+                  removeMember.mutate(userId, {
+                    onSuccess: () => {
+                      setRemoveTarget(null);
+                      setNotice(t("members.removed"));
+                    },
+                  });
+                }}
+              >
+                {t("members.removeConfirm")}
+              </Button>
+            </div>
+          </>
+        )}
+      </Dialog>
     </div>
   );
 }
