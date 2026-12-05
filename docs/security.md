@@ -184,6 +184,13 @@ Not a member gives 404 `NOT_FOUND`. A member without the permission gives 403 `P
 | S‑42 | Office macro safety | `.docm`, `.pptm` and `.xlsm` are rejected. Embedded OLE objects are ignored with a warning. | T15.2 |
 | S‑43 | Image bombs and metadata | `Image.MAX_IMAGE_PIXELS` is set to 20 MP and checked before decode. EXIF is stripped on output. | T16.1, T16.2 |
 
+## Phase 17 — Hardening audit (P17.5, backend part, 2026-12-05, `main` `95d267c`)
+- [x] **Dependency audit:** `uv run pip-audit -r <uv export --frozen --no-hashes>` and `pnpm audit --prod`: no known vulnerabilities.
+- [x] **semgrep** (Docker `semgrep/semgrep`, `--metrics=off`): backend `p/python`, `p/fastapi`, `p/secrets` on 237 files, **0 findings**; frontend `p/typescript`, `p/react`, `p/nextjs`, `p/secrets` on 107 files, **0 findings**. Bandit rules (`p/bandit`, instead of installing bandit): 3 call sites of B310 (`urlopen` with a non-literal URL) in `api/internal.py`, `planner/openrouter.py`, `storage/supabase.py`. **Accepted:** each URL is built from configuration or a fixed `https://` host, never from a request, and each already carries a reviewed `noqa: S310`.
+- [x] **OWASP ZAP API scan** (`zap-api-scan.py`, the whole `contracts/openapi.json`, against a local development server): **0 FAIL, 117 PASS, 3 WARN**. (1) `X-Content-Type-Options` missing on JSON responses: **fixed**, `NoSniffMiddleware` sets `nosniff` on every response (S‑66, `test_nosniff.py`, 6 tests, red first). (2) `replora_csrf` without `HttpOnly`: **by design**, the double-submit CSRF token must be readable by the frontend and grants nothing alone (S‑25). (3) `Cross-Origin-Resource-Policy` missing: **deferred to P19.4**, its value (`same-site` or `same-origin`) depends on the production domain layout.
+- [x] **IDOR sweep (S‑22):** `test_idor_sweep.py`. The owner of workspace B uses workspace A's real ids (file, draft, run, output, row, invitation, member, session, export) on all 20 id routes, under B's workspace and under A's: **40 × 404**; a draft from A's files and a run from A's draft: 404. Mutation-checked: run lookup by id only → 5 failures. Workflow routes join when Phase 13 merges.
+- [ ] The rest of P17.5 (the full checklist run, the frontend part) and P17.6.
+
 ## Phase 18 — Supabase
 | ID | Control | Implementation | Verify |
 |---|---|---|---|
