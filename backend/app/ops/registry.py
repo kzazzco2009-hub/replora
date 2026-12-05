@@ -23,6 +23,7 @@ from app.ops.table import Table
 from app.ops.txt_adapter import parse_txt
 from app.ops.xls_adapter import parse_xls
 from app.ops.xlsx_adapter import parse_xlsx
+from app.ops.xml_adapter import parse_xml
 from app.ops.zip_adapter import extract_member
 
 TEXT, LIST = {"type": "string"}, {"type": "array", "items": {"type": "string"}}
@@ -48,6 +49,8 @@ CONTRACTS = [
               delimiter={"type": "string", "enum": [",", ";", "	", "|"]}),
     _contract("parse_xlsx", [("file", T.RAW_FILE, True)], [("table", T.TABULAR)], sheet=TEXT),
     _contract("parse_xls", [("file", T.RAW_FILE, True)], [("table", T.TABULAR)], sheet=TEXT),
+    _contract("parse_xml", [("file", T.RAW_FILE, True)], [("table", T.TABULAR)],
+              record_path={"type": "string", "pattern": r"^[^/]+(/[^/]+)*$"}),
     _contract("normalize", [("table", T.TABULAR, True)], [("table", T.TABULAR)], key=TEXT,
               key_case={"type": "string", "enum": ["upper", "lower", "as_is"]}, numbers=LIST,
               dates=LIST, date_order={"type": "string", "enum": ["DMY", "MDY"]}),
@@ -179,6 +182,7 @@ HANDLERS: dict[tuple[str, int], Handler] = {
     ("parse_txt", 1): _parse(parse_txt, "parse_txt"),
     ("parse_xlsx", 1): _parse(parse_xlsx, "parse_xlsx"),
     ("parse_xls", 1): _parse(parse_xls, "parse_xls"),
+    ("parse_xml", 1): _parse(parse_xml, "parse_xml"),
     ("normalize", 1): _normalize,
     ("map_columns", 1): _map,
     ("compare", 1): _compare,
