@@ -15,6 +15,7 @@ import { isApiError } from "@/lib/api/problem";
 import { plannerAlert } from "@/lib/api/planner-errors";
 import { FormAlert } from "@/components/features/auth/form-alert";
 import { AiPrompt } from "./ai-prompt";
+import { PlannerExplanation } from "./planner-explanation";
 
 export interface ReadyFile {
   id: string;
@@ -76,15 +77,7 @@ export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
         <h2 className="text-lg font-semibold text-ink">
           {t("describe.draftCreatedHeading")}
         </h2>
-        <p className="text-sm text-ink-muted">
-          {draft.explanation.key
-            ? t(
-                draft.explanation.key,
-                draft.explanation.params as
-                  Record<string, string | number> | undefined,
-              )
-            : draft.explanation.text}
-        </p>
+        <PlannerExplanation draft={draft} />
         <p className="text-xs text-ink-muted">
           {t("describe.draftId")}{" "}
           <bdi className="select-all font-mono">{draft.id}</bdi>
