@@ -19,6 +19,7 @@ from app.ops.compare import compare
 from app.ops.csv_adapter import parse_csv
 from app.ops.json_adapter import parse_json
 from app.ops.normalize import normalize
+from app.ops.pdf_adapter import parse_pdf
 from app.ops.table import Table
 from app.ops.txt_adapter import parse_txt
 from app.ops.xls_adapter import parse_xls
@@ -52,6 +53,7 @@ CONTRACTS = [
     _contract("parse_xls", [("file", T.RAW_FILE, True)], [("table", T.TABULAR)], sheet=TEXT),
     _contract("parse_xml", [("file", T.RAW_FILE, True)], [("table", T.TABULAR)],
               record_path={"type": "string", "pattern": r"^[^/]+(/[^/]+)*$"}),
+    _contract("parse_pdf", [("file", T.RAW_FILE, True)], [("text", T.TEXT_DOCUMENT)]),
     _contract("normalize", [("table", T.TABULAR, True)], [("table", T.TABULAR)], key=TEXT,
               key_case={"type": "string", "enum": ["upper", "lower", "as_is"]}, numbers=LIST,
               dates=LIST, date_order={"type": "string", "enum": ["DMY", "MDY"]}),
@@ -106,6 +108,19 @@ def _parse(parse: Callable, op: str) -> Handler:
             table.columns, table.rows, [{**row, "ops": list(ops)} for row in table.lineage]
         )
         return _table(op, table, warnings)
+
+    return handle
+
+
+def _parse_document(parse: Callable, op: str, port: str) -> Handler:
+    """A file to a document; its lineage gains `op@1` (P7.4)."""
+
+    def handle(inputs, params) -> Result:
+        data = inputs["file"]
+        source = {k: v for k, v in data.source.items() if k != "ops"}
+        document, warnings = parse(data.content, source, **params)
+        document.source = {**source, "ops": [*data.source.get("ops", []), f"{op}@1"]}
+        return Result({port: document.to_data()}, warnings)
 
     return handle
 
@@ -191,6 +206,7 @@ HANDLERS: dict[tuple[str, int], Handler] = {
     ("parse_xlsx", 1): _parse(parse_xlsx, "parse_xlsx"),
     ("parse_xls", 1): _parse(parse_xls, "parse_xls"),
     ("parse_xml", 1): _parse(parse_xml, "parse_xml"),
+    ("parse_pdf", 1): _parse_document(parse_pdf, "parse_pdf", "text"),
     ("normalize", 1): _normalize,
     ("map_columns", 1): _map,
     ("compare", 1): _compare,
