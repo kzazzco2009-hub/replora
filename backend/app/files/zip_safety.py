@@ -57,7 +57,8 @@ def _open(data: bytes, limits: ZipLimits, typed: bool) -> list[dict] | str:
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             return _members(archive, limits, typed)
-    except zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError:
+    except zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, ValueError, OSError:
+        # A damaged directory gives a negative seek or a name that is not UTF-8 (ValueError).
         return "FILE_CORRUPT"
 
 

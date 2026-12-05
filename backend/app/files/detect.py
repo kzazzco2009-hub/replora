@@ -17,6 +17,7 @@ import json
 import re
 import unicodedata
 import zipfile
+import zlib
 
 import xlrd
 from defusedxml import DefusedXmlException
@@ -88,7 +89,15 @@ def _zip(data: bytes) -> str:
             if "[Content_Types].xml" not in names or not kinds:
                 return "zip"
             types = archive.read("[Content_Types].xml")
-    except zipfile.BadZipFile:
+    except (
+        zipfile.BadZipFile,
+        zlib.error,
+        EOFError,
+        NotImplementedError,
+        ValueError,
+        OSError,
+        RuntimeError,
+    ):  # damaged headers, unknown methods, an encrypted member
         return "FILE_CORRUPT"
     if any(name.endswith("vbaProject.bin") for name in names) or b"macroEnabled" in types:
         return "FILE_MACROS"
