@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import {
   useRef,
   useState,
@@ -44,6 +44,7 @@ import {
 import { isApiError } from "@/lib/api/problem";
 import { useMe } from "@/lib/api/use-me";
 import MembersLoading from "./loading";
+import { useFormatters } from "@/lib/use-formatters";
 
 type ManageRole = UpdateMemberRequest["role"];
 type InviteRole = InvitationRequest["role"];
@@ -314,7 +315,6 @@ function MembersTable({
 
 function InvitationsSection({ workspaceId }: { workspaceId: string }) {
   const t = useTranslations();
-  const locale = useLocale();
   const invitations = useInvitations(workspaceId);
   const invite = useCreateInvitation(workspaceId);
   const revoke = useRevokeInvitation(workspaceId);
@@ -329,11 +329,7 @@ function InvitationsSection({ workspaceId }: { workspaceId: string }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const cancelTriggerRef = useRef<HTMLButtonElement | null>(null);
 
-  const dateFormat = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    numberingSystem: "latn",
-  });
+  const { formatDateTime } = useFormatters();
 
   const inviteApiError = isApiError(invite.error) ? invite.error : null;
   const inviteFieldErrors =
@@ -433,7 +429,7 @@ function InvitationsSection({ workspaceId }: { workspaceId: string }) {
       expires: (
         <bdi dir="ltr">
           <time dateTime={invitation.expires_at}>
-            {dateFormat.format(new Date(invitation.expires_at))}
+            {formatDateTime(invitation.expires_at)}
           </time>
         </bdi>
       ),

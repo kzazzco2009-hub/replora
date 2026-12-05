@@ -12,7 +12,10 @@ import { setScenario } from "../msw/scenarios";
 import { server } from "../msw/server";
 
 vi.mock("@/lib/api/use-me", () => ({
-  useMe: () => ({ status: "success", data: { memberships: [{ id: "ws-1" }] } }),
+  useMe: () => ({
+    status: "success",
+    data: { timezone: "Africa/Cairo", memberships: [{ id: "ws-1" }] },
+  }),
 }));
 vi.mock("@/i18n/routing", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -85,6 +88,7 @@ describe.each([
       dateStyle: "medium",
       timeStyle: "short",
       numberingSystem: "latn",
+      timeZone: "Africa/Cairo",
     });
     for (const [index, run] of historyRuns.entries()) {
       const link = runs.getByRole("link", { name: run.title });

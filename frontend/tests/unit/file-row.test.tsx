@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
@@ -11,9 +12,11 @@ function renderRow(item: UploadItem, dir: "ltr" | "rtl" = "ltr") {
   render(
     <div dir={dir}>
       <NextIntlClientProvider locale="en" messages={messages}>
-        <ul>
-          <FileRow item={item} onRemove={onRemove} onRetry={onRetry} />
-        </ul>
+        <QueryClientProvider client={new QueryClient()}>
+          <ul>
+            <FileRow item={item} onRemove={onRemove} onRetry={onRetry} />
+          </ul>
+        </QueryClientProvider>
       </NextIntlClientProvider>
     </div>,
   );

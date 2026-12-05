@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLimits, type Limits } from "@/lib/api/upload";
-import { formatBytes } from "./format-bytes";
+import { useFormatters } from "@/lib/use-formatters";
 import { FileRow } from "./file-row";
 import type { UploadItem } from "./use-upload-queue";
 
@@ -29,6 +29,7 @@ export function UploadStep({
   retryItem,
 }: UploadStepProps) {
   const t = useTranslations();
+  const { formatBytes, formatNumber } = useFormatters();
   const inputRef = useRef<HTMLInputElement>(null);
   const browseId = useId();
   const { data: limits } = useLimits();
@@ -106,7 +107,7 @@ export function UploadStep({
         {limits ? (
           <p className="text-xs text-ink-muted">
             {t("upload.limitsHint", {
-              maxFiles: limits.max_files_per_run,
+              maxFiles: formatNumber(limits.max_files_per_run),
               maxSize: formatBytes(limits.max_file_size),
             })}
           </p>

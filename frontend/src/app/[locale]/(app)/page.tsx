@@ -17,6 +17,7 @@ import { StatusChip } from "@/components/ui/status-chip";
 import { listRuns } from "@/lib/api/runs";
 import { useMe } from "@/lib/api/use-me";
 import { listWorkflows } from "@/lib/api/workflows";
+import { useFormatters } from "@/lib/use-formatters";
 
 const limit = 5;
 const linkClass =
@@ -103,11 +104,7 @@ export default function Home() {
       ? ({ signal }) => listWorkflows({ workspaceId, limit }, signal)
       : skipToken,
   });
-  const dateFormat = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    numberingSystem: "latn",
-  });
+  const { formatDateTime } = useFormatters();
 
   return (
     <div className="grid gap-5">
@@ -158,7 +155,7 @@ export default function Home() {
                   </Link>
                   <bdi dir="ltr" className="text-sm text-ink-muted">
                     <time dateTime={run.created_at}>
-                      {dateFormat.format(new Date(run.created_at))}
+                      {formatDateTime(run.created_at)}
                     </time>
                   </bdi>
                 </div>

@@ -11,6 +11,8 @@ import { Input } from "@/components/ui/input";
 import { usePathname, useRouter } from "@/i18n/routing";
 import { mapFieldErrors, type FieldError } from "@/lib/api/field-errors";
 import { isApiError } from "@/lib/api/problem";
+import { writeDigits, type Digits } from "@/lib/format";
+import { useDigits } from "@/lib/use-formatters";
 import { useMe, useUpdateMe, type Me } from "@/lib/api/use-me";
 import SettingsLoading from "./loading";
 
@@ -41,6 +43,7 @@ export default function SettingsPage() {
   const { setTheme } = useTheme();
   const client = useQueryClient();
   const me = useMe();
+  const digits = useDigits();
   const mutation = useUpdateMe();
   const [edits, setEdits] = useState<Partial<Profile>>({});
   const [saved, setSaved] = useState(() => localeNotice(locale, "read"));
@@ -122,6 +125,28 @@ export default function SettingsPage() {
   return (
     <div className="grid gap-4 [max-inline-size:36rem]">
       <h1 className="text-xl font-semibold">{t("settings.profile")}</h1>
+      <fieldset className="grid gap-1 rounded-panel border border-line p-4">
+        <legend className="text-sm font-medium">{t("settings.digits")}</legend>
+        <div className="flex flex-wrap gap-x-4">
+          {(["latn", "arab"] as const satisfies readonly Digits[]).map(
+            (value) => (
+              <label
+                key={value}
+                className="inline-flex items-center gap-2 [min-block-size:44px] [min-inline-size:44px]"
+              >
+                <input
+                  type="radio"
+                  name="digits"
+                  checked={digits === value}
+                  onChange={() => writeDigits(value)}
+                />
+                {t(`settings.digits_${value}`)}
+              </label>
+            ),
+          )}
+        </div>
+        <p className="text-sm text-ink-muted">{t("settings.digitsHelp")}</p>
+      </fieldset>
       <Link
         href={`/${locale}/settings/security`}
         className="inline-flex items-center justify-self-start rounded-control text-petrol underline [min-block-size:44px] [min-inline-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
