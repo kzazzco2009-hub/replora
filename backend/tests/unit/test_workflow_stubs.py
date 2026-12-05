@@ -37,7 +37,11 @@ def test_endpoint_is_documented(openapi, method, path, status, body, operation_i
         assert documented["responses"][error]["content"] == PROBLEM
 
 
-@pytest.mark.parametrize(("method", "path", "status", "body", "operation_id"), ENDPOINTS)
+STUBS = [e for e in ENDPOINTS if e[4] in {"workflows_replay_check", "workflows_create_version"}]
+"""The routes Phase 13 hasn't implemented yet (docs/replay_design.md, PRs 3 and 5)."""
+
+
+@pytest.mark.parametrize(("method", "path", "status", "body", "operation_id"), STUBS)
 def test_stub_answers_501_problem_json(client, method, path, status, body, operation_id):
     response = client.request(method, path.format(**IDS), json=body)
 
