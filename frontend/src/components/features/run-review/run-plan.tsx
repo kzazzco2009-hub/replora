@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertTriangle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -31,6 +32,20 @@ export function orderedNodes({ nodes, edges }: Run["definition"]) {
     remaining.delete(next.id);
   }
   return ordered;
+}
+
+const issueKey = (issue: RunIssue) =>
+  JSON.stringify([issue.code, issue.path, issue.params]);
+
+/** A node's own warnings, plus the run's review issues that name it (once each). */
+function nodeIssues(run: Run, nodeId: string) {
+  const warnings =
+    run.nodes.find((entry) => entry.node_id === nodeId)?.warnings ?? [];
+  const seen = new Set(warnings.map(issueKey));
+  const review = run.review_issues.filter(
+    (issue) => issue.node_id === nodeId && !seen.has(issueKey(issue)),
+  );
+  return { warnings, review };
 }
 
 export function IssueMessage({ issue }: { issue: RunIssue }) {
@@ -106,16 +121,23 @@ export function RunPlan({ run }: { run: Run }) {
               titleKey && operation?.title_key === titleKey && t.has(titleKey)
                 ? t(titleKey)
                 : t("runReview.unknownOperation");
-            const warnings =
-              run.nodes.find((entry) => entry.node_id === node.id)?.warnings ??
-              [];
+            const { warnings, review } = nodeIssues(run, node.id);
+            const count = warnings.length + review.length;
             return (
               <li
                 key={node.id}
                 className="flex min-w-0 flex-col gap-3 border-s-2 border-line ps-3 lg:w-64 lg:shrink-0 lg:border-s-0 lg:border-t-2 lg:ps-0 lg:pt-3"
               >
                 <article className="flex h-full flex-col gap-3 rounded-panel border border-line p-4">
-                  <h3 className="font-medium">{title}</h3>
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-medium">{title}</h3>
+                    {count > 0 && (
+                      <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium">
+                        <AlertTriangle aria-hidden="true" size={16} />
+                        {t("runReview.nodeIssues", { count })}
+                      </span>
+                    )}
+                  </div>
                   <dl className="flex flex-col gap-2 text-sm">
                     {(["inputs", "outputs"] as const).map((kind) => (
                       <div key={kind}>
@@ -138,6 +160,10 @@ export function RunPlan({ run }: { run: Run }) {
                     title={t("runReview.warnings")}
                     issues={warnings}
                   />
+                  <IssueList
+                    title={t("runReview.nodeReviewIssues")}
+                    issues={review}
+                  />
                 </article>
               </li>
             );
@@ -146,11 +172,11 @@ export function RunPlan({ run }: { run: Run }) {
       )}
       <IssueList
         title={t("runReview.issues")}
-        issues={
-          run.state === "NEEDS_REVIEW"
-            ? run.review_issues.filter((issue) => !reviewOptions(issue))
-            : run.review_issues
-        }
+        issues={run.review_issues.filter(
+          (issue) =>
+            !nodes.some((node) => node.id === issue.node_id) &&
+            !(run.state === "NEEDS_REVIEW" && reviewOptions(issue)),
+        )}
       />
     </section>
   );

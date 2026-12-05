@@ -190,6 +190,8 @@
     "noPorts": "None listed",
     "warnings": "Warnings",
     "issues": "Review issues",
+    "nodeIssues": "{count, plural, one {# issue} other {# issues}}",
+    "nodeReviewIssues": "Needs review",
     "genericIssue": "This issue needs attention.",
     "answerQuestions": "Answer review questions",
     "submitAnswers": "Submit answers",
