@@ -500,7 +500,15 @@
     "cancelConfirm": "Cancel invitation",
     "cancelPending": "Cancelling…",
     "keepInvitation": "Keep invitation",
-    "cancelled": "Invitation cancelled."
+    "cancelled": "Invitation cancelled.",
+    "acceptHeading": "Accept invitation",
+    "acceptBody": "Join this workspace with your account.",
+    "acceptSubmit": "Accept invitation",
+    "acceptSubmitPending": "Joining…",
+    "acceptLoading": "Checking your invitation…",
+    "acceptMissingToken": "This invitation link is missing its token. Request a new invite.",
+    "acceptRateLimitedSeconds": "Too many attempts. Try again in {seconds} seconds.",
+    "acceptWrongEmail": "This invitation was sent to a different email address. Sign in with the invited account to accept it."
   },
   "dataExport": {
     "heading": "Your data",

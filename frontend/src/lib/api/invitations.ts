@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getApiClient } from "./client";
 import { isApiError } from "./problem";
 import type { components } from "./schema";
+import { meQueryKey } from "./use-me";
 
 export type Invitation = components["schemas"]["Invitation"];
 export type InvitationRequest = components["schemas"]["InvitationRequest"];
@@ -75,5 +76,24 @@ export function useRevokeInvitation(workspaceId: string) {
       revokeInvitation(workspaceId, invitationId),
     onSuccess: () =>
       client.invalidateQueries({ queryKey: invitationsQueryKey(workspaceId) }),
+  });
+}
+
+export async function acceptInvitation(
+  token: string,
+): Promise<components["schemas"]["Workspace"]> {
+  const { data } = await getApiClient().POST("/api/v1/invitations/accept", {
+    body: { token },
+  });
+  if (!data) throw new Error("Missing workspace response");
+  return data;
+}
+
+/** Joining a workspace changes the signed-in user's memberships. */
+export function useAcceptInvitation() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (token: string) => acceptInvitation(token),
+    onSuccess: () => client.invalidateQueries({ queryKey: meQueryKey }),
   });
 }
