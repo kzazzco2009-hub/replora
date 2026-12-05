@@ -299,6 +299,10 @@
     "browse": "Choose files",
     "limitsHint": "Up to {maxFiles} files, {maxSize} each"
   },
+  "plans": {
+    "reconcile": "Compare {left} with {right} row by row and show what matches and what differs.",
+    "merge": "Stack {files, plural, one {# file} other {# files}} with the same columns into a single result."
+  },
   "templates": {
     "reconcile": {
       "title": "Match orders with payments",

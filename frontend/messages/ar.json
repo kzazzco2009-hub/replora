@@ -299,6 +299,10 @@
     "browse": "اختر ملفات",
     "limitsHint": "حتى {maxFiles} ملفات، بحد أقصى {maxSize} لكل ملف"
   },
+  "plans": {
+    "reconcile": "قارن بين {left} و{right} صفًا بصف، وبيّن ما يتطابق وما يختلف.",
+    "merge": "اجمع {files, plural, zero {# ملف} one {ملفًا واحدًا} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}} بنفس الأعمدة في نتيجة واحدة."
+  },
   "templates": {
     "reconcile": {
       "title": "مطابقة الطلبات مع الدفعات",
