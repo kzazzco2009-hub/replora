@@ -290,6 +290,8 @@
     "ready": "Ready — detected as {type}",
     "rejected": "Rejected",
     "failed": "Upload failed",
+    "expired": "This upload expired. Choose the file again to upload it.",
+    "reupload": "Upload again",
     "heading": "Upload your files",
     "dropHint": "Drag and drop files here, or",
     "browse": "Choose files",

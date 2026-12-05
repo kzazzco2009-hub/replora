@@ -1,11 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it } from "vitest";
 import { UploadStep } from "../../src/components/features/upload/upload-step";
 import { useUploadQueue } from "../../src/components/features/upload/use-upload-queue";
 import messages from "../../messages/en.json";
 import { setScenario } from "../msw/scenarios";
+import { server } from "../msw/server";
 
 beforeEach(() => {
   document.cookie = "replora_csrf=test-token";
@@ -17,9 +19,14 @@ function file(name: string, size: number, type = "text/csv"): File {
 
 /** `UploadStep` is prop-driven; this is the one real `useUploadQueue` caller the queue tests run against. */
 function Harness() {
-  const { items, addFiles, removeItem } = useUploadQueue("ws-1");
+  const { items, addFiles, removeItem, retryItem } = useUploadQueue("ws-1");
   return (
-    <UploadStep items={items} addFiles={addFiles} removeItem={removeItem} />
+    <UploadStep
+      items={items}
+      addFiles={addFiles}
+      removeItem={removeItem}
+      retryItem={retryItem}
+    />
   );
 }
 
@@ -135,3 +142,47 @@ describe("UploadStep behavior", () => {
     expect(screen.queryByText("orders.csv")).toBeNull();
   });
 });
+
+describe.each(["ltr", "rtl"] as const)(
+  "UploadStep expired upload (dir=%s)",
+  (dir) => {
+    it("shows the expired message on a 409 from complete and re-uploads with a fresh intent", async () => {
+      setScenario("files_complete", "ready");
+      let intents = 0;
+      server.events.on("request:start", ({ request }) => {
+        if (request.url.endsWith("/files/upload-intent")) intents += 1;
+      });
+      server.use(
+        http.post(
+          "/api/v1/workspaces/:ws_id/files/:file_id/complete",
+          () =>
+            HttpResponse.json(
+              {
+                type: "about:blank",
+                title: "Conflict",
+                code: "INVALID_STATE_TRANSITION",
+                status: 409,
+                detail: "internal detail",
+              },
+              { status: 409 },
+            ),
+          { once: true },
+        ),
+      );
+      renderStep(dir);
+      await waitFor(() => screen.getByText(/Up to 10 files/));
+
+      pickFiles([file("orders.csv", 10)]);
+
+      expect(await screen.findByText(messages.upload.expired)).toBeTruthy();
+      expect(screen.queryByText("internal detail")).toBeNull();
+      fireEvent.click(
+        screen.getByRole("button", { name: messages.upload.reupload }),
+      );
+
+      expect(await screen.findByText(/Ready — detected as CSV/)).toBeTruthy();
+      expect(intents).toBe(2);
+      server.events.removeAllListeners();
+    });
+  },
+);
