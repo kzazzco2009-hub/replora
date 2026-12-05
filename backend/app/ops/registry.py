@@ -22,6 +22,8 @@ from app.ops.docx_adapter import parse_docx
 from app.ops.json_adapter import parse_json
 from app.ops.normalize import normalize
 from app.ops.pdf_adapter import parse_pdf
+from app.ops.pptx_adapter import parse_pptx
+from app.ops.presentation import Presentation
 from app.ops.table import Table
 from app.ops.txt_adapter import parse_txt
 from app.ops.xls_adapter import parse_xls
@@ -59,6 +61,11 @@ CONTRACTS = [
     _contract("parse_docx", [("file", T.RAW_FILE, True)], [("text", T.TEXT_DOCUMENT)]),
     _contract("document_table", [("text", T.TEXT_DOCUMENT, True)], [("table", T.TABULAR)],
               table={"type": "integer", "minimum": 1}),
+    _contract("parse_pptx", [("file", T.RAW_FILE, True)], [("slides", T.PRESENTATION)],
+              notes={"type": "boolean"}),
+    _contract("presentation_text", [("slides", T.PRESENTATION, True)], [("text", T.TEXT_DOCUMENT)]),
+    _contract("presentation_table", [("slides", T.PRESENTATION, True)], [("table", T.TABULAR)],
+              slide={"type": "integer", "minimum": 1}, table={"type": "integer", "minimum": 1}),
     _contract("normalize", [("table", T.TABULAR, True)], [("table", T.TABULAR)], key=TEXT,
               key_case={"type": "string", "enum": ["upper", "lower", "as_is"]}, numbers=LIST,
               dates=LIST, date_order={"type": "string", "enum": ["DMY", "MDY"]}),
@@ -138,6 +145,31 @@ def _document_table(inputs, params) -> Result:
     table, warnings = table_of(tables[number - 1], {"table": number}, document.source)
     others = [Issue(code="TABLES_IGNORED", path="text", params={"count": len(tables) - 1})]
     return _table("document_table", table, [*(others if len(tables) > 1 else []), *warnings])
+
+
+def _presentation_text(inputs, params) -> Result:
+    deck = Presentation.from_data(inputs["slides"])
+    texts = [(s["slide"], "\n".join(filter(None, [s["title"], *s["texts"], s["notes"]])))
+             for s in deck.slides]  # fmt: skip
+    blocks = [{"slide": number, "text": text} for number, text in texts if text]
+    source = {**deck.source, "ops": [*deck.source.get("ops", []), "presentation_text@1"]}
+    return Result({"text": Document(blocks, source=source).to_data()})
+
+
+def _presentation_table(inputs, params) -> Result:
+    deck = Presentation.from_data(inputs["slides"])
+    with_tables = [s for s in deck.slides if s["tables"]]
+    number = params.get("slide", with_tables[0]["slide"] if with_tables else 1)
+    slide = next((s for s in deck.slides if s["slide"] == number), {"tables": []})
+    index = params.get("table", 1)
+    if index > len(slide["tables"]):
+        raise OperationError("TABLE_NOT_FOUND", slide=number, table=index,
+                             tables=len(slide["tables"]))  # fmt: skip
+    location = {"slide": number, "table": index}
+    table, warnings = table_of(slide["tables"][index - 1], location, deck.source)
+    others = sum(len(s["tables"]) for s in deck.slides) - 1
+    ignored = [Issue(code="TABLES_IGNORED", path="slides", params={"count": others})]
+    return _table("presentation_table", table, [*(ignored if others else []), *warnings])
 
 
 def _normalize(inputs, params) -> Result:
@@ -224,6 +256,9 @@ HANDLERS: dict[tuple[str, int], Handler] = {
     ("parse_pdf", 1): _parse_document(parse_pdf, "parse_pdf", "text"),
     ("parse_docx", 1): _parse_document(parse_docx, "parse_docx", "text"),
     ("document_table", 1): _document_table,
+    ("parse_pptx", 1): _parse_document(parse_pptx, "parse_pptx", "slides"),
+    ("presentation_text", 1): _presentation_text,
+    ("presentation_table", 1): _presentation_table,
     ("normalize", 1): _normalize,
     ("map_columns", 1): _map,
     ("compare", 1): _compare,
