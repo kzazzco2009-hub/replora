@@ -5,7 +5,9 @@ docs/formats_design.md decision 1): ZIP; XLSX (a ZIP holding a workbook, macros 
 XLS (an OLE workbook, password-protected refused); XML (DTDs and entities refused, S-38; HTML
 and SVG are not data); JSON; and text: CSV when the first line names two or more columns, else
 TXT. Text is UTF-8, UTF-16 or UTF-32 with a BOM, UTF-8, or Windows-1256 (Arabic Excel exports).
-Executables, PDF, images and other markup are refused, even when renamed.
+Phase 15 (formats_b_design.md decision 1): PDF (password-protected refused, S-41), DOCX and PPTX
+(macros refused, S-42), and old DOC and PPT files refused with "save as" guidance (D5).
+Executables, images and other markup are refused, even when renamed.
 """
 
 import codecs
@@ -19,12 +21,18 @@ import zipfile
 import xlrd
 from defusedxml import DefusedXmlException
 from defusedxml.ElementTree import ParseError, fromstring
+from pypdf import PdfReader
+from pypdf.errors import PyPdfError
 from xlrd.compdoc import CompDocError
 
 ZIP_MAGIC = (b"PK\x03\x04", b"PK\x05\x06")
 OLE_MAGIC = b"\xd0\xcf\x11\xe0"
-REFUSED_MAGIC = (b"MZ", b"\x7fELF", b"%PDF", b"\x89PNG", b"GIF8", b"\xff\xd8\xff")
-"""Executables, PDF and images: known not to be supported (yet)."""
+PDF_MAGIC = b"%PDF-"
+REFUSED_MAGIC = (b"MZ", b"\x7fELF", b"\x89PNG", b"GIF8", b"\xff\xd8\xff")
+"""Executables and images: known not to be supported (yet)."""
+PACKAGES = {"xl/workbook.xml": "xlsx", "word/document.xml": "docx", "ppt/presentation.xml": "pptx"}
+"""Office Open XML: the main part that names the package."""
+LEGACY_OFFICE = tuple(name.encode("utf-16-le") for name in ("WordDocument", "PowerPoint Document"))
 BOMS = ((codecs.BOM_UTF32_LE, "utf-32"), (codecs.BOM_UTF32_BE, "utf-32"),
         (codecs.BOM_UTF8, "utf-8-sig"), (codecs.BOM_UTF16_LE, "utf-16"),
         (codecs.BOM_UTF16_BE, "utf-16"))  # fmt: skip
@@ -47,13 +55,16 @@ def decode(data: bytes) -> str | None:
 
 
 def detect(data: bytes) -> str:
-    """The detected type (`csv` `json` `txt` `xml` `zip` `xlsx` `xls`), or a rejection code."""
+    """The detected type (`csv` `json` `txt` `xml` `zip` `xlsx` `xls` `pdf` `docx` `pptx`), or a
+    rejection code."""
     if not data:
         return "FILE_EMPTY"
     if data.startswith(ZIP_MAGIC):
         return _zip(data)
     if data.startswith(OLE_MAGIC):
         return _ole(data)
+    if data.startswith(PDF_MAGIC):
+        return _pdf(data)
     text = None if data.startswith(REFUSED_MAGIC) else decode(data)
     if text is None or any(ch < " " and ch not in "\t\n\r" or ch == "\x7f" for ch in text):
         return "FILE_TYPE_UNSUPPORTED"
@@ -73,19 +84,22 @@ def _zip(data: bytes) -> str:
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             names = set(archive.namelist())
-            if not {"[Content_Types].xml", "xl/workbook.xml"} <= names:
+            kinds = [kind for part, kind in PACKAGES.items() if part in names]
+            if "[Content_Types].xml" not in names or not kinds:
                 return "zip"
             types = archive.read("[Content_Types].xml")
     except zipfile.BadZipFile:
         return "FILE_CORRUPT"
-    if "xl/vbaProject.bin" in names or b"macroEnabled" in types:
+    if any(name.endswith("vbaProject.bin") for name in names) or b"macroEnabled" in types:
         return "FILE_MACROS"
-    return "xlsx"
+    return kinds[0]
 
 
 def _ole(data: bytes) -> str:
     if "EncryptionInfo".encode("utf-16-le") in data:  # an encrypted OOXML package
         return "FILE_ENCRYPTED"
+    if any(stream in data for stream in LEGACY_OFFICE):
+        return "FILE_LEGACY_OFFICE"
     try:
         xlrd.open_workbook(file_contents=data, on_demand=True).release_resources()
     except CompDocError:
@@ -95,6 +109,18 @@ def _ole(data: bytes) -> str:
             return "FILE_ENCRYPTED"
         return "FILE_TYPE_UNSUPPORTED" if "find workbook" in str(error) else "FILE_CORRUPT"
     return "xls"
+
+
+def _pdf(data: bytes) -> str:
+    """Opened, never rendered: the page tree is read and nothing in the file runs (S-41)."""
+    try:
+        reader = PdfReader(io.BytesIO(data))
+        if reader.is_encrypted:
+            return "FILE_ENCRYPTED"
+        len(reader.pages)
+    except PyPdfError:
+        return "FILE_CORRUPT"
+    return "pdf"
 
 
 def _xml(text: str) -> str:

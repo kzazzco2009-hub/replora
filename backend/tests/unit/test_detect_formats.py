@@ -115,7 +115,7 @@ def test_a_password_protected_xls_is_encrypted():
 
 def test_an_encrypted_xlsx_is_encrypted_and_other_ole_files_are_unsupported():
     assert detect(ole_stream_named("EncryptionInfo")) == "FILE_ENCRYPTED"
-    assert detect(ole_stream_named("WordDocument")) == "FILE_TYPE_UNSUPPORTED"
+    assert detect(ole_stream_named("Contents")) == "FILE_TYPE_UNSUPPORTED"
     assert detect(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\0" * 600) == "FILE_CORRUPT"
 
 
