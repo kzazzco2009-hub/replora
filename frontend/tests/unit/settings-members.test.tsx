@@ -6,6 +6,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
@@ -13,6 +14,7 @@ import en from "../../messages/en.json";
 import MembersPage from "../../src/app/[locale]/(app)/settings/members/page";
 import { members, resetMembers, secondAdmin } from "../msw/handlers/members";
 import { resetScenarios, setScenario } from "../msw/scenarios";
+import { server } from "../msw/server";
 import { installSelectJsdomPolyfills } from "./select-jsdom-polyfills";
 
 const OWNER_ID = "01937a5e-7f00-7000-8000-000000000601";
@@ -254,5 +256,89 @@ describe.each([
     await waitFor(() =>
       expect(screen.getAllByText(m.roles.admin).length).toBe(2),
     );
+  });
+
+  function failRemoval() {
+    server.use(
+      http.delete("/api/v1/workspaces/:ws_id/members/:user_id", () =>
+        HttpResponse.json(
+          {
+            type: "about:blank",
+            title: "Too Many Requests",
+            status: 429,
+            code: "RATE_LIMITED",
+            detail: "secret-detail",
+          },
+          { status: 429 },
+        ),
+      ),
+    );
+  }
+
+  function openRemoveDialog() {
+    const row = screen.getByText("Member Mona منى").closest("tr");
+    if (!row) throw new Error("Row not found");
+    fireEvent.click(within(row).getByRole("button", { name: m.remove }));
+    return screen.getByRole("dialog");
+  }
+
+  async function changeRoleToViewer() {
+    fireEvent.click(memberRoleSelect());
+    fireEvent.click(
+      await screen.findByRole("option", { name: m.roles.viewer }),
+    );
+  }
+
+  it("shows a removal error inside the open dialog, which stays open and can retry", async () => {
+    failRemoval();
+    renderPage(dir, messages);
+    await screen.findByText("Member Mona منى");
+
+    const dialog = openRemoveDialog();
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: m.removeConfirm }),
+    );
+    const rateLimited = messages.errors.problem.RATE_LIMITED;
+    expect(await within(dialog).findByText(rateLimited)).toBeTruthy();
+    expect(screen.queryByText("secret-detail")).toBeNull();
+    expect(screen.getByRole("dialog")).toBe(dialog);
+
+    server.resetHandlers();
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: m.removeConfirm }),
+    );
+    await screen.findByText(m.removed);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("shows a role-change error on the page only", async () => {
+    setScenario("members_update", "PERMISSION_DENIED");
+    renderPage(dir, messages);
+    await screen.findByText("Member Mona منى");
+
+    await changeRoleToViewer();
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain(m.permissionDenied);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("does not let a role error hide a later removal error, and clears it on close", async () => {
+    setScenario("members_update", "PERMISSION_DENIED");
+    failRemoval();
+    renderPage(dir, messages);
+    await screen.findByText("Member Mona منى");
+    await changeRoleToViewer();
+    await screen.findByText(m.permissionDenied);
+
+    const dialog = openRemoveDialog();
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: m.removeConfirm }),
+    );
+    const rateLimited = messages.errors.problem.RATE_LIMITED;
+    expect(await within(dialog).findByText(rateLimited)).toBeTruthy();
+    expect(within(dialog).queryByText(m.permissionDenied)).toBeNull();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: m.cancel }));
+    expect(within(openRemoveDialog()).queryByText(rateLimited)).toBeNull();
   });
 });

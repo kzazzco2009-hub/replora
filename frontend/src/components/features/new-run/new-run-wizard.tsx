@@ -26,7 +26,7 @@ export interface NewRunWizardProps {
  */
 export function NewRunWizard({ wsId, initialFiles }: NewRunWizardProps) {
   const t = useTranslations("newRunWizard");
-  const { items, addFiles, removeItem } = useUploadQueue(wsId);
+  const { items, addFiles, removeItem, retryItem } = useUploadQueue(wsId);
   const [step, setStep] = useState<WizardStep>(
     initialFiles && initialFiles.length > 0 ? "describe" : "upload",
   );
@@ -72,6 +72,7 @@ export function NewRunWizard({ wsId, initialFiles }: NewRunWizardProps) {
             items={items}
             addFiles={addFiles}
             removeItem={removeItem}
+            retryItem={retryItem}
           />
           <Button
             className="self-start"

@@ -2,7 +2,7 @@
 
 import { UploadCloud } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLimits, type Limits } from "@/lib/api/upload";
 import { useFormatters } from "@/lib/use-formatters";
@@ -13,6 +13,7 @@ export interface UploadStepProps {
   items: UploadItem[];
   addFiles: (files: File[], limits: Limits | undefined) => void;
   removeItem: (id: string) => void;
+  retryItem: (item: UploadItem) => void;
 }
 
 /**
@@ -21,10 +22,16 @@ export interface UploadStepProps {
  * `removeItem`) is owned by `NewRunWizard`, not this component, so it
  * survives moving on to the Describe step.
  */
-export function UploadStep({ items, addFiles, removeItem }: UploadStepProps) {
+export function UploadStep({
+  items,
+  addFiles,
+  removeItem,
+  retryItem,
+}: UploadStepProps) {
   const t = useTranslations();
   const { formatBytes, formatNumber } = useFormatters();
   const inputRef = useRef<HTMLInputElement>(null);
+  const browseId = useId();
   const { data: limits } = useLimits();
   const [dragOver, setDragOver] = useState(false);
   const [announcement, setAnnouncement] = useState("");
@@ -42,7 +49,9 @@ export function UploadStep({ items, addFiles, removeItem }: UploadStepProps) {
               })
             : item.status === "rejected"
               ? t("upload.rejected")
-              : t("upload.failed");
+              : item.status === "expired"
+                ? t("upload.expired")
+                : t("upload.failed");
         setAnnouncement(`${item.file.name}: ${label}`);
       }
     }
@@ -77,12 +86,17 @@ export function UploadStep({ items, addFiles, removeItem }: UploadStepProps) {
           className="text-ink-muted"
         />
         <p className="text-sm text-ink-muted">{t("upload.dropHint")}</p>
-        <Button variant="secondary" onClick={() => inputRef.current?.click()}>
+        <Button
+          id={browseId}
+          variant="secondary"
+          onClick={() => inputRef.current?.click()}
+        >
           {t("upload.browse")}
         </Button>
         <input
           ref={inputRef}
           type="file"
+          aria-labelledby={browseId}
           multiple
           className="sr-only"
           onChange={(event) => {
@@ -107,7 +121,12 @@ export function UploadStep({ items, addFiles, removeItem }: UploadStepProps) {
       {items.length > 0 ? (
         <ul className="flex flex-col gap-2">
           {items.map((item) => (
-            <FileRow key={item.id} item={item} onRemove={removeItem} />
+            <FileRow
+              key={item.id}
+              item={item}
+              onRemove={removeItem}
+              onRetry={retryItem}
+            />
           ))}
         </ul>
       ) : null}

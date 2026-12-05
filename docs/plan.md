@@ -292,16 +292,16 @@ Goal: frozen domain models that both developers rely on.
 - [x] P9.4 App shell, responsive at three sizes: sidebar (≥ 1024 px), collapsible rail (640–1023 px), bottom navigation (< 640 px). *(#46, #47; ticked in the frontend plan by #61)*
 - [x] P9.5 Core UI kit: Button, Input, Select, Dialog, Sheet, Toast, Tabs, Table, Badge, EmptyState, ErrorState, **Skeleton** (one variant per layout). *(#48, #49, #54, #62–#66; ticked in the frontend plan by #133)*
 - [ ] P9.6 API client generated from `contracts/openapi.json`. TanStack Query (staleTime and ETag aware). MSW mocks from `contracts/fixtures`.
-- [ ] P9.7 Auth screens: sign in, sign up, verify email, forgot and reset password. Protected routes in the Next.js request proxy (`proxy.ts` in Next 16; verify the current name at P0.1).
+- [x] P9.7 Auth screens: sign in, sign up, verify email, forgot and reset password. Protected routes in the Next.js request proxy (`proxy.ts` in Next 16; verify the current name at P0.1).
 - [ ] P9.8 Route `loading.tsx` with layout-matched skeletons for every data page. Suspense boundaries.
 - [ ] Tests T9.* pass · Security S‑60…S‑64 verified · **Gate G9**
 
 ### Phase 10 — Frontend core flow (L)
-- [ ] P10.1 New run wizard, step 1 Upload: drag and drop plus picker, per-file progress, direct-to-storage PUT, validation errors per file.
+- [x] P10.1 New run wizard, step 1 Upload: drag and drop plus picker, per-file progress, direct-to-storage PUT, validation errors per file.
 - [ ] P10.2 Step 2 Describe: pick a template (MVP) or write a natural-language prompt (after Phase 12), with example prompts in AR and EN.
 - [ ] P10.3 Step 3 Review plan: the **pipeline rail** (design.md signature), node details, parameters, warnings, and validation errors mapped to nodes.
-- [ ] P10.4 Step 4 Approve: shows the plan hash summary, then explicit approval.
-- [ ] P10.5 Run detail: live status (polling `events?after=` with backoff), per-node state, cancel action.
+- [x] P10.4 Step 4 Approve: shows the plan hash summary, then explicit approval.
+- [x] P10.5 Run detail: live status (polling `events?after=` with backoff), per-node state, cancel action.
 - [ ] P10.6 Results: summary, a virtualized table preview with diff colors, and downloads. PARTIAL and NEEDS_REVIEW states are explained.
 - [ ] P10.7 Files library, runs history, workspace home (recent runs, saved workflows), and settings: profile, language, theme, timezone, MFA, members and invitations, export my data, delete account. Also the invitation-accept page.
 - [ ] P10.8 Integrate with the real backend (MSW off). Fix contract mismatches through Change Requests only.
@@ -318,10 +318,10 @@ Goal: frozen domain models that both developers rely on.
 - [ ] Tests T11.* pass · **Gate G11 (MVP ready for internal demo)**
 
 ### Phase 12 — AI planner (OpenRouter) and privacy guard (M)
-- [ ] P12.1 `AIPlanner` implements the same interface as `MockPlanner`. The model is set by an env var. It uses structured JSON output validated against the `WorkflowDraft` schema.
-- [ ] P12.2 Privacy guard: by default the planner receives **only metadata** (file names, types, column names, row counts), never cell values. Sending sample rows requires explicit per-run consent.
-- [ ] P12.3 The prompt treats all file-derived text as data (prompt-injection defense). Output is always re-validated by the independent validator and never auto-approved.
-- [ ] P12.4 Timeouts, a token budget and cost cap per workspace, and a fallback to the MockPlanner or a manual template on failure.
+- [x] P12.1 `AIPlanner` implements the same interface as `MockPlanner`. The model is set by an env var. It uses structured JSON output validated against the `WorkflowDraft` schema.
+- [x] P12.2 Privacy guard: by default the planner receives **only metadata** (file names, types, column names, row counts), never cell values. Sending sample rows requires explicit per-run consent.
+- [x] P12.3 The prompt treats all file-derived text as data (prompt-injection defense). Output is always re-validated by the independent validator and never auto-approved.
+- [x] P12.4 Timeouts, a token budget and cost cap per workspace, and a fallback to the MockPlanner or a manual template on failure.
 - [ ] P12.5 Frontend: a planner explanation panel, "what will be sent to AI" disclosure, and the consent toggle.
 - [ ] Tests T12.* pass · Security S‑70…S‑74 verified · **Gate G12**
 
