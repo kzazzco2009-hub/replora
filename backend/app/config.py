@@ -9,7 +9,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-PRODUCTION_SECRETS = ("openrouter_api_key", "jwt_secret", "mfa_key")
+PRODUCTION_SECRETS = ("openrouter_api_key", "jwt_secret", "mfa_key", "resend_api_key")
 """S-02: production refuses to start without these. Each phase adds the secrets it needs."""
 
 
@@ -53,6 +53,10 @@ class Settings(BaseSettings):
     supabase_secret_key: SecretStr | None = None
     """P8.8: the server-side `sb_secret_…` key (or the legacy `service_role`). Never the browser."""
     supabase_bucket: str = "replora-files"
+    resend_api_key: SecretStr | None = None
+    """P19.2: sends email through Resend (D4). Production needs it."""
+    mail_from: str | None = None
+    """P19.2: the sender, on a domain verified in Resend (`Replora <no-reply@…>`)."""
     worker_secret: SecretStr | None = None
     """P8.8: guards `/api/internal/worker/step`, the serverless node chain. Unset, it is off."""
 
