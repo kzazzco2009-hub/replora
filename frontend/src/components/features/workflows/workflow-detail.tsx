@@ -2,12 +2,16 @@
 
 import { Check } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isApiError } from "@/lib/api/problem";
 import {
+  useDeleteWorkflow,
   useWorkflow,
   workflowError,
   type WorkflowDetail as Detail,
@@ -59,6 +63,68 @@ function VersionHistory({ workflow }: { workflow: Detail }) {
   );
 }
 
+function DeleteDialog({
+  open,
+  onOpenChange,
+  wsId,
+  workflowId,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  wsId: string;
+  workflowId: string;
+}) {
+  const t = useTranslations("workflowDetail");
+  const message = useTranslations();
+  const locale = useLocale();
+  const router = useRouter();
+  const remove = useDeleteWorkflow(wsId);
+  const sending = useRef(false);
+  const failure = remove.isError ? workflowError(remove.error) : undefined;
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!remove.isPending) onOpenChange(next);
+      }}
+      title={t("deleteTitle")}
+      description={t("deleteBody")}
+      closeLabel={t("close")}
+    >
+      {failure && (
+        <p role="alert" className="text-sm">
+          {message(failure.messageKey)}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button
+          disabled={remove.isPending}
+          aria-busy={remove.isPending}
+          onClick={() => {
+            if (sending.current) return;
+            sending.current = true;
+            remove.mutate(workflowId, {
+              onSuccess: () => router.replace(workflowsPath(locale)),
+              onSettled: () => {
+                sending.current = false;
+              },
+            });
+          }}
+        >
+          {remove.isPending ? t("deleting") : t("deleteConfirm")}
+        </Button>
+        <Button
+          variant="secondary"
+          disabled={remove.isPending}
+          onClick={() => onOpenChange(false)}
+        >
+          {t("cancel")}
+        </Button>
+      </div>
+    </Dialog>
+  );
+}
+
 export function WorkflowDetail({
   wsId,
   workflowId,
@@ -70,6 +136,7 @@ export function WorkflowDetail({
   const message = useTranslations();
   const locale = useLocale();
   const query = useWorkflow(wsId, workflowId);
+  const [deleting, setDeleting] = useState(false);
   const { formatDateTime } = useFormatters();
   const workflow = query.data;
 
@@ -120,8 +187,23 @@ export function WorkflowDetail({
             </dd>
           </div>
         </dl>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            className="motion-reduce:transition-none"
+            onClick={() => setDeleting(true)}
+          >
+            {t("delete")}
+          </Button>
+        </div>
       </header>
       <VersionHistory workflow={workflow} />
+      <DeleteDialog
+        open={deleting}
+        onOpenChange={setDeleting}
+        wsId={wsId}
+        workflowId={workflow.id}
+      />
     </div>
   );
 }
