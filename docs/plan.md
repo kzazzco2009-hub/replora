@@ -301,7 +301,7 @@ Goal: frozen domain models that both developers rely on.
 - [ ] P10.2 Step 2 Describe: pick a template (MVP) or write a natural-language prompt (after Phase 12), with example prompts in AR and EN.
 - [ ] P10.3 Step 3 Review plan: the **pipeline rail** (design.md signature), node details, parameters, warnings, and validation errors mapped to nodes.
 - [x] P10.4 Step 4 Approve: shows the plan hash summary, then explicit approval.
-- [ ] P10.5 Run detail: live status (polling `events?after=` with backoff), per-node state, cancel action.
+- [x] P10.5 Run detail: live status (polling `events?after=` with backoff), per-node state, cancel action.
 - [ ] P10.6 Results: summary, a virtualized table preview with diff colors, and downloads. PARTIAL and NEEDS_REVIEW states are explained.
 - [ ] P10.7 Files library, runs history, workspace home (recent runs, saved workflows), and settings: profile, language, theme, timezone, MFA, members and invitations, export my data, delete account. Also the invitation-accept page.
 - [ ] P10.8 Integrate with the real backend (MSW off). Fix contract mismatches through Change Requests only.
