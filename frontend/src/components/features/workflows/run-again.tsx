@@ -6,17 +6,21 @@ import { FormAlert } from "@/components/features/auth/form-alert";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Select } from "@/components/ui/select";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@/i18n/routing";
 import { useFiles } from "@/lib/api/files";
 import { useIdempotencyKey } from "@/lib/api/idempotency";
 import {
   useReplayCheck,
+  workflowKey,
   useStartWorkflowRun,
   useWorkflowVersion,
   workflowError,
   type InputDrift,
   type WorkflowDetail,
 } from "@/lib/api/workflows";
+
+import { MappingEditor } from "./mapping-editor";
 
 function Columns({ title, columns }: { title: string; columns: string[] }) {
   return (
@@ -74,11 +78,12 @@ function RunAgainForm({
   const t = useTranslations("runAgain");
   const message = useTranslations();
   const router = useRouter();
-  const version = useWorkflowVersion(
-    wsId,
-    workflow.id,
-    workflow.latest_version,
-  );
+  const mt = useTranslations("mapping");
+  const client = useQueryClient();
+  const [initial] = useState(workflow.latest_version);
+  const [saved, setSaved] = useState<number | null>(null);
+  const latest = Math.max(saved ?? 0, workflow.latest_version);
+  const version = useWorkflowVersion(wsId, workflow.id, initial);
   const files = useFiles(wsId);
   const check = useReplayCheck(wsId, workflow.id);
   const start = useStartWorkflowRun(wsId);
@@ -106,13 +111,27 @@ function RunAgainForm({
     start.reset();
   }
 
+  function mapped(created: number) {
+    setSaved(created);
+    key.reset();
+    start.reset();
+    check.mutate(fileIds);
+  }
+
+  async function reload() {
+    await client.invalidateQueries({
+      queryKey: workflowKey(wsId, workflow.id),
+    });
+    check.mutate(fileIds);
+  }
+
   function startRun() {
     if (sending.current) return;
     sending.current = true;
     start.mutate(
       {
         workflowId: workflow.id,
-        version: workflow.latest_version,
+        version: latest,
         fileIds,
         idempotencyKey: key.value,
       },
@@ -167,7 +186,21 @@ function RunAgainForm({
         />
       )}
       {check.data?.compatible === false && (
-        <DriftSummary drift={check.data.drift} />
+        <>
+          <DriftSummary drift={check.data.drift} />
+          <MappingEditor
+            key={JSON.stringify(check.data.drift)}
+            wsId={wsId}
+            workflowId={workflow.id}
+            baseVersion={latest}
+            drift={check.data.drift}
+            onSaved={mapped}
+            onStale={() => void reload()}
+          />
+        </>
+      )}
+      {saved !== null && check.data?.compatible && (
+        <p role="status">{mt("savedVersion", { version: saved })}</p>
       )}
       {check.data?.compatible ? (
         <>

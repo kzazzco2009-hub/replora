@@ -149,6 +149,16 @@
     "wrongCount": "Choose exactly {expected, plural, one {# file} other {# files}}.",
     "close": "Close"
   },
+  "mapping": {
+    "title": "Match the changed columns",
+    "intro": "These columns are missing from the new files. Choose the column that replaces each one. Saving creates a new version that you approve before it runs.",
+    "pick": "Choose a column",
+    "suggested": "Suggested match",
+    "save": "Save new version",
+    "saving": "Saving…",
+    "reload": "Reload latest version",
+    "savedVersion": "Saved as version {version}."
+  },
   "fileList": {
     "caption": "Workspace files",
     "loading": "Loading files",
