@@ -1,7 +1,8 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -16,9 +17,11 @@ import {
   type Run,
 } from "@/lib/api/runs";
 import { RunPlan } from "./run-plan";
+import { RunResolve } from "./run-resolve";
 
 export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
   const t = useTranslations();
+  const locale = useLocale();
   const query = useRun(wsId, runId);
   const operations = useOperations();
   const [confirmHash, setConfirmHash] = useState<string | null>(null);
@@ -91,6 +94,14 @@ export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
     <div className="flex flex-col gap-6">
       <h1 className="text-xl font-semibold">{t("runReview.heading")}</h1>
       <RunPlan run={run} />
+      {run.state === "NEEDS_REVIEW" && (
+        <RunResolve
+          key={JSON.stringify([run.id, run.plan_hash, run.review_issues])}
+          wsId={wsId}
+          run={run}
+          reload={async () => (await query.refetch()).isSuccess}
+        />
+      )}
       <section className="flex flex-col items-start gap-3 border-t border-line pt-4">
         <p>
           {t("runReview.planHash")}{" "}
@@ -109,9 +120,12 @@ export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
             t(`runReview.${stateMessage[run.state] ?? "unavailable"}`)}
         </div>
         {approve.isSuccess && (
-          <Button disabled variant="secondary">
+          <Link
+            href={`/${locale}/runs/${encodeURIComponent(run.id)}`}
+            className="inline-flex min-h-11 min-w-11 items-center rounded-control border border-line px-4 text-sm font-medium hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          >
             {t("runReview.openRun")}
-          </Button>
+          </Link>
         )}
         {run.state === "AWAITING_APPROVAL" && (
           <>

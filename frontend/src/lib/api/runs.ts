@@ -1,13 +1,41 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { getApiClient } from "./client";
 import { mapProblem } from "./error-messages";
 import { mapFieldErrors } from "./field-errors";
 import { isApiError } from "./problem";
-import type { components } from "./schema";
+import type { components, operations } from "./schema";
 
 export type Run = components["schemas"]["Run"];
 export type RunIssue = components["schemas"]["Issue"];
 export type Operation = components["schemas"]["OperationContract"];
+
+type RunsListParams = NonNullable<
+  operations["runs_list"]["parameters"]["query"]
+> & {
+  workspaceId: string;
+};
+
+export async function listRuns(
+  { workspaceId, cursor, limit, state }: RunsListParams,
+  signal?: AbortSignal,
+) {
+  const { data } = await getApiClient().GET("/api/v1/workspaces/{ws_id}/runs", {
+    params: { path: { ws_id: workspaceId }, query: { cursor, limit, state } },
+    signal,
+  });
+  if (!data) throw new Error("Missing runs list response");
+  return data;
+}
+
+export function useRuns(workspaceId: string, state?: Run["state"]) {
+  return useInfiniteQuery({
+    queryKey: ["runs", workspaceId, state],
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam: cursor, signal }) =>
+      listRuns({ workspaceId, cursor, state }, signal),
+    getNextPageParam: (page) => page.next_cursor ?? undefined,
+  });
+}
 
 interface RunWrite {
   wsId: string;
@@ -35,9 +63,15 @@ export async function createRun(
 export const runQueryKey = (wsId: string, runId: string) =>
   ["run", wsId, runId] as const;
 
-export function useRun(wsId: string, runId: string) {
-  return useQuery({
+export function useRun(
+  wsId: string,
+  runId: string,
+  { pollApproval = false } = {},
+) {
+  return useQuery<Run>({
     queryKey: runQueryKey(wsId, runId),
+    refetchInterval: ({ state }) =>
+      pollApproval && state.data?.state === "AWAITING_APPROVAL" ? 5_000 : false,
     queryFn: async ({ signal }) => {
       const { data } = await getApiClient().GET(
         "/api/v1/workspaces/{ws_id}/runs/{run_id}",
@@ -71,6 +105,42 @@ export async function approveRun(
   return data;
 }
 
+// TODO: Replace these local types with generated types once #134 is in the schema.
+type JsonScalar = string | number | boolean | null;
+type ReviewOption =
+  JsonScalar | ReviewOption[] | { [key: string]: ReviewOption };
+type ReviewChoice = Pick<RunIssue, "code" | "path"> & { value: ReviewOption };
+type ResolveRequest = { plan_hash: string; choices: ReviewChoice[] };
+type ResolveInput = Pick<ResolveRequest, "choices"> & {
+  planHash: string;
+  idempotencyKey: string;
+};
+
+export function reviewOptions(issue: RunIssue): ReviewOption[] | undefined {
+  const options = issue.params?.options;
+  return Array.isArray(options) ? (options as ReviewOption[]) : undefined;
+}
+
+export async function resolveRun(
+  wsId: string,
+  runId: string,
+  { planHash, choices, idempotencyKey }: ResolveInput,
+): Promise<Run> {
+  const body: ResolveRequest = { plan_hash: planHash, choices };
+  const { data } = await getApiClient().POST(
+    "/api/v1/workspaces/{ws_id}/runs/{run_id}/resolve",
+    {
+      params: {
+        path: { ws_id: wsId, run_id: runId },
+        header: { "Idempotency-Key": idempotencyKey },
+      },
+      body,
+    },
+  );
+  if (!data) throw new Error("Missing resolved run response");
+  return data;
+}
+
 export function useOperations() {
   return useQuery({
     queryKey: ["operations"],
@@ -82,6 +152,22 @@ export function useOperations() {
       return data;
     },
   });
+}
+
+export async function cancelRun(wsId: string, runId: string): Promise<Run> {
+  const { data } = await getApiClient().POST(
+    "/api/v1/workspaces/{ws_id}/runs/{run_id}/cancel",
+    { params: { path: { ws_id: wsId, run_id: runId } } },
+  );
+  if (!data) throw new Error("Missing cancelled run response");
+  return data;
+}
+
+export function progressErrorKey(error: unknown) {
+  if (!isApiError(error)) return "runProgress.requestFailed";
+  return error.problem.status === 429
+    ? "errors.problem.RATE_LIMITED"
+    : mapProblem(error.problem).messageKey;
 }
 
 export function runErrorMessages(error: unknown) {

@@ -34,6 +34,131 @@
       "title": "Export a CSV file"
     }
   },
+  "results": {
+    "lineage": {
+      "title": "Row lineage",
+      "loading": "Loading row lineage",
+      "empty": "No lineage is available for this row.",
+      "sources": "Source rows",
+      "operations": "Operations",
+      "file": "File",
+      "page": "Page",
+      "version": "Version",
+      "actions": "Actions",
+      "open": "Inspect row",
+      "openRow": "Inspect row {row}"
+    },
+    "chooseOutput": "Preview file",
+    "preview": "Output table",
+    "search": "Search table",
+    "filter": "Filter by status",
+    "all": "All",
+    "row": "Row",
+    "status": "Status",
+    "yes": "Yes",
+    "no": "No",
+    "unavailable": "Preview not available for this file.",
+    "noRows": "No rows match these filters.",
+    "count": "Rows found {count}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "heading": "Run results",
+    "loading": "Loading run results",
+    "files": "Output files",
+    "summary": "Reconciliation summary",
+    "noFiles": "This run produced no output files.",
+    "notReady": "Results are available after the run finishes.",
+    "download": "Download",
+    "downloadFile": "Download {filename}",
+    "preparingDownload": "Preparing download…",
+    "downloadExpired": "The download link expired. Select Download to get a fresh link.",
+    "requestFailed": "Results could not be loaded.",
+    "statuses": {
+      "matched": "Matched",
+      "value_diff": "Different",
+      "missing_left": "Missing on the left",
+      "missing_right": "Missing on the right",
+      "duplicate_key": "Duplicate key",
+      "unknown": "Unrecognized status",
+      "none": "No reconciliation status"
+    }
+  },
+  "workflowList": {
+    "caption": "Saved workflows",
+    "loading": "Loading workflows",
+    "search": "Search by name",
+    "name": "Workflow name",
+    "version": "Latest version",
+    "created": "Created",
+    "more": "Load more",
+    "empty": "No saved workflows.",
+    "noResults": "No workflows match your search.",
+    "noWorkspace": "No workspace is available."
+  },
+  "fileList": {
+    "caption": "Workspace files",
+    "loading": "Loading files",
+    "filter": "Filter by type",
+    "all": "All types",
+    "name": "File name",
+    "type": "Type",
+    "size": "Size",
+    "created": "Created",
+    "unknown": "Unknown type",
+    "more": "Load more",
+    "empty": "No files found.",
+    "noWorkspace": "No workspace is available."
+  },
+  "runHistory": {
+    "heading": "Run history",
+    "loading": "Loading runs",
+    "filter": "Filter by status",
+    "all": "All statuses",
+    "run": "Run",
+    "status": "Status",
+    "created": "Created",
+    "finished": "Finished",
+    "unfinished": "Not finished",
+    "more": "Load more",
+    "empty": "No runs found.",
+    "noWorkspace": "No workspace is available."
+  },
+  "runProgress": {
+    "cancel": "Cancel run",
+    "confirmCancel": "Cancel this run?",
+    "viewResults": "View results",
+    "alreadyFinished": "This run has already finished.",
+    "outcome": {
+      "succeeded": "The run finished successfully.",
+      "partial": "The run finished with warnings. Review the warnings before using the results.",
+      "failed": "The run could not finish. Start a new run to try again.",
+      "cancelled": "The run was cancelled.",
+      "expired": "The run expired. Start a new run to continue."
+    },
+    "heading": "Run progress",
+    "loading": "Loading run progress",
+    "states": {
+      "DRAFT": "Draft",
+      "VALIDATED": "Validated",
+      "AWAITING_APPROVAL": "Awaiting approval",
+      "QUEUED": "Queued",
+      "RUNNING": "Running",
+      "NEEDS_REVIEW": "Needs review",
+      "SUCCEEDED": "Succeeded",
+      "PARTIAL": "Partial results",
+      "FAILED": "Failed",
+      "CANCEL_REQUESTED": "Cancellation requested",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Expired"
+    },
+    "station": {
+      "done": "Done",
+      "active": "In progress",
+      "waiting": "Waiting",
+      "warning": "Warning"
+    },
+    "requestFailed": "Run progress could not be loaded."
+  },
   "runReview": {
     "heading": "Review the plan",
     "planHash": "Plan fingerprint",
@@ -62,7 +187,9 @@
     "warnings": "Warnings",
     "issues": "Review issues",
     "genericIssue": "This issue needs attention.",
-    "reviewAnswersLater": "Answering these issues will be available in a later update.",
+    "answerQuestions": "Answer review questions",
+    "submitAnswers": "Submit answers",
+    "answersPlanChanged": "This plan changed. Reload it and review the questions again.",
 
     "requestFailed": "The request failed. Please try again."
   },
@@ -99,6 +226,8 @@
       "MFA_ALREADY_ENABLED": "Two-factor authentication is already on for this account.",
       "MFA_NOT_ENABLED": "Two-factor authentication isn't on for this account.",
       "RATE_LIMITED": "Too many attempts. Please wait a moment and try again.",
+      "PLANNER_BUDGET_EXCEEDED": "Something went wrong. Please try again.",
+      "PLANNER_UNAVAILABLE": "Something went wrong. Please try again.",
       "FILE_TOO_LARGE": "This file is larger than the allowed size. Use a smaller file or split it.",
       "BODY_TOO_LARGE": "This request is too large. Please try again.",
       "QUOTA_EXCEEDED": "This workspace has run out of storage. Delete some files or ask the workspace owner to add more space.",
@@ -114,6 +243,7 @@
       "NOT_IMPLEMENTED": "This feature isn't available yet."
     },
     "validation": {
+      "DATE_AMBIGUOUS": "Choose the date order for this column.",
       "MISSING": "This field is required.",
       "EXTRA_FORBIDDEN": "This field isn't recognized.",
       "JSON_INVALID": "This request couldn't be read. Please try again.",
@@ -198,7 +328,49 @@
     "next": "Next: Describe"
   },
   "home": {
-    "title": "Replora"
+    "title": "Replora",
+    "newReconciliation": "New reconciliation",
+    "recentRuns": "Recent runs",
+    "viewAllRuns": "View all runs",
+    "viewAllWorkflows": "View all workflows",
+    "runsError": "Recent runs couldn’t be loaded.",
+    "workflowsError": "Saved workflows couldn’t be loaded."
+  },
+  "onboarding": {
+    "heading": "Try it with sample files",
+    "body": "Load two ready-made sample files and walk through a run with no setup.",
+    "tryIt": "Try it",
+    "creating": "Loading sample files…",
+    "dismiss": "Dismiss",
+    "takeTheTour": "Take the tour"
+  },
+  "security": {
+    "heading": "Security",
+    "loading": "Loading security settings",
+    "enabled": "Two-step verification is on.",
+    "disabled": "Two-step verification is off.",
+    "enable": "Enable two-step verification",
+    "setupKey": "Authenticator setup key",
+    "copyKey": "Copy setup key",
+    "openApp": "Open authenticator app",
+    "recoveryCodes": "Recovery codes",
+    "recoveryWarning": "Save these recovery codes in a safe place. They will not be shown again.",
+    "copyCodes": "Copy all recovery codes",
+    "copied": "Copied to clipboard.",
+    "confirm": "Confirm",
+    "disable": "Disable two-step verification",
+    "invalidCode": "That verification code didn’t match. Try again."
+  },
+  "settings": {
+    "profile": "Profile",
+    "loading": "Loading profile",
+    "display_name": "Display name",
+    "locale": "Language",
+    "timezone": "Time zone",
+    "save": "Save changes",
+    "saved": "Changes saved.",
+    "loadError": "Your profile couldn’t be loaded.",
+    "saveError": "Changes couldn’t be saved. Try saving again."
   },
   "nav": {
     "home": "Home",

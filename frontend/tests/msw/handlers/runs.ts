@@ -1,6 +1,7 @@
 import { http, HttpResponse } from "msw";
+import type { RunEvent } from "../../../src/lib/api/run-events";
 import type { Operation, Run } from "../../../src/lib/api/runs";
-import { getScenario } from "../scenarios";
+import { getScenario, setScenario } from "../scenarios";
 
 export const RUN_ID = "01937a5e-7f00-7000-8000-000000000401";
 export const PLAN_HASH = "a".repeat(64);
@@ -10,6 +11,13 @@ const issue = {
   node_id: "read",
   params: {},
 };
+export const reviewQuestions = ["paid_on تاريخ", "received_on"].map(
+  (column) => ({
+    code: "DATE_AMBIGUOUS",
+    path: `definition.${column}`,
+    params: { column, options: ["DMY", "MDY"] },
+  }),
+);
 
 export const operation: Operation = {
   id: "parse_csv",
@@ -56,6 +64,22 @@ export const run: Run = {
 };
 
 const path = "/api/v1/workspaces/:ws_id/runs";
+export const historyCursor = "older+/=runs";
+export const historyRuns = (
+  ["AWAITING_APPROVAL", "NEEDS_REVIEW", "RUNNING", "SUCCEEDED"] as const
+).map((state, index) => ({
+  id: `${RUN_ID.slice(0, -1)}${index + 1}`,
+  title: `Orders ${index + 1} طلبات.csv`,
+  state,
+  created_at: run.created_at,
+  finished_at: state === "SUCCEEDED" ? "2026-11-27T10:00:00Z" : null,
+}));
+
+const resolvedRun: Run = {
+  ...run,
+  plan_hash: "b".repeat(64),
+  nodes: [],
+};
 
 function problem(status: number, code: string, errors = {}) {
   return HttpResponse.json(
@@ -71,8 +95,64 @@ function problem(status: number, code: string, errors = {}) {
   );
 }
 
+const eventBase = { created_at: run.created_at };
+
+function eventsFor(scenario: string): RunEvent[] {
+  const state =
+    scenario === "PARTIAL" || scenario === "FAILED" || scenario === "CANCELLED"
+      ? scenario
+      : "SUCCEEDED";
+  const events: RunEvent[] = [
+    {
+      ...eventBase,
+      seq: 1,
+      type: "state_changed",
+      payload: { state: "RUNNING" },
+    },
+  ];
+  if (state === "PARTIAL") {
+    events.push({ ...eventBase, seq: 2, type: "warning", payload: { issue } });
+  }
+  if (state === "PARTIAL" || state === "SUCCEEDED") {
+    events.push({
+      ...eventBase,
+      seq: 3,
+      type: "node_finished",
+      node_id: "read",
+      payload: { warnings: state === "PARTIAL" ? [issue] : [] },
+    });
+  }
+  events.push({
+    ...eventBase,
+    seq: 4,
+    type: "state_changed",
+    payload: { state },
+  });
+  return events;
+}
+
 export const runsHandlers = [
   http.get("/api/v1/operations", () => HttpResponse.json([operation])),
+  http.get(path, ({ request }) => {
+    const scenario = getScenario("runs_list");
+    if (scenario === "RATE_LIMITED") return problem(429, scenario);
+    const { searchParams } = new URL(request.url);
+    const cursor = searchParams.get("cursor");
+    const state = searchParams.get("state");
+    const limit = Number(searchParams.get("limit") ?? 2);
+    if (scenario === "EMPTY")
+      return HttpResponse.json({ items: [], next_cursor: null });
+    if (state) {
+      return HttpResponse.json({
+        items: historyRuns.filter((run) => run.state === state),
+        next_cursor: null,
+      });
+    }
+    return HttpResponse.json({
+      items: cursor ? historyRuns.slice(limit) : historyRuns.slice(0, limit),
+      next_cursor: !cursor && historyRuns.length > limit ? historyCursor : null,
+    });
+  }),
   http.post(path, () =>
     getScenario("runs_create") === "DRAFT_INVALID"
       ? problem(422, "DRAFT_INVALID", { errors: [issue] })
@@ -82,13 +162,14 @@ export const runsHandlers = [
     const scenario = getScenario("runs_get");
     if (scenario === "EXPIRED")
       return HttpResponse.json({ ...run, state: "EXPIRED" });
-    if (scenario === "NEEDS_REVIEW") {
+    if (scenario === "NEEDS_REVIEW" || scenario === "REVIEW_QUESTIONS") {
       return HttpResponse.json({
         ...run,
         state: "NEEDS_REVIEW",
-        review_issues: [issue],
+        review_issues: scenario === "NEEDS_REVIEW" ? [issue] : reviewQuestions,
       });
     }
+    if (scenario === "RESOLVED") return HttpResponse.json(resolvedRun);
     if (scenario === "RATE_LIMITED") return problem(429, "RATE_LIMITED");
     return HttpResponse.json(run);
   }),
@@ -103,5 +184,41 @@ export const runsHandlers = [
       return problem(409, "PLAN_HASH_MISMATCH");
     }
     return HttpResponse.json({ ...run, state: "QUEUED" }, { status: 202 });
+  }),
+  http.post(`${path}/:run_id/resolve`, () => {
+    const scenario = getScenario("runs_resolve");
+    if (scenario === "NOT_IMPLEMENTED") return problem(501, scenario);
+    if (
+      scenario === "PLAN_HASH_MISMATCH" ||
+      scenario === "INVALID_STATE_TRANSITION"
+    ) {
+      return problem(409, scenario);
+    }
+    setScenario("runs_get", "RESOLVED");
+    return HttpResponse.json(resolvedRun);
+  }),
+  http.get(`${path}/:run_id/events`, ({ request }) => {
+    const scenario = getScenario("runs_events");
+    if (scenario === "RATE_LIMITED") {
+      const response = problem(429, scenario);
+      response.headers.set("Retry-After", "6");
+      return response;
+    }
+    const after = Number(new URL(request.url).searchParams.get("after") ?? 0);
+    const events = eventsFor(scenario)
+      .filter((event) => event.seq > after)
+      .slice(0, 1);
+    return HttpResponse.json({ events, last_seq: events.at(-1)?.seq ?? after });
+  }),
+  http.post(`${path}/:run_id/cancel`, () => {
+    const scenario = getScenario("runs_cancel");
+    if (scenario === "INVALID_STATE_TRANSITION") return problem(409, scenario);
+    return HttpResponse.json(
+      {
+        ...run,
+        state: scenario === "NEEDS_REVIEW" ? "CANCELLED" : "CANCEL_REQUESTED",
+      },
+      { status: 202 },
+    );
   }),
 ];

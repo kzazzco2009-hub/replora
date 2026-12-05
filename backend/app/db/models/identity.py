@@ -151,6 +151,8 @@ class AuditEvent(IdMixin, CreatedMixin, Base):
     target_type: Mapped[str | None] = mapped_column(String(32))
     target_id: Mapped[str | None] = mapped_column(String(64))
     ip_hash: Mapped[str | None] = mapped_column(String(64))
+    detail: Mapped[str | None] = mapped_column(String(64))
+    """For `planner.called`: `samples` (the user agreed to send rows) or `metadata` (S-72)."""
 
 
 class Export(IdMixin, CreatedMixin, Base):
