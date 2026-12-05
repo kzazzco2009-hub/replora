@@ -6,9 +6,8 @@ import {
   FileQuestionMark,
   FileSpreadsheet,
 } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { formatBytes } from "@/components/features/upload/format-bytes";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -19,6 +18,7 @@ import { useFiles, type FileType } from "@/lib/api/files";
 import { isApiError } from "@/lib/api/problem";
 import { useMe } from "@/lib/api/use-me";
 import FilesLoading from "./loading";
+import { useFormatters } from "@/lib/use-formatters";
 
 const typeIcons = { csv: FileSpreadsheet, json: FileJson, zip: FileArchive };
 const types = ["csv", "json", "zip"] as const satisfies readonly FileType[];
@@ -42,17 +42,12 @@ function FilesError({ error, retry }: { error: unknown; retry: () => void }) {
 
 function FilesList({ workspaceId }: { workspaceId: string }) {
   const t = useTranslations("fileList");
-  const locale = useLocale();
   const [type, setType] = useState<FileType | "">("");
   const query = useFiles(workspaceId, type || undefined);
   const retry = query.isFetchNextPageError
     ? query.fetchNextPage
     : query.refetch;
-  const dateFormat = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    numberingSystem: "latn",
-  });
+  const { formatBytes, formatDateTime } = useFormatters();
 
   const columns = [
     { key: "name", header: t("name"), rowHeader: true },
@@ -83,7 +78,7 @@ function FilesList({ workspaceId }: { workspaceId: string }) {
           size: formatBytes(file.size),
           created: (
             <time dateTime={file.created_at}>
-              {dateFormat.format(new Date(file.created_at))}
+              {formatDateTime(file.created_at)}
             </time>
           ),
         },

@@ -27,7 +27,12 @@ export function SignInForm() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const sessionExpired = searchParams.get("sessionExpired") === "1";
+  const notice =
+    searchParams.get("sessionExpired") === "1"
+      ? "errors.problem.UNAUTHENTICATED"
+      : searchParams.get("accountDeleted") === "1"
+        ? "account.deletedNotice"
+        : null;
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -57,13 +62,15 @@ export function SignInForm() {
   });
 
   const apiError = isApiError(mutation.error) ? mutation.error : null;
+  const isNetworkError = mutation.error != null && !apiError;
   const fieldErrors = apiError ? mapFieldErrors(apiError.problem) : null;
   const formAlert: {
     messageKey: string;
     params?: Record<string, unknown>;
     correlationId?: string | null;
-  } | null =
-    apiError && apiError.problem.code !== "VALIDATION_FAILED"
+  } | null = isNetworkError
+    ? { messageKey: "errors.network" }
+    : apiError && apiError.problem.code !== "VALIDATION_FAILED"
       ? mapProblem(apiError.problem)
       : (fieldErrors?.form[0] ??
         (searchParams.get("challengeExpired") === "1"
@@ -79,7 +86,7 @@ export function SignInForm() {
 
   return (
     <AuthCard heading={t("auth.signIn.heading")}>
-      {sessionExpired ? (
+      {notice ? (
         <div
           role="status"
           className="flex items-start gap-2 rounded-panel border border-line bg-surface-raised p-3 text-sm text-ink"
@@ -90,7 +97,7 @@ export function SignInForm() {
             strokeWidth={1.75}
             className="mt-0.5 shrink-0 text-ink-muted"
           />
-          <p>{t("errors.problem.UNAUTHENTICATED")}</p>
+          <p>{t(notice)}</p>
         </div>
       ) : null}
       <form

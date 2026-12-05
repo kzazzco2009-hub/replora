@@ -9,8 +9,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-PRODUCTION_SECRETS = ("openrouter_api_key", "jwt_secret", "mfa_key")
-"""S-02: production refuses to start without these. Each phase adds the secrets it needs. Email
+PRODUCTION_SECRETS = ("jwt_secret", "mfa_key")
+"""S-02: production refuses to start without these. Each phase adds the secrets it needs. The
+OpenRouter key is needed only when an AI model is set (AI is off in production for now). Email
 needs Resend or SMTP: `create_app` refuses production without a sender."""
 
 
@@ -81,6 +82,8 @@ class Settings(BaseSettings):
         if self.app_env != "production":
             return self
         missing = [name for name in PRODUCTION_SECRETS if getattr(self, name) is None]
+        if self.openrouter_model is not None and self.openrouter_api_key is None:
+            missing.append("openrouter_api_key")
         if missing:
             raise ValueError(f"production needs: {', '.join(missing)}")
         if self.debug:

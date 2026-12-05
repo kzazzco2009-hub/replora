@@ -1,6 +1,13 @@
 "use client";
 
-import { AlertTriangle, Check, Circle, Clock } from "lucide-react";
+import {
+  AlertTriangle,
+  Check,
+  Circle,
+  CircleMinus,
+  CircleX,
+  Clock,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   IssueList,
@@ -12,6 +19,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusChip } from "@/components/ui/status-chip";
+import { errorCodeMessageKey } from "@/lib/api/error-messages";
 import { runIsLive, useRunEvents, type RunEvent } from "@/lib/api/run-events";
 import {
   progressErrorKey,
@@ -27,11 +35,15 @@ const stationIcons = {
   active: Clock,
   waiting: Circle,
   warning: AlertTriangle,
+  failed: CircleX,
+  skipped: CircleMinus,
 };
 
 function runStations(run: Run, events: RunEvent[]) {
   const nodes = orderedNodes(run.definition);
   const done = new Set<string>();
+  const failed = new Map<string, string | null | undefined>();
+  const skipped = new Set<string>();
   const warnings = new Map<string, { nodeId?: string; issue: RunIssue }>();
   function add(issue: RunIssue, nodeId = issue.node_id ?? undefined) {
     warnings.set(
@@ -40,7 +52,9 @@ function runStations(run: Run, events: RunEvent[]) {
     );
   }
   for (const node of run.nodes) {
-    if (node.finished_at && !node.error_code) done.add(node.node_id);
+    if (node.state === "FAILED") failed.set(node.node_id, node.error_code);
+    else if (node.state === "SKIPPED") skipped.add(node.node_id);
+    else if (node.finished_at && !node.error_code) done.add(node.node_id);
     node.warnings.forEach((issue) => add(issue, node.node_id));
   }
   run.review_issues.forEach((issue) => add(issue));
@@ -55,7 +69,14 @@ function runStations(run: Run, events: RunEvent[]) {
       event.payload.warnings.forEach((issue) => add(issue, event.node_id));
     }
   }
-  return { nodes, done, warnings, activeId: nodes[lastFinished + 1]?.id };
+  return {
+    nodes,
+    done,
+    failed,
+    skipped,
+    warnings,
+    activeId: nodes[lastFinished + 1]?.id,
+  };
 }
 
 function Pipeline({
@@ -69,7 +90,10 @@ function Pipeline({
 }) {
   const t = useTranslations();
   const operations = useOperations();
-  const { nodes, done, warnings, activeId } = runStations(run, events);
+  const { nodes, done, failed, skipped, warnings, activeId } = runStations(
+    run,
+    events,
+  );
   const problemNodes = new Set(
     [...warnings.values()].map(({ nodeId }) => nodeId),
   );
@@ -89,13 +113,17 @@ function Pipeline({
                 item.version === node.operation.version,
             );
             const key = operation && operationTitleKey(operation.title_key);
-            const status = problemNodes.has(node.id)
-              ? "warning"
-              : done.has(node.id)
-                ? "done"
-                : running && node.id === activeId
-                  ? "active"
-                  : "waiting";
+            const status = failed.has(node.id)
+              ? "failed"
+              : skipped.has(node.id)
+                ? "skipped"
+                : problemNodes.has(node.id)
+                  ? "warning"
+                  : done.has(node.id)
+                    ? "done"
+                    : running && node.id === activeId
+                      ? "active"
+                      : "waiting";
             const Icon = stationIcons[status];
             return (
               <li
@@ -122,6 +150,11 @@ function Pipeline({
                   <p className="text-sm">
                     {t(`runProgress.station.${status}`)}
                   </p>
+                  {status === "failed" && (
+                    <p className="text-sm">
+                      {t(errorCodeMessageKey(failed.get(node.id)))}
+                    </p>
+                  )}
                 </div>
               </li>
             );

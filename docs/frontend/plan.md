@@ -116,29 +116,33 @@ frontend/
 ### F2 — UI kit and data layer (P9.5–P9.6)
 - [x] P9.5 Components: Button, Input, Select, Dialog, Sheet, Toast, Tabs, Table, Badge, StatusChip (icon plus text), EmptyState, ErrorState, and Skeleton variants per layout. Each has a Vitest test in LTR and RTL.
   - Done: #48 (Button, Input, Badge), #49 (Dialog, Sheet), #54 (Toast), #62 (Select), #63 (Tabs), #64 (StatusChip, Skeleton), #65 (EmptyState, ErrorState), #66 (Table). All merged.
-- [ ] P9.6 The generated client (openapi-fetch) with CSRF header injection (on app start, call `GET /auth/csrf` if the `replora_csrf` cookie is missing; login and register send the token too; re-read the cookie after login and logout because the token rotates), an ETag-aware fetch and a 401 → refresh → retry-once flow. TanStack Query provider. MSW handlers from `contracts/fixtures`, with scenario switches (each run state, slow network, each error code). An error-code → AR/EN message mapper with a parity test against `contracts/error-codes.json`, and a CI check that `ar.json` and `en.json` have the same keys.
-  - (done: #53 MSW auth handlers, #58 typed client/CSRF/Idempotency-Key, #76 Query provider + useMe, #67 error mapper, #92 session refresh + CSRF retry; open: #117 field-level validation messages)
+- [x] P9.6 The generated client (openapi-fetch) with CSRF header injection (on app start, call `GET /auth/csrf` if the `replora_csrf` cookie is missing; login and register send the token too; re-read the cookie after login and logout because the token rotates), an ETag-aware fetch and a 401 → refresh → retry-once flow. TanStack Query provider. MSW handlers from `contracts/fixtures`, with scenario switches (each run state, slow network, each error code). An error-code → AR/EN message mapper with a parity test against `contracts/error-codes.json`, and a CI check that `ar.json` and `en.json` have the same keys. *(merged: #53, #58, #76, #67, #92, #117, #245)*
+  - (done: #53 MSW auth handlers, #58 typed client/CSRF/Idempotency-Key, #76 Query provider + useMe, #67 error mapper, #92 session refresh + CSRF retry, #117 field-level validation messages, #245 ETag-aware GET fetch)
 - [ ] Tests T9.1, T9.4
 
 ### F3 — Auth screens and loading routes (P9.7–P9.8) · Gate G9
-- [ ] P9.7 Sign in, sign up, verify email, forgot and reset password, and the MFA challenge. Route protection runs in the Next.js request proxy, and `returnTo` accepts only relative same-origin paths.
-  - Status: auth screens open as PRs #117–#122.
-- [ ] P9.8 A `loading.tsx` with a layout-matched skeleton for every data route. Suspense boundaries for in-page data.
+- [x] P9.7 Sign in, sign up, verify email, forgot and reset password, and the MFA challenge. Route protection runs in the Next.js request proxy, and `returnTo` accepts only relative same-origin paths.
+  - Status: done, all merged up to sign-out (#137).
+- [x] P9.8 A `loading.tsx` with a layout-matched skeleton for every data route. Suspense boundaries for in-page data. *(merged: #234)*
 - [ ] Tests T9.5, T9.6, T9.8 · Security S‑60…S‑64 · **Gate G9**
 
 ### F4 — Wizard: upload, describe, review, approve (P10.1–P10.4)
-- [ ] P10.1 Upload: drag and drop plus file picker. For each file: call `upload-intent` (`display_name`, `size`, `content_type`; **no sha256**, the server computes it on `complete`), **PUT to the exact returned URL, method and headers**, then call `complete`. Show per-file progress and per-file validation errors. Enforce the file-count and size limits from `GET /limits` in the UI as well (the server still decides).
-- [ ] P10.2 Describe: a template picker (`GET /templates`) in the MVP. The draft's `explanation` from the TemplatePlanner is `{key, params}`; translate it through next-intl (no free text from the server). The free-text prompt with example prompts in AR and EN is enabled at F9.
+- [x] P10.1 Upload: drag and drop plus file picker. For each file: call `upload-intent` (`display_name`, `size`, `content_type`; **no sha256**, the server computes it on `complete`), **PUT to the exact returned URL, method and headers**, then call `complete`. Show per-file progress and per-file validation errors. Enforce the file-count and size limits from `GET /limits` in the UI as well (the server still decides).
+- [x] P10.2 Describe: a template picker (`GET /templates`) in the MVP. The draft's `explanation` from the TemplatePlanner is `{key, params}`; translate it through next-intl (no free text from the server). The free-text prompt with example prompts in AR and EN is enabled at F9. *(merged: #142–#145, #238, #239)*
 - [ ] P10.3 Review: the **pipeline rail** (design.md §2). It is horizontal on laptop and follows reading direction (RTL in Arabic), and vertical on phone and tablet. Station detail opens in a side panel (laptop) or a bottom sheet (phone). Validation errors and warnings are mapped to stations. There is a keyboard-navigable list fallback for screen readers. The parameter form is rendered from the operation's `params_schema` (the supported subset in `../api_contract.md` §5: `string`, `integer`, `boolean`, `enum`, string arrays, decimals as strings with `pattern`, and `x-replora-widget: "column"` for a column picker). Parameter edits send a PATCH with the **full** `definition` and `If-Match`; the server re-validates and returns the new `plan_hash`. On 412, show "This plan changed in another tab. Reload to see the latest version."
-- [ ] P10.4 Approve: a plan summary and the saffron "Approve and run" button, sent with a single `Idempotency-Key` per click (reused on retry) and the current `plan_hash`. On 409 `PLAN_HASH_MISMATCH`, ask the user to review again.
+  - Status (2026-12-05): pipeline rail and per-node warnings done, run-level issues are a single list (not mapped to nodes).
+- [x] P10.4 Approve: a plan summary and the saffron "Approve and run" button, sent with a single `Idempotency-Key` per click (reused on retry) and the current `plan_hash`. On 409 `PLAN_HASH_MISMATCH`, ask the user to review again.
 
 ### F5 — Run detail and results (P10.5–P10.6)
-- [ ] P10.5 Run detail: poll `events?after=last_seq` every 1 s, backing off to 5 s, and stop at a terminal state. The rail fill animation is the one orchestrated motion in the product. Cancel run is optimistic, then confirmed. FAILED, PARTIAL and NEEDS_REVIEW each have an explanation and a next action.
+- [x] P10.5 Run detail: poll `events?after=last_seq` every 1 s, backing off to 5 s, and stop at a terminal state. The rail fill animation is the one orchestrated motion in the product. Cancel run is optimistic, then confirmed. FAILED, PARTIAL and NEEDS_REVIEW each have an explanation and a next action. *(merged: #151–#153, #231, #243)*
 - [ ] P10.6 Results: status summary, filter tabs (All, Different, Missing) and a search box mapped to `preview?offset&limit&status=matched|value_diff|missing_left|missing_right&q=`, a virtualized table backed by server pagination, sticky header and first column, RTL column order, a lineage side sheet on row click, and downloads (signed URL from the API).
+  - Status (2026-12-05): done with a server-paged preview (100 rows, offset), not virtualized, wording change proposed to Developer A.
 
 ### F6 — App pages, settings, onboarding (P10.7, P10.9, P10.10)
 - [ ] P10.7 Home (recent runs, saved workflows), Files, Runs history. Settings: profile, language, theme, timezone; Security (MFA enroll with QR and recovery codes shown once, disable MFA); Members and invitations (by role); Export my data; Delete account (danger zone with typed confirmation). An invitation-accept page.
+  - Status (2026-12-05): all merged except the invitation-accept page (#204, #205 open).
 - [ ] P10.9 First-run onboarding: "Try it with sample files" runs the sample reconciliation once. It can be dismissed and reopened from Help.
+  - Status (2026-12-05): card and dismiss done, no Help page to reopen it.
 - [ ] P10.10 Dates in the user's timezone and locale via `Intl`. Western digits by default, with Arabic-Indic digits as a display-only option.
 
 ### F7 — Real API integration (P10.8) · Gate G10
@@ -150,6 +154,7 @@ frontend/
 - [ ] P11.2 Critique every shot with the design.md §10 checklist and log the findings (high, medium, low) in session_log.
 - [ ] P11.3 Fix, re-shoot and re-critique. At least 2 rounds, until no high or medium findings remain.
 - [ ] P11.4 Accessibility: zero serious or critical axe violations, the full flow works by keyboard, focus is visible, contrast is AA, reduced motion is respected, and screen-reader labels exist in both languages.
+  - Status (2026-12-05): axe audit of every screen (#241) and upload label (#244) merged, no dedicated keyboard/contrast pass yet.
 - [ ] P11.5 Usability sessions with 3 or more people (Arabic and English). Fix the issues found.
 - [ ] Tests T11.* · **Gate G11**
 

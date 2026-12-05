@@ -1,3 +1,4 @@
+import { normalizeDigits } from "../normalize-digits";
 import { getApiClient } from "./client";
 import type { components } from "./schema";
 
@@ -12,11 +13,15 @@ export async function enrollMfa(): Promise<MfaEnrollment> {
 export async function confirmMfaEnrollment(
   body: components["schemas"]["MfaCodeRequest"],
 ) {
-  await getApiClient().POST("/api/v1/auth/mfa/enroll/confirm", { body });
+  await getApiClient().POST("/api/v1/auth/mfa/enroll/confirm", {
+    body: { ...body, code: normalizeDigits(body.code) },
+  });
 }
 
 export async function disableMfa(
   body: components["schemas"]["MfaDisableRequest"],
 ) {
-  await getApiClient().DELETE("/api/v1/auth/mfa", { body });
+  await getApiClient().DELETE("/api/v1/auth/mfa", {
+    body: { ...body, code: normalizeDigits(body.code) },
+  });
 }

@@ -116,10 +116,94 @@ describe.each([
     expect(request).toHaveBeenCalledTimes(2);
   });
 
-  it("shows an empty output state", async () => {
-    setScenario("outputs_list", "empty");
+  describe("outputs retention", () => {
+    const now = Date.parse("2026-12-04T12:00:00Z");
+    const daysAgo = (days: number) =>
+      new Date(now - days * 86_400_000).toISOString();
+    function runAged(days: number, finished = true) {
+      server.use(
+        http.get(path, () =>
+          HttpResponse.json({
+            ...run,
+            state: finished ? "SUCCEEDED" : "RUNNING",
+            created_at: daysAgo(days),
+            finished_at: finished ? daysAgo(days) : null,
+          }),
+        ),
+      );
+    }
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(now);
+      setScenario("outputs_list", "empty");
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it("keeps the normal empty state for a run 89 days old", async () => {
+      runAged(89);
+      show();
+      expect(await screen.findByText(messages.results.noFiles)).toBeTruthy();
+      expect(screen.queryByText(messages.results.expiredBody)).toBeNull();
+    });
+
+    it("shows the expired state, not an error, for a run 91 days old", async () => {
+      runAged(91);
+      show();
+      expect(
+        await screen.findByText(messages.results.expiredTitle),
+      ).toBeTruthy();
+      expect(screen.getByText(messages.results.expiredBody)).toBeTruthy();
+      expect(screen.queryByRole("alert")).toBeNull();
+    });
+
+    it("keeps the normal state for a recent running run without finished_at", async () => {
+      runAged(0, false);
+      show();
+      expect(await screen.findByText(messages.results.notReady)).toBeTruthy();
+      expect(screen.queryByText(messages.results.expiredBody)).toBeNull();
+    });
+
+    it("counts from created_at when finished_at is missing", async () => {
+      server.use(
+        http.get(path, () =>
+          HttpResponse.json({
+            ...run,
+            state: "SUCCEEDED",
+            created_at: daysAgo(91),
+            finished_at: null,
+          }),
+        ),
+      );
+      show();
+      expect(
+        await screen.findByText(messages.results.expiredBody),
+      ).toBeTruthy();
+    });
+  });
+
+  it("treats a 404 on download as expired and never shows the problem detail", async () => {
+    server.use(
+      http.get(download, () =>
+        HttpResponse.json(
+          {
+            type: "about:blank",
+            title: "Not found",
+            code: "NOT_FOUND",
+            status: 404,
+            detail: "internal detail",
+          },
+          { status: 404 },
+        ),
+      ),
+    );
     show();
-    expect(await screen.findByText(messages.results.noFiles)).toBeTruthy();
+    fireEvent.click(
+      await screen.findByRole("button", { name: new RegExp(artifact.name) }),
+    );
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      messages.results.expiredBody,
+    );
+    expect(screen.queryByText("internal detail")).toBeNull();
   });
 
   it.each(["unknown", "501", "invalid"])(

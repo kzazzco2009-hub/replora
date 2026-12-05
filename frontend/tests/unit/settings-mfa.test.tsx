@@ -108,4 +108,45 @@ describe.each([
     expect(readMe).toHaveBeenCalledTimes(3);
     expect(storage).not.toHaveBeenCalled();
   });
+
+  it("converts Arabic-Indic digits to ASCII before confirming enrollment", async () => {
+    const t = messages.security;
+    const codeLabel = messages.auth.mfa.codeLabel;
+    const confirm = vi.fn();
+    let enabled = false;
+    server.use(
+      http.get("/api/v1/auth/me", () =>
+        HttpResponse.json({ ...me.ok.body, mfa_enabled: enabled }),
+      ),
+      http.post("/api/v1/auth/mfa/enroll/confirm", async ({ request }) => {
+        confirm(await request.clone().json());
+        enabled = true;
+      }),
+    );
+
+    document.cookie = "replora_csrf=test-token";
+    setScenario("auth_confirm_mfa", "ok");
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <div dir={dir}>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <QueryClientProvider client={client}>
+            <SecurityPage />
+          </QueryClientProvider>
+        </NextIntlClientProvider>
+      </div>,
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: t.enable }));
+    await screen.findByText(t.recoveryWarning);
+    fireEvent.change(screen.getByLabelText(codeLabel), {
+      target: { value: "١٢٣٤٥٦" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: t.confirm }));
+
+    await screen.findByText(t.enabled);
+    expect(confirm).toHaveBeenCalledWith({ code: "123456" });
+  });
 });

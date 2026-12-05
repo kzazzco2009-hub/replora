@@ -5,25 +5,13 @@ import { Download } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { getApiClient } from "@/lib/api/client";
+import { isApiError } from "@/lib/api/problem";
 import {
   outputPath,
   resultsErrorKey,
   type OutputLocation,
 } from "@/lib/api/results";
-
-function validHref(url: string) {
-  const localPath = url.startsWith("/api/");
-  if ((!localPath && !/^https?:\/\//i.test(url)) || /[\\\s]/u.test(url))
-    return false;
-  try {
-    const parsed = new URL(url, window.location.origin);
-    return localPath
-      ? parsed.origin === window.location.origin
-      : parsed.protocol === "https:" || parsed.protocol === "http:";
-  } catch {
-    return false;
-  }
-}
+import { isSafeDownloadUrl } from "@/lib/safe-download-url";
 
 export function DownloadOutput({
   location,
@@ -42,7 +30,7 @@ export function DownloadOutput({
       if (
         !data ||
         typeof data.url !== "string" ||
-        !validHref(data.url) ||
+        !isSafeDownloadUrl(data.url) ||
         typeof data.expires_at !== "string" ||
         !Number.isFinite(Date.parse(data.expires_at))
       )
@@ -55,11 +43,15 @@ export function DownloadOutput({
       return "started";
     },
   });
-  const error = download.isError
-    ? t(resultsErrorKey(download.error))
-    : download.data === "expired"
-      ? t("results.downloadExpired")
-      : null;
+  const gone =
+    isApiError(download.error) && download.error.problem.status === 404;
+  const error = gone
+    ? t("results.expiredBody")
+    : download.isError
+      ? t(resultsErrorKey(download.error))
+      : download.data === "expired"
+        ? t("results.downloadExpired")
+        : null;
   return (
     <div>
       <Button
