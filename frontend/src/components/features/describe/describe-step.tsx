@@ -13,6 +13,7 @@ import { createRun, runErrorMessages } from "@/lib/api/runs";
 import { useRouter } from "@/i18n/routing";
 import { isApiError } from "@/lib/api/problem";
 import { plannerAlert } from "@/lib/api/planner-errors";
+import { isAiPlannerEnabled } from "@/lib/features";
 import { FormAlert } from "@/components/features/auth/form-alert";
 import { AiPrompt } from "./ai-prompt";
 import { PlannerExplanation } from "./planner-explanation";
@@ -38,6 +39,7 @@ export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
   const [mode, setMode] = useState<"template" | "ai">("template");
   const [prompt, setPrompt] = useState("");
   const [shareSamples, setShareSamples] = useState(false);
+  const aiEnabled = isAiPlannerEnabled();
 
   const template = templates?.find((item) => item.id === templateId);
 
@@ -124,31 +126,35 @@ export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
         />
       ) : null}
 
-      <div
-        role="group"
-        aria-label={t("describe.ai.modeLabel")}
-        className="grid gap-3 sm:grid-cols-2"
-      >
-        {(["template", "ai"] as const).map((value) => (
-          <Button
-            key={value}
-            variant="secondary"
-            aria-pressed={mode === value}
-            className={mode === value ? "border-2 border-petrol" : ""}
-            onClick={() => {
-              setMode(value);
-              setShareSamples(false);
-            }}
-          >
-            {mode === value ? (
-              <CheckCircle2 aria-hidden="true" size={18} strokeWidth={1.75} />
-            ) : null}
-            {t(
-              value === "ai" ? "describe.ai.useAi" : "describe.ai.useTemplate",
-            )}
-          </Button>
-        ))}
-      </div>
+      {aiEnabled ? (
+        <div
+          role="group"
+          aria-label={t("describe.ai.modeLabel")}
+          className="grid gap-3 sm:grid-cols-2"
+        >
+          {(["template", "ai"] as const).map((value) => (
+            <Button
+              key={value}
+              variant="secondary"
+              aria-pressed={mode === value}
+              className={mode === value ? "border-2 border-petrol" : ""}
+              onClick={() => {
+                setMode(value);
+                setShareSamples(false);
+              }}
+            >
+              {mode === value ? (
+                <CheckCircle2 aria-hidden="true" size={18} strokeWidth={1.75} />
+              ) : null}
+              {t(
+                value === "ai"
+                  ? "describe.ai.useAi"
+                  : "describe.ai.useTemplate",
+              )}
+            </Button>
+          ))}
+        </div>
+      ) : null}
 
       {mode === "ai" ? (
         <AiPrompt
