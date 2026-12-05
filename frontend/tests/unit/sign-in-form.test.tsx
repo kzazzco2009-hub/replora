@@ -84,6 +84,15 @@ describe.each(["ltr", "rtl"] as const)("SignInForm (dir=%s)", (dir) => {
     expect(notice.querySelector("svg")).not.toBeNull();
   });
 
+  it("shows an account-deleted notice as role=status, icon plus text", () => {
+    searchParams = new URLSearchParams("accountDeleted=1");
+    renderForm(dir);
+
+    const notice = screen.getByRole("status");
+    expect(notice.textContent).toContain("scheduled for deletion");
+    expect(notice.querySelector("svg")).not.toBeNull();
+  });
+
   it("never renders an arbitrary sessionExpired query value", () => {
     searchParams = new URLSearchParams(
       `sessionExpired=${encodeURIComponent("<script>evil</script>")}`,
@@ -92,6 +101,19 @@ describe.each(["ltr", "rtl"] as const)("SignInForm (dir=%s)", (dir) => {
 
     expect(screen.queryByRole("status")).toBeNull();
     expect(screen.queryByText("evil", { exact: false })).toBeNull();
+  });
+
+  it("shows a generic network error when the request never reaches the server", async () => {
+    server.use(http.post("/api/v1/auth/login", () => HttpResponse.error()));
+    renderForm(dir);
+    fillCredentials();
+    submit();
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert").textContent).toContain(
+        "Can't reach the server",
+      );
+    });
   });
 });
 

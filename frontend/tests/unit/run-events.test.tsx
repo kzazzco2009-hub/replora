@@ -34,7 +34,7 @@ it("ignores unknown and incomplete events and maps rate limiting", async () => {
       HttpResponse.json({
         events: [
           null,
-          { ...event, seq: 1, type: "node_started" },
+          { ...event, seq: 1, type: "unknown_event" },
           {
             ...event,
             seq: 2,

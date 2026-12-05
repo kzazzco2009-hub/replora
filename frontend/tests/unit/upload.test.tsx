@@ -2,8 +2,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { isApiError } from "../../src/lib/api/problem";
+import { ApiError, isApiError } from "../../src/lib/api/problem";
 import {
+  isUploadExpired,
   uploadFile,
   useLimits,
   validateBeforeUpload,
@@ -146,5 +147,18 @@ describe("uploadFile", () => {
     });
 
     expect((caught as { name?: string })?.name).toBe("AbortError");
+  });
+});
+
+describe("isUploadExpired", () => {
+  const conflict = (code: string, status: number) =>
+    new ApiError({ type: "about:blank", title: "x", code, status });
+
+  it("is true only for a 409 INVALID_STATE_TRANSITION", () => {
+    expect(isUploadExpired(conflict("INVALID_STATE_TRANSITION", 409))).toBe(
+      true,
+    );
+    expect(isUploadExpired(conflict("PRECONDITION_FAILED", 409))).toBe(false);
+    expect(isUploadExpired(new Error("network"))).toBe(false);
   });
 });

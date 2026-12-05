@@ -8,6 +8,7 @@ import {
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { OnboardingCard } from "@/components/features/home/onboarding-card";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -16,6 +17,7 @@ import { StatusChip } from "@/components/ui/status-chip";
 import { listRuns } from "@/lib/api/runs";
 import { useMe } from "@/lib/api/use-me";
 import { listWorkflows } from "@/lib/api/workflows";
+import { useFormatters } from "@/lib/use-formatters";
 
 const limit = 5;
 const linkClass =
@@ -102,11 +104,7 @@ export default function Home() {
       ? ({ signal }) => listWorkflows({ workspaceId, limit }, signal)
       : skipToken,
   });
-  const dateFormat = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    numberingSystem: "latn",
-  });
+  const { formatDateTime } = useFormatters();
 
   return (
     <div className="grid gap-5">
@@ -119,6 +117,12 @@ export default function Home() {
           {t("home.newReconciliation")}
         </Link>
       </div>
+      {workspaceId ? (
+        <OnboardingCard
+          wsId={workspaceId}
+          show={runs.status === "success" && runs.data.items.length === 0}
+        />
+      ) : null}
       <div className="grid gap-4 lg:grid-cols-2">
         <HomeList
           id="runs"
@@ -151,7 +155,7 @@ export default function Home() {
                   </Link>
                   <bdi dir="ltr" className="text-sm text-ink-muted">
                     <time dateTime={run.created_at}>
-                      {dateFormat.format(new Date(run.created_at))}
+                      {formatDateTime(run.created_at)}
                     </time>
                   </bdi>
                 </div>

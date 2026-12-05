@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 import { getApiClient } from "./client";
 import { isApiError } from "./problem";
+import type { components } from "./schema";
 import type { Run, RunIssue } from "./runs";
 
 export type RunState = Run["state"];
@@ -23,18 +24,7 @@ const states = {
   EXPIRED: true,
 } satisfies Record<RunState, true>;
 
-type EventBase = { seq: number; created_at: string; node_id?: string | null };
-// TODO: Use the generated event payload types when the backend schema PR lands.
-export type RunEvent = EventBase &
-  (
-    | { type: "state_changed"; payload: { state: RunState } }
-    | {
-        type: "node_finished";
-        node_id: string;
-        payload: { warnings: RunIssue[] };
-      }
-    | { type: "warning"; payload: { issue: RunIssue } }
-  );
+export type RunEvent = components["schemas"]["RunEvent"];
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

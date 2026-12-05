@@ -9,6 +9,7 @@ from sqlalchemy import select
 from app.api.models import Cursor, Limit
 from app.api.problem import ERROR_RESPONSES, NOT_FOUND_RESPONSE, ProblemError
 from app.api.session import cursor_position, database, now
+from app.api.v1.auth import link
 from app.api.v1.auth_models import TokenRequest
 from app.api.v1.workspace_models import (
     AuditEvent,
@@ -146,7 +147,7 @@ def invite(ws_id: UUID, body: InvitationRequest, request: Request) -> Invitation
         session.flush()
         audit.record(session, "member.invited", actor.id, workspace_id=ws_id,
                      target_type="invitation", target_id=str(row.id))  # fmt: skip
-    page = f"{request.app.state.settings.app_url}/invite?token={token}"
+    page = link(request, actor.locale, "invite", token)
     request.app.state.mailer.send(compose(row.email, "invite", actor.locale, page))
     return _invitation(row, at)
 

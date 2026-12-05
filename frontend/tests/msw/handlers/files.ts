@@ -77,6 +77,35 @@ const COMPLETE_FIXTURES: Record<string, FixtureCase<UploadedFile>> = {
   },
 };
 
+export const sampleFiles: UploadedFile[] = [
+  {
+    id: "01937a5e-7f00-7000-8000-0000000005a1",
+    display_name: "orders.csv",
+    detected_type: "csv",
+    size: 2048,
+    sha256: "b".repeat(64),
+    status: "ready",
+    rejection_code: null,
+    members: null,
+    uploaded_by: "01937a5e-7f00-7000-8000-000000000001",
+    created_at: "2026-11-27T09:00:00Z",
+    expires_at: "2026-12-27T09:00:00Z",
+  },
+  {
+    id: "01937a5e-7f00-7000-8000-0000000005a2",
+    display_name: "payments.json",
+    detected_type: "json",
+    size: 2048,
+    sha256: "c".repeat(64),
+    status: "ready",
+    rejection_code: null,
+    members: null,
+    uploaded_by: "01937a5e-7f00-7000-8000-000000000001",
+    created_at: "2026-11-27T09:00:00Z",
+    expires_at: "2026-12-27T09:00:00Z",
+  },
+];
+
 export const filesCursor = "older+/=files";
 export const listedFiles = (["csv", null, "json", "zip"] as const).map(
   (type, index) => {
@@ -155,4 +184,37 @@ export const filesHandlers = [
     return HttpResponse.json(body, { status });
   }),
   http.get("/api/v1/limits", () => HttpResponse.json(LIMITS_FIXTURE)),
+  http.post("/api/v1/workspaces/:ws_id/files/samples", () => {
+    if (getScenario("files_create_samples") === "RATE_LIMITED") {
+      return HttpResponse.json(
+        {
+          type: "about:blank",
+          title: "Rate limited",
+          code: "RATE_LIMITED",
+          status: 429,
+          detail: "internal detail",
+        },
+        { status: 429 },
+      );
+    }
+    return HttpResponse.json(sampleFiles, { status: 201 });
+  }),
+  http.get("/api/v1/workspaces/:ws_id/files/:file_id", ({ params }) => {
+    const file =
+      getScenario("files_get") === "NOT_FOUND"
+        ? undefined
+        : sampleFiles.find((item) => item.id === params.file_id);
+    if (!file) {
+      return HttpResponse.json(
+        {
+          type: "about:blank",
+          title: "Not found",
+          code: "NOT_FOUND",
+          status: 404,
+        },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json(file);
+  }),
 ];

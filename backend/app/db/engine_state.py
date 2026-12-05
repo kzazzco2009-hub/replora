@@ -6,6 +6,7 @@ from `run_nodes`, and skips every node already done for the same inputs (T4.4).
 
 import hashlib
 import json
+from datetime import timedelta
 from uuid import UUID
 
 from sqlalchemy.orm import Session, sessionmaker
@@ -65,6 +66,7 @@ class DbLedger:
                 row = m.RunNode(run_id=self.run_id, node_id=key[1], attempt=0)
                 session.add(row)
             row.state, row.idempotency_key, row.finished_at = "DONE", self._hash(key), utc_now()
+            row.started_at = row.finished_at - timedelta(seconds=done.seconds)
             row.attempt += 1
             row.outputs = {port: ref.model_dump(mode="json") for port, ref in done.outputs.items()}
             row.warnings = [warning.model_dump(mode="json") for warning in done.warnings]
