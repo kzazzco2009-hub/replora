@@ -84,6 +84,15 @@ describe.each(["ltr", "rtl"] as const)("SignInForm (dir=%s)", (dir) => {
     expect(notice.querySelector("svg")).not.toBeNull();
   });
 
+  it("shows an account-deleted notice as role=status, icon plus text", () => {
+    searchParams = new URLSearchParams("accountDeleted=1");
+    renderForm(dir);
+
+    const notice = screen.getByRole("status");
+    expect(notice.textContent).toContain("scheduled for deletion");
+    expect(notice.querySelector("svg")).not.toBeNull();
+  });
+
   it("never renders an arbitrary sessionExpired query value", () => {
     searchParams = new URLSearchParams(
       `sessionExpired=${encodeURIComponent("<script>evil</script>")}`,

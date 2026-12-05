@@ -224,7 +224,7 @@
       "PASSWORD_INCORRECT": "That password doesn't match your current one. Please try again.",
       "TOKEN_INVALID": "This link has expired or was already used. Request a new one.",
       "CSRF_FAILED": "This session needs to refresh. Please try again.",
-      "OWNS_SHARED_WORKSPACE": "This account still owns a workspace shared with others. Delete it or transfer ownership before deleting the account.",
+      "OWNS_SHARED_WORKSPACE": "Your account can’t be deleted while you own a workspace other than your personal one, even if nobody else is in it.",
       "PERMISSION_DENIED": "Your role in this workspace doesn't allow this action.",
       "EMAIL_NOT_VERIFIED": "Please verify your email address to continue.",
       "MFA_ALREADY_ENABLED": "Two-factor authentication is already on for this account.",
@@ -456,6 +456,24 @@
     "ready": "Your export is ready.",
     "download": "Download export",
     "failed": "The export couldn’t be prepared. Try again."
+  },
+  "account": {
+    "heading": "Delete account",
+    "dangerZone": "Danger zone",
+    "summary": "Deleting your account is permanent. Read what happens before you continue.",
+    "open": "Delete my account…",
+    "dialogTitle": "Delete your account?",
+    "dialogDescription": "Enter your password to confirm. The app has no way to undo this.",
+    "consequences": {
+      "signedOut": "You are signed out everywhere and can no longer sign in.",
+      "personal": "The files, outputs and exports in your personal workspace are deleted after 30 days.",
+      "shared": "If you own a workspace shared with other people, your account can’t be deleted. A deleted shared workspace loses its files and outputs at once."
+    },
+    "confirm": "Delete account",
+    "pending": "Deleting…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "deletedNotice": "Your account is scheduled for deletion and you have been signed out."
   },
   "nav": {
     "home": "Home",
