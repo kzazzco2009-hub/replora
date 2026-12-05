@@ -1,10 +1,12 @@
 import { ensureCsrfToken } from "./csrf";
+import { clearEtagCache } from "./etag-cache";
 
 type SessionExpiredHandler = () => void;
 
 const sessionExpiredHandlers = new Set<SessionExpiredHandler>();
 
 function notifySessionExpired(): void {
+  clearEtagCache();
   for (const handler of sessionExpiredHandlers) handler();
 }
 

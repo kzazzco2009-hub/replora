@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "production"] = "development"
     debug: bool = False
     openrouter_api_key: SecretStr | None = None
+    openrouter_model: str | None = None
+    """P12.1: the AI model. It must end in `:free`; otherwise the AI planner is off."""
     app_url: str = "http://localhost:3000"
     """P5.4: where emailed links point (the frontend)."""
     allowed_origins: list[str] = ["http://localhost:3000"]

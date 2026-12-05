@@ -1,6 +1,6 @@
 """Files, artifacts, workflows, drafts, runs and jobs (P4.2), indexed as `plan.md` §6 lists."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
@@ -88,6 +88,8 @@ class Draft(IdMixin, CreatedMixin, Base):
     """The files for the definition's inputs, in the same order (P8.1)."""
     plan_hash: Mapped[str] = mapped_column(String(64))
     planner: Mapped[str] = mapped_column(String(16))
+    sent_fields: Mapped[str | None] = mapped_column(String(255))
+    """What left for the AI, comma-separated; NULL when nothing did (`ai_disclosure`)."""
 
     __mapper_args__ = {"version_id_col": plan_hash, "version_id_generator": False}
     """An update is `… WHERE plan_hash = <the one read>`, so of two concurrent edits from the same
@@ -150,12 +152,24 @@ class RunNode(IdMixin, Base):
     error_code: Mapped[str | None] = mapped_column(String(64))
 
 
+class PlannerUsage(IdMixin, Base):
+    """The AI planner's tokens, per workspace and UTC day (S-73)."""
+
+    __tablename__ = "planner_usage"
+    __table_args__ = (Index("uq_planner_usage_ws_day", "workspace_id", "day", unique=True),)
+
+    workspace_id: Mapped[UUID] = _workspace()
+    day: Mapped[date]
+    tokens: Mapped[int] = mapped_column(default=0)
+
+
 class Artifact(IdMixin, CreatedMixin, Base):
     __tablename__ = "artifacts"
     __table_args__ = (
         Index("ix_artifacts_run_id", "run_id"),
         Index("ix_artifacts_ws_created", "workspace_id", "created_at"),
         Index("ix_artifacts_sha256", "sha256"),
+        Index("ix_artifacts_created_at", "created_at"),
     )
 
     workspace_id: Mapped[UUID] = _workspace()

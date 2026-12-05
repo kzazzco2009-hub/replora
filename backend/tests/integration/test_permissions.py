@@ -109,3 +109,26 @@ def test_a_malformed_workspace_id_is_not_found(world):
     clients, _ = world
     response = clients["owner"].get("/api/v1/workspaces/not-a-uuid/members")
     assert (response.status_code, response.json()["code"]) == (404, "NOT_FOUND")
+
+
+WITH_ID = sorted(key for key in TABLE if "{" in key[1].replace("{ws_id}", ""))
+
+
+@pytest.mark.parametrize(("method", "path"), WITH_ID, ids=" ".join)
+def test_a_malformed_id_is_a_validation_problem(world, method, path):
+    """T8.1. A route whose only input is `ws_id` has none to validate: a bad one is a 404."""
+    clients, ws = world
+    url = re.sub(r"\{[^}]+\}", "not-an-id", path.replace("{ws_id}", ws))
+    response = clients["owner"].request(method, url, json={})
+    assert response.headers["content-type"] == "application/problem+json"
+    assert (response.status_code, response.json()["code"]) == (422, "VALIDATION_FAILED")
+    assert any(item["path"].startswith("path.") for item in response.json()["errors"])
+
+
+def test_deleting_the_account_needs_a_session(world):
+    """T8.1: the table test above skips this route, because it signs a caller out."""
+    clients, _ = world
+    response = clients["anonymous"].request(
+        "DELETE", "/api/v1/auth/me", json={"password": PASSWORD}
+    )
+    assert (response.status_code, response.json()["code"]) == (401, "UNAUTHENTICATED")

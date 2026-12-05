@@ -15,6 +15,7 @@ import {
   operationMessageKey,
 } from "../../src/lib/api/operation-messages";
 import type { Problem } from "../../src/lib/api/problem";
+import { REJECTION_CODES } from "../../src/lib/api/rejection-messages";
 
 function problem(code: string): Problem {
   return {
@@ -73,8 +74,14 @@ describe("error-messages vs contracts/error-codes.json", () => {
     );
   });
 
-  it("rejection_codes are allow-listed (field-level, not mapped in this PR)", () => {
-    const allowListed = [
+  it("maps exactly the contract's rejection_codes, no more and no fewer", () => {
+    expect([...REJECTION_CODES].sort()).toEqual(
+      Object.keys(errorCodes.rejection_codes).sort(),
+    );
+  });
+
+  it("the contract's rejection_codes are exactly the 12 known ones", () => {
+    const known = [
       "FILE_EMPTY",
       "FILE_SIZE_MISMATCH",
       "FILE_TYPE_UNSUPPORTED",
@@ -89,7 +96,7 @@ describe("error-messages vs contracts/error-codes.json", () => {
       "ZIP_MEMBER_UNSUPPORTED",
     ];
     expect(Object.keys(errorCodes.rejection_codes).sort()).toEqual(
-      allowListed.sort(),
+      known.sort(),
     );
   });
 });
@@ -122,6 +129,14 @@ describe("error message keys exist in both locales", () => {
 
   it.each(OPERATION_CODES)("ar.json has errors.operation.%s", (code) => {
     expect(ar.errors.operation).toHaveProperty(code);
+  });
+
+  it.each(REJECTION_CODES)("en.json has errors.rejection.%s", (code) => {
+    expect(en.errors.rejection).toHaveProperty(code);
+  });
+
+  it.each(REJECTION_CODES)("ar.json has errors.rejection.%s", (code) => {
+    expect(ar.errors.rejection).toHaveProperty(code);
   });
 });
 

@@ -13,9 +13,19 @@ from uuid import UUID
 from sqlalchemy import Select, select, tuple_
 from sqlalchemy.orm import Session
 
-from app.db.models import Artifact, Draft, File, Run, RunEvent, RunNode, Workflow, WorkflowVersion
+from app.db.models import (
+    Artifact,
+    Draft,
+    File,
+    PlannerUsage,
+    Run,
+    RunEvent,
+    RunNode,
+    Workflow,
+    WorkflowVersion,
+)
 
-TENANT = (File, Workflow, Draft, Run, Artifact)
+TENANT = (File, Workflow, Draft, Run, Artifact, PlannerUsage)
 """Tables with their own `workspace_id`."""
 
 CHILD = {WorkflowVersion: (Workflow, "workflow_id"), RunNode: (Run, "run_id"),

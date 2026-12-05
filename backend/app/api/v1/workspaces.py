@@ -28,6 +28,7 @@ from app.auth.permissions import Rank, Role
 from app.auth.tokens import digest, new_secret
 from app.db import models as m
 from app.db.repos import cursor_of, page_query
+from app.retention import purge_workspace
 
 INVITE_TTL = timedelta(days=7)
 
@@ -67,7 +68,9 @@ def delete_workspace(ws_id: UUID, request: Request) -> None:
         space = session.get(m.Workspace, ws_id)
         if space.personal:
             raise ProblemError(409, "PERSONAL_WORKSPACE_UNDELETABLE", "Personal workspace")
-        session.delete(space)
+        purge_workspace(session, request.app.state.storage, space)
+        audit.record(session, "workspace.deleted", request.state.caller.user.id,
+                     target_type="workspace", target_id=str(ws_id))  # fmt: skip
 
 
 @scoped.get("/members")

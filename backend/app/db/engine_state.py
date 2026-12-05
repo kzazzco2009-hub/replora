@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.core.artifact_type import ArtifactType
 from app.core.artifacts import ArtifactLineage, ArtifactRef
 from app.core.draft import WorkflowDraft
-from app.core.engine.executor import Done, NodeKey
+from app.core.engine.executor import Done, NodeKey, OperationError
 from app.core.engine.run import Approval, Run
 from app.core.engine.store import Data, new_ref
 from app.core.run_state import TERMINAL_STATES, RunState
@@ -22,6 +22,7 @@ from app.core.workflow import WorkflowDefinition
 from app.db import models as m
 from app.db.base import utc_now
 from app.db.repos import get, scoped
+from app.storage.verified import read_verified
 
 
 class DbLedger:
@@ -98,7 +99,10 @@ class DbArtifactStore:
     def read(self, ref: ArtifactRef) -> Data:
         with self.sessions() as session:
             row = get(session, m.Artifact, self.workspace_id, ref.id)
-        return Data(self.storage.open(row.storage_key), row.format, row.source)
+        if row is None:  # past its retention (D11)
+            raise OperationError("FILE_INTEGRITY")
+        content = read_verified(self.storage, row.storage_key, row.sha256)
+        return Data(content, row.format, row.source)
 
 
 def save_run(
