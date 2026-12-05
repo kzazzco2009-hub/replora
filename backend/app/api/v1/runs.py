@@ -46,6 +46,7 @@ from app.core.engine.run import (
 )
 from app.core.engine.run import Run as EngineRun
 from app.core.review import AnswerError, answer
+from app.core.run_issue_codes import RunIssueCode
 from app.core.run_state import InvalidTransitionError, RunAction, next_state
 from app.core.validation import Issue
 from app.db import models as m
@@ -298,6 +299,15 @@ def _summary(session: Session, ws_id: UUID, row: m.Run, storage) -> api.RunSumma
                           summary=summary(session, ws_id, row.id, storage))  # fmt: skip
 
 
+def _unfinished(issues: list[dict], operations: dict[str, str]) -> list[api.RunNode]:
+    """The nodes that failed or were skipped. `run_nodes` records only the ones that finished."""
+    states = {RunIssueCode.NODE_FAILED: "FAILED", RunIssueCode.NODE_SKIPPED: "SKIPPED"}
+    return [api.RunNode(node_id=i["node_id"], operation_id=operations[i["node_id"]],
+                        state=states[i["code"]], attempt=i["params"].get("attempts", 0),
+                        error_code=i["params"].get("error"))
+            for i in issues if i["code"] in states]  # fmt: skip
+
+
 def to_run(session: Session, ws_id: UUID, row: m.Run, request: Request) -> api.Run:
     """The run as the API shows it, with its nodes."""
     run = load_run(session, ws_id, row.id)
@@ -307,7 +317,8 @@ def to_run(session: Session, ws_id: UUID, row: m.Run, request: Request) -> api.R
         id=row.id, state=row.state, plan_hash=row.plan_hash, definition=run.definition,
         nodes=[api.RunNode(node_id=n.node_id, operation_id=operations[n.node_id], state=n.state,
                            attempt=n.attempt, started_at=n.started_at, finished_at=n.finished_at,
-                           error_code=n.error_code, warnings=n.warnings) for n in nodes],
+                           error_code=n.error_code, warnings=n.warnings) for n in nodes]
+        + _unfinished(row.issues or [], operations),
         summary=summary(session, ws_id, row.id, request.app.state.storage),
         approved_by=row.approved_by, approved_at=row.approved_at,
         approval_expires_at=approval_expires_at(run, _ttl(request)),

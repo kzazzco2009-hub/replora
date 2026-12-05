@@ -150,7 +150,7 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 - [x] T6.6 26 members fails; nested ZIP fails; an encrypted ZIP gives a clear error.
 - [x] T6.7 Full upload flow: intent, PUT, complete, list and download (signed URL works, and fails once expired).
 - [x] T6.8 A size mismatch on complete is rejected, and the stored `sha256` equals the hash the server computed from the stored bytes.
-- [x] T6.9 The retention job deletes expired files from both the DB and storage.
+- [x] T6.9 The retention job deletes expired files from both the DB and storage. *(Also the runs' copies of them, outputs and exports after 90 days, and audit events after a year: `test_retention.py`.)*
 - [x] T6.10 Quotas: 10 files per run is OK and 11 gives 413 `QUOTA_EXCEEDED`. Reaching the workspace storage quota blocks new upload intents with the same code.
 
 ## Phase 7 — First real pipeline
@@ -175,8 +175,8 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 
 ## Phase 8 — API and worker
 **Functional**
-- [ ] T8.1 Each endpoint in `api_contract.md` has a happy path, a validation error (422 problem+json with a `code`), auth (401) and authz (403/404) test.
-- [ ] T8.2 **Contract tests:** responses match `contracts/fixtures/*`, and schemathesis fuzzing finds no 5xx errors and no schema violations. *(Fuzzing done: `test_fuzz.py`, schemathesis 4.34 over all 60 non-session-ending operations, signed in, no 5xx and every response matches its schema and media type; it found 2 contract errors, fixed. Fixtures: auth and domain are tested (`test_auth_fixtures.py`, `test_domain_schemas.py`); the files/drafts/runs fixtures of `api_contract.md` §10 don't exist yet, to agree with the frontend.)*
+- [x] T8.1 Each endpoint in `api_contract.md` has a happy path, a validation error (422 problem+json with a `code`), auth (401) and authz (403/404) test. *(A recorder over the suite listed every endpoint's statuses; the missing ones were added in #213. The 7 saved-workflow endpoints answer 501 until Phase 13, agreed by Developer A 2026-12-02. Routes whose only input is `ws_id` answer 404 to a bad one.)*
+- [x] T8.2 **Contract tests:** responses match `contracts/fixtures/*`, and schemathesis fuzzing finds no 5xx errors and no schema violations. *(Fuzzing done: `test_fuzz.py`, schemathesis 4.34 over all 60 non-session-ending operations, signed in, no 5xx and every response matches its schema and media type; it found 2 contract errors, fixed. Fixtures: auth and domain are tested (`test_auth_fixtures.py`, `test_domain_schemas.py`); the files/drafts/runs fixtures of `api_contract.md` §10 are not needed, agreed with the frontend (#1 7311072454): its MSW handlers are typed from the generated schema, and schemathesis checks every response against it.)*
 - [x] T8.3 An `Idempotency-Key` repeat returns the same run (not a second one). A different body with the same key gives 409.
 - [x] T8.4 ETag: the second GET with `If-None-Match` returns 304. The `Cache-Control` headers are correct per resource type.
 - [x] T8.5 Pagination: cursor stability with concurrent inserts, no duplicates or gaps, and `limit` is bounded (max 100). *(`test_pagination.py`. Found and fixed: the cursor was a row id that was looked up, so deleting that row between pages broke paging with 422. It now carries its own position `(workspace, created_at, id)`.)*

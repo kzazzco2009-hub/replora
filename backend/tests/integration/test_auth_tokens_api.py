@@ -115,17 +115,18 @@ def test_a_verify_token_does_not_reset_a_password(web):
 def test_forgot_password_answers_the_same_for_known_and_unknown_emails(web):
     web.post("/api/v1/auth/register", json=SALMA)
     sent = len(web.outbox.sent)
-    timings, answers = {}, {}
-    for email in ("salma@example.com", "nobody@example.com"):
-        samples = []
-        for k in range(5):
+    emails = ("salma@example.com", "nobody@example.com")
+    samples, answers = {email: [] for email in emails}, {}
+    for k in range(15):
+        # Alternate, so a slow moment on the machine hits both emails alike.
+        for email in emails:
             # A fresh address each time, so the 3-per-hour limit doesn't answer instead.
             client = with_csrf(TestClient(web.app, client=(f"10.9.{len(email)}.{k}", 1)))
             start = time.perf_counter()
             response = client.post("/api/v1/auth/password/forgot", json={"email": email})
-            samples.append(time.perf_counter() - start)
+            samples[email].append(time.perf_counter() - start)
             answers[email] = (response.status_code, response.content)
-        timings[email] = statistics.median(samples)
+    known, unknown = (statistics.median(samples[email]) for email in emails)
     assert answers["salma@example.com"] == answers["nobody@example.com"] == (202, b"")
-    assert len(web.outbox.sent) == sent + 5
-    assert abs(timings["salma@example.com"] - timings["nobody@example.com"]) < 0.05
+    assert len(web.outbox.sent) == sent + 15
+    assert abs(known - unknown) < 0.05

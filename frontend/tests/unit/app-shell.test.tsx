@@ -1,16 +1,21 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import tailwind from "@tailwindcss/postcss";
-import postcss, { type Root } from "postcss";
-import ar from "../../messages/ar.json";
 import { render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
+import postcss, { type Root } from "postcss";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { AppShell } from "../../src/components/shell/app-shell";
 import { ThemeProvider } from "../../src/components/theme/theme-provider";
+import ar from "../../messages/ar.json";
 import messages from "../../messages/en.json";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/en" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/en",
+  useRouter: () => ({ replace: vi.fn() }),
+  useParams: () => ({ locale: "en" }),
+}));
 vi.mock("@/i18n/routing", () => ({
   usePathname: () => "/",
   useRouter: () => ({ replace: vi.fn() }),
@@ -28,13 +33,18 @@ window.matchMedia = vi.fn().mockImplementation((query: string) => ({
 }));
 
 function renderShell() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
   return render(
     <NextIntlClientProvider locale="en" messages={messages}>
-      <ThemeProvider defaultTheme="system">
-        <AppShell>
-          <p>page content</p>
-        </AppShell>
-      </ThemeProvider>
+      <QueryClientProvider client={client}>
+        <ThemeProvider defaultTheme="system">
+          <AppShell>
+            <p>page content</p>
+          </AppShell>
+        </ThemeProvider>
+      </QueryClientProvider>
     </NextIntlClientProvider>,
   );
 }
@@ -60,6 +70,11 @@ describe("AppShell", () => {
         .getByRole("link", { name: "Skip to main content" })
         .getAttribute("href"),
     ).toBe("#main-content");
+  });
+
+  it("shows the user menu once useMe resolves", async () => {
+    renderShell();
+    expect(await screen.findByText("سلمى")).toBeTruthy();
   });
 });
 
@@ -110,14 +125,22 @@ describe("AppShell responsive CSS", () => {
     ])(
       "selects the expected navigation at $width px",
       ({ width, sidebar, rail, tabs }) => {
+        const client = new QueryClient({
+          defaultOptions: {
+            queries: { retry: false },
+            mutations: { retry: false },
+          },
+        });
         const { container } = render(
           <div dir={locale === "en" ? "ltr" : "rtl"}>
             <NextIntlClientProvider locale={locale} messages={messages}>
-              <ThemeProvider defaultTheme="system">
-                <AppShell>
-                  <p>page content</p>
-                </AppShell>
-              </ThemeProvider>
+              <QueryClientProvider client={client}>
+                <ThemeProvider defaultTheme="system">
+                  <AppShell>
+                    <p>page content</p>
+                  </AppShell>
+                </ThemeProvider>
+              </QueryClientProvider>
             </NextIntlClientProvider>
           </div>,
         );

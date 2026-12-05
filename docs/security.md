@@ -70,7 +70,7 @@ Reference frameworks: **OWASP Top 10:2025**, OWASP ASVS 5 (Level 2 target), OWAS
 - [x] **S‑35 (Phase 6 part):** uploaded bytes are only read in memory by the detector and the ZIP inspector; nothing is executed, extracted to disk, or sent anywhere. **Parser temp-dir quotas and timeouts** come with the worker and the real parsers (T15.2, T17.6).
 - [x] **S‑36:** every download goes through the API's permission check to a 5-minute signed URL with `Content-Disposition: attachment`, `nosniff` and `no-store` (T6.7).
 - [x] **S‑37 (CSV part):** `comparison_report.csv` prefixes `'` to every cell starting with `= + - @`, tab or CR, except plain numbers like `-10` (`decisions.md`, 2026-11-27); `summary.json` holds no spreadsheet cells. T7.8: `tests/unit/test_outputs.py` (`test_formula_cells_are_escaped_but_plain_numbers_are_not`, `test_injected_cells_are_escaped_in_the_report`). The XLSX writer is T14.6.
-- [x] **S‑29 (the rest):** the account purge now deletes the personal workspace's file bytes from storage. Exports live in storage behind a signed 5-minute link.
+- [x] **S‑29 (the rest):** the account purge now deletes the personal workspace's file bytes from storage. Exports live in storage behind a signed 5-minute link. **Completed 2026-12-02:** run outputs, the runs' copies of their inputs, and exports were never deleted. The account purge and deleting a workspace now remove all their bytes (`test_retention.py`).
 
 | ID | Control | Implementation | Verify |
 |---|---|---|---|
@@ -89,6 +89,7 @@ Reference frameworks: **OWASP Top 10:2025**, OWASP ASVS 5 (Level 2 target), OWAS
 | S‑16 | Idempotency and integrity | Unique `(workspace_id, idempotency_key)`. Artifacts are addressed by sha256 and verified on read. | T8.3 |
 | S‑17 | Safe failure | DB errors map to generic 500 problem responses with a correlation ID. The details go to logs only. | T8.8 |
 
+- [x] **S‑16:** an idempotent repeat returns the same run (T8.3). The server checks stored bytes against their SHA-256 whenever it reads them: a changed or missing input fails the run with `FILE_INTEGRITY` and its job ends (`test_integrity.py`, #214). Limit: a signed download goes straight to storage, so it isn't checked.
 - [x] **S‑17:** a database error (an `OperationalError` carrying SQL and a host) becomes a bare 500 `INTERNAL_ERROR` with only the correlation ID (`test_error_leaks.py`). Every error response of the whole suite is scanned for stack traces, SQL and paths (`tests/leaks.py`, run from `conftest.py`) (T8.8).
 
 ## Phase 5 — Authentication and authorization
@@ -143,6 +144,9 @@ Not a member gives 404 `NOT_FOUND`. A member without the permission gives 403 `P
 | S‑52 | Audit logging | Approve, cancel, delete, role change, download, auth events and planner calls. Logs hold no passwords, tokens or file contents, and IPs are stored hashed. | T5.12, review |
 | S‑53 | Request limits | Max JSON body 1 MB, pagination `limit` ≤ 100, prompt length ≤ 4,000 characters, plus per-user rate limits on expensive endpoints (drafts, runs). | T8.5 |
 
+- [x] **S‑50:** the API sends no CORS headers to any origin, on a plain request or a preflight (`test_csrf.py`), because the browser reaches it on its own origin. Unsafe requests also need an `Origin` from `ALLOWED_ORIGINS` when they send one (S‑25). The upload PUT's CORS was measured in the P8.8 spike (D6).
+- [x] **S‑51:** every error is problem+json with a catalogued `code` (`test_problem_audit.py`), every error of the suite is scanned for leaks (T8.8), and an unhandled error is a bare 500 with a correlation ID, its traceback only in the log (`test_error_leaks.py`).
+- [x] **S‑52:** approve, cancel, file delete, role change, downloads and auth events are recorded. The Phase 8 review found these missing and added them: MFA on and off, email verified, reset requested, session revoked, export started, workspace deleted (kept with no workspace, so it outlives it). Emails and IPs are never stored in clear (`test_throttle_audit.py`). Saved workflows (Phase 13) and AI planner calls (Phase 12) are audited when they are built.
 - [x] **S‑53:** a request body under `/api/` over 1 MiB gets 413 `BODY_TOO_LARGE`, declared or streamed; the storage upload PUT is exempt (`test_body_cap.py`, #180). `limit` 1–100 gets 422 `LESS_THAN_EQUAL` (`test_file_stubs.py`, `test_output_stubs.py`). `prompt` ≤ 4,000 gets 422 `STRING_TOO_LONG` (`test_draft_stubs.py`). Each user may make 30 drafts and 30 runs per hour; over that is 429 `RATE_LIMITED` with `Retry-After`. Only a request that reaches the work counts: not one that fails validation or names an unknown template, and not an idempotent replay (`test_user_rate_limits.py`).
 
 ## Phase 9–11 — Frontend

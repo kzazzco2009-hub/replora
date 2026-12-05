@@ -201,7 +201,8 @@ def test_another_workspaces_file_is_not_found_from_mine(web):
 def test_the_retention_job_deletes_expired_files_from_the_db_and_storage(web):
     from datetime import timedelta
 
-    from app.files.service import INPUT_RETENTION, purge_expired
+    from app.files.service import INPUT_RETENTION
+    from app.retention import purge_expired
 
     kept, gone = upload(web, CSV).json(), upload(web, CSV, name="old.csv").json()
     app = web.app

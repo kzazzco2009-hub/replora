@@ -192,6 +192,7 @@ def verify_email(body: TokenRequest, request: Request) -> None:
         if user is None:
             raise token_invalid()
         user.email_verified_at = now(request)
+        audit.record(session, "auth.email_verified", user.id, ip_hash=client_ip(request))
 
 
 @router.post("/password/forgot", status_code=202, response_class=Response)
@@ -206,6 +207,7 @@ def forgot_password(body: EmailRequest, request: Request) -> Response:
                 token = one_time.issue(session, user, "reset", now(request))
                 page = link(request, "reset-password", token)
                 message = compose(user.email, "reset", user.locale, page)
+                audit.record(session, "auth.reset_requested", user.id, ip_hash=ip)
     if limited is not None:
         raise limited
     if message is not None:
@@ -252,6 +254,7 @@ def confirm_mfa(body: MfaCodeRequest, request: Request) -> None:
             raise ProblemError(409, "MFA_NOT_ENABLED", "Start enrollment first")
         _use_code(request, user, body.code)
         user.mfa_enabled_at = now(request)
+        audit.record(session, "auth.mfa_enabled", user.id, ip_hash=client_ip(request))
 
 
 @router.post("/mfa/challenge", responses=WRONG_SECRET_RESPONSE)
@@ -294,15 +297,19 @@ def disable_mfa(body: MfaDisableRequest, request: Request) -> None:
         _use_code(request, user, body.code)
         user.mfa_secret_enc = user.mfa_enabled_at = user.mfa_last_step = None
         session.execute(delete(m.MfaRecoveryCode).where(m.MfaRecoveryCode.user_id == user.id))
+        audit.record(session, "auth.mfa_disabled", user.id, ip_hash=client_ip(request))
 
 
 @router.post("/me/export", status_code=202)
 def start_export(request: Request) -> ExportAccepted:
     """Start an export of the user's data."""
     user, export_id = request.state.caller.user, uuid7()
-    with database(request)() as session:
+    key = privacy.export_key(user.id, export_id)
+    with database(request).begin() as session:
         data = privacy.export_archive(session, session.get(m.User, user.id))
-    request.app.state.storage.put(privacy.export_key(user.id, export_id), data)
+        session.add(m.Export(id=export_id, user_id=user.id, storage_key=key))
+        audit.record(session, "auth.export_started", user.id, ip_hash=client_ip(request))
+    request.app.state.storage.put(key, data)
     return ExportAccepted(export_id=export_id)
 
 
@@ -344,6 +351,8 @@ def revoke_session(session_id: UUID, request: Request, response: Response) -> No
         if row is None or row.user_id != signed_in.user.id or row.revoked_at is not None:
             raise ProblemError(404, "NOT_FOUND", "Not found")
         sessions.revoke(session, session_id, now(request))
+        audit.record(session, "auth.session_revoked", signed_in.user.id,
+                     ip_hash=client_ip(request))  # fmt: skip
     if session_id == signed_in.session_id:
         clear_session_cookies(response)
 

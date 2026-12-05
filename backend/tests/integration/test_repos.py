@@ -26,7 +26,8 @@ def seed(session, name: str, minutes: int = 0):
     draft = m.Draft(workspace_id=ws.id, draft={}, plan_hash="a" * 64, planner="template")
     file = m.File(workspace_id=ws.id, storage_key=name, display_name=name, size=1,
                   status="ready")  # fmt: skip
-    session.add_all([flow, draft, file])
+    usage = m.PlannerUsage(workspace_id=ws.id, day=T0.date(), tokens=1)
+    session.add_all([flow, draft, file, usage])
     session.flush()
     version = m.WorkflowVersion(workflow_id=flow.id, version=1, definition={}, plan_hash="a" * 64)
     run = m.Run(workspace_id=ws.id, state="QUEUED", plan_hash="a" * 64)

@@ -22,6 +22,7 @@ from app.api.problem import ProblemError
 from app.auth.one_time import revoke_all_sessions
 from app.db import models as m
 from app.db.repos import scoped
+from app.retention import purge_exports, purge_workspace
 
 
 def export_key(user_id: UUID | str, export_id: UUID | str) -> str:
@@ -75,14 +76,13 @@ def request_deletion(session: Session, user: m.User, now: datetime) -> None:
 
 
 def purge_deleted(session: Session, storage, now: datetime, grace: timedelta) -> int:
-    """Remove the users whose grace period is over, with their personal workspace and its files'
-    bytes in storage (S-29). The count."""
+    """Remove the users whose grace period is over, with their personal workspace, their exports
+    and all the bytes in storage (S-29). The count."""
     users = session.scalars(select(m.User).where(m.User.deleted_at <= now - grace)).all()
     for user in users:
         for space in session.scalars(select(m.Workspace).where(m.Workspace.owner_id == user.id)):
-            for file in session.scalars(scoped(m.File, space.id)):
-                storage.delete(file.storage_key)
-            session.delete(space)
+            purge_workspace(session, storage, space)
+        purge_exports(session, storage, user.id)
         session.flush()
         session.delete(user)
     return len(users)

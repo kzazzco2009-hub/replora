@@ -30,10 +30,12 @@ from app.api.v1.run_models import RunCounts
 from app.auth import audit
 from app.auth.access import not_found
 from app.core.artifact_type import ArtifactType
+from app.core.engine.executor import OperationError
 from app.core.operations import OperationRef
 from app.db import models as m
 from app.db.engine_state import load_run
 from app.db.repos import get, scoped
+from app.storage.verified import read_verified
 
 router = APIRouter(
     prefix="/workspaces/{ws_id}/runs/{run_id}/outputs",
@@ -43,14 +45,17 @@ router = APIRouter(
 
 
 def produced(session: Session, ws_id: UUID, run_id: UUID) -> dict[tuple[str, str], m.Artifact]:
-    """Every artifact the run's nodes made, by `(node_id, port)`. 404 when the run isn't here."""
+    """Every artifact the run's nodes made and that still exists (D11), by `(node_id, port)`.
+
+    404 when the run isn't here.
+    """
     if get(session, m.Run, ws_id, run_id) is None:
         raise not_found()
     nodes = session.scalars(scoped(m.RunNode, ws_id).where(m.RunNode.run_id == run_id)).all()
     ids = {(n.node_id, port): UUID(ref["id"]) for n in nodes for port, ref in n.outputs.items()}
     rows = session.scalars(scoped(m.Artifact, ws_id).where(m.Artifact.id.in_(ids.values())))
     by_id = {row.id: row for row in rows}
-    return {slot: by_id[artifact_id] for slot, artifact_id in ids.items()}
+    return {slot: by_id[artifact_id] for slot, artifact_id in ids.items() if artifact_id in by_id}
 
 
 def outputs(session: Session, ws_id: UUID, run_id: UUID) -> dict[str, m.Artifact]:
@@ -67,8 +72,12 @@ def summary(session: Session, ws_id: UUID, run_id: UUID, storage) -> RunCounts |
     made = produced(session, ws_id, run_id)
     for node in definition.nodes:
         if node.operation.id == "compare" and (node.id, "report") in made:
-            report = json.loads(storage.open(made[node.id, "report"].storage_key))
-            return RunCounts(**report["summary"])
+            row = made[node.id, "report"]
+            try:
+                content = read_verified(storage, row.storage_key, row.sha256)
+            except OperationError:
+                return None  # one damaged report must not break the list of runs
+            return RunCounts(**json.loads(content)["summary"])
     return None
 
 
@@ -101,8 +110,8 @@ def preview_output(
         _, row = output(session, ws_id, run_id, artifact_id)
     if row.format != "csv":
         raise invalid("path.artifact_id", "INVALID", format=row.format)
-    header, *lines = csv.reader(io.StringIO(request.app.state.storage.open(row.storage_key)
-                                            .decode("utf-8-sig")))  # fmt: skip
+    content = read_verified(request.app.state.storage, row.storage_key, row.sha256)
+    header, *lines = csv.reader(io.StringIO(content.decode("utf-8-sig")))
     marks = [_status(header, line) for line in lines]
     needle = (q or "").casefold()
     found = [(n, line) for n, line in enumerate(lines)
@@ -157,10 +166,12 @@ def get_row_lineage(
     with database(request)() as session:
         _, made = output(session, ws_id, run_id, artifact_id)
         parents = [get(session, m.Artifact, ws_id, UUID(p)) for p in made.lineage["parents"]]
-    reports = [p for p in parents if p.type == ArtifactType.COMPARISON_REPORT]
+    reports = [p for p in parents if p and p.type == ArtifactType.COMPARISON_REPORT]
     if not reports:
         raise not_found()
-    rows = json.loads(request.app.state.storage.open(reports[0].storage_key))["rows"]
+    report = reports[0]
+    content = read_verified(request.app.state.storage, report.storage_key, report.sha256)
+    rows = json.loads(content)["rows"]
     if row >= len(rows):
         raise not_found()
     sides = [s for s in (rows[row]["left_source"], rows[row]["right_source"]) if s]
