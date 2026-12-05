@@ -286,3 +286,14 @@ Next / waiting:
 - Queue: invitations PR 2 (invite form and cancel), `PERMISSION_DENIED` special-case removal in members once #170 is in that branch, remaining Settings items, invitation-accept page, QR for MFA, SessionGuard, saved-workflow UI, a11y/perf/e2e polish.
 
 Next step: wait for the backend developer to approve #119 and #183; once #119 merges, update #120–#122 from `main` with `git merge origin/main` (we do not rebase), one at a time, then ask the backend developer to re-approve.
+
+---
+
+## Session 12 — 2026-12-04
+P10.7 remaining parts, split in two PRs stacked on #234 (`frontend/p9-8-a-loading-skeletons`): a) export my data, b) delete account. Local commits only; nothing pushed.
+
+PR a — `frontend/p10-7-a-export-data`:
+- New page `settings/data` ("Your data"), linked from Settings. `POST /auth/me/export` then polls `GET /auth/me/export/{id}` every 2 s until `ready` or `failed`; the download is an `<a href download>` to the returned `url`, checked by `isSafeDownloadUrl` (moved out of `download-output.tsx` so both share it).
+- Contract facts: `ExportStatus` is `{status: pending|ready|failed, url?}` with **no expiry field**, so the page states "kept for 90 days" in words and shows no date. The export id is held in page state only (no list endpoint), so a reload forgets it; the user can export again.
+- Errors go through `mapProblem` (RATE_LIMITED etc.); `detail` is never rendered.
+- Tests: `tests/unit/settings-export.test.tsx` (5 cases × AR/EN).

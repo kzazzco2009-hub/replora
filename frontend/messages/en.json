@@ -433,6 +433,24 @@
     "keepInvitation": "Keep invitation",
     "cancelled": "Invitation cancelled."
   },
+  "dataExport": {
+    "heading": "Your data",
+    "intro": "Download a copy of the personal data held in your account.",
+    "includesHeading": "What the export contains",
+    "includes": {
+      "profile": "Your profile",
+      "memberships": "Your workspace memberships",
+      "personal": "In your personal workspace: workflows, drafts, run records and file records"
+    },
+    "excluded": "It does not contain the contents of your files or the output files your runs produced.",
+    "retention": "Exports are kept for 90 days. After that, request a new one.",
+    "start": "Export my data",
+    "again": "Export again",
+    "preparing": "Preparing your export. This can take a moment.",
+    "ready": "Your export is ready.",
+    "download": "Download export",
+    "failed": "The export couldn’t be prepared. Try again."
+  },
   "nav": {
     "home": "Home",
     "newRun": "New run",
