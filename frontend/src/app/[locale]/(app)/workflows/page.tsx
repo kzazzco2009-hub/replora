@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -12,6 +12,7 @@ import { isApiError } from "@/lib/api/problem";
 import { useMe } from "@/lib/api/use-me";
 import { useWorkflows } from "@/lib/api/workflows";
 import WorkflowsLoading from "./loading";
+import { useFormatters } from "@/lib/use-formatters";
 
 function WorkflowListError({
   error,
@@ -38,7 +39,6 @@ function WorkflowListError({
 
 function WorkflowsList({ workspaceId }: { workspaceId: string }) {
   const t = useTranslations("workflowList");
-  const locale = useLocale();
   const [search, setSearch] = useState("");
   const [q, setQuery] = useState("");
   const trimmed = search.trim();
@@ -52,11 +52,7 @@ function WorkflowsList({ workspaceId }: { workspaceId: string }) {
   const retry = query.isFetchNextPageError
     ? query.fetchNextPage
     : query.refetch;
-  const dateFormat = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    numberingSystem: "latn",
-  });
+  const { formatDateTime } = useFormatters();
   const columns = [
     { key: "name", header: t("name"), rowHeader: true },
     { key: "version", header: t("version"), numeric: true },
@@ -74,7 +70,7 @@ function WorkflowsList({ workspaceId }: { workspaceId: string }) {
         version: workflow.latest_version,
         created: (
           <time dateTime={workflow.created_at}>
-            {dateFormat.format(new Date(workflow.created_at))}
+            {formatDateTime(workflow.created_at)}
           </time>
         ),
       },

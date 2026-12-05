@@ -213,6 +213,7 @@
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
+    "network": "Can't reach the server. Check your connection and try again.",
     "problem": {
       "VALIDATION_FAILED": "Some fields need attention. Check the highlighted fields and try again.",
       "NOT_FOUND": "This couldn't be found. It may have been moved, removed, or isn't available to you.",
@@ -269,6 +270,27 @@
       "TOO_SHORT": "Add at least {min_length, plural, one {# item} other {# items}}.",
       "TOO_LONG": "Keep this to {max_length, plural, one {# item} other {# items}} or fewer.",
       "INVALID": "This value isn't valid."
+    },
+    "operation": {
+      "CSV_EMPTY": "This CSV file has no rows.",
+      "CSV_DUPLICATE_HEADER": "Two columns in this CSV have the same name.",
+      "CSV_ROW_RAGGED": "Some rows in this CSV have a different number of cells than the header.",
+      "JSON_INVALID": "This JSON file can't be read.",
+      "JSON_NOT_ARRAY": "This JSON file isn't a list of records.",
+      "JSON_EMPTY": "This JSON file has no records.",
+      "JSON_DUPLICATE_KEY": "A record in this JSON file has the same key twice.",
+      "JSON_TOO_DEEP": "This JSON file is nested deeper than allowed.",
+      "JSON_KEYS_MIXED": "Some records in this JSON file have different keys than the first one.",
+      "ZIP_MEMBER_MISSING": "This archive has no file at the expected path.",
+      "COLUMN_MISSING": "A column this step needs isn't in the table.",
+      "COLUMN_CLASH": "Renaming these columns would give two of them the same name.",
+      "COLUMNS_DIFFER": "The tables to merge don't have the same columns.",
+      "NUMBER_INVALID": "Some cells in a number column aren't numbers; they were left empty.",
+      "DATE_INVALID": "Some values in a date column aren't dates.",
+      "DATE_AMBIGUOUS": "Dates in this column could be read two ways. Choose day-first or month-first.",
+      "KEY_DUPLICATED": "A key appears more than once on one side, so its rows weren't compared.",
+      "SCHEMA_DRIFT": "A column this workflow expects isn't in the file. Choose how to continue.",
+      "FILE_INTEGRITY": "This file is missing or no longer matches what was uploaded. Upload it again and start a new run."
     },
     "rejection": {
       "FILE_EMPTY": "This file has no content. Check the export and upload it again.",
@@ -417,6 +439,10 @@
     "save": "Save changes",
     "saved": "Changes saved.",
     "loadError": "Your profile couldn’t be loaded.",
+    "digits": "Digits",
+    "digits_latn": "Western (0-9)",
+    "digits_arab": "Arabic-Indic (٠-٩)",
+    "digitsHelp": "Only changes how numbers and dates are shown on this device. It does not change your data or what is sent to the server.",
     "saveError": "Changes couldn’t be saved. Try saving again."
   },
   "members": {
@@ -478,7 +504,15 @@
     "cancelConfirm": "Cancel invitation",
     "cancelPending": "Cancelling…",
     "keepInvitation": "Keep invitation",
-    "cancelled": "Invitation cancelled."
+    "cancelled": "Invitation cancelled.",
+    "acceptHeading": "Accept invitation",
+    "acceptBody": "Join this workspace with your account.",
+    "acceptSubmit": "Accept invitation",
+    "acceptSubmitPending": "Joining…",
+    "acceptLoading": "Checking your invitation…",
+    "acceptMissingToken": "This invitation link is missing its token. Request a new invite.",
+    "acceptRateLimitedSeconds": "Too many attempts. Try again in {seconds} seconds.",
+    "acceptWrongEmail": "This invitation was sent to a different email address. Sign in with the invited account to accept it."
   },
   "dataExport": {
     "heading": "Your data",

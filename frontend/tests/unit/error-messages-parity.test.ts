@@ -9,6 +9,11 @@ import {
   PROBLEM_MESSAGE_KEYS,
 } from "../../src/lib/api/error-messages";
 import { VALIDATION_CODES } from "../../src/lib/api/field-errors";
+import {
+  GENERIC_OPERATION_MESSAGE_KEY,
+  OPERATION_CODES,
+  operationMessageKey,
+} from "../../src/lib/api/operation-messages";
 import type { Problem } from "../../src/lib/api/problem";
 import { REJECTION_CODES } from "../../src/lib/api/rejection-messages";
 
@@ -27,15 +32,15 @@ function problem(code: string): Problem {
  * backend PR (from #96 up, e.g. feat/p8.1-resolve) adds these to the
  * contract; each entry is removed once the contract on `main` contains it.
  */
-const AHEAD_OF_MAIN_PROBLEM_CODES = [
-  "OWNS_SHARED_WORKSPACE",
-  "PERMISSION_DENIED",
-  // #180 (feat/s53-body-cap, S-53 1 MiB body cap). Remove once the
-  // contract on main has it.
-  "BODY_TOO_LARGE",
-] as const;
+const AHEAD_OF_MAIN_PROBLEM_CODES = [] as const;
 
-const AHEAD_OF_MAIN_VALIDATION_CODES = ["PASSWORD_BREACHED"] as const;
+const AHEAD_OF_MAIN_VALIDATION_CODES = [] as const;
+
+/**
+ * Same as above, for `operation_codes`: FILE_INTEGRITY (backend #214,
+ * S-16) isn't on `main` yet. Remove this entry once #214 lands.
+ */
+const AHEAD_OF_MAIN_OPERATION_CODES = ["FILE_INTEGRITY"] as const;
 
 function union(a: readonly string[], b: readonly string[]): string[] {
   return [...new Set([...a, ...b])];
@@ -56,6 +61,15 @@ describe("error-messages vs contracts/error-codes.json", () => {
       union(
         Object.keys(errorCodes.validation_codes),
         AHEAD_OF_MAIN_VALIDATION_CODES,
+      ).sort(),
+    );
+  });
+
+  it("maps exactly the contract's operation_codes, plus any not-yet-landed AHEAD_OF_MAIN_OPERATION_CODES", () => {
+    expect([...OPERATION_CODES].sort()).toEqual(
+      union(
+        Object.keys(errorCodes.operation_codes),
+        AHEAD_OF_MAIN_OPERATION_CODES,
       ).sort(),
     );
   });
@@ -89,6 +103,14 @@ describe("error message keys exist in both locales", () => {
     expect(ar.errors.validation).toHaveProperty(code);
   });
 
+  it.each(OPERATION_CODES)("en.json has errors.operation.%s", (code) => {
+    expect(en.errors.operation).toHaveProperty(code);
+  });
+
+  it.each(OPERATION_CODES)("ar.json has errors.operation.%s", (code) => {
+    expect(ar.errors.operation).toHaveProperty(code);
+  });
+
   it.each(REJECTION_CODES)("en.json has errors.rejection.%s", (code) => {
     expect(en.errors.rejection).toHaveProperty(code);
   });
@@ -119,5 +141,17 @@ describe("mapProblem", () => {
     };
     const result = mapProblem(withDetail);
     expect(JSON.stringify(result)).not.toContain("stack trace");
+  });
+});
+
+describe("operationMessageKey", () => {
+  it("maps a known code to its message key", () => {
+    expect(operationMessageKey("CSV_EMPTY")).toBe("errors.operation.CSV_EMPTY");
+  });
+
+  it("falls back to the generic key for an unknown code", () => {
+    expect(operationMessageKey("SOME_FUTURE_CODE")).toBe(
+      GENERIC_OPERATION_MESSAGE_KEY,
+    );
   });
 });

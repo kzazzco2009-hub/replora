@@ -8,7 +8,7 @@ import {
   ListFilter,
 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -29,6 +29,7 @@ import {
   type OutputArtifact,
   type OutputLocation,
 } from "@/lib/api/results";
+import { useFormatters } from "@/lib/use-formatters";
 import { RowLineage } from "./row-lineage";
 
 const LIMIT = 100;
@@ -53,7 +54,7 @@ function changeQuery(values: Record<string, string | null>) {
 
 function Preview({ location }: { location: OutputLocation }) {
   const t = useTranslations();
-  const format = useFormatter();
+  const { formatNumber } = useFormatters();
   const dir = useLocale() === "ar" ? "rtl" : "ltr";
   const searchId = useId();
   const params = useSearchParams();
@@ -207,7 +208,7 @@ function Preview({ location }: { location: OutputLocation }) {
       <p role="status" aria-live="polite">
         {page
           ? t("results.count", {
-              count: format.number(page.total, { numberingSystem: "latn" }),
+              count: formatNumber(page.total),
             })
           : ""}
       </p>
