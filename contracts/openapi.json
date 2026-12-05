@@ -3297,7 +3297,10 @@
                     "xlsx",
                     "xls",
                     "xml",
-                    "txt"
+                    "txt",
+                    "pdf",
+                    "docx",
+                    "pptx"
                   ],
                   "type": "string"
                 },
@@ -7119,7 +7122,10 @@
                   "xlsx",
                   "xls",
                   "xml",
-                  "txt"
+                  "txt",
+                  "pdf",
+                  "docx",
+                  "pptx"
                 ]
               },
               {
@@ -7173,7 +7179,8 @@
                   "ZIP_MEMBER_UNSUPPORTED",
                   "FILE_MACROS",
                   "FILE_ENCRYPTED",
-                  "FILE_UNSAFE"
+                  "FILE_UNSAFE",
+                  "FILE_LEGACY_OFFICE"
                 ]
               },
               {
@@ -7242,7 +7249,10 @@
               "xlsx",
               "xls",
               "xml",
-              "txt"
+              "txt",
+              "pdf",
+              "docx",
+              "pptx"
             ],
             "title": "Detected Type"
           },

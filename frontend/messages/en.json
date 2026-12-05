@@ -82,9 +82,10 @@
       "ZIP_UNSAFE_PATH": "A file inside this ZIP has an unsafe path. Re-create the ZIP without folders outside it.",
       "ZIP_SYMLINK": "This ZIP contains a shortcut (symbolic link) instead of a real file. Replace it with the actual file and upload again.",
       "ZIP_MEMBER_UNSUPPORTED": "A file inside this ZIP isn't a supported type. Remove it and upload the ZIP again.",
-      "FILE_MACROS": "This workbook contains macros, which aren't allowed. Save it as a normal .xlsx workbook and upload it again.",
+      "FILE_MACROS": "This file contains macros, which aren't allowed. Save it without macros (.xlsx, .docx or .pptx) and upload it again.",
       "FILE_ENCRYPTED": "This file is password-protected. Remove the password and upload it again.",
-      "FILE_UNSAFE": "This XML file declares a DTD or entities, which are refused for safety. Export it without them and upload it again."
+      "FILE_UNSAFE": "This XML file declares a DTD or entities, which are refused for safety. Export it without them and upload it again.",
+      "FILE_LEGACY_OFFICE": "Old Word and PowerPoint files (.doc, .ppt) aren't supported. Save the file as .docx or .pptx and upload it again."
     }
   },
   "upload": {
