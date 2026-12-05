@@ -422,7 +422,16 @@
     "inviteSubmit": "Send invite",
     "inviteSubmitPending": "Sending…",
     "inviteSuccess": "Invitation sent.",
-    "rateLimitedSeconds": "Too many attempts. Try again in {seconds} seconds."
+    "rateLimitedSeconds": "Too many attempts. Try again in {seconds} seconds.",
+    "actions": "Actions",
+    "cancel": "Cancel",
+    "cancelFor": "Cancel invitation for {email}",
+    "cancelTitle": "Cancel invitation?",
+    "cancelBody": "This invitation will no longer be usable.",
+    "cancelConfirm": "Cancel invitation",
+    "cancelPending": "Cancelling…",
+    "keepInvitation": "Keep invitation",
+    "cancelled": "Invitation cancelled."
   },
   "nav": {
     "home": "Home",
