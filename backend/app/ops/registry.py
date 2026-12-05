@@ -20,6 +20,7 @@ from app.ops.csv_adapter import parse_csv
 from app.ops.json_adapter import parse_json
 from app.ops.normalize import normalize
 from app.ops.table import Table
+from app.ops.txt_adapter import parse_txt
 from app.ops.zip_adapter import extract_member
 
 TEXT, LIST = {"type": "string"}, {"type": "array", "items": {"type": "string"}}
@@ -40,6 +41,9 @@ CONTRACTS = [
               ["path"], path=TEXT),
     _contract("parse_csv", [("file", T.RAW_FILE, True)], [("table", T.TABULAR)]),
     _contract("parse_json", [("file", T.RAW_FILE, True)], [("table", T.TABULAR)]),
+    _contract("parse_txt", [("file", T.RAW_FILE, True)], [("table", T.TABULAR)],
+              mode={"type": "string", "enum": ["lines", "delimited"]},
+              delimiter={"type": "string", "enum": [",", ";", "	", "|"]}),
     _contract("normalize", [("table", T.TABULAR, True)], [("table", T.TABULAR)], key=TEXT,
               key_case={"type": "string", "enum": ["upper", "lower", "as_is"]}, numbers=LIST,
               dates=LIST, date_order={"type": "string", "enum": ["DMY", "MDY"]}),
@@ -87,7 +91,7 @@ def _parse(parse: Callable, op: str) -> Handler:
     def handle(inputs, params) -> Result:
         data = inputs["file"]
         source = {k: v for k, v in data.source.items() if k != "ops"}
-        table, warnings = parse(data.content, source)
+        table, warnings = parse(data.content, source, **params)
         ops = data.source.get("ops", [])
         table = Table(
             table.columns, table.rows, [{**row, "ops": list(ops)} for row in table.lineage]
@@ -168,6 +172,7 @@ HANDLERS: dict[tuple[str, int], Handler] = {
     ("extract_member", 1): _extract,
     ("parse_csv", 1): _parse(parse_csv, "parse_csv"),
     ("parse_json", 1): _parse(parse_json, "parse_json"),
+    ("parse_txt", 1): _parse(parse_txt, "parse_txt"),
     ("normalize", 1): _normalize,
     ("map_columns", 1): _map,
     ("compare", 1): _compare,
