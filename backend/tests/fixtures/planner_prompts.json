@@ -1,0 +1,342 @@
+[
+  {
+    "id": "en-01",
+    "locale": "en",
+    "prompt": "Compare invoices with payments by invoice number and show me amounts that differ.",
+    "files": [
+      {
+        "label": "invoices.csv",
+        "format": "csv",
+        "content": "invoice_no,customer,amount,issued\nINV-1,Cedar Shop,120.50,2026-01-04\nINV-2,Lake Shop,80.00,2026-01-05\n"
+      },
+      {
+        "label": "payments.csv",
+        "format": "csv",
+        "content": "invoice_no,amount,paid_on\nINV-1,120.50,2026-01-09\nINV-2,75.00,2026-01-10\n"
+      }
+    ]
+  },
+  {
+    "id": "en-02",
+    "locale": "en",
+    "prompt": "Reconcile these two files on invoice_no. Ignore differences up to 0.05 in amount.",
+    "files": [
+      {
+        "label": "invoices.csv",
+        "format": "csv",
+        "content": "invoice_no,customer,amount,issued\nINV-1,Cedar Shop,120.50,2026-01-04\nINV-2,Lake Shop,80.00,2026-01-05\n"
+      },
+      {
+        "label": "payments.csv",
+        "format": "csv",
+        "content": "invoice_no,amount,paid_on\nINV-1,120.50,2026-01-09\nINV-2,75.00,2026-01-10\n"
+      }
+    ]
+  },
+  {
+    "id": "en-03",
+    "locale": "en",
+    "prompt": "Match our invoices to the bank statement. The bank calls the invoice number 'reference' and the amount 'paid'.",
+    "files": [
+      {
+        "label": "invoices.csv",
+        "format": "csv",
+        "content": "invoice_no,customer,amount,issued\nINV-1,Cedar Shop,120.50,2026-01-04\nINV-2,Lake Shop,80.00,2026-01-05\n"
+      },
+      {
+        "label": "bank.csv",
+        "format": "csv",
+        "content": "reference,paid,value_date\nINV-1,120.50,2026-01-09\nINV-2,75.00,2026-01-10\n"
+      }
+    ]
+  },
+  {
+    "id": "en-04",
+    "locale": "en",
+    "prompt": "Which invoices were not paid in full? I need a CSV report and a summary.",
+    "files": [
+      {
+        "label": "invoices.csv",
+        "format": "csv",
+        "content": "invoice_no,customer,amount,issued\nINV-1,Cedar Shop,120.50,2026-01-04\nINV-2,Lake Shop,80.00,2026-01-05\n"
+      },
+      {
+        "label": "payments.csv",
+        "format": "csv",
+        "content": "invoice_no,amount,paid_on\nINV-1,120.50,2026-01-09\nINV-2,75.00,2026-01-10\n"
+      }
+    ]
+  },
+  {
+    "id": "en-05",
+    "locale": "en",
+    "prompt": "Check the warehouse stock against the count. SKUs differ only in upper and lower case.",
+    "files": [
+      {
+        "label": "warehouse.csv",
+        "format": "csv",
+        "content": "sku,quantity\nA-1,10\nA-2,4\n"
+      },
+      {
+        "label": "count.json",
+        "format": "json",
+        "content": "[{\"sku\": \"a-1\", \"quantity\": 10}, {\"sku\": \"a-2\", \"quantity\": 5}]"
+      }
+    ]
+  },
+  {
+    "id": "en-06",
+    "locale": "en",
+    "prompt": "Compare warehouse quantities with the shop file; item_code is the sku and qty is the quantity.",
+    "files": [
+      {
+        "label": "warehouse.csv",
+        "format": "csv",
+        "content": "sku,quantity\nA-1,10\nA-2,4\n"
+      },
+      {
+        "label": "shop.csv",
+        "format": "csv",
+        "content": "item_code,qty\nA-1,10\nA-2,5\n"
+      }
+    ]
+  },
+  {
+    "id": "en-07",
+    "locale": "en",
+    "prompt": "Did every employee get the right net pay? Compare payroll with the transfers.",
+    "files": [
+      {
+        "label": "payroll.csv",
+        "format": "csv",
+        "content": "employee_id,net_pay,month\nE1,900,2026-01\nE2,950,2026-01\n"
+      },
+      {
+        "label": "transfers.csv",
+        "format": "csv",
+        "content": "employee_id,net_pay\nE1,900\nE2,940\n"
+      }
+    ]
+  },
+  {
+    "id": "en-08",
+    "locale": "en",
+    "prompt": "Compare both files by invoice number, then put the report and the summary in one zip.",
+    "files": [
+      {
+        "label": "invoices.csv",
+        "format": "csv",
+        "content": "invoice_no,customer,amount,issued\nINV-1,Cedar Shop,120.50,2026-01-04\nINV-2,Lake Shop,80.00,2026-01-05\n"
+      },
+      {
+        "label": "payments.csv",
+        "format": "csv",
+        "content": "invoice_no,amount,paid_on\nINV-1,120.50,2026-01-09\nINV-2,75.00,2026-01-10\n"
+      }
+    ]
+  },
+  {
+    "id": "en-09",
+    "locale": "en",
+    "prompt": "Clean the amounts in both files as numbers, then compare them by invoice_no.",
+    "files": [
+      {
+        "label": "invoices.csv",
+        "format": "csv",
+        "content": "invoice_no,customer,amount,issued\nINV-1,Cedar Shop,120.50,2026-01-04\nINV-2,Lake Shop,80.00,2026-01-05\n"
+      },
+      {
+        "label": "payments.csv",
+        "format": "csv",
+        "content": "invoice_no,amount,paid_on\nINV-1,120.50,2026-01-09\nINV-2,75.00,2026-01-10\n"
+      }
+    ]
+  },
+  {
+    "id": "en-10",
+    "locale": "en",
+    "prompt": "stock vs count, find whats missing pls",
+    "files": [
+      {
+        "label": "warehouse.csv",
+        "format": "csv",
+        "content": "sku,quantity\nA-1,10\nA-2,4\n"
+      },
+      {
+        "label": "count.json",
+        "format": "json",
+        "content": "[{\"sku\": \"a-1\", \"quantity\": 10}, {\"sku\": \"a-2\", \"quantity\": 5}]"
+      }
+    ]
+  },
+  {
+    "id": "ar-11",
+    "locale": "ar",
+    "prompt": "قارن الفواتير بالمدفوعات حسب رقم الفاتورة وأظهر المبالغ المختلفة.",
+    "files": [
+      {
+        "label": "الفواتير.csv",
+        "format": "csv",
+        "content": "رقم الفاتورة,العميل,المبلغ\nف-1,متجر الأرز,120.50\nف-2,متجر البحيرة,80\n"
+      },
+      {
+        "label": "المدفوعات.csv",
+        "format": "csv",
+        "content": "رقم الفاتورة,المبلغ\nف-1,120.50\nف-2,75\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-12",
+    "locale": "ar",
+    "prompt": "طابق الملفين حسب رقم الفاتورة وتجاهل فروق المبلغ حتى 0.05.",
+    "files": [
+      {
+        "label": "الفواتير.csv",
+        "format": "csv",
+        "content": "رقم الفاتورة,العميل,المبلغ\nف-1,متجر الأرز,120.50\nف-2,متجر البحيرة,80\n"
+      },
+      {
+        "label": "المدفوعات.csv",
+        "format": "csv",
+        "content": "رقم الفاتورة,المبلغ\nف-1,120.50\nف-2,75\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-13",
+    "locale": "ar",
+    "prompt": "طابق الفواتير مع كشف البنك. المرجع هو رقم الفاتورة والقيمة هي المبلغ.",
+    "files": [
+      {
+        "label": "الفواتير.csv",
+        "format": "csv",
+        "content": "رقم الفاتورة,العميل,المبلغ\nف-1,متجر الأرز,120.50\nف-2,متجر البحيرة,80\n"
+      },
+      {
+        "label": "كشف البنك.csv",
+        "format": "csv",
+        "content": "المرجع,القيمة\nف-1,120.50\nف-2,75\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-14",
+    "locale": "ar",
+    "prompt": "ما الفواتير التي لم تُدفع بالكامل؟ أريد تقرير CSV وملخصًا.",
+    "files": [
+      {
+        "label": "الفواتير.csv",
+        "format": "csv",
+        "content": "رقم الفاتورة,العميل,المبلغ\nف-1,متجر الأرز,120.50\nف-2,متجر البحيرة,80\n"
+      },
+      {
+        "label": "المدفوعات.csv",
+        "format": "csv",
+        "content": "رقم الفاتورة,المبلغ\nف-1,120.50\nف-2,75\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-15",
+    "locale": "ar",
+    "prompt": "قارن كميات المخزن بالجرد حسب رمز الصنف.",
+    "files": [
+      {
+        "label": "المخزن.csv",
+        "format": "csv",
+        "content": "رمز الصنف,الكمية\nص-1,10\nص-2,4\n"
+      },
+      {
+        "label": "الجرد.json",
+        "format": "json",
+        "content": "[{\"رمز الصنف\": \"ص-1\", \"الكمية\": 10}, {\"رمز الصنف\": \"ص-2\", \"الكمية\": 5}]"
+      }
+    ]
+  },
+  {
+    "id": "ar-16",
+    "locale": "ar",
+    "prompt": "قارن الفواتير بالمدفوعات ثم ضع التقرير والملخص في ملف مضغوط واحد.",
+    "files": [
+      {
+        "label": "الفواتير.csv",
+        "format": "csv",
+        "content": "رقم الفاتورة,العميل,المبلغ\nف-1,متجر الأرز,120.50\nف-2,متجر البحيرة,80\n"
+      },
+      {
+        "label": "المدفوعات.csv",
+        "format": "csv",
+        "content": "رقم الفاتورة,المبلغ\nف-1,120.50\nف-2,75\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-17",
+    "locale": "ar",
+    "prompt": "نظّف المبالغ كأرقام في الملفين ثم قارنهما حسب رقم الفاتورة.",
+    "files": [
+      {
+        "label": "الفواتير.csv",
+        "format": "csv",
+        "content": "رقم الفاتورة,العميل,المبلغ\nف-1,متجر الأرز,120.50\nف-2,متجر البحيرة,80\n"
+      },
+      {
+        "label": "المدفوعات.csv",
+        "format": "csv",
+        "content": "رقم الفاتورة,المبلغ\nف-1,120.50\nف-2,75\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-18",
+    "locale": "ar",
+    "prompt": "هل استلم كل موظف راتبه الصحيح؟ قارن كشف الرواتب بالتحويلات.",
+    "files": [
+      {
+        "label": "payroll.csv",
+        "format": "csv",
+        "content": "employee_id,net_pay,month\nE1,900,2026-01\nE2,950,2026-01\n"
+      },
+      {
+        "label": "transfers.csv",
+        "format": "csv",
+        "content": "employee_id,net_pay\nE1,900\nE2,940\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-19",
+    "locale": "ar",
+    "prompt": "طابق invoices مع bank: العمود reference هو invoice_no والعمود paid هو amount.",
+    "files": [
+      {
+        "label": "invoices.csv",
+        "format": "csv",
+        "content": "invoice_no,customer,amount,issued\nINV-1,Cedar Shop,120.50,2026-01-04\nINV-2,Lake Shop,80.00,2026-01-05\n"
+      },
+      {
+        "label": "bank.csv",
+        "format": "csv",
+        "content": "reference,paid,value_date\nINV-1,120.50,2026-01-09\nINV-2,75.00,2026-01-10\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-20",
+    "locale": "ar",
+    "prompt": "شوف لي الفرق بين المخزن والجرد",
+    "files": [
+      {
+        "label": "المخزن.csv",
+        "format": "csv",
+        "content": "رمز الصنف,الكمية\nص-1,10\nص-2,4\n"
+      },
+      {
+        "label": "الجرد.json",
+        "format": "json",
+        "content": "[{\"رمز الصنف\": \"ص-1\", \"الكمية\": 10}, {\"رمز الصنف\": \"ص-2\", \"الكمية\": 5}]"
+      }
+    ]
+  }
+]

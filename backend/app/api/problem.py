@@ -114,6 +114,10 @@ PRECONDITION_RESPONSES: dict[int | str, dict[str, Any]] = {
     412: _documented("`PRECONDITION_FAILED`: the `If-Match` ETag is stale; reload and retry"),
     428: _documented("`PRECONDITION_REQUIRED`: the `If-Match` header is missing"),
 }
+PLANNER_RESPONSE: dict[int | str, dict[str, Any]] = {
+    429: _documented("`RATE_LIMITED` or `PLANNER_BUDGET_EXCEEDED` (see `Retry-After`)"),
+    503: _documented("`PLANNER_UNAVAILABLE`: the AI planner failed and no template fits"),
+}
 TOO_LARGE_RESPONSE: dict[int | str, dict[str, Any]] = {
     413: _documented("`FILE_TOO_LARGE`, or the workspace storage quota is full (`QUOTA_EXCEEDED`)"),
 }
