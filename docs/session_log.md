@@ -22,14 +22,14 @@ Add one entry per session, newest at the top. For each step, record what was don
 ## Current status
 | Item | Value |
 |---|---|
-| Phase | **8 done (G8 on `main`). 12: 5/5 on `main`** (#282 merged). **G12: frontend confirmed (7439152934); waits for Developer A's explicit approval.** **13: backend done** in drafts #246 → #251 (after G12). **14: backend done** in drafts #252 → #262 (after G13). **15: backend done** in drafts #272 → #273 (CR) → #274 → #276 → #278 → #279 → #281 (after G14). **D4:** Gmail SMTP until launch, tested end to end (#269 → #263 → #270). **Progress:** `plan.md` on `main` 86/143 (60 %); 92/143 with #282; 105/143 (73 %) once Phases 13–15 merge. |
-| Last full run | Session 32: `main` + all approved heads **2914 passed**, 13 skipped; frontend **1180 passed**. #301 2907; #270 top 2914; #302 2903. |
-| `main` | `0ad515d`. Merged in Session 32: #282, #284, #269, #271, #277, #264, #265, #267. `plan.md` **93/143**; #300 makes 94. |
-| Open PRs (backend) | **Need the frontend's re-approval:** #263 `e47eb10` → #270 `949a89b` (TLS fix), #266 `f41f98f` (locust 2.47.0). **New, need review:** #301 (warning CR, `contract-change`), #300 (P10.7 tick), #302 (seed refuses production). Drafts: #246–#251 (13), #252–#262 (14), #272–#281 (15). Frontend: #285–#299 reviewed (findings on #293, #297/#299); approvals by Developer A. |
-| Waiting on Developer A | 1) **G12 approval** (frontend confirmed). 2) Approve frontend PRs: #285, #286, #287, #288, #289, #290, #292, #294, #295, #296, #298, #291 (Claude can't approve). 3) Legal review of #218/#219. 4) Rotate staging secrets before Phase 18. |
-| Waiting on frontend | All in #1 **7447045765**: re-approve #263, #270, #266; review #300, #301, #302; fix #293 (dedupe), #297/#299 (`Select` value); copy for `continue` (#291). |
-| Next step | 1) Read #1 after **7447045765**. 2) Merge approved at head, in order: #263 → #270 → #266 → #300 → #301 → #302; then frontend PRs as they're approved. 3) After G12: mark #246 → #251 ready, merge in order; then the `Run` links CR on top of #251 (`draft_id`, `workflow_id`, `workflow_version`) + Idempotency-Key on `POST /workflows`. 4) Tick P10.3 (#293), P10.9 (#287), P13.4 (#299), P17.2 (#266), P19.2 (#263/#270) when they merge. 5) Phase 14 after G13; #301 is its prerequisite. |
-| Blockers | None on the backend. G12 waits for Developer A. |
+| Phase | **8 done. 12 done; G12 approved by Developer A (2026-12-06). 13: backend merged** (#246 → #251, `main` `3f8fefa`); G13 waits for the frontend's P13.4. **14: backend done** in drafts #252 → #262 (after G13; #301 is a prerequisite). **15: backend done** in drafts #272 → #281 (after G14). **17:** P17.2 in #266, P17.3 done, P17.5/P17.6 under way (#303, #305). **Progress:** `plan.md` on `main` **96/143** (67 %). |
+| Last full run | Session 33: #306 `3184f95` **2947 passed**; #304 **2944**; #305 **2943**; #303 sweep 56 passed; #307 (sweep index) migrations + housekeeping 8 passed; its full local run was stopped for low memory, CI runs it. 13 skipped each. |
+| `main` | `3f8fefa`. Merged in Session 32 (after the entry): G12 tick and Phase 13 #246 → #251. |
+| Open PRs (backend) | **Need the frontend's re-approval at head:** #263 `e47eb10`, #270 `949a89b` (TLS fixed; old review still says changes requested), #266 `f41f98f`. **Need review:** #300 (P10.7 tick), #301 (warning CR), #302 (seed guard), #303 (IDOR sweep + workflows), #304 (2 connections per request), #305 (`RUN_TIMEOUT`, CR), #306 (`Run.draft_id` + save key, CR), #307 (sweep index, stacked on #306). Drafts: #252–#262 (14), #272–#281 (15). |
+| Waiting on Developer A | 1) Approve frontend PRs (Claude can't approve). 2) Legal review of #218/#219. 3) Rotate staging secrets before Phase 18. 4) Optional: install semgrep and ZAP for the P17.5 scans (commands in Session 33). |
+| Waiting on frontend | Re-approve #263, #270, #266; review #300–#307; AR/EN copy for `RUN_TIMEOUT` (#305); remove the cross-spawn audit ignores after 2026-12-06 03:57 UTC (P17.6); P13.4 for G13. |
+| Next step | 1) Read #1 and the reviews. 2) Merge approved at head, in order: #263 → #270 → #266 → #300 → #301 → #302 → #303 → #304 → #305 → #306 → #307. 3) Tick P10.3 (#293), P10.9 (#287), P13.4 (#299), P17.2 (#266), P19.2 (#263/#270) when merged. 4) Rest of T17.6 (DB restart, storage timeout, memory guard, temp-dir quota) and the semgrep/ZAP runs. 5) P17.1 after Phases 14–15 merge (all formats). 6) Phase 14 after G13. |
+| Blockers | None on the backend. G13 waits for the frontend. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
@@ -89,6 +89,17 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 **Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 19–26 are in the archive too.
 
 ---
+
+## Session 33 — 2026-12-06 (`D:\Projects\replora`, `.wt-links`, `.wt-conn`, `.wt-idor`, `.wt-watch`, `.wt-sweep`): G12, Phase 13 merged, CRs, Phase 17 security
+Developer A: "yes G12 approved", "yes … merge phase 13", "ok go with you recommendation and finish any left steps".
+- **G12** approved; **Phase 13 merged** #246 → #251 (`main` `3f8fefa`, **96/143**). Local check first: 2942 passed.
+- **#306 CR** (`3184f95`): `Run.draft_id` (null for a replay; the replay's `definition` has `workflow_id`/`workflow_version`) and an optional `Idempotency-Key` on `POST /workflows` (same key → same workflow; other body → 409 `IDEMPOTENCY_KEY_MISMATCH`), migration 0012. 4 tests red first; **2947 passed**; frontend typecheck clean, `gen:api` no diff.
+- **#304** (`99b4ae4`): `authorize` reads the caller and the membership on one session, `/auth/me` reuses it: **3 → 2 connections** per request (checkout-count test red first). **2944 passed**. For P18.8.
+- **#303** (P17.5): IDOR sweep adds the 5 workflow routes, a save from another workspace's draft and a replay of its workflow: **56 passed**; mutation (workflow lookup by id only) → 3 failed.
+- **#305** (P17.5/P17.6, S‑13): the checklist run found `run_timeout_seconds`/`node_timeout_seconds` **never enforced**; a node outliving the 60 s function was re-claimed forever. Each worker step now fails a RUNNING run past its limit with run code `RUN_TIMEOUT` (`params.seconds`). Test red first (the run SUCCEEDED). **2943 passed**. `contract-change` (error-codes).
+- **#307** (sweep index, stacked on #306): migration 0013, partial index `ix_runs_awaiting_since` on `state_since WHERE state = 'AWAITING_APPROVAL'`; migrations-match-models red first. Postgres EXPLAIN left for the P18.3 staging re-run (Docker Desktop not running here).
+- **Scans:** ruff `S` (bandit rules) on `app`: clean. `uv run pip-audit`: no known vulnerabilities. `pnpm audit --audit-level=high`: 1 low; 2 high + 1 critical ignored (cross-spawn, Windows-only, eslint dev tool; frontend removes the ignores after 2026-12-06 03:57 UTC). semgrep and ZAP are not installed. To install: `uv tool install semgrep` (then `semgrep scan --config p/python --config p/typescript --error`) and `docker pull ghcr.io/zaproxy/zaproxy:stable` (baseline against staging in Phase 18).
+- **P17.1 not ticked:** "all-format" needs Phases 14–15 (today: CSV, JSON, ZIP); CI already runs the whole suite on SQLite and Postgres 17.
 
 ## Session 32 — 2026-12-05/06 (`D:\Projects\replora`, `.wt-smtp`, `.wt-email`, `.wt-ticks`, `.wt-verify`, `.wt-warn`, `.wt-plan`, `.wt-seed`): merges, warning CR, reviews
 Developer A: "yes go the 4 steps", then "merge the required PR … tick … answer on the frontend".
