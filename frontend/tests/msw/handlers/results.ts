@@ -65,9 +65,14 @@ export const resultsHandlers = [
           }))
         : scenario === "unknown"
           ? [{ ...rows[0], status: "future_status" }]
-          : scenario === "empty"
-            ? []
-            : rows;
+          : scenario === "duplicate"
+            ? [
+                ...rows,
+                { row: 82, status: "duplicate_key", cells: ["O-104", null] },
+              ]
+            : scenario === "empty"
+              ? []
+              : rows;
     const filtered = all.filter(
       (row) =>
         (!status || status === row.status) &&
