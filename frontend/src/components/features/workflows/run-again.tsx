@@ -1,14 +1,17 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FormAlert } from "@/components/features/auth/form-alert";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Select } from "@/components/ui/select";
+import { useRouter } from "@/i18n/routing";
 import { useFiles } from "@/lib/api/files";
+import { useIdempotencyKey } from "@/lib/api/idempotency";
 import {
   useReplayCheck,
+  useStartWorkflowRun,
   useWorkflowVersion,
   workflowError,
   type InputDrift,
@@ -70,6 +73,7 @@ function RunAgainForm({
 }) {
   const t = useTranslations("runAgain");
   const message = useTranslations();
+  const router = useRouter();
   const version = useWorkflowVersion(
     wsId,
     workflow.id,
@@ -77,6 +81,9 @@ function RunAgainForm({
   );
   const files = useFiles(wsId);
   const check = useReplayCheck(wsId, workflow.id);
+  const start = useStartWorkflowRun(wsId);
+  const key = useIdempotencyKey();
+  const sending = useRef(false);
   const [chosen, setChosen] = useState<Record<number, string>>({});
 
   const inputs = version.data?.definition.inputs ?? [];
@@ -85,12 +92,38 @@ function RunAgainForm({
   const ready = (files.data?.pages ?? [])
     .flatMap((page) => page.items)
     .filter((file) => file.status === "ready");
-  const failure = check.isError ? workflowError(check.error) : undefined;
+  const failure = check.isError
+    ? workflowError(check.error)
+    : start.isError
+      ? workflowError(start.error)
+      : undefined;
   const expected = failure?.fields.file_ids?.params.expected;
 
   function choose(index: number, id: string) {
     setChosen((current) => ({ ...current, [index]: id }));
+    key.reset();
     check.reset();
+    start.reset();
+  }
+
+  function startRun() {
+    if (sending.current) return;
+    sending.current = true;
+    start.mutate(
+      {
+        workflowId: workflow.id,
+        version: workflow.latest_version,
+        fileIds,
+        idempotencyKey: key.value,
+      },
+      {
+        onSuccess: (run) =>
+          router.push(`/runs/${encodeURIComponent(run.id)}/review`),
+        onSettled: () => {
+          sending.current = false;
+        },
+      },
+    );
   }
 
   if (version.isPending) return <p role="status">{t("loading")}</p>;
@@ -137,7 +170,19 @@ function RunAgainForm({
         <DriftSummary drift={check.data.drift} />
       )}
       {check.data?.compatible ? (
-        <p role="status">{t("compatible")}</p>
+        <>
+          <p role="status">
+            {t("compatible")} {t("needsApproval")}
+          </p>
+          <Button
+            className="self-start"
+            disabled={start.isPending || start.isSuccess}
+            aria-busy={start.isPending}
+            onClick={startRun}
+          >
+            {start.isPending ? t("starting") : t("start")}
+          </Button>
+        </>
       ) : (
         <Button
           className="self-start"

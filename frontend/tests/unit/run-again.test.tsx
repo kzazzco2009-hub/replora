@@ -13,14 +13,18 @@ import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
 import { RunAgain } from "../../src/components/features/workflows/run-again";
 import { listedFiles } from "../msw/handlers/files";
+import { RUN_ID } from "../msw/handlers/runs";
 import { workflowDetail } from "../msw/handlers/workflows";
 import { setScenario } from "../msw/scenarios";
 import { server } from "../msw/server";
 import { installSelectJsdomPolyfills } from "./select-jsdom-polyfills";
 
+const push = vi.fn();
+vi.mock("@/i18n/routing", () => ({ useRouter: () => ({ push }) }));
 let restore: () => void;
 beforeEach(() => {
   restore = installSelectJsdomPolyfills();
+  push.mockClear();
   document.cookie = "replora_csrf=test-token";
 });
 afterEach(() => restore());
@@ -81,12 +85,15 @@ describe.each([
     await waitFor(() => expect(check.disabled).toBe(false));
   });
 
-  it("checks the chosen files and shows a compatible result without starting anything", async () => {
+  it("checks first, then starts one run with a reused key and opens its review", async () => {
     const created = vi.fn();
     server.use(
-      http.post("/api/v1/workspaces/ws-1/runs", () => {
-        created();
-        return HttpResponse.json({});
+      http.post("/api/v1/workspaces/ws-1/runs", async ({ request }) => {
+        created({
+          key: request.headers.get("Idempotency-Key"),
+          body: await request.json(),
+        });
+        return HttpResponse.json({ id: RUN_ID }, { status: 201 });
       }),
     );
     show();
@@ -95,11 +102,29 @@ describe.each([
     fireEvent.click(
       await within(dialog).findByRole("button", { name: labels.check }),
     );
-    expect(await within(dialog).findByText(labels.compatible)).toBeTruthy();
+    expect(
+      (await within(dialog).findByText(new RegExp(labels.compatible)))
+        .textContent,
+    ).toContain(labels.needsApproval);
     expect(created).not.toHaveBeenCalled();
+    const start = within(dialog).getByRole("button", { name: labels.start });
+    fireEvent.click(start);
+    fireEvent.click(start);
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith(`/runs/${RUN_ID}/review`),
+    );
+    expect(created).toHaveBeenCalledTimes(1);
+    expect(created).toHaveBeenCalledWith({
+      key: expect.stringMatching(/^[a-f0-9-]{36}$/),
+      body: {
+        workflow_id: workflowDetail.id,
+        version: 3,
+        file_ids: [listedFiles[0].id, listedFiles[2].id],
+      },
+    });
   });
 
-  it("shows drift per input with the suggestion and starts no run", async () => {
+  it("shows drift per input with the suggestion and never starts a run", async () => {
     setScenario("workflows_replay_check", "DRIFT");
     const created = vi.fn();
     server.use(
@@ -121,6 +146,9 @@ describe.each([
     );
     expect(found).toHaveLength(2);
     expect(within(dialog).getAllByText("amount").length).toBeGreaterThan(0);
+    expect(
+      within(dialog).queryByRole("button", { name: labels.start }),
+    ).toBeNull();
     expect(created).not.toHaveBeenCalled();
   });
 
