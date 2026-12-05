@@ -1,8 +1,8 @@
-import { useId, type ReactNode } from "react";
+import { useId, type MouseEvent, type ReactNode } from "react";
 
 export interface TableColumn<K extends string = string> {
   key: K;
-  header: string;
+  header: ReactNode;
   align?: "start" | "end";
   /**
    * Numeric cells keep the table's own direction (so `text-end` resolves the
@@ -17,10 +17,12 @@ export interface TableColumn<K extends string = string> {
 export interface TableRowData<K extends string = string> {
   id: string;
   cells: Record<K, ReactNode>;
+  onClick?: (event: MouseEvent<HTMLTableRowElement>) => void;
 }
 
 export interface TableProps<K extends string = string> {
   caption: string;
+  hideCaption?: boolean;
   columns: TableColumn<K>[];
   rows: TableRowData<K>[];
   /** Shown instead of rows when there are none and `loading` is unset. */
@@ -28,6 +30,7 @@ export interface TableProps<K extends string = string> {
   /** Shown instead of rows while loading; the table gets aria-busy. */
   loading?: ReactNode;
   dir?: "ltr" | "rtl";
+  sticky?: boolean;
 }
 
 const ALIGN_CLASS: Record<"start" | "end", string> = {
@@ -51,11 +54,13 @@ function cellContent(column: TableColumn, content: ReactNode): ReactNode {
  */
 export function Table<K extends string = string>({
   caption,
+  hideCaption = false,
   columns,
   rows,
   emptyState,
   loading,
   dir,
+  sticky = false,
 }: TableProps<K>) {
   const captionId = useId();
 
@@ -65,7 +70,7 @@ export function Table<K extends string = string>({
       aria-labelledby={captionId}
       tabIndex={0}
       dir={dir}
-      className="overflow-x-auto rounded-control border border-line"
+      className={`overflow-x-auto rounded-control border border-line ${sticky ? "max-h-96" : ""}`}
     >
       <table
         aria-busy={loading ? true : undefined}
@@ -73,17 +78,21 @@ export function Table<K extends string = string>({
       >
         <caption
           id={captionId}
-          className="px-3 py-2 text-start text-sm font-medium text-ink"
+          className={
+            hideCaption
+              ? "sr-only"
+              : "px-3 py-2 text-start text-sm font-medium text-ink"
+          }
         >
           {caption}
         </caption>
         <thead>
           <tr>
-            {columns.map((column) => (
+            {columns.map((column, index) => (
               <th
                 key={column.key}
                 scope="col"
-                className={`border-b border-line px-3 py-2 font-medium text-ink-muted ${ALIGN_CLASS[columnAlign(column)]}`}
+                className={`border-b border-line px-3 py-2 font-medium text-ink-muted ${ALIGN_CLASS[columnAlign(column)]} ${sticky ? `sticky top-0 bg-surface whitespace-nowrap ${index === 0 ? "start-0 z-20" : "z-10"}` : ""}`}
               >
                 {column.header}
               </th>
@@ -105,9 +114,9 @@ export function Table<K extends string = string>({
             </tr>
           ) : (
             rows.map((row) => (
-              <tr key={row.id}>
-                {columns.map((column) => {
-                  const className = `border-b border-line px-3 py-2 ${ALIGN_CLASS[columnAlign(column)]}`;
+              <tr key={row.id} onClick={row.onClick}>
+                {columns.map((column, index) => {
+                  const className = `border-b border-line px-3 py-2 ${ALIGN_CLASS[columnAlign(column)]} ${sticky && index === 0 ? "sticky start-0 z-10 bg-surface" : ""}`;
                   const content = row.cells[column.key];
                   return column.rowHeader ? (
                     <th key={column.key} scope="row" className={className}>
