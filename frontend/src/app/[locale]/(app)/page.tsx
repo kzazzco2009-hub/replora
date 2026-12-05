@@ -17,9 +17,11 @@ import { StatusChip } from "@/components/ui/status-chip";
 import { listRuns } from "@/lib/api/runs";
 import { useMe } from "@/lib/api/use-me";
 import { listWorkflows } from "@/lib/api/workflows";
+import { workflowPath } from "@/lib/routes";
 import { useFormatters } from "@/lib/use-formatters";
 
 const limit = 5;
+const workflowLimit = 3;
 const linkClass =
   "inline-flex items-center rounded-control [min-block-size:44px] [min-inline-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring";
 
@@ -99,9 +101,10 @@ export default function Home() {
       : skipToken,
   });
   const workflows = useQuery({
-    queryKey: ["workflows", workspaceId, { limit }],
+    queryKey: ["workflows", workspaceId, { limit: workflowLimit }],
     queryFn: workspaceId
-      ? ({ signal }) => listWorkflows({ workspaceId, limit }, signal)
+      ? ({ signal }) =>
+          listWorkflows({ workspaceId, limit: workflowLimit }, signal)
       : skipToken,
   });
   const { formatDateTime } = useFormatters();
@@ -173,7 +176,7 @@ export default function Home() {
           viewAll={t("home.viewAllWorkflows")}
           loading={t("workflowList.loading")}
           empty={t(
-            workspaceId ? "workflowList.empty" : "workflowList.noWorkspace",
+            workspaceId ? "home.workflowsEmpty" : "workflowList.noWorkspace",
           )}
           error={t("home.workflowsError")}
           source={workspaceId ? workflows : me}
@@ -182,9 +185,14 @@ export default function Home() {
               key={workflow.id}
               className="rounded-control bg-surface px-3 py-2"
             >
-              <bdi className="whitespace-pre-wrap wrap-anywhere">
-                {workflow.name}
-              </bdi>
+              <Link
+                href={workflowPath(locale, workflow.id)}
+                className={`${linkClass} text-petrol underline`}
+              >
+                <bdi className="whitespace-pre-wrap wrap-anywhere">
+                  {workflow.name}
+                </bdi>
+              </Link>
             </li>
           ))}
         />

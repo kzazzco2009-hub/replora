@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -12,6 +13,7 @@ import { isApiError } from "@/lib/api/problem";
 import { useMe } from "@/lib/api/use-me";
 import { useWorkflows } from "@/lib/api/workflows";
 import WorkflowsLoading from "./loading";
+import { workflowPath } from "@/lib/routes";
 import { useFormatters } from "@/lib/use-formatters";
 
 function WorkflowListError({
@@ -39,6 +41,7 @@ function WorkflowListError({
 
 function WorkflowsList({ workspaceId }: { workspaceId: string }) {
   const t = useTranslations("workflowList");
+  const locale = useLocale();
   const [search, setSearch] = useState("");
   const [q, setQuery] = useState("");
   const trimmed = search.trim();
@@ -63,9 +66,14 @@ function WorkflowsList({ workspaceId }: { workspaceId: string }) {
       id: workflow.id,
       cells: {
         name: (
-          <bdi className="whitespace-pre-wrap wrap-anywhere">
-            {workflow.name}
-          </bdi>
+          <Link
+            href={workflowPath(locale, workflow.id)}
+            className="inline-flex items-center rounded-control text-petrol underline [min-block-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
+          >
+            <bdi className="whitespace-pre-wrap wrap-anywhere">
+              {workflow.name}
+            </bdi>
+          </Link>
         ),
         version: workflow.latest_version,
         created: (
