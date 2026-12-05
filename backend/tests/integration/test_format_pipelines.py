@@ -1,0 +1,128 @@
+"""P14.5 one end-to-end pipeline per new format, through the API and the worker (T14.5).
+
+Each file is uploaded, detected from its bytes, drafted by a template, approved and run. A lossy
+file stops the run for review with its loss named; once the user sets the plan to continue on
+warnings, the run finishes and the loss stays on the node. Nothing is lost silently.
+"""
+
+import io
+from uuid import uuid4
+
+import pytest
+import xlwt
+from openpyxl import Workbook
+from web import ORDERS, PAYMENTS, draft_etag, signed_in, upload
+
+from app.worker import work_once
+
+FOUR = {"matched": 1, "value_diff": 1, "missing_left": 1, "missing_right": 1}
+ROWS = [["order_id", "amount"], ["O-101", 100], ["O-102", 200], ["O-103", 300]]
+
+
+@pytest.fixture
+def web(db_url, tmp_path):
+    return signed_in(db_url, tmp_path)
+
+
+def run_template(
+    client, files: list[tuple[str, bytes]], template: str, on_warning: str = "review"
+) -> dict:
+    found = [upload(client, name, data) for name, data in files]
+    assert [f["status"] for f in found] == ["ready"] * len(files)
+    body = {"file_ids": [f["id"] for f in found], "planner": "template", "template_id": template}
+    draft = client.post(f"/api/v1/workspaces/{client.ws}/drafts", json=body)
+    assert draft.status_code == 201, draft.json()
+    draft = draft.json()
+    if on_warning != "review":
+        definition = draft["definition"] | {"review_policy": {"on_warning": on_warning}}
+        draft = client.patch(f"/api/v1/workspaces/{client.ws}/drafts/{draft['id']}",
+                             json={"definition": definition},
+                             headers={"If-Match": draft_etag(client, draft)}).json()  # fmt: skip
+    runs = f"/api/v1/workspaces/{client.ws}/runs"
+    run = client.post(runs, json={"draft_id": draft["id"]},
+                      headers={"Idempotency-Key": str(uuid4())}).json()  # fmt: skip
+    client.post(f"{runs}/{run['id']}/approve", json={"plan_hash": run["plan_hash"]},
+                headers={"Idempotency-Key": str(uuid4())})  # fmt: skip
+    while work_once(client.app.state.sessions, client.app.state.storage):
+        pass
+    return client.get(f"{runs}/{run['id']}").json()
+
+
+def warnings(run: dict) -> set[str]:
+    return {w["code"] for node in run["nodes"] for w in node["warnings"]}
+
+
+def xlsx() -> bytes:
+    book = Workbook()
+    book.active.title = "Orders"
+    for row in ROWS:
+        book.active.append(row)
+    book.create_sheet("Notes").append(["kept out"])
+    buffer = io.BytesIO()
+    book.save(buffer)
+    return buffer.getvalue()
+
+
+def xls() -> bytes:
+    book = xlwt.Workbook()
+    sheet = book.add_sheet("Orders")
+    for r, row in enumerate(ROWS):
+        for c, value in enumerate(row):
+            sheet.write(r, c, value)
+    sheet.write_merge(5, 5, 0, 1, "")
+    buffer = io.BytesIO()
+    book.save(buffer)
+    return buffer.getvalue()
+
+
+XML = ("<orders><meta><by>ERP</by></meta>"
+       + "".join(f'<order order_id="{i}"><amount>{a}</amount></order>' for i, a in ROWS[1:])
+       + "</orders>").encode()  # fmt: skip
+
+
+@pytest.mark.parametrize(("name", "data", "lossy"), [
+    ("orders.xlsx", xlsx(), "SHEETS_IGNORED"),
+    ("orders.xls", xls(), "SHEET_MERGED"),
+    ("orders.xml", XML, "XML_ELEMENTS_IGNORED"),
+])  # fmt: skip
+def test_each_format_reconciles_and_never_hides_its_losses(web, name, data, lossy):
+    files = [(name, data), ("payments.json", PAYMENTS)]
+
+    stopped = run_template(web, files, "reconcile")
+    finished = run_template(web, files, "reconcile", on_warning="continue")
+
+    assert stopped["state"] == "NEEDS_REVIEW"
+    assert [issue["code"] for issue in stopped["review_issues"]] == [lossy]
+    assert (finished["state"], finished["summary"]) == ("SUCCEEDED", FOUR)
+    assert lossy in warnings(finished)
+
+
+def test_a_clean_workbook_reconciles_without_review(web):
+    book = Workbook()
+    for row in ROWS:
+        book.active.append(row)
+    buffer = io.BytesIO()
+    book.save(buffer)
+
+    run = run_template(web, [("orders.xlsx", buffer.getvalue()), ("payments.json", PAYMENTS)],
+                       "reconcile")  # fmt: skip
+
+    assert (run["state"], run["summary"], warnings(run)) == ("SUCCEEDED", FOUR, set())
+
+
+def test_text_files_merge_line_by_line(web):
+    first, second = b"first note\nsecond note\n", "ملاحظة ثالثة\r\n".encode("utf-16")
+
+    run = run_template(web, [("a.txt", first), ("b.txt", second)], "merge")
+
+    assert run["state"] == "SUCCEEDED"
+    preview = web.get(f"/api/v1/workspaces/{web.ws}/runs/{run['id']}/outputs").json()[0]
+    rows = web.get(f"/api/v1/workspaces/{web.ws}/runs/{run['id']}/outputs/{preview['id']}"
+                   "/preview").json()["rows"]  # fmt: skip
+    assert [row["cells"] for row in rows] == [["first note"], ["second note"], ["ملاحظة ثالثة"]]
+
+
+def test_the_csv_pipeline_is_unchanged(web):
+    run = run_template(web, [("orders.csv", ORDERS), ("payments.json", PAYMENTS)], "reconcile")
+
+    assert run["summary"] == FOUR
