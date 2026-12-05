@@ -56,7 +56,7 @@ Companion documents (all in `docs/` in the repo; the old OneDrive `Planning/` co
 | D1 | Backend framework | **FastAPI + SQLAlchemy 2 + Alembic + Pydantic v2** (Python, managed with `uv`). |
 | D2 | Frontend framework | **Next.js (App Router, latest) + TypeScript + Tailwind CSS v4**, deployed on Vercel. |
 | D3 | Authentication | **Backend-owned auth** (argon2id, httpOnly cookie sessions, refresh rotation). It works the same on SQLite and Supabase. The alternative is Supabase Auth, which needs the Supabase CLI and Docker locally. |
-| D4 | Email provider (verification, reset) | Console sink locally; **Resend** in production. |
+| D4 | Email provider (verification, reset) | Console sink locally. **Until commercial launch:** SMTP through a dedicated Gmail account (app password, no own domain). **At commercial launch:** Resend on our own domain (decisions.md, 2026-12-05). |
 | D5 | DOC (legacy Word) support | Defer. Offer "convert to DOCX first" guidance in the MVP. Revisit with a container worker. |
 | D6 | OCR engine | Container worker with Tesseract (keeps data private) vs an external OCR API (needs a separate privacy consent). Decide at the Phase 16 gate. |
 | D7 | AI planner provider | OpenRouter (key already present), with a configurable model and **no raw file content sent by default**. |
@@ -379,9 +379,9 @@ Goal: frozen domain models that both developers rely on.
 
 ### Phase 19 — Production II: Vercel deployment and go-live (M)
 - [ ] P19.1 Vercel projects: `frontend` (Next.js) and `backend` (FastAPI Python function), or a single project with `/api` routing. Preview deployments are used for PRs.
-- [ ] P19.2 Environment variables per environment (development, preview, production). Secrets live only in Vercel and Supabase. Add the Resend mailer (D4) and pass it to `create_app` in `app/vercel.py`: since #212 production refuses to start without a real sender.
+- [ ] P19.2 Environment variables per environment (development, preview, production). Secrets live only in Vercel and Supabase. Add the mailers (D4): SMTP (Gmail) until commercial launch, Resend (#263) after it, chosen by configuration. Pass the sender to `create_app` in `app/vercel.py`: since #212 production refuses to start without a real sender. First prove that a Vercel function can reach `smtp.gmail.com:587`; if it can't, D4 falls back to Resend on a bought domain.
 - [ ] P19.3 Worker in production per D9: job chaining via a background invocation or Vercel Queues, plus a cron for retention and expired runs. Verify that the 120 s node and 900 s run limits are enforced.
-- [ ] P19.4 Security headers and CSP verified on the production domain. HSTS. A custom domain with TLS.
+- [ ] P19.4 Security headers and CSP verified on the production address. HSTS. Until commercial launch the address is Vercel's `*.vercel.app` (TLS by Vercel, no custom domain); a custom domain comes with the commercial launch (D4).
 - [ ] P19.5 Production observability (structured logs exist from P0.11): error tracking, uptime check, alerts on failed-run rate and 5xx rate, and **cost alerts** for Vercel, Supabase and OpenRouter (NFR‑12).
 - [ ] P19.6 Smoke tests and the E2E suite against the production URL (phone, tablet and laptop projects).
 - [ ] P19.7 Rollback plan tested (instant rollback in Vercel, migration downgrade path).
