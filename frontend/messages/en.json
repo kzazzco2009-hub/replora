@@ -129,6 +129,23 @@
     "openWorkflow": "Open workflow",
     "close": "Close"
   },
+  "runAgain": {
+    "action": "Run again",
+    "title": "Run again",
+    "description": "Choose one file for each input. The latest version of this workflow is used.",
+    "loading": "Loading workflow inputs",
+    "chooseFile": "Choose a file",
+    "loadMore": "Load more files",
+    "check": "Check files",
+    "checking": "Checking files…",
+    "compatible": "These files match the workflow.",
+    "drift": "These files don't match what the workflow expects.",
+    "expected": "Expected columns",
+    "found": "Found columns",
+    "suggestion": "Suggested: <b>{expected}</b> is now <b>{found}</b>",
+    "wrongCount": "Choose exactly {expected, plural, one {# file} other {# files}}.",
+    "close": "Close"
+  },
   "fileList": {
     "caption": "Workspace files",
     "loading": "Loading files",

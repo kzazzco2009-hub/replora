@@ -18,6 +18,7 @@ import {
 } from "@/lib/api/workflows";
 import { workflowsPath } from "@/lib/routes";
 import { useFormatters } from "@/lib/use-formatters";
+import { RunAgain } from "./run-again";
 
 const linkClass =
   "inline-flex min-h-11 min-w-11 items-center rounded-control border border-line px-4 text-sm font-medium hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
@@ -188,6 +189,7 @@ export function WorkflowDetail({
           </div>
         </dl>
         <div className="flex flex-wrap gap-2">
+          <RunAgain wsId={wsId} workflow={workflow} />
           <Button
             variant="secondary"
             className="motion-reduce:transition-none"

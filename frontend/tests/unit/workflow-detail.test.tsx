@@ -22,6 +22,7 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({ workflowId: routeId }),
   useRouter: () => ({ replace }),
 }));
+vi.mock("@/i18n/routing", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/lib/api/use-me", () => ({
   useMe: () => ({
     data: { timezone: "Africa/Cairo", memberships: [{ id: "ws-1" }] },
