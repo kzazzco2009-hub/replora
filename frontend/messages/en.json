@@ -155,7 +155,9 @@
       "done": "Done",
       "active": "In progress",
       "waiting": "Waiting",
-      "warning": "Warning"
+      "warning": "Warning",
+      "failed": "Failed",
+      "skipped": "Skipped because an earlier step failed"
     },
     "requestFailed": "Run progress could not be loaded."
   },
