@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import { isApiError, type Problem } from "@/lib/api/problem";
 import type { RejectionCode } from "@/lib/api/rejection-messages";
+import type { components } from "@/lib/api/schema";
 import {
   isUploadExpired,
   uploadFile,
@@ -20,7 +21,7 @@ export interface UploadItem {
   file: File;
   status: UploadItemStatus;
   progress: number;
-  detectedType?: UploadedFile["detected_type"];
+  detectedType?: components["schemas"]["File"]["detected_type"];
   rejectionCode?: RejectionCode;
   blockedIssue?: UploadLimitIssue;
   problem?: Problem;
