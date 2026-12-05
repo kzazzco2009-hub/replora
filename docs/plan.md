@@ -318,10 +318,10 @@ Goal: frozen domain models that both developers rely on.
 - [ ] Tests T11.* pass · **Gate G11 (MVP ready for internal demo)**
 
 ### Phase 12 — AI planner (OpenRouter) and privacy guard (M)
-- [ ] P12.1 `AIPlanner` implements the same interface as `MockPlanner`. The model is set by an env var. It uses structured JSON output validated against the `WorkflowDraft` schema.
-- [ ] P12.2 Privacy guard: by default the planner receives **only metadata** (file names, types, column names, row counts), never cell values. Sending sample rows requires explicit per-run consent.
-- [ ] P12.3 The prompt treats all file-derived text as data (prompt-injection defense). Output is always re-validated by the independent validator and never auto-approved.
-- [ ] P12.4 Timeouts, a token budget and cost cap per workspace, and a fallback to the MockPlanner or a manual template on failure.
+- [x] P12.1 `AIPlanner` implements the same interface as `MockPlanner`. The model is set by an env var. It uses structured JSON output validated against the `WorkflowDraft` schema.
+- [x] P12.2 Privacy guard: by default the planner receives **only metadata** (file names, types, column names, row counts), never cell values. Sending sample rows requires explicit per-run consent.
+- [x] P12.3 The prompt treats all file-derived text as data (prompt-injection defense). Output is always re-validated by the independent validator and never auto-approved.
+- [x] P12.4 Timeouts, a token budget and cost cap per workspace, and a fallback to the MockPlanner or a manual template on failure.
 - [ ] P12.5 Frontend: a planner explanation panel, "what will be sent to AI" disclosure, and the consent toggle.
 - [ ] Tests T12.* pass · Security S‑70…S‑74 verified · **Gate G12**
 
