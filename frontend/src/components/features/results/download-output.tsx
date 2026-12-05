@@ -10,20 +10,7 @@ import {
   resultsErrorKey,
   type OutputLocation,
 } from "@/lib/api/results";
-
-function validHref(url: string) {
-  const localPath = url.startsWith("/api/");
-  if ((!localPath && !/^https?:\/\//i.test(url)) || /[\\\s]/u.test(url))
-    return false;
-  try {
-    const parsed = new URL(url, window.location.origin);
-    return localPath
-      ? parsed.origin === window.location.origin
-      : parsed.protocol === "https:" || parsed.protocol === "http:";
-  } catch {
-    return false;
-  }
-}
+import { isSafeDownloadUrl } from "@/lib/safe-download-url";
 
 export function DownloadOutput({
   location,
@@ -42,7 +29,7 @@ export function DownloadOutput({
       if (
         !data ||
         typeof data.url !== "string" ||
-        !validHref(data.url) ||
+        !isSafeDownloadUrl(data.url) ||
         typeof data.expires_at !== "string" ||
         !Number.isFinite(Date.parse(data.expires_at))
       )

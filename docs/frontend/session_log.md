@@ -289,8 +289,11 @@ Next step: wait for the backend developer to approve #119 and #183; once #119 me
 
 ---
 
-## Session 13 — 2026-12-04
-P12.5 AI planner UI, two stacked PRs on #234. Local commits only until "go".
+## Session 12 — 2026-12-04
+P10.7 remaining parts, split in two PRs stacked on #234 (`frontend/p9-8-a-loading-skeletons`): a) export my data, b) delete account. Local commits only; nothing pushed.
 
-PR a — `frontend/p12-5-a-prompt-consent`: describe step gets a "Use a template" / "Describe it in words" choice (`aria-pressed` buttons + check icon). The AI choice shows a free-text prompt (required after trim, `maxLength` 4000 from `DraftCreate`), three example prompts, the sample-rows consent (off by default, reset on every mode change and every new run) and an always-visible "What will be sent to the AI" disclosure. It sends `planner: "ai"` with all uploaded `file_ids`; `share_samples` only when ticked.
-- `PLANNER_BUDGET_EXCEEDED` / `PLANNER_UNAVAILABLE` are read raw in `planner-errors.ts` (not added to `PROBLEM_CODES` or `errors.problem.*`, so the parity tests are untouched and #229 won't conflict); texts live under `describe.ai.*`. The budget message shows the wait from `ApiError.retryAfter`, Western digits in AR.
+PR a — `frontend/p10-7-a-export-data`:
+- New page `settings/data` ("Your data"), linked from Settings. `POST /auth/me/export` then polls `GET /auth/me/export/{id}` every 2 s until `ready` or `failed`; the download is an `<a href download>` to the returned `url`, checked by `isSafeDownloadUrl` (moved out of `download-output.tsx` so both share it).
+- Contract facts: `ExportStatus` is `{status: pending|ready|failed, url?}` with **no expiry field**, so the page states "kept for 90 days" in words and shows no date. The export id is held in page state only (no list endpoint), so a reload forgets it; the user can export again.
+- Errors go through `mapProblem` (RATE_LIMITED etc.); `detail` is never rendered.
+- Tests: `tests/unit/settings-export.test.tsx` (5 cases × AR/EN).

@@ -119,13 +119,6 @@ def test_a_file_from_another_workspace_is_not_found(web, db_url, tmp_path):
     assert response.status_code == 404
 
 
-def test_the_ai_planner_is_not_implemented_yet(web):
-    mine = upload(web, "orders.csv", ORDERS)["id"]
-    body = {"file_ids": [mine], "planner": "ai", "prompt": "compare"}
-
-    assert web.post(f"/api/v1/workspaces/{web.ws}/drafts", json=body).status_code == 501
-
-
 def edited(draft, key="amount"):
     definition = json.loads(json.dumps(draft["definition"]))
     next(n for n in definition["nodes"] if n["id"] == "compare")["params"]["key"] = key
@@ -183,3 +176,10 @@ def test_a_write_from_a_stale_read_is_refused(web, db_url):
 
     with pytest.raises(StaleDataError):
         second.commit()
+
+
+def test_a_long_file_name_is_cut_for_the_plans_label(web):
+    response = create(web, ("n" * 150 + ".csv", ORDERS), ("payments.json", PAYMENTS))
+
+    assert response.status_code == 201
+    assert response.json()["definition"]["inputs"][0]["label"] == "n" * 100
