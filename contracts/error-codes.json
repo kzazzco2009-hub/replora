@@ -430,6 +430,9 @@
     },
     "XML_ELEMENTS_IGNORED": {
       "description": "Warning: elements beside the records were not read (params.elements, params.count)."
+    },
+    "XLSX_CHARACTERS_REMOVED": {
+      "description": "Warning: control characters that an XLSX file cannot hold were removed from some cells (params.cells, params.count)."
     }
   }
 }
