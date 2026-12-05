@@ -111,7 +111,11 @@ describe("DescribeStep behavior", () => {
 
     const review = await screen.findByRole("button", { name: "Review" });
     expect(screen.getByText("Draft created")).toBeTruthy();
-    expect(screen.getByText("Match orders with payments")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Compare orders.csv with payments.csv row by row and show what matches and what differs.",
+      ),
+    ).toBeTruthy();
     expect(push).not.toHaveBeenCalled();
     fireEvent.click(review);
     await waitFor(() =>

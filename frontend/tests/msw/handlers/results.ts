@@ -5,10 +5,10 @@ import { getScenario } from "../scenarios";
 export const artifact: OutputArtifact = {
   id: "01937a5e-7f00-7000-8000-000000000501",
   name: "comparison.csv",
-  type: "ComparisonReport",
+  type: "OutputFile",
   format: "csv",
   size: 2048,
-  row_count: 3,
+  row_count: null,
   created_at: "2026-11-27T09:00:00Z",
 };
 
