@@ -1,22 +1,63 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
 import MembersPage from "../../src/app/[locale]/(app)/settings/members/page";
-import { members } from "../msw/handlers/members";
+import { members, resetMembers } from "../msw/handlers/members";
 import { resetScenarios, setScenario } from "../msw/scenarios";
+import { installSelectJsdomPolyfills } from "./select-jsdom-polyfills";
+
+const OWNER_ID = "01937a5e-7f00-7000-8000-000000000601";
+const ADMIN_ID = "01937a5e-7f00-7000-8000-000000000602";
+const MEMBER_ID = "01937a5e-7f00-7000-8000-000000000603";
+
+const { meState } = vi.hoisted(() => ({
+  meState: {
+    id: "01937a5e-7f00-7000-8000-000000000601",
+    role: "owner" as "owner" | "admin" | "member" | "viewer",
+  },
+}));
 
 vi.mock("@/lib/api/use-me", () => ({
   useMe: () => ({
     isPending: false,
-    data: { memberships: [{ id: "ws-1", role: "owner" }] },
+    data: { id: meState.id, memberships: [{ id: "ws-1", role: meState.role }] },
   }),
 }));
 
+function asOwner() {
+  meState.id = OWNER_ID;
+  meState.role = "owner";
+}
+function asAdmin() {
+  meState.id = ADMIN_ID;
+  meState.role = "admin";
+}
+function asNonManager(role: "member" | "viewer") {
+  meState.id = MEMBER_ID;
+  meState.role = role;
+}
+
+let restorePolyfills: () => void;
+
+beforeEach(() => {
+  document.cookie = "replora_csrf=test-token";
+  restorePolyfills = installSelectJsdomPolyfills();
+});
+
 afterEach(() => {
   resetScenarios();
+  resetMembers();
+  asOwner();
+  restorePolyfills();
 });
 
 function renderPage(dir: "ltr" | "rtl", messages: typeof en) {
@@ -74,5 +115,75 @@ describe.each([
     );
 
     expect(await screen.findByText(members[0].display_name)).toBeTruthy();
+  });
+
+  function memberRoleSelect() {
+    const nameCell = screen.getByText("Member Mona منى");
+    const row = nameCell.closest("tr");
+    if (!row) throw new Error("Row not found");
+    return within(row).getByRole("combobox", { name: m.changeRole });
+  }
+
+  it("owners can change a member's role, sending the right PATCH body", async () => {
+    asOwner();
+    renderPage(dir, messages);
+    await screen.findByText("Member Mona منى");
+
+    fireEvent.click(memberRoleSelect());
+    fireEvent.click(
+      await screen.findByRole("option", { name: m.roles.viewer }),
+    );
+
+    await screen.findByText(m.roleUpdated);
+    expect(members.find((member) => member.user_id === MEMBER_ID)?.role).toBe(
+      "viewer",
+    );
+  });
+
+  it("gives the owner and the signed-in admin's own row no manage controls", async () => {
+    asAdmin();
+    renderPage(dir, messages);
+
+    await screen.findByText(members[0].display_name);
+    expect(
+      screen.queryAllByRole("combobox", { name: m.changeRole }),
+    ).toHaveLength(1);
+  });
+
+  it("shows a read-only view with a manage note for member/viewer roles", async () => {
+    asNonManager("viewer");
+    renderPage(dir, messages);
+
+    await screen.findByText(members[0].display_name);
+    expect(screen.getByText(m.manageNote)).toBeTruthy();
+    expect(screen.queryByRole("combobox", { name: m.changeRole })).toBeNull();
+  });
+
+  it("maps a permission-denied role-change error to a neutral localized message", async () => {
+    asOwner();
+    setScenario("members_update", "PERMISSION_DENIED");
+    renderPage(dir, messages);
+    await screen.findByText("Member Mona منى");
+
+    fireEvent.click(memberRoleSelect());
+    fireEvent.click(
+      await screen.findByRole("option", { name: m.roles.viewer }),
+    );
+
+    expect(await screen.findByText(m.permissionDenied)).toBeTruthy();
+    expect(screen.queryByText("internal detail")).toBeNull();
+  });
+
+  it("refreshes the list after a role change", async () => {
+    asOwner();
+    renderPage(dir, messages);
+    await screen.findByText("Member Mona منى");
+
+    fireEvent.click(memberRoleSelect());
+    fireEvent.click(await screen.findByRole("option", { name: m.roles.admin }));
+
+    await waitFor(() =>
+      expect(screen.getAllByText(m.roles.admin).length).toBe(2),
+    );
   });
 });

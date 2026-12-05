@@ -386,7 +386,12 @@
       "admin": "Admin",
       "member": "Member",
       "viewer": "Viewer"
-    }
+    },
+    "manageNote": "Only owners and admins can manage members.",
+    "changeRole": "Change role",
+    "roleUpdated": "Role updated.",
+    "permissionDenied": "You don’t have permission to manage members.",
+    "actionError": "This action couldn’t be completed. Please try again."
   },
   "nav": {
     "home": "Home",
