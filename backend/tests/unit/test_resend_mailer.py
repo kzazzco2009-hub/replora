@@ -7,7 +7,7 @@ import pytest
 from pydantic import SecretStr
 
 from app.auth.mail import ResendMailer, compose, mailer_of
-from app.config import PRODUCTION_SECRETS, Settings
+from app.config import Settings
 from app.main import create_app
 
 KEY = SecretStr("re_test_" + "x" * 24)
@@ -58,8 +58,7 @@ def test_the_mailer_comes_from_the_settings():
     assert isinstance(mailer, ResendMailer)
 
 
-def test_production_needs_the_resend_key_and_then_starts():
-    assert "resend_api_key" in PRODUCTION_SECRETS
+def test_production_starts_with_the_resend_key():
     settings = make_settings(
         app_env="production", openrouter_api_key="sk-or-v1-" + "x" * 64, jwt_secret="j" * 64,
         mfa_key="m" * 64, resend_api_key=KEY.get_secret_value(),

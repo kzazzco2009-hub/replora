@@ -1,14 +1,17 @@
-"""Outgoing email (P5.4, P19.2). Locally it goes to the console; in production through Resend (D4).
+"""Outgoing email (P5.4, P19.2). Locally it goes to the console. In production (D4) it goes over
+SMTP (a Gmail account) until the commercial launch, then through Resend on our own domain.
 
 Only these four messages exist. A message carries a link with a one-time token (verify, reset,
 invite), or nothing secret at all (`account_exists`).
 """
 
 import json
+import smtplib
 import sys
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from email.message import EmailMessage
 from typing import Literal, Protocol
 
 from pydantic import SecretStr
@@ -91,11 +94,43 @@ class ResendMailer:
         )
 
 
-def mailer_of(settings: Settings) -> ResendMailer | None:
-    """Resend when its key and sender are set; otherwise None (the console outside production)."""
-    if settings.resend_api_key is None or settings.mail_from is None:
+def _smtp(host: str, port: int) -> smtplib.SMTP:
+    return smtplib.SMTP(host, port, timeout=TIMEOUT)
+
+
+class SmtpMailer:
+    """One SMTP session per message: STARTTLS, login, send. A refused send raises; the password is
+    never shown (`SecretStr`)."""
+
+    def __init__(self, host: str, port: int, user: str, password: SecretStr, sender: str,
+                 connect: Callable[[str, int], smtplib.SMTP] = _smtp) -> None:  # fmt: skip
+        self.host, self.port, self.user, self.password = host, port, user, password
+        self.sender, self.connect = sender, connect
+
+    def __repr__(self) -> str:
+        return f"SmtpMailer(host={self.host!r}, sender={self.sender!r})"
+
+    def send(self, message: Message) -> None:
+        email = EmailMessage()
+        email["From"], email["To"], email["Subject"] = self.sender, message.to, message.subject
+        email.set_content(message.body)
+        with self.connect(self.host, self.port) as server:
+            server.starttls()
+            server.login(self.user, self.password.get_secret_value())
+            server.send_message(email)
+
+
+def mailer_of(settings: Settings) -> Mailer | None:
+    """Resend when its key is set, else SMTP when its login is set; None without a sender (the
+    console outside production; `create_app` refuses production then)."""
+    if settings.mail_from is None:
         return None
-    return ResendMailer(settings.resend_api_key, settings.mail_from)
+    if settings.resend_api_key is not None:
+        return ResendMailer(settings.resend_api_key, settings.mail_from)
+    if settings.smtp_user is not None and settings.smtp_password is not None:
+        return SmtpMailer(settings.smtp_host, settings.smtp_port, settings.smtp_user,
+                          settings.smtp_password, settings.mail_from)  # fmt: skip
+    return None
 
 
 def compose(to: str, kind: Kind, locale: str, link: str | None = None) -> Message:
