@@ -8,9 +8,10 @@ Append a new entry per session (newest first). Record what was done, the command
 ## Current status
 | Item | Value |
 |---|---|
-| Current phase | Phase 0, frontend half (F0), done. P9.1-P9.3 done. P9.4 in progress (PR A #46, PR B #47). P0.5 is all contract sections stubbed on the backend side, waiting for merges. |
+| Current phase | Phase 0, frontend half (F0), done. P9.1-P9.5, P9.7, P9.8 done. P10.1, P10.2, P10.4, P10.5 done; P10.3, P10.6, P10.7, P10.9, P10.10 and P11.4 have merged parts but are still open (see the Status notes in `plan.md`). |
 | Last gate passed | Planning approved. G0 agreement confirmed by both sides in issue #1. The formal G0 gate (end of Phase 0) is still open. |
-| Next step | P9.3 done (#30, #37, #38 merged). Next: P9.4 app shell. |
+| Open | Invitation-accept page (#204, #205 open). No Help page to reopen the onboarding card. Run-level issues are not mapped to nodes. The results preview is server-paged, not virtualized (wording change proposed to Developer A). No dedicated keyboard or contrast pass yet (P11.4). |
+| Next step | P10.8 real backend (MSW off). #268 AI flag. Pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC. Phase 11. |
 | Blockers | none |
 
 ## Recorded versions (P0.1)
@@ -297,3 +298,68 @@ PR a — `frontend/p10-7-a-export-data`:
 - Contract facts: `ExportStatus` is `{status: pending|ready|failed, url?}` with **no expiry field**, so the page states "kept for 90 days" in words and shows no date. The export id is held in page state only (no list endpoint), so a reload forgets it; the user can export again.
 - Errors go through `mapProblem` (RATE_LIMITED etc.); `detail` is never rendered.
 - Tests: `tests/unit/settings-export.test.tsx` (5 cases × AR/EN).
+
+PR b — `frontend/p10-7-b-delete-account` (on top of PR a):
+- New page `settings/delete-account`: a bordered danger zone (warning icon + the words "Danger zone", never colour alone; `missing` red, not saffron) and a confirmation dialog listing the consequences. `DELETE /auth/me` needs only `{password}` (`PasswordRequest`; MFA is not asked), so the confirmation is the password, not a typed word. On 202 the cache is cleared and the user goes to `/{locale}/sign-in?accountDeleted=1`, where the sign-in form shows a status notice (the server already revoked the sessions, so no logout call).
+- Errors go through `mapProblem` and stay in the dialog: `PASSWORD_INCORRECT` (400), `RATE_LIMITED` (429), `OWNS_SHARED_WORKSPACE` (409).
+- **Wording fix:** the old `OWNS_SHARED_WORKSPACE` text promised "delete it or transfer ownership". There is no transfer endpoint (decisions.md 2026-11-27) and the frontend has no UI to delete a workspace (`DELETE /workspaces/{ws}` exists in the API only). The new text says deletion is blocked, ownership transfer isn't available, and the app doesn't offer a way to delete a shared workspace.
+- **Product gap for the owners:** a user who owns a shared workspace cannot delete their account from the app at all. Fix options: a workspace-delete UI (the API exists, frontend-only), or a transfer endpoint (backend Change Request).
+- Tests: `tests/unit/settings-delete-account.test.tsx` (5 cases × AR/EN) and one new case in `sign-in-form.test.tsx`.
+
+---
+
+## Session 13 — 2026-12-04
+P12.5 AI planner UI, two stacked PRs on #234. Local commits only until "go".
+
+PR a — `frontend/p12-5-a-prompt-consent`: describe step gets a "Use a template" / "Describe it in words" choice (`aria-pressed` buttons + check icon). The AI choice shows a free-text prompt (required after trim, `maxLength` 4000 from `DraftCreate`), three example prompts, the sample-rows consent (off by default, reset on every mode change and every new run) and an always-visible "What will be sent to the AI" disclosure. It sends `planner: "ai"` with all uploaded `file_ids`; `share_samples` only when ticked.
+- `PLANNER_BUDGET_EXCEEDED` / `PLANNER_UNAVAILABLE` are read raw in `planner-errors.ts` (not added to `PROBLEM_CODES` or `errors.problem.*`, so the parity tests are untouched and #229 won't conflict); texts live under `describe.ai.*`. The budget message shows the wait from `ApiError.retryAfter`, Western digits in AR.
+
+PR b — `frontend/p12-5-b-explanation-disclosure` (on PR a): `PlannerExplanation` replaces the one-line explanation in the draft view. AI drafts show `explanation.text` with an "AI" badge (icon + text) and "Written by the AI, check it before approving"; template drafts still translate `key` + `params`. "What was sent to the AI" is built from `ai_disclosure.sent_fields` (known fields labelled in AR/EN, anything else collapses into one generic label, never raw) plus a sample-rows line from `samples_sent`. The `AI_FALLBACK` warning (an `Issue` in `draft.validation.warnings`) shows a status notice; its code is read raw, text under `describe.ai.*`.
+- Parity tests untouched: nothing added to `PROBLEM_CODES`, `VALIDATION_CODES` or `errors.*`; `contracts/**` not edited.
+- Unclear in the contract: (1) `Run` has no explanation or `ai_disclosure`, so the panel lives in the describe step's draft view, before "Review"; the run review page cannot show it unless the backend adds them to `Run` or the client keeps the draft id. (2) Where `AI_FALLBACK` appears is assumed (`validation.warnings`); the contract does not list it yet. (3) `ai_disclosure` is empty for fallback drafts, so nothing is claimed about what the failed AI call received.
+
+---
+
+## Session 14 — 2026-12-04
+P10.10 dates and numbers, `frontend/p10-10-a-dates-timezone` (on #234). Local commit only until "go".
+- New `src/lib/format.ts` (Intl: `formatDate`, `formatDateTime`, `formatNumber`, `formatBytes`; user timezone from the profile, invalid or missing falls back to the browser zone; `numberingSystem` latn by default) and the `useFormatters` / `useDigits` hooks (`src/lib/use-formatters.ts`). The digits preference (`latn` | `arab`) is display-only, in `localStorage` (`replora.digits`, try/catch), never sent to the API. A "Digits" choice in profile settings applies at once.
+- Replaced the five ad-hoc `Intl.DateTimeFormat` uses (home, files, runs, workflows, members invitations), `formatBytes` (file row, upload step, files page; old `upload/format-bytes.ts` removed), the results row count, the upload percent and the files-per-run hint.
+- `formatRelative` is not added: nothing shows a relative time. `ICU {n}` placeholders stay Western (no other numbers are shown through them).
+
+---
+
+## Session 15 — 2026-12-04
+P11.4 accessibility audit harness, `frontend/p11-4-a-axe-audit` (on #234). Local commit only until "go". No page or component was changed.
+- Dev dependency: `axe-core` **4.14.1**, pinned exactly (published 2026-11-16, 18 days old; MPL-2.0; it was already in the tree through `eslint-plugin-jsx-a11y`, so the lockfile only gains the direct entry). `pnpm audit --audit-level=high`: 1 high (cross-spawn, GHSA-m6qr-m48x-3xhh, the known advisory, via `eslint-config-next`) and 1 ignored critical; nothing involves axe-core.
+- `tests/helpers/axe.ts` (`seriousViolations`) and `tests/unit/a11y-axe.test.tsx`: 29 screens × `ar` (rtl) and `en` (ltr), light theme: 6 auth screens inside the real auth layout; 12 app screens: home, new-run (upload and describe steps), runs, run detail, review, results, files, workflows, settings, members and security inside the real app shell; the 11 `loading.tsx` skeletons. Fails on serious or critical. A positive-control test proves the helper flags an unlabelled input.
+- `color-contrast` is disabled (jsdom has no layout or CSS); contrast stays with the token contrast test (T11.3). Not covered: the dark theme (no CSS in jsdom), open dialogs and sheets, and states that need user input (upload with files, review questions, results with rows).
+- Known violations are an exact-match allow-list (`KNOWN` in the test): fixing a page fails the test until its entry is removed.
+
+| Page | Locale | Rule | Impact | Description | Nodes |
+|---|---|---|---|---|---|
+| new-run (upload step) | en | `label` | critical | Form elements must have labels: the `sr-only` `input type="file"` (`upload-step.tsx`) had no label. **Fixed** (p11-4-b): `aria-labelledby` points to the visible "Choose files" button | 1 |
+| new-run (upload step) | ar | `label` | critical | same. **Fixed** | 1 |
+
+All other screens: 0 serious or critical violations. The `KNOWN` allow-list is now empty.
+
+---
+
+## Session 16 — 2026-12-04
+Two review follow-ups, stacked on #234. Local commits only until "go".
+
+PR a — `frontend/p13-21-a-members-dialog-errors` (#175 review): a failed member removal now shows its error inside the open confirmation dialog (mapped through `memberErrorKey` → `mapProblem`, never `detail`); the dialog stays open and the confirm button retries. Role-change errors stay on the page (changing a role has no dialog). The two errors no longer share one slot, so a role error cannot mask a removal error. `removeMember` is reset when the dialog opens or closes. New tests: removal error in the dialog then retry; role error on the page only; role error does not hide a later removal error, and closing clears it (each in ltr and rtl; they fail on the old code).
+
+PR b — `frontend/p13-21-b-run-event-types` (#151 review): `schema.d.ts` already has `RunEvent` as the union `StateChangedEvent | NodeFinishedEvent | WarningEvent`, so the hand-written type and its TODO in `run-events.ts` are replaced by `components["schemas"]["RunEvent"]`. Behaviour is unchanged: the runtime guard `isRunEvent` still filters malformed events, `seq` still only moves forward, and `RUNNING` already arrived as a `state_changed` event. There was no `node_started` handling in `src`; the one test that used it as an "unknown type" now uses `unknown_event`. New type test `tests/unit/run-event-types.test.ts`: `tsc` fails if the union gains, loses or renames a member.
+
+---
+
+## Session 17 — 2026-12-05
+Stack #138–#175 and #181–#196, and #231–#245, merged bottom-up with merge commits, with Developer A's approval at each head.
+
+Decisions:
+- The AI planner is off in production (`NEXT_PUBLIC_AI_PLANNER`, #250 / #268).
+- Email goes through Gmail SMTP until the commercial launch, then Resend on an own domain (Developer B's decision on issue #1).
+
+Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, typecheck and audit green.
+
+Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
