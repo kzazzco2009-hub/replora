@@ -16,11 +16,14 @@ from app.api.problem import (
     NOT_FOUND_RESPONSE,
     ProblemError,
     ProblemItem,
+    invalid,
     not_implemented,
 )
 from app.api.session import cursor_position, database, now
-from app.api.v1.drafts import checked
+from app.api.v1.drafts import _facts, _ready_file, checked
 from app.api.v1.workflow_models import (
+    ColumnSuggestion,
+    InputDrift,
     ReplayCheck,
     ReplayCheckRequest,
     Workflow,
@@ -33,7 +36,9 @@ from app.api.v1.workflow_models import (
 )
 from app.auth import audit, limits
 from app.auth.access import not_found
+from app.core.drift import missing_columns, suggestions
 from app.core.plan_hash import plan_hash
+from app.core.workflow import WorkflowDefinition
 from app.db import models as m
 from app.db.repos import cursor_of, get, page_query, scoped
 
@@ -118,9 +123,23 @@ def get_workflow_version(
 
 
 @router.post("/{workflow_id}/replay-check", name="replay_check")
-def check_replay(ws_id: UUID, workflow_id: UUID, body: ReplayCheckRequest) -> ReplayCheck:
+def check_replay(
+    ws_id: UUID, workflow_id: UUID, body: ReplayCheckRequest, request: Request
+) -> ReplayCheck:
     """Compare new files with the latest version's input columns, before a replay run."""
-    raise not_implemented()
+    with database(request)() as session:
+        flow = workflow(session, ws_id, workflow_id)
+        version = pinned(session, ws_id, flow, flow.latest_version)
+        inputs = WorkflowDefinition.model_validate(version.definition).inputs
+        found = file_columns(session, request, ws_id, body.file_ids, len(inputs))
+    drift = []
+    for contract, columns in zip(inputs, found, strict=True):
+        if missing := missing_columns(contract.columns, columns):
+            offered = [ColumnSuggestion(expected=e, found=f)
+                       for e, f in suggestions(missing, columns, contract.columns)]  # fmt: skip
+            drift.append(InputDrift(input=contract.name, expected_columns=contract.columns,
+                                    found_columns=columns, suggestions=offered))  # fmt: skip
+    return ReplayCheck(compatible=not drift, drift=drift)
 
 
 @router.post("/{workflow_id}/versions", status_code=201, name="create_version")
@@ -157,6 +176,15 @@ def pinned(session: Session, ws_id: UUID, flow: m.Workflow, version: int) -> m.W
     if row is None:
         raise not_found()
     return row
+
+
+def file_columns(session: Session, request: Request, ws_id: UUID, file_ids: list[UUID],
+                 inputs: int) -> list[list[str]]:  # fmt: skip
+    """Each new file's columns. `file_ids[i]` feeds input `i`, so the counts must match."""
+    if len(file_ids) != inputs:
+        raise invalid("body.file_ids", "INVALID", expected=inputs)
+    rows = [_ready_file(session, ws_id, file_id) for file_id in file_ids]
+    return [[c.name for c in _facts(request, row, index).columns] for index, row in enumerate(rows)]
 
 
 def to_workflow(row: m.Workflow) -> Workflow:
