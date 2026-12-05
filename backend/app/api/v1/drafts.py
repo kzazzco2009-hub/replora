@@ -41,7 +41,7 @@ from app.core.validation import ValidationReport
 from app.core.validator import validate
 from app.db import models as m
 from app.db.repos import get, scoped
-from app.ops.facts import file_facts
+from app.ops.facts import PARSERS, file_facts
 from app.ops.registry import REGISTRY
 from app.storage.verified import read_verified
 
@@ -161,7 +161,7 @@ def _ready_file(session: Session, ws_id: UUID, file_id: UUID) -> m.File:
 
 
 def _facts(request: Request, row: m.File, index: int):
-    if row.detected_type not in ("csv", "json"):
+    if row.detected_type not in PARSERS:
         raise invalid(f"body.file_ids.{index}", "INVALID", detected_type=row.detected_type)
     try:
         content = read_verified(request.app.state.storage, row.storage_key, row.sha256)
