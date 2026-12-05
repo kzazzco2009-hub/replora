@@ -28,6 +28,7 @@ from app.core.artifacts import ArtifactLineage, ArtifactRef
 from app.core.engine.run import Run, check_approval, transition
 from app.core.engine.store import Data, Store
 from app.core.registry import OperationRegistry
+from app.core.review import CONTINUE
 from app.core.run_issue_codes import RunIssueCode
 from app.core.run_state import RunAction, RunState
 from app.core.validation import Issue
@@ -206,9 +207,14 @@ class _Runner:
                 return True
         done = self.ledger[key]
         self.produced |= {(node.id, port): ref for port, ref in done.outputs.items()}
+        review = self.run_.definition.review_policy.on_warning == "review"
+        open_ = [w for w in done.warnings if review and w.code not in node.accepted_warnings]
         for warning in done.warnings:
-            self._issue(warning.code, f"{path}/{warning.path}", node.id, warning.params)
-        return not (done.warnings and self.run_.definition.review_policy.on_warning == "review")
+            params = warning.params
+            if warning in open_ and "options" not in params:
+                params = params | {"options": [CONTINUE]}
+            self._issue(warning.code, f"{path}/{warning.path}", node.id, params)
+        return not open_
 
     def _call(self, node: Node, bound: dict[str, ArtifactRef], ports) -> Done:
         """Call the handler, retrying a transient error, and store what it gives."""

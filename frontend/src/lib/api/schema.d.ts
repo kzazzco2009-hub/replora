@@ -1692,6 +1692,8 @@ export interface components {
             };
             /** Label */
             label?: string | null;
+            /** Accepted Warnings */
+            accepted_warnings?: string[];
         };
         /** NodeFinishedEvent */
         NodeFinishedEvent: {
