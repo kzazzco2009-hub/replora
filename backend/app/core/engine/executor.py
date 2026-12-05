@@ -70,6 +70,8 @@ class Done:
 
     outputs: dict[str, ArtifactRef]
     warnings: Sequence[Issue]
+    seconds: float = 0.0
+    """How long the handler took, retries included."""
 
 
 Handler = Callable[[Mapping[str, Data], Mapping[str, JsonValue]], Result]
@@ -211,6 +213,7 @@ class _Runner:
     def _call(self, node: Node, bound: dict[str, ArtifactRef], ports) -> Done:
         """Call the handler, retrying a transient error, and store what it gives."""
         handler = self.handlers[node.operation.id, node.operation.version]
+        began = time.monotonic()
         for attempt in itertools.count(1):
             try:
                 data = {port: self.store.read(ref) for port, ref in bound.items()}
@@ -226,7 +229,7 @@ class _Runner:
                                   parents=[ref.id for _, ref in sorted(bound.items())])  # fmt: skip
         outputs = {p.name: self.store.put(result.outputs[p.name], p.artifact_type, lineage)
                    for p in ports}  # fmt: skip
-        return Done(outputs, result.warnings)
+        return Done(outputs, result.warnings, time.monotonic() - began)
 
     def _outcome(self) -> RunAction:
         for index, out in enumerate(self.run_.definition.outputs):
