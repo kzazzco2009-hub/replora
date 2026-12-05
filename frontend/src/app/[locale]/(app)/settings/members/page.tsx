@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { FormAlert } from "@/components/features/auth/form-alert";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { StatusChip } from "@/components/ui/status-chip";
 import {
   Table,
   type TableColumn,
@@ -18,6 +19,7 @@ import {
   GENERIC_ERROR_MESSAGE_KEY,
   mapProblem,
 } from "@/lib/api/error-messages";
+import { useInvitations } from "@/lib/api/invitations";
 import {
   type Member,
   type UpdateMemberRequest,
@@ -31,6 +33,7 @@ import MembersLoading from "./loading";
 
 type ManageRole = UpdateMemberRequest["role"];
 type ColumnKey = "name" | "email" | "role" | "actions";
+type InvitationColumnKey = "email" | "role" | "status" | "expires";
 
 const MANAGE_ROLES: ManageRole[] = ["admin", "member", "viewer"];
 const NEUTRAL_PROBLEM_STATUSES = new Set([403, 404, 409, 422]);
@@ -48,6 +51,18 @@ function memberErrorKey(error: unknown): string {
   return messageKey === GENERIC_ERROR_MESSAGE_KEY &&
     NEUTRAL_PROBLEM_STATUSES.has(error.problem.status)
     ? "members.actionError"
+    : messageKey;
+}
+
+/** Same TODO(#170) as memberErrorKey above. */
+function invitationErrorKey(error: unknown): string {
+  if (!isApiError(error)) return "errors.generic";
+  if (error.problem.code === "PERMISSION_DENIED")
+    return "invitations.permissionDenied";
+  const { messageKey } = mapProblem(error.problem);
+  return messageKey === GENERIC_ERROR_MESSAGE_KEY &&
+    NEUTRAL_PROBLEM_STATUSES.has(error.problem.status)
+    ? "invitations.actionError"
     : messageKey;
 }
 
@@ -221,6 +236,89 @@ function MembersTable({
   );
 }
 
+function InvitationsSection({ workspaceId }: { workspaceId: string }) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const invitations = useInvitations(workspaceId);
+
+  const dateFormat = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    numberingSystem: "latn",
+  });
+
+  const columns: TableColumn<InvitationColumnKey>[] = [
+    { key: "email", header: t("invitations.email"), rowHeader: true },
+    { key: "role", header: t("invitations.role") },
+    { key: "status", header: t("invitations.status") },
+    { key: "expires", header: t("invitations.expires"), align: "end" },
+  ];
+
+  const rows: TableRowData<InvitationColumnKey>[] = (
+    invitations.data ?? []
+  ).map((invitation) => ({
+    id: invitation.id,
+    cells: {
+      email: (
+        <bdi dir="ltr" className="wrap-anywhere">
+          {invitation.email}
+        </bdi>
+      ),
+      role: t(`members.roles.${invitation.role}`),
+      status: (
+        <StatusChip
+          status={invitation.status}
+          label={t(`invitations.statuses.${invitation.status}`)}
+        />
+      ),
+      expires: (
+        <bdi dir="ltr">
+          <time dateTime={invitation.expires_at}>
+            {dateFormat.format(new Date(invitation.expires_at))}
+          </time>
+        </bdi>
+      ),
+    },
+  }));
+
+  return (
+    <div className="flex flex-col gap-4">
+      <h2 className="text-lg font-semibold">{t("invitations.heading")}</h2>
+      {invitations.isError ? (
+        <ErrorState
+          title={t(invitationErrorKey(invitations.error))}
+          action={
+            <Button
+              variant="secondary"
+              onClick={() => void invitations.refetch()}
+              disabled={invitations.isFetching}
+            >
+              {t("runReview.retry")}
+            </Button>
+          }
+        />
+      ) : (
+        <Table
+          caption={t("invitations.heading")}
+          hideCaption
+          columns={columns}
+          rows={rows}
+          loading={
+            invitations.isPending && (
+              <Skeleton
+                variant="table-rows"
+                columns={columns.length}
+                aria-label={t("invitations.loading")}
+              />
+            )
+          }
+          emptyState={<EmptyState title={t("invitations.empty")} />}
+        />
+      )}
+    </div>
+  );
+}
+
 export default function MembersPage() {
   const t = useTranslations();
   const me = useMe();
@@ -245,6 +343,9 @@ export default function MembersPage() {
         />
       ) : (
         <EmptyState title={t("members.noWorkspace")} />
+      )}
+      {workspaceId && canManage && (
+        <InvitationsSection workspaceId={workspaceId} />
       )}
     </div>
   );
