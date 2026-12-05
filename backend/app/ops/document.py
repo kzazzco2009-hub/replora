@@ -2,22 +2,28 @@
 
 A block is a PDF page's text, a DOCX paragraph or a slide's text; it names where it came from
 (`page`, `paragraph` or `slide`) and may carry a `style` (`heading`, `list`). Text keeps the
-file's logical order. On the engine's ports it travels as JSON, format `document`.
+file's logical order. A table is `{"rows": [[cell, ...], ...], "merged": ["R1C2", ...]}`: merged
+cells hold `""` and are named, so the loss is reported. On the engine's ports a document travels
+as JSON, format `document`.
 """
 
 import json
 from dataclasses import dataclass, field
 from typing import Any
 
+from app.core.engine.executor import OperationError
 from app.core.engine.store import Data
+from app.core.validation import Issue
+from app.ops.table import Table
 
 VERSION = 1
+LISTED = 20
 
 
 @dataclass
 class Document:
     blocks: list[dict[str, Any]]
-    tables: list[list[list[str]]] = field(default_factory=list)
+    tables: list[dict[str, Any]] = field(default_factory=list)
     source: dict[str, Any] = field(default_factory=dict)
     """The file's lineage (`file`, `file_id`, ZIP `member`, `ops`)."""
 
@@ -30,3 +36,28 @@ class Document:
     def from_data(cls, data: Data) -> Document:
         body = json.loads(data.content)
         return cls(body["blocks"], body["tables"], body["source"])
+
+
+def table_of(
+    entry: dict[str, Any], location: dict[str, Any], source: dict[str, Any]
+) -> tuple[Table, list[Issue]]:
+    """One document or slide table as a `Table`: the first row is the header (P15.2, P15.3).
+
+    Each row's lineage is the file's, plus `location` (`table`, `slide`) and its row number in
+    the table (the header is row 1). Short rows are padded; extra cells get `column_N` names.
+    """
+    header, *rows = entry["rows"] or [[]]
+    width = max(len(row) for row in entry["rows"] or [[]])
+    columns = [name.strip() for name in header] + [
+        f"column_{n}" for n in range(len(header) + 1, width + 1)
+    ]
+    duplicates = sorted({name for name in columns if columns.count(name) > 1})
+    if duplicates:
+        raise OperationError("TABLE_DUPLICATE_HEADER", columns=duplicates)
+    base = {k: v for k, v in source.items() if k != "ops"}
+    lineage = [{**base, **location, "row": number, "ops": list(source.get("ops", []))}
+               for number in range(2, len(rows) + 2)]  # fmt: skip
+    padded = [row + [""] * (width - len(row)) for row in rows]
+    merged = entry["merged"]
+    warnings = [Issue(code="TABLE_MERGED_CELLS", path="table", params={"cells": merged[:LISTED]})]
+    return Table(columns, padded, lineage), warnings if merged else []
