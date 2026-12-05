@@ -15,7 +15,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 > gh pr list -R kzazzco2009-hub/replora --state open --limit 200
 > ```
 >
-> `git status --short` must print nothing. **This file is newest on `feat/p12-ai-planner`** (a log branch with no PR; land it on `main` with a docs PR when convenient). Worktrees on the first machine, all clean and pushed: `.wt-p13` (Phase 13), `.wt-p14` (Phase 14 stack), `.wt-docs` (#250), `.wt-chain` (#263), `.wt-ticks` (#256). Remove any you don't need with `git worktree remove <dir>`. Then read "Current status" and Session 30, and continue from "Next step".
+> `git status --short` must print nothing. **This file is newest on `feat/p12-ai-planner`** (a log branch with no PR; land it on `main` with a docs PR when convenient). Worktrees on the first machine, all clean and pushed: `.wt-p13` (Phase 13), `.wt-p14` (Phase 14 stack), `.wt-docs` (#250), `.wt-chain` (#267; also holds #263, #264, #265 branches), `.wt-ticks` (#266; also #256). Remove any you don't need with `git worktree remove <dir>`. Then read "Current status" and Session 30, and continue from "Next step".
 
 ---
 
@@ -23,13 +23,13 @@ Add one entry per session, newest at the top. For each step, record what was don
 | Item | Value |
 |---|---|
 | Phase | **8 done (G8 on `main`). 12: backend merged** (#224 → #230, `d07d39c`) **and ticked in #259** (P12.1–P12.4, T12.1–T12.6, S‑70…S‑74; awaiting the frontend's review). **G12 waits for P12.5** (frontend #238/#239 + flag PR). **13: backend done** in drafts #246 → #247 → #248 → #249 → #251 (ticks P13.1–P13.3 in #251). **14: backend done** in 9 stacked drafts #252 → #253 (CR) → #254 → #255 → #257 → #258 → #260 → #261 → #262; ticks come when they merge. None of 13/14 merges before G12 (and G13 for 14). **19.2:** Resend mailer #263. |
-| Last full run | `feat/p14-9-pipelines` `9bc2a92`: **2840 passed**, 13 skipped; drift 0; ruff clean. `feat/p19-2-resend` `45af27a`: 2840 passed. Local check of `main` `ab45006` + chain head `c6f56ee`: backend 2835, frontend 751 passed. Frontend on `main` `21acbdf`: 820 passed, typecheck clean. |
-| `main` | `21acbdf` (frontend merged #148–#172 on 2026-12-04/05; Phase 12 chain `d07d39c`). |
-| Open PRs (backend) | Ready for review: #250 (AI-off row), #256 (ticks P9.7, P10.1, P10.4, P10.5), #259 (Phase 12 ticks), #263 (mailer). Drafts: #246–#251 (Phase 13), #252–#262 (Phase 14). |
+| Last full run | `fix/node-started-at` (#267, on `main` `95d267c`): **2836 passed**, 13 skipped; `fix/p17-5-nosniff` (#265): 2844 passed; Postgres 17 run of `main`: 2836 passed, 12 skipped. Phase 14 top `9bc2a92`: 2840 passed. Frontend `main` `21acbdf`: 820 passed. |
+| `main` | `95d267c` (frontend still merging their stack). |
+| Open PRs (backend) | Ready for review: #250 (AI-off row), #256 (ticks P9.7, P10.1, P10.4, P10.5), #259 (Phase 12 ticks), #263 (mailer), **#264 (P17.3), #265 (P17.5 backend), #266 (P17.2), #267 (`started_at` fix)**. Drafts: #246–#251 (Phase 13), #252–#262 (Phase 14). |
 | Merge method | Merge commits, approval **at the head**, the 5 required checks green. **Found this session:** GitHub's test merge commit (`refs/pull/N/merge`) and the payload `base.sha` can stay on an old `main` for days, even after close/reopen (CI log: "Merge <head> into 09e7f22"). Don't wait for it. **Rule (Developer A, 2026-12-05):** verify locally instead (merge the chain's top into the current `main`, full backend + frontend suites), then merge the approved PRs in order. |
-| Waiting on Developer A | 1) Start **Docker Desktop** for P17.3 (`EXPLAIN` on Postgres). 2) Install LibreOffice for the T14.6 manual check: `winget install --id TheDocumentFoundation.LibreOffice -e`. 3) When staging is reused: set `RESEND_API_KEY` and `MAIL_FROM` (production-mode apps refuse to start without them). |
-| Waiting on frontend | All in #1 **7429090950**: reviews (#250, #246–#251, #256, #259, #252, **#253 CR touches their files**, #263); P12.5 status (#238, #239, flag PR) for G12; answers on P10.3, P10.6, P10.7, P10.9; fixes: warning-only `NEEDS_REVIEW` has no way forward except `on_warning: continue`, type lists from the schema, CSV-only preview, copy for new codes and ops, cross-spawn pin after 2026-12-06 03:57 UTC. |
-| Next step | 1) Read #1 after **7429090950**. 2) Merge what gets approved (#250, #256, #259, #263). 3) After P12.5: G12 with both developers; then merge Phase 13 #246 → #251 in order; then G13; then the Phase 14 stack in order, and tick P14.1–P14.5, T14.1–T14.5 (T14.6 after LibreOffice), S‑38, S‑39 with a full run on `main`. 4) P17.3 once Docker runs. 5) Rest of P19.2 at deployment. |
+| Waiting on Developer A | 1) When staging is reused: set `RESEND_API_KEY` and `MAIL_FROM` (production-mode apps refuse to start without them). 2) Merge PRs once the frontend approves them. |
+| Waiting on frontend | All in #1 **7429090950** and **7434492149**: merge #238/#239 (Developer A approved both) + the `NEXT_PUBLIC_AI_PLANNER` flag PR, for G12; reviews (#250, #253 CR touches their files, #256, #259, #263, #264–#267, #246–#251); answers on P10.3, P10.6, P10.7, P10.9; fixes: warning-only `NEEDS_REVIEW`, type lists from the schema, CSV-only preview, copy for new codes and ops, cross-spawn pin after 2026-12-06 03:57 UTC. |
+| Next step | 1) Read #1 after **7434492149**. 2) Merge what gets approved (#250, #256, #259, #263–#267). 3) After P12.5: G12 with both developers; then Phase 13 #246 → #251 in order; then G13; then the Phase 14 stack, and tick P14.1–P14.5, T14.1–T14.6 (both spreadsheet checks done), S‑38, S‑39 with a full run on `main`. 4) Phase 17 left: P17.1 (after Phase 14 merges), the rest of P17.5 + P17.6, and the frontend steps P17.4, P17.7, P17.8. 5) Finding from P17.2: 3 DB connections per request; measure on Supabase at P18.8 before changing it. 6) P15 waits for D5 (DOC handling). |
 | Blockers | None on the backend. G12 waits for the frontend. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
@@ -78,10 +78,10 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 11 UX + a11y | 0/5 | 1/7 | — | ☐ |
 | 12 AI planner | 4/5 in #259 (P12.5 frontend) | 6/6 in #259 | 5/5 in #259 | ☐ (needs P12.5) |
 | 13 Replay | 3/4 in #251 (drafts) | 3/4 in #251 | — | ☐ |
-| 14 Formats A | 5/5 written (drafts #252–#262) | T14.1–T14.5 tested; T14.6 Excel done, LibreOffice pending | S‑38, S‑39 tested | ☐ |
+| 14 Formats A | 5/5 written (drafts #252–#262) | T14.1–T14.6 tested (Excel + LibreOffice) | S‑38, S‑39 tested | ☐ |
 | 15 Formats B | 0/5 | 0/4 | 0/2 | ☐ |
 | 16 Formats C | 0/4 | 0/4 | 0/1 | ☐ |
-| 17 Hardening | 0/8 | 0/8 | all | ☐ |
+| 17 Hardening | P17.2 (#266), P17.3 (#264) ticked in PRs; P17.5 backend part (#265) | T17.2 in #266 | Phase 17 notes in #265 | ☐ |
 | 18 Supabase | 0/8 | 0/7 | 0/4 | ☐ |
 | 19 Vercel | 0/8 (P19.2 mailer in #263) | 0/8 | 0/8 | ☐ |
 
@@ -105,6 +105,13 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 - **P17.3:** not started; Docker Desktop is installed, but its engine isn't running.
 - **Free Models Router (`openrouter/free`):** picks a random free model per call; doesn't end in `:free` (S‑74 rule) and its data policy can't be known per call. Not usable; AI-off stands.
 - **Frontend:** no reply since 2026-12-04 22:22 UTC. Posted the state, requests and issues: #1 7427183218, 7429090950; #253 7427617301; #256 7429083060.
+- **Later the same day (Developer A: "go with the next 3 steps", then "docker started", "LibreOffice installed", "start any other steps without my permission"):** no frontend reply; nothing approved to merge.
+  - **T14.6 LibreOffice:** headless convert of an `export_xlsx` file to CSV: `=HYPERLINK(..)`, `@SUM(A1)`, `+1`, `-2` stay text. Comment on #261 (7434489732).
+  - **#264 P17.3:** full suite on Postgres 17 with `pg_stat_statements` (2836 passed, 12 skipped) → top queries; seeded 200k runs, 1M nodes, 1M events, 500k audit rows; `EXPLAIN ANALYZE`: all indexed, **no missing index**. The expired-approvals sweep scans `ix_runs_ws_state` in full (2.3 ms warm); a partial index is noted for later. Scripts in `backend/scripts/query_review/`.
+  - **#265 P17.5 backend:** pip-audit + `pnpm audit` clean; semgrep 0 findings (backend 237, frontend 107 files); `p/bandit`: 3 known B310 `urlopen` sites, accepted. ZAP API scan (Docker): 0 FAIL / 117 PASS / 3 WARN → `NoSniffMiddleware` (6 tests red first), CSRF cookie without HttpOnly by design (S‑25), CORP deferred to P19.4. New `test_idor_sweep.py`: 43 passed, mutation-checked (5 failures). Notes in `security.md` (Phase 17).
+  - **#266 P17.2:** `uv add --dev locust`; `backend/scripts/load/` (setup, locustfile, pipeline timing); report `docs/reports/p17-2-load.md`. Results: NFR‑1 GET p95 110–160 ms at 50 users, NFR‑7 0 / 8,775 errors and 567 cross-workspace probes all 404, NFR‑2 3.3 s, NFR‑3 parse 1.3 s and peak 401 MiB. **Lessons:** run the server on Linux (Docker, `ghcr.io/astral-sh/uv:python3.14-bookworm-slim`); Windows ran out of ephemeral ports (10048) because **every request opens 3 DB connections** (caller, access check, handler) with `NullPool`. Always set `JWT_SECRET` for multi-worker runs (otherwise each worker has its own key → 401s).
+  - **#267:** `RunNode.started_at` was never written; `Done.seconds` (monotonic) → `started_at = finished_at − seconds`. Red first; full suite 2836 passed.
+  - Docker containers, network and temp data removed. Frontend update: #1 7434492149.
 - **Hook lesson:** a staged file that fails ruff blocks the whole commit; the pre-commit hook rejected two commits, and the branch switch carried the staged changes along (nothing lost). Commit each branch's files alone.
 
 ## Session 29 — 2026-12-04/05 (`D:\Projects\replora`, `.wt-p13`, `.wt-docs`): merges, Phase 13 backend, AI-off agreed
