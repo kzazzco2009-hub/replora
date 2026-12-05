@@ -36,25 +36,33 @@ All three are pure Python with no native code, so the Vercel bundle stays small.
 
    | Id | Params | Output |
    |---|---|---|
-   | `parse_txt` | `mode`: `lines` (default) or `delimited`; `delimiter` (`,` `;` tab, sniffed if left out) | one column `line`, or the delimited columns |
+   | `parse_txt` | `mode`: `lines` (default) or `delimited`; `delimiter` (`,` `;` tab `\|`, sniffed if left out) | one column `line`, or the delimited columns (CSV rules and warnings) |
    | `parse_xlsx` | `sheet` (name; default the first visible sheet) | `table` |
    | `parse_xls` | `sheet` (as above) | `table` |
    | `parse_xml` | `record_path` (slash-separated local names, for example `orders/order`; default the repeated children of the root) | `table` |
    | `export_xlsx` | none | `OutputFile` (`xlsx`) |
 
-   Lineage per row: `{file, file_id, sheet, row}` for spreadsheets, `{file, file_id, record}` for XML, and `{file, file_id, line}` for TXT.
+   Lineage per row: `{file, file_id, sheet, row}` for spreadsheets, `{file, file_id, record}` for XML, and `{file, file_id, line}` for TXT lines (`row` in delimited mode, as in CSV).
+
+   XML records: attributes and leaf elements become columns, and nested elements flatten to dotted names (`customer.city`), as in JSON. A leaf keeps its text and its attributes (`amount`, `amount.currency`).
 4. **No silent fidelity loss** (P14.5, T14.5). Every loss is an operation warning in `params`:
    - `SHEET_FORMULAS`: formulas were read as their cached values (`cells`, `uncached`; a formula without a cached value becomes `""`);
    - `SHEET_MERGED`: merged ranges, with the value only in the top-left cell (`ranges`);
    - `SHEETS_IGNORED`: other sheets, hidden ones included, were not read (`sheets`);
    - `SHEET_CELL_ERRORS`: error cells such as `#N/A` became `""` (`cells`);
-   - `XML_NESTED_SKIPPED`: deeper elements inside a record were not flattened (`fields`);
+   - `XML_NESTED_SKIPPED`: repeated child elements (lists) inside a record were skipped (`fields`);
+   - `XML_ELEMENTS_IGNORED`: root children beside the records, such as a `<meta>` block (`elements`, `count`);
+   - `XLSX_CHARACTERS_REMOVED` (`export_xlsx`): control characters the format can't hold were removed (`cells`, `count`);
    - `XML_FIELDS_MIXED`: records with different fields were padded with `""`, like `JSON_KEYS_MIXED`.
+
+   Lists name the first 20 cells or ranges, and `count` gives the total. Under the default review policy, any warning stops the run at `NEEDS_REVIEW` with the loss named; the run continues only if the plan's `review_policy.on_warning` is `continue`.
+
+   How the losses are found: read-only `openpyxl` sees neither formulas nor merged ranges, so one streaming `defusedxml` pass over the sheet XML finds them. `xlrd` doesn't say which cells were formulas, so the sheet's BIFF `FORMULA` records are walked. Read-only `openpyxl` also stops at the sheet's declared size, silently, so the size is reset before reading.
 5. **Failures** are operation codes:
-   - spreadsheets: `SHEET_EMPTY`, `SHEET_NOT_FOUND`, `SHEET_DUPLICATE_HEADER`, and `SHEET_TOO_LARGE` over 1,000,000 cells (T14.2: 1,000,000 passes, 1,000,001 fails);
+   - spreadsheets: `SHEET_EMPTY`, `SHEET_NOT_FOUND`, `SHEET_DUPLICATE_HEADER`, `SHEET_TOO_LARGE` over 1,000,000 cells (T14.2: 1,000,000 passes, 1,000,001 fails; checked by the declared size, then while reading), and `SHEET_INVALID` for a damaged, password-protected or unsafe workbook;
    - XML: `XML_INVALID`, `XML_NO_RECORDS`, `XML_RECORD_PATH_NOT_FOUND`, `XML_DUPLICATE_FIELD` (two namespaces give the same local name), and `XML_TOO_DEEP` past 100 levels;
    - TXT: `TXT_EMPTY`.
-6. **XLSX output** (`export_xlsx`): written with `openpyxl` in write-only mode, one sheet. Every cell is written as a string cell with `quotePrefix`, so a value starting with `=` is never a formula (T14.6, S‑37). A number keeps its plain form as text, as in CSV. Download media type: `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`.
+6. **XLSX output** (`export_xlsx`): written with `openpyxl` in write-only mode, one sheet. Every cell is written as a string cell with `quotePrefix`, so a value starting with `=` is never a formula (T14.6, S‑37). A number keeps its plain form as text, as in CSV. The download is `<output>.xlsx`, served like every output as an `application/octet-stream` attachment with `nosniff`. `GET .../preview` reads CSV outputs only, so an XLSX output's preview is a 422, as for JSON and ZIP today.
 7. **Templates and drafts:** `POST /drafts` accepts `xlsx`, `xls`, `xml` and `txt` files. The TemplatePlanner picks the parser by format with default params: first visible sheet, the auto record path, and `lines` for TXT. `FileFacts.format` gains these values. Reports stay CSV; `export_xlsx` is offered to the AI planner and to manual edits.
 8. **Not in Phase 14:** XML into `StructuredObjectArtifact`. P14.4 allows tabular *or* structured output; Phase 14 gives tabular, and nested data is reported, not lost. No formula evaluation and no macros, ever (S‑39).
 
