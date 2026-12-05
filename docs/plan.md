@@ -323,7 +323,7 @@ Goal: frozen domain models that both developers rely on.
 - [x] P12.3 The prompt treats all file-derived text as data (prompt-injection defense). Output is always re-validated by the independent validator and never auto-approved.
 - [x] P12.4 Timeouts, a token budget and cost cap per workspace, and a fallback to the MockPlanner or a manual template on failure.
 - [x] P12.5 Frontend: a planner explanation panel, "what will be sent to AI" disclosure, and the consent toggle.
-- [ ] Tests T12.* pass · Security S‑70…S‑74 verified · **Gate G12**
+- [x] Tests T12.* pass · Security S‑70…S‑74 verified · **Gate G12**
 
 ### Phase 13 — Saved workflows, replay and schema drift (M)
 - [ ] P13.1 Save a draft as a versioned workflow. Versions are immutable.
