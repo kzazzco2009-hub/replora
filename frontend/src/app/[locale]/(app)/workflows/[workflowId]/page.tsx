@@ -1,9 +1,20 @@
 "use client";
 
+import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { WorkflowDetail } from "@/components/features/workflows/workflow-detail";
+import { ErrorState } from "@/components/ui/error-state";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useMe } from "@/lib/api/use-me";
 
-/** Placeholder so the list links resolve; the detail and version history come in PR 3. */
 export default function WorkflowDetailPage() {
+  const { workflowId } = useParams<{ workflowId: string }>();
   const t = useTranslations("workflowDetail");
-  return <h1 className="text-xl font-semibold">{t("heading")}</h1>;
+  const me = useMe();
+  const wsId = me.data?.memberships[0]?.id;
+
+  if (wsId) return <WorkflowDetail wsId={wsId} workflowId={workflowId} />;
+  if (me.isPending)
+    return <Skeleton variant="card" aria-label={t("loading")} />;
+  return <ErrorState title={t("requestFailed")} />;
 }

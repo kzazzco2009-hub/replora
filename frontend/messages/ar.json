@@ -98,7 +98,18 @@
     "noWorkspace": "لا توجد مساحة عمل متاحة."
   },
   "workflowDetail": {
-    "heading": "مسار العمل"
+    "heading": "مسار العمل",
+    "loading": "جارٍ تحميل مسار العمل",
+    "requestFailed": "تعذّر إكمال الطلب. حاول مرة أخرى.",
+    "retry": "حاول مرة أخرى",
+    "notFound": "مسار العمل هذا لم يعد موجودًا.",
+    "backToList": "العودة إلى مسارات العمل",
+    "latestVersion": "آخر إصدار",
+    "created": "تاريخ الإنشاء",
+    "versions": "سجل الإصدارات",
+    "version": "الإصدار {version}",
+    "latest": "الأحدث",
+    "planHash": "بصمة الخطة"
   },
   "fileList": {
     "caption": "ملفات مساحة العمل",
