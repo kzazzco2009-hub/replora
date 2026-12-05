@@ -81,7 +81,7 @@ const resolvedRun: Run = {
   nodes: [],
 };
 
-function problem(status: number, code: string, errors = {}) {
+export function problem(status: number, code: string, errors = {}) {
   return HttpResponse.json(
     {
       type: "about:blank",
