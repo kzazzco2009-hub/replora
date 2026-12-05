@@ -29,4 +29,4 @@ All the top queries use an index, and **no index is missing**.
 | Expiry and retention sweeps (files, artifacts, audit) | `ix_files_expires_at`, `ix_*_created_at` | 28–78 ms for 6k–154k rows |
 | Expired approvals sweep (`state` + `state_since`, all workspaces) | full scan of `ix_runs_ws_state` (368 pages) | 2.3 ms warm, 13.6 ms cold |
 
-The approvals sweep is the only query that reads a whole index. It runs once per housekeeping pass, and its cost grows with the total number of runs (about 0.1 s at 2M runs). A partial index on `state_since WHERE state = 'AWAITING_APPROVAL'` would fix it if the sweep ever shows up in production metrics.
+The approvals sweep was the only query that read a whole index; its cost grew with the total number of runs (about 0.1 s at 2M runs). Migration 0013 adds the partial index `ix_runs_awaiting_since` on `state_since WHERE state = 'AWAITING_APPROVAL'`, so the sweep reads only the runs that await approval. Confirm its plan in the P18.3 re-run on staging.

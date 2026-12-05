@@ -4,7 +4,7 @@ from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import ForeignKey, Index, String, Text
+from sqlalchemy import ForeignKey, Index, String, Text, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, CreatedMixin, IdMixin, JsonDocument
@@ -102,11 +102,21 @@ class Draft(IdMixin, CreatedMixin, Base):
     version only one is written; the other raises `StaleDataError` (P8.9)."""
 
 
+AWAITING = text("state = 'AWAITING_APPROVAL'")
+"""The approvals sweep reads only these runs, in every workspace (P17.3 query review)."""
+
+
 class Run(IdMixin, CreatedMixin, Base):
     __tablename__ = "runs"
     __table_args__ = (
         Index("ix_runs_ws_created", "workspace_id", "created_at"),
         Index("ix_runs_ws_state", "workspace_id", "state"),
+        Index(
+            "ix_runs_awaiting_since",
+            "state_since",
+            postgresql_where=AWAITING,
+            sqlite_where=AWAITING,
+        ),
         Index("uq_runs_ws_idem", "workspace_id", "idempotency_key", unique=True),
         Index("ix_runs_wfv_id", "workflow_version_id"),
         Index("ix_runs_draft_id", "draft_id"),
