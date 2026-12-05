@@ -372,6 +372,22 @@
     "loadError": "Your profile couldn’t be loaded.",
     "saveError": "Changes couldn’t be saved. Try saving again."
   },
+  "members": {
+    "heading": "Members",
+    "loading": "Loading members",
+    "loadError": "Members couldn’t be loaded.",
+    "noWorkspace": "No workspace is available.",
+    "empty": "No members yet.",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "member": "Member",
+      "viewer": "Viewer"
+    }
+  },
   "nav": {
     "home": "Home",
     "newRun": "New run",
