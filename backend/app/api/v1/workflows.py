@@ -4,10 +4,12 @@ A workflow is a name and its immutable versions (P13.1). Version 1 is a valid dr
 pinned with the workflow's id and version, so it has its own `plan_hash`. Delete is soft.
 """
 
+from datetime import datetime
 from typing import Annotated
 from uuid import UUID, uuid7
 
 from fastapi import APIRouter, Path, Query, Request
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.models import Cursor, Limit
@@ -17,7 +19,6 @@ from app.api.problem import (
     ProblemError,
     ProblemItem,
     invalid,
-    not_implemented,
 )
 from app.api.session import cursor_position, database, now
 from app.api.v1.drafts import _facts, _ready_file, checked
@@ -38,9 +39,15 @@ from app.auth import audit, limits
 from app.auth.access import not_found
 from app.core.drift import missing_columns, suggestions
 from app.core.plan_hash import plan_hash
+from app.core.remap import remap
+from app.core.validation import ValidationReport
+from app.core.validator import validate
 from app.core.workflow import WorkflowDefinition
 from app.db import models as m
 from app.db.repos import cursor_of, get, page_query, scoped
+from app.ops.registry import REGISTRY
+
+STALE = ProblemError(409, "BASE_VERSION_STALE", "A newer version exists; start from it")
 
 router = APIRouter(
     prefix="/workspaces/{ws_id}/workflows",
@@ -60,17 +67,14 @@ def create_workflow(ws_id: UUID, body: WorkflowCreate, request: Request) -> Work
             raise not_found()
         drafted, report = checked(session, ws_id, draft)
         if not report.valid:
-            items = [ProblemItem(path=i.path, code=i.code, params=i.params) for i in report.errors]
-            raise ProblemError(422, "DRAFT_INVALID", "The draft is not valid", errors=items)
+            raise refused(report)
         flow = m.Workflow(id=uuid7(), workspace_id=ws_id, name=body.name, created_by=user.id,
                           latest_version=1, created_at=now(request))  # fmt: skip
         definition = drafted.definition.model_copy(
             update={"workflow_id": flow.id, "workflow_version": 1}
         )
         session.add(flow)
-        session.add(m.WorkflowVersion(workflow_id=flow.id, version=1, created_at=flow.created_at,
-                                      definition=definition.model_dump(mode="json"),
-                                      plan_hash=plan_hash(definition)))  # fmt: skip
+        add_version(session, flow, definition, flow.created_at)
         audit.record(session, "workflow.created", user.id, workspace_id=ws_id,
                      target_type="workflow", target_id=str(flow.id))  # fmt: skip
         return to_workflow(flow)
@@ -116,10 +120,7 @@ def get_workflow_version(
 ) -> WorkflowVersion:
     """One immutable version, with its definition."""
     with database(request)() as session:
-        row = pinned(session, ws_id, workflow(session, ws_id, workflow_id), version)
-        return WorkflowVersion(workflow_id=row.workflow_id, version=row.version,
-                               definition=row.definition, plan_hash=row.plan_hash,
-                               created_at=row.created_at)  # fmt: skip
+        return to_version(pinned(session, ws_id, workflow(session, ws_id, workflow_id), version))
 
 
 @router.post("/{workflow_id}/replay-check", name="replay_check")
@@ -144,10 +145,31 @@ def check_replay(
 
 @router.post("/{workflow_id}/versions", status_code=201, name="create_version")
 def create_workflow_version(
-    ws_id: UUID, workflow_id: UUID, body: WorkflowVersionCreate
+    ws_id: UUID, workflow_id: UUID, body: WorkflowVersionCreate, request: Request
 ) -> WorkflowVersion:
     """A new version from a column mapping. 409 `BASE_VERSION_STALE` if not built on the latest."""
-    raise not_implemented()
+    limits.spend(request, limits.DRAFTS)
+    user = request.state.caller.user
+    try:
+        with database(request).begin() as session:
+            flow = workflow(session, ws_id, workflow_id)
+            if body.base_version != flow.latest_version:
+                raise STALE
+            base = pinned(session, ws_id, flow, flow.latest_version)
+            definition = WorkflowDefinition.model_validate(base.definition)
+            check_mapping(definition, body.mapping)
+            definition = remap(definition, body.mapping, REGISTRY)
+            report = validate(definition, REGISTRY)
+            if not report.valid:
+                raise refused(report)
+            flow.latest_version = definition.workflow_version
+            row = add_version(session, flow, definition, now(request))
+            audit.record(session, "workflow.version_created", user.id, workspace_id=ws_id,
+                         target_type="workflow", target_id=str(flow.id))  # fmt: skip
+            session.flush()
+            return to_version(row)
+    except IntegrityError:  # another mapping of the same base won the race
+        raise STALE from None
 
 
 @router.delete("/{workflow_id}", status_code=204, name="delete")
@@ -185,6 +207,43 @@ def file_columns(session: Session, request: Request, ws_id: UUID, file_ids: list
         raise invalid("body.file_ids", "INVALID", expected=inputs)
     rows = [_ready_file(session, ws_id, file_id) for file_id in file_ids]
     return [[c.name for c in _facts(request, row, index).columns] for index, row in enumerate(rows)]
+
+
+def check_mapping(definition: WorkflowDefinition, mapping: dict[str, dict[str, str]]) -> None:
+    """422 unless every input and expected column exists, and no found column is used twice."""
+    if not mapping:
+        raise invalid("body.mapping", "INVALID")
+    columns = {contract.name: contract.columns for contract in definition.inputs}
+    for name, renames in mapping.items():
+        path = f"body.mapping.{name}"
+        if name not in columns or not renames:
+            raise invalid(path, "INVALID")
+        used = set()
+        for expected, found in renames.items():
+            if expected not in columns[name] or found in used:
+                raise invalid(f"{path}.{expected}", "INVALID")
+            used.add(found)
+
+
+def refused(report: ValidationReport) -> ProblemError:
+    items = [ProblemItem(path=i.path, code=i.code, params=i.params) for i in report.errors]
+    return ProblemError(422, "DRAFT_INVALID", "The draft is not valid", errors=items)
+
+
+def add_version(session: Session, flow: m.Workflow, definition: WorkflowDefinition,
+                at: datetime) -> m.WorkflowVersion:  # fmt: skip
+    """Store the definition as the workflow's version `definition.workflow_version`."""
+    row = m.WorkflowVersion(workflow_id=flow.id, version=definition.workflow_version,
+                            definition=definition.model_dump(mode="json"),
+                            plan_hash=plan_hash(definition), created_at=at)  # fmt: skip
+    session.add(row)
+    return row
+
+
+def to_version(row: m.WorkflowVersion) -> WorkflowVersion:
+    return WorkflowVersion(workflow_id=row.workflow_id, version=row.version,
+                           definition=row.definition, plan_hash=row.plan_hash,
+                           created_at=row.created_at)  # fmt: skip
 
 
 def to_workflow(row: m.Workflow) -> Workflow:
