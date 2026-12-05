@@ -289,16 +289,11 @@ Next step: wait for the backend developer to approve #119 and #183; once #119 me
 
 ---
 
-## Session 15 — 2026-12-04
-P11.4 accessibility audit harness, `frontend/p11-4-a-axe-audit` (on #234). Local commit only until "go". No page or component was changed.
-- Dev dependency: `axe-core` **4.14.1**, pinned exactly (published 2026-11-16, 18 days old; MPL-2.0; it was already in the tree through `eslint-plugin-jsx-a11y`, so the lockfile only gains the direct entry). `pnpm audit --audit-level=high`: 1 high (cross-spawn, GHSA-m6qr-m48x-3xhh, the known advisory, via `eslint-config-next`) and 1 ignored critical; nothing involves axe-core.
-- `tests/helpers/axe.ts` (`seriousViolations`) and `tests/unit/a11y-axe.test.tsx`: 29 screens × `ar` (rtl) and `en` (ltr), light theme: 6 auth screens inside the real auth layout; 12 app screens: home, new-run (upload and describe steps), runs, run detail, review, results, files, workflows, settings, members and security inside the real app shell; the 11 `loading.tsx` skeletons. Fails on serious or critical. A positive-control test proves the helper flags an unlabelled input.
-- `color-contrast` is disabled (jsdom has no layout or CSS); contrast stays with the token contrast test (T11.3). Not covered: the dark theme (no CSS in jsdom), open dialogs and sheets, and states that need user input (upload with files, review questions, results with rows).
-- Known violations are an exact-match allow-list (`KNOWN` in the test): fixing a page fails the test until its entry is removed.
+## Session 12 — 2026-12-04
+P10.7 remaining parts, split in two PRs stacked on #234 (`frontend/p9-8-a-loading-skeletons`): a) export my data, b) delete account. Local commits only; nothing pushed.
 
-| Page | Locale | Rule | Impact | Description | Nodes |
-|---|---|---|---|---|---|
-| new-run (upload step) | en | `label` | critical | Form elements must have labels: the `sr-only` `input type="file"` (`upload-step.tsx`) had no label. **Fixed** (p11-4-b): `aria-labelledby` points to the visible "Choose files" button | 1 |
-| new-run (upload step) | ar | `label` | critical | same. **Fixed** | 1 |
-
-All other screens: 0 serious or critical violations. The `KNOWN` allow-list is now empty.
+PR a — `frontend/p10-7-a-export-data`:
+- New page `settings/data` ("Your data"), linked from Settings. `POST /auth/me/export` then polls `GET /auth/me/export/{id}` every 2 s until `ready` or `failed`; the download is an `<a href download>` to the returned `url`, checked by `isSafeDownloadUrl` (moved out of `download-output.tsx` so both share it).
+- Contract facts: `ExportStatus` is `{status: pending|ready|failed, url?}` with **no expiry field**, so the page states "kept for 90 days" in words and shows no date. The export id is held in page state only (no list endpoint), so a reload forgets it; the user can export again.
+- Errors go through `mapProblem` (RATE_LIMITED etc.); `detail` is never rendered.
+- Tests: `tests/unit/settings-export.test.tsx` (5 cases × AR/EN).
