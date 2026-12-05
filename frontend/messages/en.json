@@ -194,6 +194,10 @@
     "answerQuestions": "Answer review questions",
     "submitAnswers": "Submit answers",
     "answersPlanChanged": "This plan changed. Reload it and review the questions again.",
+    "noChoiceTitle": "Nothing to choose here",
+    "noChoiceBody": "Warnings without options can't be answered, so there is nothing to choose for them.",
+    "noChoiceStuck": "This run can't continue from this page.",
+    "startNewRun": "Start a new run",
 
     "requestFailed": "The request failed. Please try again."
   },
