@@ -11,6 +11,7 @@ import { mapProblem } from "@/lib/api/error-messages";
 import { confirmMfaEnrollment, disableMfa, enrollMfa } from "@/lib/api/mfa";
 import { isApiError } from "@/lib/api/problem";
 import { meQueryKey, useMe } from "@/lib/api/use-me";
+import { normalizeDigits } from "@/lib/normalize-digits";
 import SecurityLoading from "./loading";
 
 const unauthenticated = "errors.problem.UNAUTHENTICATED";
@@ -37,6 +38,7 @@ export default function SecurityPage() {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [actionError, setActionError] = useState<string>();
+  const [code, setCode] = useState("");
   const error = me.error ? errorKey(me.error) : actionError;
 
   useEffect(() => {
@@ -154,17 +156,18 @@ export default function SecurityPage() {
                 event.preventDefault();
                 const form = event.currentTarget;
                 const fields = new FormData(form);
-                const code = String(fields.get("code"));
+                const normalizedCode = normalizeDigits(code);
                 void perform(async () => {
                   if (enabled) {
                     await disableMfa({
-                      code,
+                      code: normalizedCode,
                       password: String(fields.get("password")),
                     });
                   } else {
-                    await confirmMfaEnrollment({ code });
+                    await confirmMfaEnrollment({ code: normalizedCode });
                   }
                   setSetup(null);
+                  setCode("");
                   form.reset();
                   await client.invalidateQueries({ queryKey: meQueryKey });
                 });
@@ -192,6 +195,10 @@ export default function SecurityPage() {
                 pattern="[0-9]{6}"
                 maxLength={6}
                 required
+                value={code}
+                onChange={(event) =>
+                  setCode(normalizeDigits(event.target.value))
+                }
               />
               <Button
                 type="submit"

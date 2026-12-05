@@ -150,3 +150,10 @@ def test_nobody_can_invite_above_their_own_role():
     grantable = max(Rank[Role(role).name] for role in get_args(GrantableRole))
     managers = MATRIX[Permission.MEMBERS_MANAGE]
     assert all(Rank[role.name] >= grantable for role in managers)
+
+
+def test_the_invite_link_opens_in_the_inviter_language(app):
+    owner = person(app, "owner")
+    invite(app, owner, workspace(app, owner))
+
+    assert "http://localhost:3000/en/invite?token=" in app.state.mailer.sent[-1].body

@@ -100,8 +100,15 @@ export interface MappedProblem {
  * not something shown to users.
  */
 export function mapProblem(problem: Problem): MappedProblem {
-  const messageKey = isProblemCode(problem.code)
-    ? PROBLEM_MESSAGE_KEYS[problem.code]
+  return {
+    messageKey: errorCodeMessageKey(problem.code),
+    correlationId: problem.correlation_id ?? null,
+  };
+}
+
+/** Message key for a bare error code (such as a node's `error_code`); unknown or missing codes map to the generic text. */
+export function errorCodeMessageKey(code?: string | null) {
+  return code && isProblemCode(code)
+    ? PROBLEM_MESSAGE_KEYS[code]
     : GENERIC_ERROR_MESSAGE_KEY;
-  return { messageKey, correlationId: problem.correlation_id ?? null };
 }

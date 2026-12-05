@@ -56,7 +56,7 @@ Companion documents (all in `docs/` in the repo; the old OneDrive `Planning/` co
 | D1 | Backend framework | **FastAPI + SQLAlchemy 2 + Alembic + Pydantic v2** (Python, managed with `uv`). |
 | D2 | Frontend framework | **Next.js (App Router, latest) + TypeScript + Tailwind CSS v4**, deployed on Vercel. |
 | D3 | Authentication | **Backend-owned auth** (argon2id, httpOnly cookie sessions, refresh rotation). It works the same on SQLite and Supabase. The alternative is Supabase Auth, which needs the Supabase CLI and Docker locally. |
-| D4 | Email provider (verification, reset) | Console sink locally; **Resend** in production. |
+| D4 | Email provider (verification, reset) | Console sink locally. **Until commercial launch:** SMTP through a dedicated Gmail account (app password, no own domain). **At commercial launch:** Resend on our own domain (decisions.md, 2026-12-05). |
 | D5 | DOC (legacy Word) support | Defer. Offer "convert to DOCX first" guidance in the MVP. Revisit with a container worker. |
 | D6 | OCR engine | Container worker with Tesseract (keeps data private) vs an external OCR API (needs a separate privacy consent). Decide at the Phase 16 gate. |
 | D7 | AI planner provider | OpenRouter (key already present), with a configurable model and **no raw file content sent by default**. |
@@ -291,22 +291,22 @@ Goal: frozen domain models that both developers rely on.
 - [x] P9.3 i18n: `next-intl` with `/ar` and `/en` routes. `dir="rtl"` for Arabic. **Logical CSS properties only** (`ms-`, `pe-`, `start`, `end`). The Arabic and Latin fonts load via `next/font`. *(#30 routing and `lang`/`dir`, #37 Readex Pro and messages, #38 logical-CSS lint rule; marked done by the frontend in #39)*
 - [x] P9.4 App shell, responsive at three sizes: sidebar (≥ 1024 px), collapsible rail (640–1023 px), bottom navigation (< 640 px). *(#46, #47; ticked in the frontend plan by #61)*
 - [x] P9.5 Core UI kit: Button, Input, Select, Dialog, Sheet, Toast, Tabs, Table, Badge, EmptyState, ErrorState, **Skeleton** (one variant per layout). *(#48, #49, #54, #62–#66; ticked in the frontend plan by #133)*
-- [ ] P9.6 API client generated from `contracts/openapi.json`. TanStack Query (staleTime and ETag aware). MSW mocks from `contracts/fixtures`.
-- [ ] P9.7 Auth screens: sign in, sign up, verify email, forgot and reset password. Protected routes in the Next.js request proxy (`proxy.ts` in Next 16; verify the current name at P0.1).
-- [ ] P9.8 Route `loading.tsx` with layout-matched skeletons for every data page. Suspense boundaries.
+- [x] P9.6 API client generated from `contracts/openapi.json`. TanStack Query (staleTime and ETag aware). MSW mocks from `contracts/fixtures`.
+- [x] P9.7 Auth screens: sign in, sign up, verify email, forgot and reset password. Protected routes in the Next.js request proxy (`proxy.ts` in Next 16; verify the current name at P0.1).
+- [x] P9.8 Route `loading.tsx` with layout-matched skeletons for every data page. Suspense boundaries.
 - [ ] Tests T9.* pass · Security S‑60…S‑64 verified · **Gate G9**
 
 ### Phase 10 — Frontend core flow (L)
-- [ ] P10.1 New run wizard, step 1 Upload: drag and drop plus picker, per-file progress, direct-to-storage PUT, validation errors per file.
-- [ ] P10.2 Step 2 Describe: pick a template (MVP) or write a natural-language prompt (after Phase 12), with example prompts in AR and EN.
+- [x] P10.1 New run wizard, step 1 Upload: drag and drop plus picker, per-file progress, direct-to-storage PUT, validation errors per file.
+- [x] P10.2 Step 2 Describe: pick a template (MVP) or write a natural-language prompt (after Phase 12), with example prompts in AR and EN.
 - [ ] P10.3 Step 3 Review plan: the **pipeline rail** (design.md signature), node details, parameters, warnings, and validation errors mapped to nodes.
-- [ ] P10.4 Step 4 Approve: shows the plan hash summary, then explicit approval.
-- [ ] P10.5 Run detail: live status (polling `events?after=` with backoff), per-node state, cancel action.
-- [ ] P10.6 Results: summary, a virtualized table preview with diff colors, and downloads. PARTIAL and NEEDS_REVIEW states are explained.
+- [x] P10.4 Step 4 Approve: shows the plan hash summary, then explicit approval.
+- [x] P10.5 Run detail: live status (polling `events?after=` with backoff), per-node state, cancel action.
+- [x] P10.6 Results: summary, a server-paged table preview (100 rows a page) with diff colors, and downloads. PARTIAL and NEEDS_REVIEW states are explained.
 - [ ] P10.7 Files library, runs history, workspace home (recent runs, saved workflows), and settings: profile, language, theme, timezone, MFA, members and invitations, export my data, delete account. Also the invitation-accept page.
 - [ ] P10.8 Integrate with the real backend (MSW off). Fix contract mismatches through Change Requests only.
 - [ ] P10.9 First-run onboarding: "Try it with sample files" loads the bilingual sample orders and payments files and walks through the wizard once. It can be dismissed and reopened from Help.
-- [ ] P10.10 Timezone: stored per user (default from the browser). All dates are displayed in the user's timezone and locale, and stored in UTC.
+- [x] P10.10 Timezone: stored per user (default from the browser). All dates are displayed in the user's timezone and locale, and stored in UTC.
 - [ ] Tests T10.* pass · Security S‑65, S‑66 verified · **Gate G10 (end-to-end MVP on localhost)**
 
 ### Phase 11 — UI/UX iteration and accessibility (S–M)
@@ -318,11 +318,11 @@ Goal: frozen domain models that both developers rely on.
 - [ ] Tests T11.* pass · **Gate G11 (MVP ready for internal demo)**
 
 ### Phase 12 — AI planner (OpenRouter) and privacy guard (M)
-- [ ] P12.1 `AIPlanner` implements the same interface as `MockPlanner`. The model is set by an env var. It uses structured JSON output validated against the `WorkflowDraft` schema.
-- [ ] P12.2 Privacy guard: by default the planner receives **only metadata** (file names, types, column names, row counts), never cell values. Sending sample rows requires explicit per-run consent.
-- [ ] P12.3 The prompt treats all file-derived text as data (prompt-injection defense). Output is always re-validated by the independent validator and never auto-approved.
-- [ ] P12.4 Timeouts, a token budget and cost cap per workspace, and a fallback to the MockPlanner or a manual template on failure.
-- [ ] P12.5 Frontend: a planner explanation panel, "what will be sent to AI" disclosure, and the consent toggle.
+- [x] P12.1 `AIPlanner` implements the same interface as `MockPlanner`. The model is set by an env var. It uses structured JSON output validated against the `WorkflowDraft` schema.
+- [x] P12.2 Privacy guard: by default the planner receives **only metadata** (file names, types, column names, row counts), never cell values. Sending sample rows requires explicit per-run consent.
+- [x] P12.3 The prompt treats all file-derived text as data (prompt-injection defense). Output is always re-validated by the independent validator and never auto-approved.
+- [x] P12.4 Timeouts, a token budget and cost cap per workspace, and a fallback to the MockPlanner or a manual template on failure.
+- [x] P12.5 Frontend: a planner explanation panel, "what will be sent to AI" disclosure, and the consent toggle.
 - [ ] Tests T12.* pass · Security S‑70…S‑74 verified · **Gate G12**
 
 ### Phase 13 — Saved workflows, replay and schema drift (M)
@@ -358,7 +358,7 @@ Goal: frozen domain models that both developers rely on.
 ### Phase 17 — Hardening: performance, caching, regression, security audit (M)
 - [ ] P17.1 Full all-format regression suite in CI (SQLite and Postgres).
 - [x] P17.2 Load test (Locust via `uv run locust`) against the agreed targets (testing.md NFR table).
-- [ ] P17.3 Query review: `EXPLAIN` on the top 20 queries in Postgres to confirm index usage. Add missing indexes.
+- [x] P17.3 Query review: `EXPLAIN` on the top 20 queries in Postgres to confirm index usage. Add missing indexes.
 - [ ] P17.4 Frontend performance: Lighthouse CI budgets, bundle analysis, image and font optimization, immutable caching for static assets.
 - [ ] P17.5 Security audit: run the full security.md checklist, OWASP ZAP baseline scan, semgrep, dependency audit, and a manual IDOR sweep.
 - [ ] P17.6 Fix all critical and high findings. Document any accepted residual risks.
@@ -379,9 +379,9 @@ Goal: frozen domain models that both developers rely on.
 
 ### Phase 19 — Production II: Vercel deployment and go-live (M)
 - [ ] P19.1 Vercel projects: `frontend` (Next.js) and `backend` (FastAPI Python function), or a single project with `/api` routing. Preview deployments are used for PRs.
-- [ ] P19.2 Environment variables per environment (development, preview, production). Secrets live only in Vercel and Supabase. Add the Resend mailer (D4) and pass it to `create_app` in `app/vercel.py`: since #212 production refuses to start without a real sender.
+- [ ] P19.2 Environment variables per environment (development, preview, production). Secrets live only in Vercel and Supabase. Add the mailers (D4): SMTP (Gmail) until commercial launch, Resend (#263) after it, chosen by configuration. Pass the sender to `create_app` in `app/vercel.py`: since #212 production refuses to start without a real sender. First prove that a Vercel function can reach `smtp.gmail.com:587`; if it can't, D4 falls back to Resend on a bought domain.
 - [ ] P19.3 Worker in production per D9: job chaining via a background invocation or Vercel Queues, plus a cron for retention and expired runs. Verify that the 120 s node and 900 s run limits are enforced.
-- [ ] P19.4 Security headers and CSP verified on the production domain. HSTS. A custom domain with TLS.
+- [ ] P19.4 Security headers and CSP verified on the production address. HSTS. Until commercial launch the address is Vercel's `*.vercel.app` (TLS by Vercel, no custom domain); a custom domain comes with the commercial launch (D4).
 - [ ] P19.5 Production observability (structured logs exist from P0.11): error tracking, uptime check, alerts on failed-run rate and 5xx rate, and **cost alerts** for Vercel, Supabase and OpenRouter (NFR‑12).
 - [ ] P19.6 Smoke tests and the E2E suite against the production URL (phone, tablet and laptop projects).
 - [ ] P19.7 Rollback plan tested (instant rollback in Vercel, migration downgrade path).
