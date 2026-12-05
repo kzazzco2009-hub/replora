@@ -5,6 +5,10 @@ import { translator, type Locale } from "./support/messages";
 
 const fixture = (name: string) =>
   path.join(import.meta.dirname, "fixtures", name);
+
+// Longer than the 60 s wait for SUCCEEDED, so a slow run fails that assertion, not a generic timeout.
+test.describe.configure({ timeout: 120_000 });
+
 const statuses = ["matched", "value_diff", "missing_left", "missing_right"];
 
 /** Upload two CSVs, pick the template, review, approve, and open the finished run's results. */
