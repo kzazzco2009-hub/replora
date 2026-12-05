@@ -63,6 +63,23 @@ The lockfiles (`uv.lock`, `pnpm-lock.yaml`) are the source of truth once they ex
 
 ---
 
+## Session 26 — 2026-12-03 (`D:\Projects\replora`, `.wt-fix`): frontend requests, flaky test
+
+Developer A said yes to merging #221 and #220, then ended the session while CI ran. **Nothing was merged.**
+
+- **Read on #1:** 7375142535 (frontend approves #220 and #221; yes to the Change Request; yes to 90 days for exports) and 7376556027 (four PRs merged; asks for #137 again and for a fix to the flaky test).
+- **#221:** closed and reopened twice. The first run had the right test merge but the old `BASE_SHA` `1813375`. The second, 47108561751, has both on `ac65f96` and passed. Approval kept, head unchanged.
+- **#220:** not touched. Its CI is still on the old base.
+- **#137 `abf9132`:** read the merge commit with `git show --remerge-diff`. It changes only two test files and keeps both sides. Nothing blocking. CI green (attempt 2). Developer A's approvals are at the old head `1db543e`.
+- **Flaky test (#222 `330faa9`):** `test_forgot_password_answers_the_same_for_known_and_unknown_emails` failed on Postgres at 0.0678 s, with medians 0.083 s (known) and 0.015 s (unknown). It timed all known-email requests first, then all unknown ones, so a slow moment could hit one email only. It now alternates, 15 each; the 50 ms limit is unchanged.
+  - Slow first requests (80 ms added): old test failed, new test passed. Only the known email slow: new test failed, as it must.
+  - Measured with 200 alternating requests, 3 runs each: medians differ by 1.1–1.3 ms on SQLite and 5.7–9.8 ms on a temporary Postgres 17 (removed after).
+  - Ruff clean, gitleaks clean. **The full local suite had not finished when the session ended; CI is the proof.**
+- **Not proven:** what slowed the CI machine. **For P19.2:** `forgot_password` sends the email inside the request, and only for known emails, so a real sender would make the timing differ. Found by reading the code; not measured.
+- **`.wt-fe`:** deletion was blocked by the safety check, so the folder is still there.
+- **Not done:** merges, full run on `main`, G8, the `decisions.md` row, reviews of #217–#219, Phase 12 task 6 and its PRs.
+- **Log:** Session 22 moved to the archive.
+
 ## Session 25 — 2026-12-02/03 (`D:\Projects\replora\.wt-fe`): Phase 12 (AI planner), tasks 1–5
 
 - **Developer A decided:** start Phase 12 while #220 and #221 wait; **free OpenRouter models only**; `data_collection: deny`; template fallback; the rest of the design as written (`docs/superpowers/specs/2026-12-02-ai-planner-design.md`). 90 days for exports: yes. Both owners' agreement on exports is not in yet, so `decisions.md` is unchanged.

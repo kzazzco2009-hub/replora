@@ -8,34 +8,34 @@ Add one entry per session, newest at the top. For each step, record what was don
 > ```powershell
 > cd D:\Projects\replora
 > git fetch --all --prune
-> git worktree remove .wt-fix
 > git switch feat/p12-ai-planner
 > git pull --ff-only
 > git status --short
+> git worktree list
 > gh pr list -R kzazzco2009-hub/replora --state open --limit 200
 > ```
 >
-> The `.wt-fix` line is only for the machine that has that folder (first machine); skip it elsewhere. It is clean and pushed (#222). `git status --short` must print nothing. **This file is newest on `feat/p12-ai-planner`** until that work merges. Then read "Current status" and Session 27, and continue from "Next step".
+> `git status --short` must print nothing. **This file is newest on `feat/p12-ai-planner`** (a log branch with no PR; land it on `main` with a docs PR when convenient). Worktrees on the first machine, all clean and pushed: `.wt-p13` (Phase 13), `.wt-p14` (Phase 14 stack), `.wt-docs` (#250), `.wt-chain` (#263), `.wt-ticks` (#256). Remove any you don't need with `git worktree remove <dir>`. Then read "Current status" and Session 30, and continue from "Next step".
 
 ---
 
 ## Current status
 | Item | Value |
 |---|---|
-| Phase | **8 done: G8 ticked on `main`** (#223 `c00da34`; I3 still needs G10). **12 (AI planner):** backend chain #224 → #225 → #227 → #226 → #228 → #229 → #230 merging (script, one at a time, each green on the current `main`); then tick P12.1–P12.4, T12, S-70…S-74 with evidence. **G12 waits for P12.5** (frontend #238/#239 + flag PR). **13 (replay): backend done and ticked in #251 (P13.1–P13.3, T13.1–T13.3)**, drafts (Developer A's exception): #246 design → #247 save/list/get/delete → #248 replay-check → #249 run from a workflow → #251 mapping → new version. No contract change. None merges before G12. |
-| Last full run | `feat/p13-5-mapping` `32a145a` (on `main` `c00da34` + PRs 2–5): **2755 passed**, 13 skipped (SQLite); drift 0; ruff clean. `feat/p12-ai-planner`: 2835 passed (Session 28). |
-| `main` | Moving: the frontend is merging its stack (#138 `09e7f22`, #139 `896a225`). #222 `bd8b10c`, #223 `c00da34`, #235 `983f757`. |
-| Open PRs (backend) | Chain #224–#230 (approved at heads, merging). #250 `92e049a` AI-off `decisions.md` row (needs the frontend's review). Drafts #246, #247, #248, #249, #251 (Phase 13). |
-| Merge method | Merge commits, only with approval **at the head** and the 5 required checks green **against the current `main`**. GitHub recomputes a PR's base lazily: before close/reopen, wait until `pulls/{n}` shows `base.sha` = `main` tip and `mergeable` not null; then check `BASE_SHA` in the CI log. A reopen right after a merge tested the old base twice this session (#222, #224). Script: `merge-chain.ps1` logic in Session 29. |
-| Waiting on Developer A | Nothing open. AI-off decided and agreed (#250). |
-| Waiting on frontend | 1) Review #250. 2) Merge their stack bottom-up (Developer A approved all heads, #237 at `5a81158`). 3) G9: merge #245 (P9.6) and #234 (P9.8), tick P9.6–P9.8, refresh their status. 4) P12.5: #238/#239 + `NEXT_PUBLIC_AI_PLANNER` flag PR. 5) Review #246 and #247–#251. |
-| Next step | 1) Read #1 after id **7426381637** and #246 after **7426265369**. 2) Check the chain result; if a STOP, read the reason and rerun. 3) After the chain: tick Phase 12 backend items with evidence (full run on `main`, S-74 bundle grep on `main`). 4) When P12.5 is in: ask both for G12; then Phase 13 PRs become ready for review and merge in order (#246 → #247 → … → #251). 5) Email sender (Resend, P19.2) before any production-mode deploy. |
-| Blockers | None. |
+| Phase | **8 done (G8 on `main`). 12: backend merged** (#224 → #230, `d07d39c`) **and ticked in #259** (P12.1–P12.4, T12.1–T12.6, S‑70…S‑74; awaiting the frontend's review). **G12 waits for P12.5** (frontend #238/#239 + flag PR). **13: backend done** in drafts #246 → #247 → #248 → #249 → #251 (ticks P13.1–P13.3 in #251). **14: backend done** in 9 stacked drafts #252 → #253 (CR) → #254 → #255 → #257 → #258 → #260 → #261 → #262; ticks come when they merge. None of 13/14 merges before G12 (and G13 for 14). **19.2:** Resend mailer #263. |
+| Last full run | `feat/p14-9-pipelines` `9bc2a92`: **2840 passed**, 13 skipped; drift 0; ruff clean. `feat/p19-2-resend` `45af27a`: 2840 passed. Local check of `main` `ab45006` + chain head `c6f56ee`: backend 2835, frontend 751 passed. Frontend on `main` `21acbdf`: 820 passed, typecheck clean. |
+| `main` | `21acbdf` (frontend merged #148–#172 on 2026-12-04/05; Phase 12 chain `d07d39c`). |
+| Open PRs (backend) | Ready for review: #250 (AI-off row), #256 (ticks P9.7, P10.1, P10.4, P10.5), #259 (Phase 12 ticks), #263 (mailer). Drafts: #246–#251 (Phase 13), #252–#262 (Phase 14). |
+| Merge method | Merge commits, approval **at the head**, the 5 required checks green. **Found this session:** GitHub's test merge commit (`refs/pull/N/merge`) and the payload `base.sha` can stay on an old `main` for days, even after close/reopen (CI log: "Merge <head> into 09e7f22"). Don't wait for it. **Rule (Developer A, 2026-12-05):** verify locally instead (merge the chain's top into the current `main`, full backend + frontend suites), then merge the approved PRs in order. |
+| Waiting on Developer A | 1) Start **Docker Desktop** for P17.3 (`EXPLAIN` on Postgres). 2) Install LibreOffice for the T14.6 manual check: `winget install --id TheDocumentFoundation.LibreOffice -e`. 3) When staging is reused: set `RESEND_API_KEY` and `MAIL_FROM` (production-mode apps refuse to start without them). |
+| Waiting on frontend | All in #1 **7429090950**: reviews (#250, #246–#251, #256, #259, #252, **#253 CR touches their files**, #263); P12.5 status (#238, #239, flag PR) for G12; answers on P10.3, P10.6, P10.7, P10.9; fixes: warning-only `NEEDS_REVIEW` has no way forward except `on_warning: continue`, type lists from the schema, CSV-only preview, copy for new codes and ops, cross-spawn pin after 2026-12-06 03:57 UTC. |
+| Next step | 1) Read #1 after **7429090950**. 2) Merge what gets approved (#250, #256, #259, #263). 3) After P12.5: G12 with both developers; then merge Phase 13 #246 → #251 in order; then G13; then the Phase 14 stack in order, and tick P14.1–P14.5, T14.1–T14.5 (T14.6 after LibreOffice), S‑38, S‑39 with a full run on `main`. 4) P17.3 once Docker runs. 5) Rest of P19.2 at deployment. |
+| Blockers | None on the backend. G12 waits for the frontend. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
-2. Code: stay on that branch for Phase 12, or `git switch main; git pull --ff-only`. `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
-3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7426381637).
+2. Code: `git switch main; git pull --ff-only` (Phase 14 work: `.wt-p14`, branch `feat/p14-9-pipelines` holds the whole stack). `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
+3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7429090950).
 
 ## P8.8 spike: results (2026-12-01/02)
 **All T8.10 items pass** (posted on #1, 7329903475): D1 bundle **36.01 MB**; D2 cold start (12 samples, 10 min apart, all cold) **p50 2.20 s, p95 2.64 s, max 2.71 s**, warm p50 0.27 s, p95 0.29 s; D3 login through 6543 **0.51 s**; D4 6-node run **SUCCEEDED in 14.9 s** from one kick (1 external + 14 self-chained `/worker/step`, all 200); D5 50 MiB raw-body PUT 200 to Supabase, `complete` → `ready`; D6 CORS preflight and PUT allow `http://localhost:3000`, `PUT`, `Content-Type` (`*`, no credentials).
@@ -72,23 +72,40 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 5 Auth | 11/11 | 15/15 | 10/10 | ☑ G5 2026-11-27 (backend; pre-approved by Developer A; I1 with the frontend) |
 | 6 Files | 7/7 | 10/10 | 7/7 + S‑29 rest (S‑35 partly at T15.2/T17.6) | ☑ G6 2026-11-27 (backend; pre-approved; I2 with the frontend) |
 | 7 First pipeline | 6/6 | 12/12 | 1/1 (S‑37 CSV part; XLSX at T14.6) | ☑ G7 2026-11-27 (backend; pre-approved) |
-| 8 API + worker | 9/9 | 10/10 | 6/6 | ☐ (Developer A approved 2026-12-02, after #221 merges) |
-| 9 FE foundation | 5/8 (P9.4, P9.5 ticked in #160) | 0/9 | 0/5 | ☐ |
-| 10 FE core flow | 0/10 | 0/11 | 0/2 | ☐ |
+| 8 API + worker | 9/9 | 10/10 | 6/6 | ☑ G8 (on `main` via #223, 2026-12-04) |
+| 9 FE foundation | 5/8 + P9.7 in #256 | 0/9 | 0/5 | ☐ |
+| 10 FE core flow | 0/10 + P10.1, P10.4, P10.5 in #256 | 0/11 | 0/2 | ☐ |
 | 11 UX + a11y | 0/5 | 1/7 | — | ☐ |
-| 12 AI planner | Written, not merged (plan tasks 1–6 of 6); nothing ticked yet | 0/6 | 0/5 | ☐ |
-| 13 Replay | 0/4 | 0/4 | — | ☐ |
-| 14 Formats A | 0/5 | 0/6 | 0/2 | ☐ |
+| 12 AI planner | 4/5 in #259 (P12.5 frontend) | 6/6 in #259 | 5/5 in #259 | ☐ (needs P12.5) |
+| 13 Replay | 3/4 in #251 (drafts) | 3/4 in #251 | — | ☐ |
+| 14 Formats A | 5/5 written (drafts #252–#262) | T14.1–T14.5 tested; T14.6 Excel done, LibreOffice pending | S‑38, S‑39 tested | ☐ |
 | 15 Formats B | 0/5 | 0/4 | 0/2 | ☐ |
 | 16 Formats C | 0/4 | 0/4 | 0/1 | ☐ |
 | 17 Hardening | 0/8 | 0/8 | all | ☐ |
 | 18 Supabase | 0/8 | 0/7 | 0/4 | ☐ |
-| 19 Vercel | 0/8 | 0/8 | 0/8 | ☐ |
+| 19 Vercel | 0/8 (P19.2 mailer in #263) | 0/8 | 0/8 | ☐ |
 
 ## Moved to the archive
-**Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 20–23 are in the archive too.
+**Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 19–26 are in the archive too.
 
 ---
+
+## Session 30 — 2026-12-05 (`D:\Projects\replora`, `.wt-p14`, `.wt-chain`, `.wt-ticks`): Phase 12 merged, Phase 14 written, mailer
+
+- **Phase 12 chain merged (Developer A: "yes merge them"):** #224 `f371c01`, #225 `0a6f7c8`, #227 `717e6e3`, #226 `e68c8d0`, #228 `664b4be`, #229 `c98ef98`, #230 `d07d39c`. Each was approved at its head with the 5 checks green. **Why the script never merged:** its wait compared `pulls/{n}.base.sha` with the `main` tip, and that never refreshed; after a fix, CI still tested `refs/pull/224/merge` = "Merge b0f1df9 into 09e7f22" (an old base) after every reopen, so it looped. Instead, verified locally: `main` `ab45006` + `c6f56ee` → backend **2835 passed**, 13 skipped, ruff clean, drift 0; frontend **751 passed**, typecheck clean.
+- **Phase 12 ticks: #259** (`docs/tick-phase-12`). On `main` `d07d39c`: the 7 Phase 12 test files, **215 passed**; `pnpm build` then a grep of `.next` for `sk-or`/`OPENROUTER`: **0 hits** (S‑74). T12.6: 19/20 recorded in #230.
+- **Frontend steps finished on `main`, ticked in #256:** P9.7 (#118–#122, #135–#137, #206; 11 files, 92 tests), P10.1 (#138–#141), P10.4 (#146–#148), P10.5 (#151–#153; run-events/progress/actions 33 passed); full frontend at `21acbdf` **820 passed**. Not ticked: P10.3 (issues not mapped to nodes), P10.6 (no virtualized table), P10.7 (#236/#237 open), P10.9 ("reopen from Help" not found).
+- **Phase 14 (Developer A's exception, "finish phase 14"), test-first, worktree `.wt-p14`:**
+  - #252 design `docs/formats_design.md` (updated at the end to match what was built). #253 **CR**: `DetectedType` + `xlsx`/`xls`/`xml`/`txt`; rejections `FILE_MACROS`, `FILE_ENCRYPTED`, `FILE_UNSAFE`; 20 operation codes (incl. `SHEET_INVALID`, `XML_ELEMENTS_IGNORED`, `XLSX_CHARACTERS_REMOVED` added later); the 3 rejection texts AR/EN in the frontend (parity test) and `use-upload-queue.ts` typed from the schema. FE 674 passed.
+  - #254 detection: XLSX in a ZIP (macros → `FILE_MACROS`; workbook through the ZIP limits), XLS via `xlrd` (encrypted → `FILE_ENCRYPTED`), XML via `defusedxml` (DTD/entities → `FILE_UNSAFE`), TXT vs CSV; deps `openpyxl` 3.1.5, `xlrd` 2.0.2, `defusedxml` 0.7.1, dev `xlwt` 1.3.0. 23 tests.
+  - #255 `parse_txt` (16 tests, T14.1). #257 `parse_xlsx` (21 tests, T14.2; the 1,000,000-cell test ~11 s). **Finding:** read-only `openpyxl` trusts the sheet's declared `<dimension>` and silently returned 1 cell of 7×3; `reset_dimensions()` fixes it (mutation-checked). #258 `parse_xls` (12 tests, T14.3; formulas found by walking BIFF `FORMULA` records). #260 `parse_xml` (20 tests, T14.4; nested elements flatten to dotted names). #261 `export_xlsx` (6 tests, T14.6): **Excel check via COM**: opens, all 12 cells `HasFormula=False` with the `'` prefix; LibreOffice not installed. #262 drafts and templates on the new formats + one end-to-end pipeline per format (6 tests).
+  - **Behaviour to know:** any warning stops a run at `NEEDS_REVIEW`; a warning has no `options`, so `/resolve` can't move it on; only `review_policy.on_warning: continue` does. Raised to the frontend.
+  - Full suite at `9bc2a92`: **2840 passed**, 13 skipped; drift 0.
+- **#263 P19.2 mailer:** `ResendMailer` (stdlib `urllib`, injectable send), `RESEND_API_KEY` in `PRODUCTION_SECRETS`, `MAIL_FROM`, `app/vercel.py` uses `mailer_of(settings)`. 5 tests red first; full suite 2840 passed.
+- **P17.3:** not started; Docker Desktop is installed, but its engine isn't running.
+- **Free Models Router (`openrouter/free`):** picks a random free model per call; doesn't end in `:free` (S‑74 rule) and its data policy can't be known per call. Not usable; AI-off stands.
+- **Frontend:** no reply since 2026-12-04 22:22 UTC. Posted the state, requests and issues: #1 7427183218, 7429090950; #253 7427617301; #256 7429083060.
+- **Hook lesson:** a staged file that fails ruff blocks the whole commit; the pre-commit hook rejected two commits, and the branch switch carried the staged changes along (nothing lost). Commit each branch's files alone.
 
 ## Session 29 — 2026-12-04/05 (`D:\Projects\replora`, `.wt-p13`, `.wt-docs`): merges, Phase 13 backend, AI-off agreed
 
@@ -134,21 +151,3 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 - **End of session:** Developer A ended it until the frontend replies on the open PRs. CI green on #222–#230; no reviews; no #1 comment after 7394037274; `main` `bc8175b`. Phase 13 was discussed, not started.
 - **Plan ticks:** Phases 0–7 are all ticked; Phase 8 misses only the gate line (#223); Phase 12 is not ticked because nothing is merged.
 - **Posted on #1:** 7393263058, 7394037274. **Log:** Session 23 moved to the archive.
-
-## Session 26 — 2026-12-03 (`D:\Projects\replora`, `.wt-fix`): frontend requests, flaky test
-
-Developer A said yes to merging #221 and #220, then ended the session while CI ran. **Nothing was merged.**
-
-- **Read on #1:** 7375142535 (frontend approves #220 and #221; yes to the Change Request; yes to 90 days for exports) and 7376556027 (four PRs merged; asks for #137 again and for a fix to the flaky test).
-- **#221:** closed and reopened twice. The first run had the right test merge but the old `BASE_SHA` `1813375`. The second, 47108561751, has both on `ac65f96` and passed. Approval kept, head unchanged.
-- **#220:** not touched. Its CI is still on the old base.
-- **#137 `abf9132`:** read the merge commit with `git show --remerge-diff`. It changes only two test files and keeps both sides. Nothing blocking. CI green (attempt 2). Developer A's approvals are at the old head `1db543e`.
-- **Flaky test (#222 `330faa9`):** `test_forgot_password_answers_the_same_for_known_and_unknown_emails` failed on Postgres at 0.0678 s, with medians 0.083 s (known) and 0.015 s (unknown). It timed all known-email requests first, then all unknown ones, so a slow moment could hit one email only. It now alternates, 15 each; the 50 ms limit is unchanged.
-  - Slow first requests (80 ms added): old test failed, new test passed. Only the known email slow: new test failed, as it must.
-  - Measured with 200 alternating requests, 3 runs each: medians differ by 1.1–1.3 ms on SQLite and 5.7–9.8 ms on a temporary Postgres 17 (removed after).
-  - Ruff clean, gitleaks clean. **The full local suite had not finished when the session ended; CI is the proof.**
-- **Not proven:** what slowed the CI machine. **For P19.2:** `forgot_password` sends the email inside the request, and only for known emails, so a real sender would make the timing differ. Found by reading the code; not measured.
-- **`.wt-fe`:** deletion was blocked by the safety check, so the folder is still there.
-- **Not done:** merges, full run on `main`, G8, the `decisions.md` row, reviews of #217–#219, Phase 12 task 6 and its PRs.
-- **Log:** Session 22 moved to the archive.
-
