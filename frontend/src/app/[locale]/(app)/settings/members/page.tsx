@@ -70,10 +70,12 @@ function MembersTable({
   workspaceId,
   canManage,
   selfId,
+  selfRole,
 }: {
   workspaceId: string;
   canManage: boolean;
   selfId: string | undefined;
+  selfRole: Member["role"] | undefined;
 }) {
   const t = useTranslations();
   const members = useMembers(workspaceId);
@@ -82,8 +84,16 @@ function MembersTable({
   const [removeTarget, setRemoveTarget] = useState<Member | null>(null);
   const [notice, setNotice] = useState<string>();
 
+  /**
+   * The backend answers 403 PERMISSION_DENIED when an admin acts on another
+   * admin or on the owner, so those controls are hidden here rather than
+   * shown and left to fail.
+   */
   function manageable(member: Member): boolean {
-    return canManage && member.role !== "owner" && member.user_id !== selfId;
+    if (!canManage || member.role === "owner" || member.user_id === selfId) {
+      return false;
+    }
+    return !(selfRole === "admin" && member.role === "admin");
   }
 
   const actionError = updateRole.isError
@@ -340,6 +350,7 @@ export default function MembersPage() {
           workspaceId={workspaceId}
           canManage={canManage}
           selfId={me.data?.id}
+          selfRole={membership?.role}
         />
       ) : (
         <EmptyState title={t("members.noWorkspace")} />
