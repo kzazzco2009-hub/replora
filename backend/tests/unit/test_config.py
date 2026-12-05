@@ -58,6 +58,7 @@ def test_production_refuses_to_start_with_debug_on():
             openrouter_api_key=FAKE_KEY,
             jwt_secret=FAKE_JWT,
             mfa_key=FAKE_JWT,
+            resend_api_key=FAKE_JWT,
             debug="true",
         )
 
@@ -69,6 +70,7 @@ def test_refusal_never_echoes_a_secret():
             openrouter_api_key=FAKE_KEY,
             jwt_secret=FAKE_JWT,
             mfa_key=FAKE_JWT,
+            resend_api_key=FAKE_JWT,
             debug="true",
         )
 
@@ -90,6 +92,7 @@ def test_production_refuses_the_console_mailer():
         openrouter_api_key=FAKE_KEY,
         jwt_secret=FAKE_JWT,
         mfa_key=FAKE_JWT,
+        resend_api_key=FAKE_JWT,
     )
 
     with pytest.raises(ValueError, match="email sender"):
@@ -104,6 +107,7 @@ def test_api_docs_are_disabled_in_production():
                 openrouter_api_key=FAKE_KEY,
                 jwt_secret=FAKE_JWT,
                 mfa_key=FAKE_JWT,
+                resend_api_key=FAKE_JWT,
             ),
             Outbox(),
         )
