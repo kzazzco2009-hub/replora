@@ -56,6 +56,7 @@ describe("proxy protected-route guard (S-64: UX only)", () => {
   });
 
   it.each([
+    "welcome",
     "sign-in",
     "sign-up",
     "verify-email",

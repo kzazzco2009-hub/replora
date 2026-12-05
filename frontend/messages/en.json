@@ -566,6 +566,25 @@
     "ar": "AR",
     "en": "EN"
   },
+  "welcome": {
+    "title": "Turn repetitive file work into a few approved clicks",
+    "subtitle": "Describe the task once. Replora turns it into a typed workflow you review and approve, then runs it with full row-level lineage.",
+    "ctaSignUp": "Create an account",
+    "ctaSignIn": "Sign in",
+    "howItWorks": {
+      "title": "How it works",
+      "step1Title": "Describe the task",
+      "step1Body": "Tell Replora what you want done with your files, in plain language.",
+      "step2Title": "Review and approve",
+      "step2Body": "See the exact steps before anything runs, and approve the plan.",
+      "step3Title": "Get traceable results",
+      "step3Body": "Every output row traces back to its source, and no model-generated code is ever executed."
+    }
+  },
+  "publicFooter": {
+    "privacy": "Privacy policy",
+    "terms": "Terms of use"
+  },
   "auth": {
     "signIn": {
       "heading": "Sign in",
