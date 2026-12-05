@@ -289,7 +289,11 @@ Next step: wait for the backend developer to approve #119 and #183; once #119 me
 
 ---
 
-## Session 16 — 2026-12-04
-Two review follow-ups, stacked on #234. Local commits only until "go".
+## Session 12 — 2026-12-04
+P10.7 remaining parts, split in two PRs stacked on #234 (`frontend/p9-8-a-loading-skeletons`): a) export my data, b) delete account. Local commits only; nothing pushed.
 
-PR a — `frontend/p13-21-a-members-dialog-errors` (#175 review): a failed member removal now shows its error inside the open confirmation dialog (mapped through `memberErrorKey` → `mapProblem`, never `detail`); the dialog stays open and the confirm button retries. Role-change errors stay on the page (changing a role has no dialog). The two errors no longer share one slot, so a role error cannot mask a removal error. `removeMember` is reset when the dialog opens or closes. New tests: removal error in the dialog then retry; role error on the page only; role error does not hide a later removal error, and closing clears it (each in ltr and rtl; they fail on the old code).
+PR a — `frontend/p10-7-a-export-data`:
+- New page `settings/data` ("Your data"), linked from Settings. `POST /auth/me/export` then polls `GET /auth/me/export/{id}` every 2 s until `ready` or `failed`; the download is an `<a href download>` to the returned `url`, checked by `isSafeDownloadUrl` (moved out of `download-output.tsx` so both share it).
+- Contract facts: `ExportStatus` is `{status: pending|ready|failed, url?}` with **no expiry field**, so the page states "kept for 90 days" in words and shows no date. The export id is held in page state only (no list endpoint), so a reload forgets it; the user can export again.
+- Errors go through `mapProblem` (RATE_LIMITED etc.); `detail` is never rendered.
+- Tests: `tests/unit/settings-export.test.tsx` (5 cases × AR/EN).
