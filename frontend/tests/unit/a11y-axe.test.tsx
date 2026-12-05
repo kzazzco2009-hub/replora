@@ -141,10 +141,7 @@ const screens: Screen[] = [
  * Documented, not fixed here (P11.4 audit). The test asserts the exact set,
  * so fixing a page fails the test until its entry is removed.
  */
-const KNOWN: Record<string, string[]> = {
-  "new-run|en": ["label"],
-  "new-run|ar": ["label"],
-};
+const KNOWN: Record<string, string[]> = {};
 
 describe.each([
   { dir: "ltr", locale: "en", messages: en },

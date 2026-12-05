@@ -55,6 +55,9 @@ describe.each(["ltr", "rtl"] as const)("UploadStep (dir=%s)", (dir) => {
     renderStep(dir);
 
     expect(screen.getByRole("button", { name: "Choose files" })).toBeTruthy();
+    expect(
+      screen.getByLabelText("Choose files", { selector: 'input[type="file"]' }),
+    ).toBeTruthy();
     await waitFor(() =>
       expect(screen.getByText(/Up to 10 files, 50.0 MB each/)).toBeTruthy(),
     );
