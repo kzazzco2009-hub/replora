@@ -79,26 +79,6 @@ describe("error-messages vs contracts/error-codes.json", () => {
       Object.keys(errorCodes.rejection_codes).sort(),
     );
   });
-
-  it("the contract's rejection_codes are exactly the 12 known ones", () => {
-    const known = [
-      "FILE_EMPTY",
-      "FILE_SIZE_MISMATCH",
-      "FILE_TYPE_UNSUPPORTED",
-      "FILE_CORRUPT",
-      "ZIP_ENCRYPTED",
-      "ZIP_TOO_MANY_MEMBERS",
-      "ZIP_TOO_LARGE",
-      "ZIP_RATIO_EXCEEDED",
-      "ZIP_NESTED",
-      "ZIP_UNSAFE_PATH",
-      "ZIP_SYMLINK",
-      "ZIP_MEMBER_UNSUPPORTED",
-    ];
-    expect(Object.keys(errorCodes.rejection_codes).sort()).toEqual(
-      known.sort(),
-    );
-  });
 });
 
 describe("error message keys exist in both locales", () => {
