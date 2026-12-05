@@ -1,11 +1,11 @@
 """§6 templates and drafts (docs/api_contract.md): the TemplatePlanner on the workspace's files.
 
-The AI planner (`planner: "ai"`) is Phase 12 and still answers 501.
+With `planner: "ai"`, `app.api.v1.ai_drafts` plans the draft instead (Phase 12).
 """
 
 import json
 from typing import Annotated, Any
-from uuid import UUID
+from uuid import UUID, uuid7
 
 from fastapi import APIRouter, Header, Request, Response
 from sqlalchemy.orm import Session
@@ -16,12 +16,13 @@ from app.api.caching import etag_of
 from app.api.problem import (
     ERROR_RESPONSES,
     NOT_FOUND_RESPONSE,
+    PLANNER_RESPONSE,
     PRECONDITION_RESPONSES,
     ProblemError,
     invalid,
-    not_implemented,
 )
 from app.api.session import database
+from app.api.v1.ai_drafts import NOTHING_SENT, Planned, plan_request
 from app.api.v1.draft_models import (
     AiDisclosure,
     Draft,
@@ -43,6 +44,7 @@ from app.db import models as m
 from app.db.repos import get, scoped
 from app.ops.facts import file_facts
 from app.ops.registry import REGISTRY
+from app.ops.shared import HeaderLooksLikeData, SharedFile, shared_file
 from app.storage.verified import read_verified
 
 
@@ -72,28 +74,53 @@ def list_templates() -> list[Template]:
     ]  # fmt: skip
 
 
-@drafts.post("", status_code=201, name="create", responses=with_etag(201))
+@drafts.post("", status_code=201, name="create", responses=with_etag(201) | PLANNER_RESPONSE)
 def create_draft(ws_id: UUID, body: DraftCreate, request: Request, response: Response) -> Draft:
     """Plan a workflow from files and a template or prompt. Validated, not yet approved."""
-    if body.planner != "template":
-        raise not_implemented()
-    if body.template_id not in TEMPLATES:
+    if body.planner == "ai" and not body.prompt.strip():
+        raise invalid("body.prompt", "MISSING")
+    if body.planner == "template" and body.template_id not in TEMPLATES:
         raise invalid("body.template_id", "MISSING" if body.template_id is None else "INVALID")
     limits.spend(request, limits.DRAFTS)
-    with database(request).begin() as session:
+    draft_id = uuid7()
+    with database(request)() as session:
         files = [_ready_file(session, ws_id, file_id) for file_id in body.file_ids]
         facts = [_facts(request, row, index) for index, row in enumerate(files)]
-        try:
-            planned = plan(body.template_id, facts)
-        except ValueError as error:
-            raise invalid("body.file_ids", "INVALID", count=len(files)) from error
-        row = m.Draft(workspace_id=ws_id, created_by=request.state.caller.user.id,
-                      prompt=body.prompt, draft=planned.model_dump(mode="json"),
-                      file_ids=[str(f.id) for f in files], plan_hash=plan_hash(planned.definition),
-                      planner="template")  # fmt: skip
+        shared = _shared(request, files, body.share_samples) if body.planner == "ai" else None
+        sizes = [row.size for row in files]
+    if body.planner == "ai":
+        made = plan_request(request, ws_id, draft_id, body, facts, shared, sizes)
+    else:
+        made = _from_template(body, facts)
+    with database(request).begin() as session:
+        row = m.Draft(id=draft_id, workspace_id=ws_id, created_by=request.state.caller.user.id,
+                      prompt=body.prompt, draft=made.draft.model_dump(mode="json"),
+                      file_ids=[str(file_id) for file_id in body.file_ids],
+                      plan_hash=plan_hash(made.draft.definition), planner=made.planner,
+                      sent_fields=",".join(made.disclosure.sent_fields) or None)  # fmt: skip
         session.add(row)
         session.flush()
         return _answer(session, ws_id, row, response)
+
+
+def _from_template(body: DraftCreate, facts: list) -> Planned:
+    try:
+        return Planned(plan(body.template_id, facts), "template", NOTHING_SENT)
+    except ValueError as error:
+        raise invalid("body.file_ids", "INVALID", count=len(facts)) from error
+
+
+def _shared(request: Request, files: list[m.File], consent: bool) -> list[SharedFile] | None:
+    """What may leave for the AI; None when a file has no header row."""
+    try:
+        return [shared_file(row.display_name, row.detected_type, _content(request, row), consent)
+                for row in files]  # fmt: skip
+    except HeaderLooksLikeData:
+        return None
+
+
+def _content(request: Request, row: m.File) -> bytes:
+    return read_verified(request.app.state.storage, row.storage_key, row.sha256)
 
 
 @drafts.get("/{draft_id}", name="get", responses=with_etag(200))
@@ -164,8 +191,7 @@ def _facts(request: Request, row: m.File, index: int):
     if row.detected_type not in ("csv", "json"):
         raise invalid(f"body.file_ids.{index}", "INVALID", detected_type=row.detected_type)
     try:
-        content = read_verified(request.app.state.storage, row.storage_key, row.sha256)
-        return file_facts(row.display_name, row.detected_type, content)
+        return file_facts(row.display_name, row.detected_type, _content(request, row))
     except OperationError as error:
         raise invalid(f"body.file_ids.{index}", error.code, **error.params) from error
 
@@ -188,8 +214,10 @@ def _answer(session: Session, ws_id: UUID, row: m.Draft, response: Response) -> 
 
 def _view(session: Session, ws_id: UUID, row: m.Draft) -> Draft:
     drafted, report = checked(session, ws_id, row)
+    sent = row.sent_fields.split(",") if row.sent_fields else []
+    disclosure = AiDisclosure(sent_fields=sent, samples_sent="sample_rows" in sent)
     return Draft(id=row.id, prompt=row.prompt, planner=row.planner,
                  definition=drafted.definition, plan_hash=row.plan_hash,
                  explanation=drafted.explanation,
-                 ai_disclosure=AiDisclosure(sent_fields=[], samples_sent=False),
+                 ai_disclosure=disclosure,
                  validation=report, created_at=row.created_at)  # fmt: skip

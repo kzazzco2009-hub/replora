@@ -19,7 +19,8 @@ def record(
     target_type: str | None = None,
     target_id: str | None = None,
     ip_hash: str | None = None,
+    detail: str | None = None,
 ) -> None:
     session.add(m.AuditEvent(action=action, actor_id=actor_id, workspace_id=workspace_id,
                              target_type=target_type, target_id=target_id,
-                             ip_hash=ip_hash))  # fmt: skip
+                             ip_hash=ip_hash, detail=detail))  # fmt: skip
