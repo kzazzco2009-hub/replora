@@ -48,6 +48,23 @@ describe.each(["ltr", "rtl"] as const)("MfaForm (dir=%s)", (dir) => {
     ).toBeTruthy();
   });
 
+  it("shows a generic network error when the request never reaches the server", async () => {
+    server.use(
+      http.post("/api/v1/auth/mfa/challenge", () => HttpResponse.error()),
+    );
+    renderForm(dir);
+    fireEvent.change(screen.getByLabelText("Verification code"), {
+      target: { value: "123456" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert").textContent).toContain(
+        "Can't reach the server",
+      );
+    });
+  });
+
   it("converts Arabic-Indic digits to ASCII before sending", async () => {
     let body: unknown;
     server.use(
