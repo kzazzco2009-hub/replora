@@ -118,6 +118,17 @@
     "cancel": "Cancel",
     "close": "Close"
   },
+  "saveWorkflow": {
+    "action": "Save as workflow",
+    "title": "Save as workflow",
+    "description": "Save this plan to run it again on new files.",
+    "name": "Workflow name",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved as a workflow:",
+    "openWorkflow": "Open workflow",
+    "close": "Close"
+  },
   "fileList": {
     "caption": "Workspace files",
     "loading": "Loading files",

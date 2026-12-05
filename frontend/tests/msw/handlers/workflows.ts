@@ -91,6 +91,7 @@ const failures: Record<
     errors: [issue("nodes/0", "MISSING")],
   },
   WRONG_COUNT: invalid("body.file_ids", { expected: 2 }),
+  BAD_NAME: invalid("body.name"),
   BAD_MAPPING: invalid("body.mapping.orders.amount"),
 };
 /** The problem response for the named scenario of one endpoint, if it has one. */
