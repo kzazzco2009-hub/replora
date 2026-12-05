@@ -303,7 +303,7 @@ Goal: frozen domain models that both developers rely on.
 - [x] P10.4 Step 4 Approve: shows the plan hash summary, then explicit approval.
 - [x] P10.5 Run detail: live status (polling `events?after=` with backoff), per-node state, cancel action.
 - [x] P10.6 Results: summary, a server-paged table preview (100 rows a page) with diff colors, and downloads. PARTIAL and NEEDS_REVIEW states are explained.
-- [ ] P10.7 Files library, runs history, workspace home (recent runs, saved workflows), and settings: profile, language, theme, timezone, MFA, members and invitations, export my data, delete account. Also the invitation-accept page.
+- [x] P10.7 Files library, runs history, workspace home (recent runs), and settings: profile, language, theme, timezone, MFA, members and invitations, export my data, delete account. Also the invitation-accept page.
 - [ ] P10.8 Integrate with the real backend (MSW off). Fix contract mismatches through Change Requests only.
 - [ ] P10.9 First-run onboarding: "Try it with sample files" loads the bilingual sample orders and payments files and walks through the wizard once. It can be dismissed and reopened from Help.
 - [x] P10.10 Timezone: stored per user (default from the browser). All dates are displayed in the user's timezone and locale, and stored in UTC.
@@ -329,7 +329,7 @@ Goal: frozen domain models that both developers rely on.
 - [ ] P13.1 Save a draft as a versioned workflow. Versions are immutable.
 - [ ] P13.2 Replay on new files with the input contract check. On drift (missing or renamed columns) the run becomes NEEDS_REVIEW with a mapping UI.
 - [ ] P13.3 A mapping update creates a new workflow version and needs a new approval.
-- [ ] P13.4 Frontend: workflows list, version history, replay dialog, mapping editor.
+- [ ] P13.4 Frontend: workflows list (also saved workflows on the workspace home, moved here from P10.7), version history, replay dialog, mapping editor.
 - [ ] Tests T13.* pass · **Gate G13**
 
 ### Phase 14 — Formats batch A: TXT, XLSX, XLS, XML (L)
