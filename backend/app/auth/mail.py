@@ -7,6 +7,7 @@ invite), or nothing secret at all (`account_exists`).
 
 import json
 import smtplib
+import ssl
 import sys
 import urllib.request
 from collections.abc import Callable
@@ -115,7 +116,7 @@ class SmtpMailer:
         email["From"], email["To"], email["Subject"] = self.sender, message.to, message.subject
         email.set_content(message.body)
         with self.connect(self.host, self.port) as server:
-            server.starttls()
+            server.starttls(context=ssl.create_default_context())
             server.login(self.user, self.password.get_secret_value())
             server.send_message(email)
 

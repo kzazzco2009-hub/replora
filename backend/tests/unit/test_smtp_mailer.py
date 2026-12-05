@@ -1,6 +1,7 @@
 """P19.2 the SMTP mailer (D4 until commercial launch): STARTTLS, login, one message per send."""
 
 import smtplib
+import ssl
 from email.message import EmailMessage
 
 import pytest
@@ -35,8 +36,9 @@ class FakeSmtp:
     def __exit__(self, *exc) -> None:
         self.calls.append(("quit",))
 
-    def starttls(self) -> None:
+    def starttls(self, *, context: ssl.SSLContext | None = None) -> None:
         self.calls.append(("starttls",))
+        self.context = context
 
     def login(self, user: str, password: str) -> None:
         if self.fail:
@@ -60,6 +62,16 @@ def test_a_message_goes_over_starttls_after_login():
     assert (message["From"], message["To"]) == (SENDER, "salma@example.com")
     assert message["Subject"] == "تأكيد بريدك الإلكتروني في Replora"
     assert message.get_content().strip() == "https://app/verify#t"
+
+
+def test_starttls_verifies_the_server_certificate_and_name():
+    server = FakeSmtp()
+    SmtpMailer("smtp.gmail.com", 587, "u@gmail.com", PASSWORD, SENDER, server).send(
+        compose("salma@example.com", "verify", "en", "https://app/verify#t")
+    )
+
+    assert server.context.verify_mode == ssl.CERT_REQUIRED
+    assert server.context.check_hostname
 
 
 def test_the_password_is_never_in_the_mailers_repr():
