@@ -2,7 +2,8 @@
 
 - approval expiry: a run left in `AWAITING_APPROVAL` past `APPROVAL_TTL_HOURS` becomes
   `EXPIRED`, with its `state_changed` event (the API also expires it lazily on approve);
-- file retention (P6.6) and account purge after the grace period (P5.10, S-29).
+- retention of files (P6.6), outputs, exports and the audit log (D11);
+- account purge after the grace period (P5.10, S-29).
 
 The worker runs them every `EVERY`; on Vercel a cron calls the same function (P8.8).
 """
@@ -19,7 +20,7 @@ from app.core.run_state import RunState
 from app.db import models as m
 from app.db.engine_state import apply, load_run
 from app.db.run_events import emit
-from app.files.service import purge_expired
+from app.retention import purge_audit, purge_expired, purge_outputs
 
 EVERY = timedelta(minutes=1)
 
@@ -42,5 +43,10 @@ def housekeep(sessions: sessionmaker[Session], storage, settings: Settings,
     with sessions.begin() as session:
         files = purge_expired(session, storage, now)
     with sessions.begin() as session:
+        outputs = purge_outputs(session, storage, now)
+    with sessions.begin() as session:
+        events = purge_audit(session, now)
+    with sessions.begin() as session:
         users = purge_deleted(session, storage, now, settings.deletion_grace)
-    return {"expired_runs": expired, "purged_files": files, "purged_users": users}
+    return {"expired_runs": expired, "purged_files": files, "purged_outputs": outputs,
+            "purged_audit_events": events, "purged_users": users}  # fmt: skip

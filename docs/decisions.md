@@ -1,7 +1,7 @@
 # Replora — Decisions
 
 One line per final decision. Discussion happens in Issues or PRs; the outcome is recorded here and linked.
-Details and history are in `session_log.md` (decisions log).
+Details and history are in `session_log_archive.md` (decisions log).
 
 | Date | ID | Decision | Approved by | Link |
 |---|---|---|---|---|
@@ -40,3 +40,6 @@ Details and history are in `session_log.md` (decisions log).
 | 2026-11-27 | — | **`results.zip` stores its members uncompressed** (`ZIP_STORED`, fixed time and OS byte). Deflate output depends on the zlib build (Python on Windows ships zlib-ng, Linux uses system zlib), and `create_system` is 0 on Windows and 3 on Linux, so a deflated bundle wasn't the same bytes on a developer machine and on CI or the server. The P7.6 golden file failed on CI for this reason. The members are the report CSV and the summary JSON, so the size cost is small; downloads can still be compressed in transit. | Developer A (for review by Developer B) | #123 |
 | 2026-12-02 | D9 | **Production worker (P8.8 spike): Vercel functions, the DB job table and self-chained `/worker/step` requests.** Measured on staging: bundle 36.01 MB; cold start p50 2.20 s, p95 2.64 s (12 samples); login through the pooler 0.51 s; a 6-node run SUCCEEDED in 14.9 s from one kick; a 50 MiB direct upload reached `ready`. P19.3 adds a cron safety net (stalled chains, housekeeping); per-minute crons need **Vercel Pro**. Move to Vercel Queues if the P18.8 load test shows stalls or slow chains; a container worker is the last resort. `complete` is refused 10 minutes after the upload intent (S‑34), because Supabase upload URLs last 2 hours. Staging is kept for Phases 18 and 19, and every secret is rotated before reuse. | Both | #1 (7329903475, 7338728173), #192, #193, #210 |
 | 2026-12-02 | — | **The backend stack was merged with merge commits** (Sessions 22 and 23, ending with #193), one PR at a time, in order, each approved at its head. Merge commits and the stale-approval change were agreed for that run. | Both | #1 (7311244777, 7320546221) |
+| 2026-12-02 | — | **The frontend stack (#121 to #196) is also merged with merge commits**, bottom-up, one PR at a time, each approved at its head with checks green. Stale-approval dismissal stays off until it is in, so each approval's commit must be compared with the PR head. Then the owner sets squash-only and dismissal back. | Both | #1 (7338658181) |
+| 2026-12-02 | D11 | **Exports are kept for 90 days**, like run outputs. Built in #221. | Both | #221, #1 (7375142535) |
+| 2026-12-03 | G8 | **Gate G8 (backend) passed: Phase 8 (API and worker) is complete.** 9/9 steps, T8.1–T8.10, S‑16, S‑17 and S‑50…S‑53 verified. Run on `main` `2178353`: 2718 backend tests passed, 13 skipped (SQLite), no drift, ruff clean; CI run 47206239854 green on the same tree, Postgres 17 included. Approved by Developer A on 2026-12-02 on the condition that #221 merges; it merged as `8e966fd`, and #220 as `2178353`. **I3 is still open** (it needs G10). | Developer A | #220, #221 |

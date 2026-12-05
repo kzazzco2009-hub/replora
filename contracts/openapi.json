@@ -3943,7 +3943,7 @@
             }
           },
           "429": {
-            "description": "`RATE_LIMITED` (see `Retry-After`)",
+            "description": "`RATE_LIMITED` or `PLANNER_BUDGET_EXCEEDED` (see `Retry-After`)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3964,6 +3964,16 @@
           },
           "404": {
             "description": "Not found, or not yours",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`PLANNER_UNAVAILABLE`: the AI planner failed and no template fits",
             "content": {
               "application/problem+json": {
                 "schema": {

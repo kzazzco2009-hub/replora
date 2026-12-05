@@ -201,3 +201,14 @@ def test_an_audit_cursor_from_another_workspace_is_invalid(app):
         response = owner.get(url, params={"cursor": cursor})
         assert response.status_code == 422
         assert response.json()["errors"][0]["path"] == "query.cursor"
+
+
+def test_deleting_a_workspace_is_audited_and_outlives_it(app):
+    owner = person(app, "owner")
+    ws = owner.post("/api/v1/workspaces", json={"name": "Temp"}).json()["id"]
+    assert owner.delete(f"/api/v1/workspaces/{ws}").status_code == 204
+    with make_sessions(make_engine(app.state.db_url))() as session:
+        row = session.scalars(
+            select(m.AuditEvent).where(m.AuditEvent.action == "workspace.deleted")
+        ).one()
+    assert (row.target_type, row.target_id, row.workspace_id) == ("workspace", ws, None)
