@@ -9,9 +9,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-PRODUCTION_SECRETS = ("jwt_secret", "mfa_key", "resend_api_key")
+PRODUCTION_SECRETS = ("jwt_secret", "mfa_key")
 """S-02: production refuses to start without these. Each phase adds the secrets it needs. The
-OpenRouter key is needed only when an AI model is set (AI is off in production for now)."""
+OpenRouter key is needed only when an AI model is set (AI is off in production for now). Email
+needs Resend or SMTP: `create_app` refuses production without a sender."""
 
 
 class Settings(BaseSettings):
@@ -55,9 +56,15 @@ class Settings(BaseSettings):
     """P8.8: the server-side `sb_secret_…` key (or the legacy `service_role`). Never the browser."""
     supabase_bucket: str = "replora-files"
     resend_api_key: SecretStr | None = None
-    """P19.2: sends email through Resend (D4). Production needs it."""
+    """P19.2: sends email through Resend (D4, after the commercial launch). Wins over SMTP."""
+    smtp_host: str = "smtp.gmail.com"
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    """P19.2: the SMTP login (D4, until the commercial launch): a dedicated Gmail account."""
+    smtp_password: SecretStr | None = None
+    """P19.2: that account's app password (2-step verification on)."""
     mail_from: str | None = None
-    """P19.2: the sender, on a domain verified in Resend (`Replora <no-reply@…>`)."""
+    """P19.2: the sender: on a domain verified in Resend, or the Gmail account itself."""
     worker_secret: SecretStr | None = None
     """P8.8: guards `/api/internal/worker/step`, the serverless node chain. Unset, it is off."""
 
