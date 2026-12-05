@@ -95,6 +95,24 @@ export function problem(status: number, code: string, errors = {}) {
   );
 }
 
+const createFailures: Record<string, number> = {
+  DRAFT_INVALID: 422,
+  IDEMPOTENCY_KEY_MISMATCH: 409,
+  RATE_LIMITED: 429,
+  NOT_FOUND: 404,
+};
+const driftedRun: Run = {
+  ...run,
+  state: "NEEDS_REVIEW",
+  review_issues: [
+    {
+      code: "INPUT_COLUMNS_MISSING",
+      path: "inputs/0",
+      params: { input: "orders", missing: ["amount"] },
+    },
+  ],
+};
+
 const eventBase = { created_at: run.created_at };
 
 function eventsFor(scenario: string): RunEvent[] {
@@ -153,11 +171,17 @@ export const runsHandlers = [
       next_cursor: !cursor && historyRuns.length > limit ? historyCursor : null,
     });
   }),
-  http.post(path, () =>
-    getScenario("runs_create") === "DRAFT_INVALID"
-      ? problem(422, "DRAFT_INVALID", { errors: [issue] })
-      : HttpResponse.json(run, { status: 201 }),
-  ),
+  http.post(path, () => {
+    const scenario = getScenario("runs_create");
+    const status = createFailures[scenario];
+    if (status) {
+      const errors = scenario === "DRAFT_INVALID" ? { errors: [issue] } : {};
+      return problem(status, scenario, errors);
+    }
+    return HttpResponse.json(scenario === "REPLAY_DRIFT" ? driftedRun : run, {
+      status: 201,
+    });
+  }),
   http.get(`${path}/:run_id`, () => {
     const scenario = getScenario("runs_get");
     if (scenario === "EXPIRED")

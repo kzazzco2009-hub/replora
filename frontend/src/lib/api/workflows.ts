@@ -1,13 +1,24 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { getApiClient } from "./client";
 import { errorCodeMessageKey, mapProblem } from "./error-messages";
 import { mapFieldErrors, type MappedFieldErrors } from "./field-errors";
 import { isApiError } from "./problem";
+import { createWorkflowRun } from "./runs";
 import type { components, operations } from "./schema";
 
 export type Workflow = components["schemas"]["Workflow"];
 export type WorkflowDetail = components["schemas"]["WorkflowDetail"];
 export type WorkflowVersion = components["schemas"]["WorkflowVersion"];
+export type ReplayCheck = components["schemas"]["ReplayCheck"];
+export type InputDrift = components["schemas"]["InputDrift"];
+/** Per input: expected column -> the column found in the new file. */
+export type ColumnMapping =
+  components["schemas"]["WorkflowVersionCreate"]["mapping"];
 type ListWorkflowsParams = NonNullable<
   operations["workflows_list"]["parameters"]["query"]
 > & { workspaceId: string };
@@ -68,6 +79,99 @@ export function useWorkflowVersion(wsId: string, id: string, version: number) {
       if (!data) throw new Error("Missing workflow version response");
       return data;
     },
+  });
+}
+
+/** Saves a draft as version 1. */
+export function useCreateWorkflow(wsId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { name: string; draftId: string }) => {
+      const { data } = await getApiClient().POST(base, {
+        params: { path: { ws_id: wsId } },
+        body: { name: input.name, draft_id: input.draftId },
+      });
+      if (!data) throw new Error("Missing created workflow response");
+      return data;
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: workflowsKey(wsId) }),
+  });
+}
+
+/** Soft delete; the detail query is dropped first so it doesn't refetch into a 404. */
+export function useDeleteWorkflow(wsId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await getApiClient().DELETE(`${base}/{workflow_id}`, {
+        params: { path: { ws_id: wsId, workflow_id: id } },
+      });
+    },
+    onSuccess: (_, id) => {
+      client.removeQueries({ queryKey: workflowKey(wsId, id) });
+      return client.invalidateQueries({ queryKey: workflowsKey(wsId) });
+    },
+  });
+}
+
+/** A column mapping makes version n+1; it needs a new approval. 409 if `baseVersion` isn't the latest. */
+export function useCreateWorkflowVersion(wsId: string, id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      baseVersion: number;
+      mapping: ColumnMapping;
+    }) => {
+      const { data } = await getApiClient().POST(
+        `${base}/{workflow_id}/versions`,
+        {
+          params: { path: { ws_id: wsId, workflow_id: id } },
+          body: { base_version: input.baseVersion, mapping: input.mapping },
+        },
+      );
+      if (!data) throw new Error("Missing created version response");
+      return data;
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: workflowsKey(wsId) }),
+  });
+}
+
+/** Compares new files (one per input, in order) with the latest version's columns. Changes nothing. */
+export function useReplayCheck(wsId: string, id: string) {
+  return useMutation({
+    mutationFn: async (fileIds: string[]): Promise<ReplayCheck> => {
+      const { data } = await getApiClient().POST(
+        `${base}/{workflow_id}/replay-check`,
+        {
+          params: { path: { ws_id: wsId, workflow_id: id } },
+          body: { file_ids: fileIds },
+        },
+      );
+      if (!data) throw new Error("Missing replay-check response");
+      return data;
+    },
+  });
+}
+
+/** Starts a run of a saved version on new files; it waits for approval. One key per user action. */
+export function useStartWorkflowRun(wsId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: {
+      workflowId: string;
+      version: number;
+      fileIds: string[];
+      idempotencyKey: string;
+    }) =>
+      createWorkflowRun(
+        {
+          workflow_id: input.workflowId,
+          version: input.version,
+          file_ids: input.fileIds,
+        },
+        { wsId, idempotencyKey: input.idempotencyKey },
+      ),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["runs", wsId] }),
   });
 }
 

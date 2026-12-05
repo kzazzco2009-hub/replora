@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 import type {
+  ReplayCheck,
   Workflow,
   WorkflowDetail,
   WorkflowVersion,
@@ -43,7 +44,7 @@ export const workflowDetail: WorkflowDetail = {
     created_at: `2026-11-2${version}T09:00:00Z`,
   })),
 };
-export const versionOf = (version: number): WorkflowVersion => ({
+const versionOf = (version: number): WorkflowVersion => ({
   workflow_id: WORKFLOW_ID,
   version,
   definition: {
@@ -55,14 +56,49 @@ export const versionOf = (version: number): WorkflowVersion => ({
   plan_hash: String(version).repeat(64),
   created_at: `2026-11-2${version}T09:00:00Z`,
 });
-const failures: Record<string, { status: number; code: string }> = {
+export const drift: ReplayCheck = {
+  compatible: false,
+  drift: [
+    {
+      input: "orders",
+      expected_columns: ["order_id", "amount"],
+      found_columns: ["order_id", "Amount "],
+      suggestions: [{ expected: "amount", found: "Amount " }],
+    },
+  ],
+};
+const issue = (path: string, code: string, params = {}) => ({
+  path,
+  code,
+  params,
+});
+const invalid = (path: string, params = {}) => ({
+  status: 422,
+  code: "VALIDATION_FAILED",
+  errors: [issue(path, "INVALID", params)],
+});
+const failures: Record<
+  string,
+  { status: number; code: string; errors?: object[] }
+> = {
   NOT_FOUND: { status: 404, code: "NOT_FOUND" },
+  PERMISSION_DENIED: { status: 403, code: "PERMISSION_DENIED" },
   RATE_LIMITED: { status: 429, code: "RATE_LIMITED" },
+  BASE_VERSION_STALE: { status: 409, code: "BASE_VERSION_STALE" },
+  DRAFT_INVALID: {
+    status: 422,
+    code: "DRAFT_INVALID",
+    errors: [issue("nodes/0", "MISSING")],
+  },
+  WRONG_COUNT: invalid("body.file_ids", { expected: 2 }),
+  BAD_MAPPING: invalid("body.mapping.orders.amount"),
 };
 /** The problem response for the named scenario of one endpoint, if it has one. */
 const fail = (key: string) => {
   const failure = failures[getScenario(key)];
-  return failure && problem(failure.status, failure.code);
+  return (
+    failure && problem(failure.status, failure.code, { errors: failure.errors })
+  );
 };
 
 const path = "/api/v1/workspaces/:ws_id/workflows";
@@ -86,15 +122,42 @@ export const workflowsHandlers = [
       next_cursor: !cursor && matching.length > limit ? workflowsCursor : null,
     });
   }),
+  http.post(path, async ({ request }) => {
+    const body = (await request.json()) as { name: string };
+    return (
+      fail("workflows_create") ??
+      HttpResponse.json(
+        { ...listedWorkflows[0], name: body.name, latest_version: 1 },
+        { status: 201 },
+      )
+    );
+  }),
   http.get(`${path}/:id`, ({ params }) =>
     params.id === WORKFLOW_ID
       ? (fail("workflows_get") ?? HttpResponse.json(workflowDetail))
       : problem(404, "NOT_FOUND"),
   ),
+  http.delete(`${path}/:id`, () => {
+    return fail("workflows_delete") ?? new HttpResponse(null, { status: 204 });
+  }),
   http.get(`${path}/:id/versions/:version`, ({ params }) => {
     const version = Number(params.version);
     return version >= 1 && version <= 3
       ? (fail("workflows_get_version") ?? HttpResponse.json(versionOf(version)))
       : problem(404, "NOT_FOUND");
+  }),
+  http.post(`${path}/:id/replay-check`, () => {
+    const scenario = getScenario("workflows_replay_check");
+    if (scenario === "DRIFT") return HttpResponse.json(drift);
+    return (
+      fail("workflows_replay_check") ??
+      HttpResponse.json({ compatible: true, drift: [] })
+    );
+  }),
+  http.post(`${path}/:id/versions`, () => {
+    return (
+      fail("workflows_create_version") ??
+      HttpResponse.json(versionOf(4), { status: 201 })
+    );
   }),
 ];
