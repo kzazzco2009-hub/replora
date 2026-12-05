@@ -1336,7 +1336,7 @@ export interface components {
              * Detected Type
              * @description Set on `complete`
              */
-            detected_type: ("csv" | "json" | "zip" | "xlsx" | "xls" | "xml" | "txt") | null;
+            detected_type: ("csv" | "json" | "zip" | "xlsx" | "xls" | "xml" | "txt" | "pdf" | "docx" | "pptx") | null;
             /** Size */
             size: number;
             /**
@@ -1350,7 +1350,7 @@ export interface components {
              */
             status: "pending" | "ready" | "rejected";
             /** Rejection Code */
-            rejection_code?: ("FILE_EMPTY" | "FILE_SIZE_MISMATCH" | "FILE_TYPE_UNSUPPORTED" | "FILE_CORRUPT" | "ZIP_ENCRYPTED" | "ZIP_TOO_MANY_MEMBERS" | "ZIP_TOO_LARGE" | "ZIP_RATIO_EXCEEDED" | "ZIP_NESTED" | "ZIP_UNSAFE_PATH" | "ZIP_SYMLINK" | "ZIP_MEMBER_UNSUPPORTED" | "FILE_MACROS" | "FILE_ENCRYPTED" | "FILE_UNSAFE") | null;
+            rejection_code?: ("FILE_EMPTY" | "FILE_SIZE_MISMATCH" | "FILE_TYPE_UNSUPPORTED" | "FILE_CORRUPT" | "ZIP_ENCRYPTED" | "ZIP_TOO_MANY_MEMBERS" | "ZIP_TOO_LARGE" | "ZIP_RATIO_EXCEEDED" | "ZIP_NESTED" | "ZIP_UNSAFE_PATH" | "ZIP_SYMLINK" | "ZIP_MEMBER_UNSUPPORTED" | "FILE_MACROS" | "FILE_ENCRYPTED" | "FILE_UNSAFE" | "FILE_LEGACY_OFFICE") | null;
             /** Members */
             members?: components["schemas"]["FileMember"][] | null;
             /**
@@ -1380,7 +1380,7 @@ export interface components {
              * Detected Type
              * @enum {string}
              */
-            detected_type: "csv" | "json" | "zip" | "xlsx" | "xls" | "xml" | "txt";
+            detected_type: "csv" | "json" | "zip" | "xlsx" | "xls" | "xml" | "txt" | "pdf" | "docx" | "pptx";
             /** Size */
             size: number;
         };
@@ -5269,7 +5269,7 @@ export interface operations {
                 /** @description Opaque `next_cursor` from the previous page */
                 cursor?: string | null;
                 limit?: number;
-                type?: ("csv" | "json" | "zip" | "xlsx" | "xls" | "xml" | "txt") | null;
+                type?: ("csv" | "json" | "zip" | "xlsx" | "xls" | "xml" | "txt" | "pdf" | "docx" | "pptx") | null;
             };
             header?: never;
             path: {

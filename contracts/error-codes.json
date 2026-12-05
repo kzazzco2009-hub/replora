@@ -228,13 +228,16 @@
       "description": "A file inside the ZIP is not a supported type."
     },
     "FILE_MACROS": {
-      "description": "The workbook contains macros (.xlsm or a VBA project); macro files are refused (S-39)."
+      "description": "The file contains macros (.xlsm, .docm, .pptm or a VBA project); macro files are refused (S-39, S-42)."
     },
     "FILE_ENCRYPTED": {
       "description": "The file is password-protected, so its content can't be read."
     },
     "FILE_UNSAFE": {
       "description": "The XML declares a DTD or entities, which are refused for safety (S-38)."
+    },
+    "FILE_LEGACY_OFFICE": {
+      "description": "An old Word or PowerPoint file (.doc, .ppt); save it as .docx or .pptx (D5)."
     }
   },
   "workflow_codes": {
@@ -447,6 +450,51 @@
     },
     "XLSX_CHARACTERS_REMOVED": {
       "description": "Warning: control characters that an XLSX file cannot hold were removed from some cells (params.cells, params.count)."
+    },
+    "PDF_INVALID": {
+      "description": "The PDF can't be read: it is damaged beyond repair (operation failure)."
+    },
+    "PDF_NEEDS_OCR": {
+      "description": "No page of the PDF has a text layer; it is probably scanned and needs OCR, which isn't supported yet."
+    },
+    "PDF_TOO_MANY_PAGES": {
+      "description": "The PDF has more pages than allowed (params.pages, params.limit: 100)."
+    },
+    "PDF_TIMEOUT": {
+      "description": "Reading the PDF took too long and was stopped (params.seconds: 60)."
+    },
+    "PDF_PAGES_WITHOUT_TEXT": {
+      "description": "Warning: some pages have no text layer, probably scanned, and gave no text (params.pages, params.count)."
+    },
+    "PDF_TEXT_ORDER_UNCERTAIN": {
+      "description": "Warning: the PDF has Arabic text, whose word order may be reversed by extraction; check it (params.pages)."
+    },
+    "DOCUMENT_EMPTY": {
+      "description": "The document has no text (operation failure)."
+    },
+    "DOCUMENT_INVALID": {
+      "description": "The document can't be read: it is damaged, or one of its parts is unsafe XML (operation failure)."
+    },
+    "DOCX_OBJECTS_IGNORED": {
+      "description": "Warning: embedded objects, images or charts in the document were skipped (params.count)."
+    },
+    "DOCX_PARTS_IGNORED": {
+      "description": "Warning: headers, footers, footnotes, endnotes or comments were not read (params.parts)."
+    },
+    "PPTX_OBJECTS_IGNORED": {
+      "description": "Warning: images, charts, SmartArt or embedded objects in the slides were skipped (params.count)."
+    },
+    "TABLE_NOT_FOUND": {
+      "description": "The document or slide has no such table (params.table, params.slide, params.tables)."
+    },
+    "TABLE_DUPLICATE_HEADER": {
+      "description": "Two table columns have the same name, so they can't be told apart (params.columns)."
+    },
+    "TABLE_MERGED_CELLS": {
+      "description": "Warning: merged table cells keep their value only in the first cell (params.cells)."
+    },
+    "TABLES_IGNORED": {
+      "description": "Warning: only one table was read; the others were not (params.count)."
     }
   }
 }
