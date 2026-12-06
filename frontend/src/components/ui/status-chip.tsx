@@ -42,7 +42,7 @@ const COLOR_CLASSES: Record<StatusColor, string> = {
   diff: "text-diff",
   missing: "text-missing",
   review: "text-review",
-  saffron: "text-saffron",
+  saffron: "text-saffron-text",
   muted: "text-ink-muted",
 };
 
