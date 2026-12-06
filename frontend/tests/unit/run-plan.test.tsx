@@ -93,6 +93,13 @@ describe.each([
     ).toBeTruthy();
     expect(within(cards[0]).getByText("file")).toBeTruthy();
     expect(within(cards[0]).getByText("table")).toBeTruthy();
+    // A block <bdi> resolves to ltr and sits at the left edge under right-aligned Arabic labels (P11 F-11).
+    for (const port of ["file", "table"]) {
+      const isolate = within(cards[0]).getByText(port);
+      expect(isolate.tagName).toBe("BDI");
+      expect(isolate.className).not.toContain("block");
+      expect(isolate.parentElement?.tagName).toBe("DIV");
+    }
     expect(
       within(cards[0]).getByText(messages.errors.validation.MISSING),
     ).toBeTruthy();

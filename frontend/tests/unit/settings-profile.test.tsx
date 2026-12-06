@@ -55,6 +55,17 @@ describe.each([
     };
   }
 
+  it("puts the profile form before the display-only digits choice and does not repeat the time zone", async () => {
+    await showProfile();
+    const name = screen.getByLabelText(labels.display_name);
+    const digits = screen.getByText(labels.digits);
+    expect(
+      name.compareDocumentPosition(digits) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    const zone = screen.getByLabelText<HTMLSelectElement>(labels.timezone);
+    expect(zone.parentElement?.querySelector("bdi")).toBeNull();
+  });
+
   it("prefills the form and saves only edited preferences with CSRF", async () => {
     const patch = vi.fn();
     server.use(
@@ -73,9 +84,10 @@ describe.each([
     expect(
       screen.getByLabelText<HTMLSelectElement>(labels.timezone).value,
     ).toBe("Africa/Cairo");
-    expect(
-      screen.getByText("Africa/Cairo", { selector: "bdi[dir=ltr]" }),
-    ).toBeTruthy();
+    // The select itself is ltr, so the zone name needs no second copy beside it.
+    expect(screen.getByLabelText<HTMLSelectElement>(labels.timezone).dir).toBe(
+      "ltr",
+    );
     expect(
       screen.getByRole<HTMLInputElement>("radio", {
         name: messages.theme.toggle.system,

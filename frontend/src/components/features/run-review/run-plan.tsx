@@ -152,9 +152,9 @@ export function RunPlan({ run }: { run: Run }) {
                         <dd className="break-all">
                           {operation?.[kind].length
                             ? operation[kind].map((port) => (
-                                <bdi key={port.name} className="block">
-                                  {port.name}
-                                </bdi>
+                                <div key={port.name}>
+                                  <bdi>{port.name}</bdi>
+                                </div>
                               ))
                             : t("runReview.noPorts")}
                         </dd>
