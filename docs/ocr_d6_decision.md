@@ -1,6 +1,6 @@
 # D6: OCR engine for Phase 16 (decision proposal)
 
-**Status:** proposal, 2026-12-06. Needs both owners (D6 is an owner decision; `plan.md` §1 "decide at the Phase 16 gate"). Nothing here is built yet.
+**Status:** **decided 2026-12-06 by both owners** (`decisions.md`, D6): option C, behind the spike. The local spike passed (`reports/d6-ocr-spike.md`, branch `spike/d6-rapidocr`); a staging function and real scans are still to measure. Nothing is built in the product yet.
 
 Sources: `plan.md` §1 risk 5 and D6, P16.2 (OCR, ≤ 20 pages per run, Arabic and English), P16.3 (holdout set with thresholds agreed by both owners), P16.4 (review UI for low-confidence fields); `testing.md` T16.3, T16.4; `security.md` S‑35 (no network from operations), S‑43, S‑72 (data minimization, consent); `decisions.md` 2026-12-04 (no third-party AI on user data in production) and D14 (Egypt PDPL, GDPR-ready); the P8.8 spike (Vercel functions, `fra1`).
 
