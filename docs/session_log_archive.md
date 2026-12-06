@@ -63,6 +63,18 @@ The lockfiles (`uv.lock`, `pnpm-lock.yaml`) are the source of truth once they ex
 
 ---
 
+## Session 33 — 2026-12-06 (`D:\Projects\replora`, `.wt-links`, `.wt-conn`, `.wt-idor`, `.wt-watch`, `.wt-sweep`): G12, Phase 13 merged, CRs, Phase 17 security
+Developer A: "yes G12 approved", "yes … merge phase 13", "ok go with you recommendation and finish any left steps".
+- **G12** approved; **Phase 13 merged** #246 → #251 (`main` `3f8fefa`, **96/143**). Local check first: 2942 passed.
+- **#306 CR** (`3184f95`): `Run.draft_id` (null for a replay; the replay's `definition` has `workflow_id`/`workflow_version`) and an optional `Idempotency-Key` on `POST /workflows` (same key → same workflow; other body → 409 `IDEMPOTENCY_KEY_MISMATCH`), migration 0012. 4 tests red first; **2947 passed**; frontend typecheck clean, `gen:api` no diff.
+- **#304** (`99b4ae4`): `authorize` reads the caller and the membership on one session, `/auth/me` reuses it: **3 → 2 connections** per request (checkout-count test red first). **2944 passed**. For P18.8.
+- **#303** (P17.5): IDOR sweep adds the 5 workflow routes, a save from another workspace's draft and a replay of its workflow: **56 passed**; mutation (workflow lookup by id only) → 3 failed.
+- **#305** (P17.5/P17.6, S‑13): the checklist run found `run_timeout_seconds`/`node_timeout_seconds` **never enforced**; a node outliving the 60 s function was re-claimed forever. Each worker step now fails a RUNNING run past its limit with run code `RUN_TIMEOUT` (`params.seconds`). Test red first (the run SUCCEEDED). **2943 passed**. `contract-change` (error-codes).
+- **#307** (sweep index, stacked on #306): migration 0013, partial index `ix_runs_awaiting_since` on `state_since WHERE state = 'AWAITING_APPROVAL'`; migrations-match-models red first. Postgres EXPLAIN left for the P18.3 staging re-run (Docker Desktop not running here).
+- **Scans:** ruff `S` (bandit rules) on `app`: clean. `uv run pip-audit`: no known vulnerabilities. `pnpm audit --audit-level=high`: 1 low; 2 high + 1 critical ignored (cross-spawn, Windows-only, eslint dev tool; frontend removes the ignores after 2026-12-06 03:57 UTC). semgrep and ZAP are not installed. To install: `uv tool install semgrep` (then `semgrep scan --config p/python --config p/typescript --error`) and `docker pull ghcr.io/zaproxy/zaproxy:stable` (baseline against staging in Phase 18).
+- **Session end:** status sent to the frontend on #1. Cleanup: 13 merged local branches and `pr292` (review copy) deleted; worktrees `.wt-chain`, `.wt-dev`, `.wt-or`, `.wt-p13`, `.wt-ticks2`, `.wt-zipfix`, `.wt-verify` removed (all in `main`); local `main` fast-forwarded to `3f8fefa`. Every merged branch was already deleted on GitHub. Left on GitHub on purpose: `feat/p12-ai-planner` (this log) and `docs/frontend-plan-ticks-p9-6` (frontend's closed #209, theirs to delete). The local full run of #307 was stopped by Claude Code for low memory (not a failure); CI runs it.
+- **P17.1 not ticked:** "all-format" needs Phases 14–15 (today: CSV, JSON, ZIP); CI already runs the whole suite on SQLite and Postgres 17.
+
 ## Session 32 — 2026-12-05/06 (`D:\Projects\replora`, `.wt-smtp`, `.wt-email`, `.wt-ticks`, `.wt-verify`, `.wt-warn`, `.wt-plan`, `.wt-seed`): merges, warning CR, reviews
 Developer A: "yes go the 4 steps", then "merge the required PR … tick … answer on the frontend".
 - **#270 TLS fix (`9c5ffbd`):** `smtplib.starttls()` without a context is `CERT_NONE`, no hostname check (proved on 3.14.10). Now `starttls(context=ssl.create_default_context())`; test red first. 2847 passed.
