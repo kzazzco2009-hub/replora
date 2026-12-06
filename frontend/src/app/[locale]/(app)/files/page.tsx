@@ -54,7 +54,7 @@ function FilesList({ workspaceId }: { workspaceId: string }) {
     { key: "name", header: t("name"), rowHeader: true },
     { key: "type", header: t("type") },
     { key: "size", header: t("size"), numeric: true },
-    { key: "created", header: t("created"), numeric: true },
+    { key: "created", header: t("created"), align: "end" },
   ] satisfies TableColumn[];
 
   const rows = (query.data?.pages ?? []).flatMap(({ items }) =>

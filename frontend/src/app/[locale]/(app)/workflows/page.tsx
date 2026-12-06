@@ -58,7 +58,7 @@ function WorkflowsList({ workspaceId }: { workspaceId: string }) {
   const columns = [
     { key: "name", header: t("name"), rowHeader: true },
     { key: "version", header: t("version"), numeric: true },
-    { key: "created", header: t("created"), numeric: true },
+    { key: "created", header: t("created"), align: "end" },
   ] satisfies TableColumn[];
   const rows = (query.data?.pages ?? []).flatMap(({ items }) =>
     items.map((workflow) => ({
