@@ -2,7 +2,7 @@
 
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 export interface DialogProps {
   open: boolean;
@@ -14,7 +14,9 @@ export interface DialogProps {
   children: ReactNode;
 }
 
-/** design.md §3: dialogs use radius-dialog and surface-raised elevation. */
+/** design.md §3: dialogs use radius-dialog and surface-raised elevation.
+ * Callers open it from state, not a Radix Trigger, so Radix has nothing to
+ * return focus to: the element focused at open gets it back on close. */
 export function Dialog({
   open,
   onOpenChange,
@@ -23,6 +25,8 @@ export function Dialog({
   description,
   children,
 }: DialogProps) {
+  const opener = useRef<Element | null>(null);
+
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
@@ -31,6 +35,13 @@ export function Dialog({
         <RadixDialog.Overlay className="fixed inset-0 bg-black/50" />
         <RadixDialog.Content
           aria-describedby={undefined}
+          onOpenAutoFocus={() => {
+            opener.current = document.activeElement;
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            if (opener.current instanceof HTMLElement) opener.current.focus();
+          }}
           className="fixed inset-0 m-auto flex h-fit max-h-[85vh] w-[90vw] max-w-md flex-col gap-3 overflow-y-auto rounded-dialog bg-surface-raised p-6 text-ink outline-none"
         >
           <div className="flex items-start justify-between gap-4">
