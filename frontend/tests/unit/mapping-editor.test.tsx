@@ -89,6 +89,20 @@ describe.each([
     expect(save().disabled).toBe(false);
   });
 
+  it("picks a column without a React console warning (controlled Select)", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    show(two);
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "orders: b" }), {
+      key: "Enter",
+    });
+    fireEvent.click(screen.getByRole("option", { name: "y" }));
+    const logged = [...error.mock.calls, ...warn.mock.calls];
+    error.mockRestore();
+    warn.mockRestore();
+    expect(logged).toEqual([]);
+  });
+
   it("sends one request on a double click and shows a pending state", async () => {
     const created = vi.fn();
     server.use(

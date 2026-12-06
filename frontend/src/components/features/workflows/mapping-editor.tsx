@@ -107,7 +107,7 @@ export function MappingEditor({
             <Select
               label={`${item.input}: ${expected}`}
               placeholder={t("pick")}
-              value={value}
+              value={value ?? ""}
               options={item.found_columns.map((column) => ({
                 value: column,
                 label: column,
