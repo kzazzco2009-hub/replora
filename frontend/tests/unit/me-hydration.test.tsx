@@ -1,25 +1,50 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
+import FilesPage from "../../src/app/[locale]/(app)/files/page";
+import RunsPage from "../../src/app/[locale]/(app)/runs/page";
+import SettingsPage from "../../src/app/[locale]/(app)/settings/page";
 import MembersPage from "../../src/app/[locale]/(app)/settings/members/page";
 import { meQueryKey, type Me } from "../../src/lib/api/use-me";
 
+vi.mock("@/i18n/routing", () => ({
+  usePathname: () => "/settings",
+  useRouter: () => ({ replace: vi.fn() }),
+}));
+vi.mock("next-themes", () => ({ useTheme: () => ({ setTheme: vi.fn() }) }));
+
 const me = {
   id: "01937a5e-7f00-7000-8000-000000000601",
+  display_name: "Dana",
+  locale: "en",
+  theme: "system",
+  timezone: "Africa/Cairo",
   memberships: [{ id: "ws-1", role: "owner" }],
 } as Me;
 
-function page(locale: string, messages: typeof en, client: QueryClient) {
+const pages = [
+  { name: "settings", Page: SettingsPage },
+  { name: "members", Page: MembersPage },
+  { name: "files", Page: FilesPage },
+  { name: "runs", Page: RunsPage },
+];
+
+function page(
+  Page: () => React.ReactNode,
+  locale: string,
+  messages: typeof en,
+  client: QueryClient,
+) {
   return (
     <div dir={locale === "ar" ? "rtl" : "ltr"}>
       <NextIntlClientProvider locale={locale} messages={messages}>
         <QueryClientProvider client={client}>
-          <MembersPage />
+          <Page />
         </QueryClientProvider>
       </NextIntlClientProvider>
     </div>
@@ -42,9 +67,9 @@ afterEach(() => vi.restoreAllMocks());
 describe.each([
   { locale: "en", dir: "ltr", messages: en },
   { locale: "ar", dir: "rtl", messages: ar },
-])("MembersPage hydration (dir=$dir)", ({ locale, messages }) => {
-  it("matches the server markup when /auth/me is already cached", async () => {
-    const html = renderToString(page(locale, messages, newClient()));
+])("hydration with /auth/me cached (dir=$dir)", ({ locale, messages }) => {
+  it.each(pages)("$name page matches the server markup", async ({ Page }) => {
+    const html = renderToString(page(Page, locale, messages, newClient()));
     const container = document.createElement("div");
     container.innerHTML = html;
     document.body.append(container);
@@ -57,7 +82,7 @@ describe.each([
 
     let root!: ReturnType<typeof hydrateRoot>;
     await act(async () => {
-      root = hydrateRoot(container, page(locale, messages, cached), {
+      root = hydrateRoot(container, page(Page, locale, messages, cached), {
         onRecoverableError: (error) => recovered.push(error),
       });
     });
@@ -70,3 +95,18 @@ describe.each([
     container.remove();
   });
 });
+
+describe.each([
+  { locale: "en", dir: "ltr", messages: en },
+  { locale: "ar", dir: "rtl", messages: ar },
+])(
+  "client navigation with /auth/me cached (dir=$dir)",
+  ({ locale, messages }) => {
+    it.each(pages)("$name page renders at once", ({ Page }) => {
+      const cached = newClient();
+      cached.setQueryData(meQueryKey, me);
+      const { container } = render(page(Page, locale, messages, cached));
+      expect(container.querySelector("h1")).not.toBeNull();
+    });
+  },
+);
