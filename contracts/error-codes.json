@@ -299,6 +299,9 @@
     },
     "INPUT_COLUMNS_MISSING": {
       "description": "Replay: a new file lacks columns the workflow version expects, so the run stops as NEEDS_REVIEW (path inputs/<i>, params.input, params.missing). Extra columns are fine."
+    },
+    "RUN_TIMEOUT": {
+      "description": "The run was still RUNNING past its resource_policy.run_timeout_seconds (params.seconds) since it started, so it FAILED (S-13). A node that keeps outliving the serverless function ends here instead of being retried forever."
     }
   },
   "planner_codes": {

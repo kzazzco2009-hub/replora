@@ -58,14 +58,19 @@ class Caller:
 
 def caller(request: Request) -> Caller:
     """The signed-in user, from a valid access token of a live session; otherwise 401."""
+    with database(request)() as session:
+        return signed_in(request, session)
+
+
+def signed_in(request: Request, session: Session) -> Caller:
+    """`caller` on a session the request already holds (one pooler connection, P18.8)."""
     token = request.cookies.get(ACCESS_COOKIE, "")
     ids = read_access(token, request.app.state.jwt_key, now(request))
     if ids is None:
         raise unauthenticated()
     user_id, session_id = ids
-    with database(request)() as session:
-        user = session.get(m.User, user_id)
-        row = session.get(m.Session, session_id)
+    user = session.get(m.User, user_id)
+    row = session.get(m.Session, session_id)
     live = row is not None and row.revoked_at is None and row.user_id == user_id
     if user is None or user.deleted_at is not None or not live:
         raise unauthenticated()

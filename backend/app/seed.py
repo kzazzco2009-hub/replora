@@ -22,6 +22,8 @@ API = "/api/v1"
 
 def seed(settings: Settings) -> str:
     """Create what is missing; return the demo workspace id."""
+    if settings.app_env == "production":
+        raise SystemExit("app.seed refuses production: the demo password is public")
     app = create_app(settings)
     app.state.mailer = Outbox()
     client = TestClient(app)

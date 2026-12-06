@@ -27,22 +27,7 @@ interface KnownIssue {
   stop?: string;
   note: string;
 }
-const KNOWN_ISSUES: KnownIssue[] = [
-  {
-    check: "first-tab",
-    screen: "not-found",
-    note: "F-03: /en|ar/no-such-page: the built-in 404 has no focusable element (no link home, no skip link).",
-  },
-  {
-    check: "dialog-focus-return",
-    note: "F-06: approve dialog on run-review, en and ar: Escape leaves focus on <body>; ui/dialog.tsx has no Radix Trigger to return it to.",
-  },
-  {
-    check: "flow-focus",
-    stop: "button[role=combobox]",
-    note: "F-07: Orders and Payments pickers in the run flow, en and ar: the Select trigger shows no focus ring (outline-none sets --tw-outline-style: none).",
-  },
-];
+const KNOWN_ISSUES: KnownIssue[] = [];
 const known = (check: KnownIssue["check"], screen?: string) =>
   KNOWN_ISSUES.some((k) => k.check === check && k.screen === screen);
 
