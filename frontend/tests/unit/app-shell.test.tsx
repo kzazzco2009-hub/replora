@@ -91,15 +91,20 @@ describe("AppShell responsive CSS", () => {
     css = result.root;
   });
 
-  function displayAtWidth(nav: HTMLElement, width: number) {
-    // Only the shell's single-class display rules in the compiled stylesheet
-    // are evaluated here. The default initial font size is 16 CSS px.
-    let display = "block";
-    css.walkDecls("display", (declaration) => {
+  function valueAtWidth(
+    element: HTMLElement,
+    property: string,
+    width: number,
+    initial: string,
+  ) {
+    // Only the shell's single-class rules in the compiled stylesheet are
+    // evaluated here. The default initial font size is 16 CSS px.
+    let value = initial;
+    css.walkDecls(property, (declaration) => {
       const rule = declaration.parent;
       if (rule?.type !== "rule" || !rule.selector.startsWith(".")) return;
       const className = rule.selector.slice(1).replaceAll("\\:", ":");
-      if (!nav.classList.contains(className)) return;
+      if (!element.classList.contains(className)) return;
 
       const parent = rule.parent;
       if (parent?.type === "atrule" && parent.name === "media") {
@@ -109,15 +114,49 @@ describe("AppShell responsive CSS", () => {
         expect(breakpoint, parent.params).toBeDefined();
         if (width < Number(breakpoint) * 16) return;
       }
-      display = declaration.value;
+      value = declaration.value;
     });
-    return display;
+    return value;
   }
+
+  const displayAtWidth = (nav: HTMLElement, width: number) =>
+    valueAtWidth(nav, "display", width, "block");
 
   describe.each([
     { locale: "en", dir: "ltr", messages },
     { locale: "ar", dir: "rtl", messages: ar },
   ] as const)("dir=$dir", ({ locale, messages }) => {
+    it.each([
+      { width: 1440, direction: "row" },
+      { width: 820, direction: "row" },
+      { width: 639, direction: "column" },
+      { width: 390, direction: "column" },
+    ])(
+      "puts the rail beside the content, not above it, at $width px ($direction)",
+      ({ width, direction }) => {
+        const { container } = render(
+          <div dir={locale === "en" ? "ltr" : "rtl"}>
+            <NextIntlClientProvider locale={locale} messages={messages}>
+              <QueryClientProvider client={new QueryClient()}>
+                <ThemeProvider defaultTheme="system">
+                  <AppShell>
+                    <p>page content</p>
+                  </AppShell>
+                </ThemeProvider>
+              </QueryClientProvider>
+            </NextIntlClientProvider>
+          </div>,
+        );
+        const root = container.querySelector<HTMLElement>(
+          "a[href='#main-content']",
+        )?.parentElement;
+        expect(root).toBeTruthy();
+        expect(
+          valueAtWidth(root as HTMLElement, "flex-direction", width, "row"),
+        ).toBe(direction);
+      },
+    );
+
     it.each([
       { width: 1440, sidebar: "flex", rail: "none", tabs: "none" },
       { width: 820, sidebar: "none", rail: "flex", tabs: "none" },
