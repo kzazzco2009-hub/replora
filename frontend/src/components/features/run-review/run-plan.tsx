@@ -13,6 +13,7 @@ import {
   type Run,
   type RunIssue,
 } from "@/lib/api/runs";
+import { useFormatters } from "@/lib/use-formatters";
 import { operationTitleKey } from "./operation-labels";
 
 export function orderedNodes({ nodes, edges }: Run["definition"]) {
@@ -46,13 +47,18 @@ function nodeIssues(run: Run, nodeId: string) {
 
 export function IssueMessage({ issue }: { issue: RunIssue }) {
   const t = useTranslations();
+  const { formatNumber } = useFormatters();
   const key = [
     `errors.validation.${issue.code}`,
     `errors.operation.${issue.code}`,
+    `errors.run.${issue.code}`,
   ].find((candidate) => t.has(candidate));
-  return key
-    ? t(key, issue.params as Record<string, string | number>)
-    : t("runReview.genericIssue");
+  const seconds = issue.params?.seconds;
+  const params = {
+    ...issue.params,
+    ...(typeof seconds === "number" && { secondsText: formatNumber(seconds) }),
+  } as Record<string, string | number>;
+  return key ? t(key, params) : t("runReview.genericIssue");
 }
 
 export function IssueList({

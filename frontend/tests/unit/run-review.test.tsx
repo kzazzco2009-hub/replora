@@ -271,8 +271,9 @@ describe.each([
     showIssues([warning, ...reviewQuestions]);
     await answerQuestions();
     expect(
-      screen.getByRole("heading", { name: labels.noChoiceTitle }),
+      screen.getByRole("heading", { name: labels.noChoiceSomeTitle }),
     ).toBeTruthy();
+    expect(screen.queryByText(labels.noChoiceTitle)).toBeNull();
     expect(screen.getByText(labels.noChoiceBody)).toBeTruthy();
     expect(screen.queryByText(labels.noChoiceStuck)).toBeNull();
     expect(screen.queryByRole("link", { name: labels.startNewRun })).toBeNull();
