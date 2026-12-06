@@ -305,7 +305,7 @@ Goal: frozen domain models that both developers rely on.
 - [x] P10.6 Results: summary, a server-paged table preview (100 rows a page) with diff colors, and downloads. PARTIAL and NEEDS_REVIEW states are explained.
 - [x] P10.7 Files library, runs history, workspace home (recent runs), and settings: profile, language, theme, timezone, MFA, members and invitations, export my data, delete account. Also the invitation-accept page.
 - [ ] P10.8 Integrate with the real backend (MSW off). Fix contract mismatches through Change Requests only.
-- [ ] P10.9 First-run onboarding: "Try it with sample files" loads the bilingual sample orders and payments files and walks through the wizard once. It can be dismissed and reopened from Help.
+- [x] P10.9 First-run onboarding: "Try it with sample files" loads the bilingual sample orders and payments files and walks through the wizard once. It can be dismissed and reopened from settings ("show getting started again"). *(#287, merged `17389b1`; per browser, `localStorage`)*
 - [x] P10.10 Timezone: stored per user (default from the browser). All dates are displayed in the user's timezone and locale, and stored in UTC.
 - [ ] Tests T10.* pass · Security S‑65, S‑66 verified · **Gate G10 (end-to-end MVP on localhost)**
 
@@ -326,9 +326,9 @@ Goal: frozen domain models that both developers rely on.
 - [x] Tests T12.* pass · Security S‑70…S‑74 verified · **Gate G12**
 
 ### Phase 13 — Saved workflows, replay and schema drift (M)
-- [ ] P13.1 Save a draft as a versioned workflow. Versions are immutable.
-- [ ] P13.2 Replay on new files with the input contract check. On drift (missing or renamed columns) the run becomes NEEDS_REVIEW with a mapping UI.
-- [ ] P13.3 A mapping update creates a new workflow version and needs a new approval.
+- [x] P13.1 Save a draft as a versioned workflow. Versions are immutable. *(#247: only a valid draft; version 1 pinned with `workflow_id`/`workflow_version`; no route changes a version; soft delete. Design #246; full suite at `c41ccc6` (stack #247–#251): 2758 passed, 13 skipped; drift 0)*
+- [x] P13.2 Replay on new files with the input contract check. On drift (missing or renamed columns) the run becomes NEEDS_REVIEW with a mapping UI. *(Backend: #248 `replay-check` with rename suggestions, #249 `POST /runs {workflow_id, version, file_ids}`; a drift run can be cancelled, not approved or resolved. The mapping UI is P13.4.)*
+- [x] P13.3 A mapping update creates a new workflow version and needs a new approval. *(#251: `map_columns` inserted after the input's parser, `BASE_VERSION_STALE` on a stale base or a lost race, validator, new `plan_hash`.)*
 - [ ] P13.4 Frontend: workflows list (also saved workflows on the workspace home, moved here from P10.7), version history, replay dialog, mapping editor.
 - [ ] Tests T13.* pass · **Gate G13**
 
