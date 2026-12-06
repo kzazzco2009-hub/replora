@@ -23,6 +23,11 @@ const ids = [
   "bundle_zip",
   "append_rows",
   "export_csv",
+  "parse_txt",
+  "parse_xlsx",
+  "parse_xls",
+  "parse_xml",
+  "export_xlsx",
 ] as const;
 
 it("has exactly the canonical operation labels in both locales", () => {
