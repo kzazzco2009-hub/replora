@@ -163,6 +163,47 @@ describe.each([
     expect(created).not.toHaveBeenCalled();
   });
 
+  it("maps a drifted column, re-checks the new version and starts a run on it", async () => {
+    setScenario("workflows_replay_check", "DRIFT");
+    const created = vi.fn();
+    server.use(
+      http.post(
+        `/api/v1/workspaces/ws-1/workflows/${workflowDetail.id}/versions`,
+        () => {
+          setScenario("workflows_replay_check", "ok");
+          return HttpResponse.json({ version: 4 }, { status: 201 });
+        },
+      ),
+      http.post("/api/v1/workspaces/ws-1/runs", async ({ request }) => {
+        created(await request.json());
+        return HttpResponse.json({ id: RUN_ID }, { status: 201 });
+      }),
+    );
+    show();
+    const dialog = await open();
+    await chooseBoth(dialog);
+    fireEvent.click(
+      await within(dialog).findByRole("button", { name: labels.check }),
+    );
+    fireEvent.click(
+      await within(dialog).findByRole("button", {
+        name: messages.mapping.save,
+      }),
+    );
+    expect(
+      await within(dialog).findByText(
+        messages.mapping.savedVersion.replace("{version}", "4"),
+      ),
+    ).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: labels.start }));
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith(`/runs/${RUN_ID}/review`),
+    );
+    expect(created).toHaveBeenCalledWith(
+      expect.objectContaining({ version: 4 }),
+    );
+  });
+
   it("explains a wrong file count and maps other problems by code", async () => {
     setScenario("workflows_replay_check", "WRONG_COUNT");
     show();
