@@ -245,7 +245,7 @@ export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
                 key={index}
                 label={t(input.title_key)}
                 placeholder={t("describe.selectFile")}
-                value={assignments[index]}
+                value={assignments[index] ?? ""}
                 onValueChange={(value) =>
                   setAssignments((current) => ({ ...current, [index]: value }))
                 }

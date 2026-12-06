@@ -135,18 +135,19 @@ frontend/
 
 ### F5 — Run detail and results (P10.5–P10.6)
 - [x] P10.5 Run detail: poll `events?after=last_seq` every 1 s, backing off to 5 s, and stop at a terminal state. The rail fill animation is the one orchestrated motion in the product. Cancel run is optimistic, then confirmed. FAILED, PARTIAL and NEEDS_REVIEW each have an explanation and a next action. *(merged: #151–#153, #231, #243)*
-- [ ] P10.6 Results: status summary, filter tabs (All, Different, Missing) and a search box mapped to `preview?offset&limit&status=matched|value_diff|missing_left|missing_right&q=`, a virtualized table backed by server pagination, sticky header and first column, RTL column order, a lineage side sheet on row click, and downloads (signed URL from the API).
-  - Status (2026-12-05): done with a server-paged preview (100 rows, offset), not virtualized, wording change proposed to Developer A.
+- [x] P10.6 Results: status summary, filter tabs (All, Different, Missing) and a search box mapped to `preview?offset&limit&status=matched|value_diff|missing_left|missing_right&q=`, a server-paged table preview (100 rows a page), sticky header and first column, RTL column order, a lineage side sheet on row click, and downloads (signed URL from the API).
+  - Status (2026-12-05): done; the wording "server-paged table preview (100 rows a page)" is agreed with Developer A. The preview shows whenever the API returns rows (`row_count` can be null); the e2e run found this and #285 fixes it.
 
 ### F6 — App pages, settings, onboarding (P10.7, P10.9, P10.10)
-- [ ] P10.7 Home (recent runs, saved workflows), Files, Runs history. Settings: profile, language, theme, timezone; Security (MFA enroll with QR and recovery codes shown once, disable MFA); Members and invitations (by role); Export my data; Delete account (danger zone with typed confirmation). An invitation-accept page.
-  - Status (2026-12-05): all merged except the invitation-accept page (#204, #205 open).
-- [ ] P10.9 First-run onboarding: "Try it with sample files" runs the sample reconciliation once. It can be dismissed and reopened from Help.
-  - Status (2026-12-05): card and dismiss done, no Help page to reopen it.
-- [ ] P10.10 Dates in the user's timezone and locale via `Intl`. Western digits by default, with Arabic-Indic digits as a display-only option.
+- [x] P10.7 Home (recent runs), Files, Runs history. Settings: profile, language, theme, timezone; Security (MFA enroll with QR and recovery codes shown once, disable MFA); Members and invitations (by role); Export my data; Delete account (danger zone with typed confirmation). An invitation-accept page.
+  - Status (2026-12-05): done (#204 and #205 merged). "Saved workflows" on the workspace home moved to P13.4 (agreed with Developer A).
+- [ ] P10.9 First-run onboarding: "Try it with sample files" runs the sample reconciliation once. It can be dismissed and reopened from settings ("show getting started again").
+  - Status (2026-12-05): card and dismiss done; the "show getting started again" action in settings is next.
+- [x] P10.10 Dates in the user's timezone and locale via `Intl`. Western digits by default, with Arabic-Indic digits as a display-only option.
 
 ### F7 — Real API integration (P10.8) · Gate G10
 - [ ] P10.8 Turn MSW off and run the full suite against the local backend (`uv run python -m app.seed` creates the demo data). Fix mismatches through Change Requests only.
+  - Status (2026-12-05): Playwright harness (#280) and the golden flow in English and Arabic (#283) are merged; #285 fixes the three frontend bugs it found. Next: auth/MFA/members flows, then use `app.seed` and `app.dev` (#284) to simplify the web servers.
 - [ ] Tests T10.* · Security S‑65, S‑66 · **I3 → Gate G10 (joint)**
 
 ### F8 — UX iteration and accessibility (Phase 11) · Gate G11
@@ -159,11 +160,11 @@ frontend/
 - [ ] Tests T11.* · **Gate G11**
 
 ### F9 — AI planner UI (P12.5) · Gate G12 (joint)
-- [ ] Enable the free-text prompt. Add a planner explanation panel (the AI planner returns `explanation.text`, already written in `user.locale`; template drafts keep using `key` + `params`) and a "What will be sent to AI" disclosure (from `ai_disclosure`). The sample-rows consent toggle is off by default. Fallback messages appear when the AI is unavailable or the budget is exceeded (`PLANNER_BUDGET_EXCEEDED`).
+- [x] Enable the free-text prompt. Add a planner explanation panel (the AI planner returns `explanation.text`, already written in `user.locale`; template drafts keep using `key` + `params`) and a "What will be sent to AI" disclosure (from `ai_disclosure`). The sample-rows consent toggle is off by default. Fallback messages appear when the AI is unavailable or the budget is exceeded (`PLANNER_BUDGET_EXCEEDED`).
 - [ ] Tests T12.U1–T12.U3
 
 ### F10 — Workflows and replay UI (P13.4) · Gate G13 (joint)
-- [ ] Workflows list, version history, "Save as workflow", "Run again" dialog (`replay-check`), and a mapping editor for drifted columns. Saving a mapping creates a new version and needs a new approval.
+- [ ] Workflows list on the workspace home (saved workflows, moved here from P10.7), version history, "Save as workflow", "Run again" dialog (`replay-check`), and a mapping editor for drifted columns. Saving a mapping creates a new version and needs a new approval.
 - [ ] Tests T13.4
 
 ### F11 — Formats UI (Phases 14–16, UI parts)

@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { FormAlert } from "@/components/features/auth/form-alert";
+import { GettingStarted } from "@/components/features/settings/getting-started";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePathname, useRouter } from "@/i18n/routing";
@@ -147,6 +148,7 @@ export default function SettingsPage() {
         </div>
         <p className="text-sm text-ink-muted">{t("settings.digitsHelp")}</p>
       </fieldset>
+      <GettingStarted />
       <Link
         href={`/${locale}/settings/security`}
         className="inline-flex items-center justify-self-start rounded-control text-petrol underline [min-block-size:44px] [min-inline-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"

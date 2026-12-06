@@ -5,6 +5,10 @@ import { translator, type Locale } from "./support/messages";
 
 const fixture = (name: string) =>
   path.join(import.meta.dirname, "fixtures", name);
+
+// Longer than the 60 s wait for SUCCEEDED, so a slow run fails that assertion, not a generic timeout.
+test.describe.configure({ timeout: 120_000 });
+
 const statuses = ["matched", "value_diff", "missing_left", "missing_right"];
 
 /** Upload two CSVs, pick the template, review, approve, and open the finished run's results. */
@@ -62,7 +66,7 @@ async function reachResults(page: Page, locale: Locale) {
 }
 
 for (const locale of ["en", "ar"] as const) {
-  test(`golden flow to the results and a download (${locale})`, async ({
+  test(`golden flow to the results preview and a download (${locale})`, async ({
     page,
   }) => {
     const t = translator(locale);
@@ -77,6 +81,12 @@ for (const locale of ["en", "ar"] as const) {
     }
     await expect(page.getByRole("definition")).toHaveText(["2", "1", "1", "1"]);
 
+    const table = page.getByRole("table", { name: t("results.preview") });
+    for (const status of statuses) {
+      await expect(table).toContainText(t(`results.statuses.${status}`));
+    }
+    await expect(table.getByRole("row", { name: /O-2/ })).toBeVisible();
+
     const download = page.waitForEvent("download");
     await page
       .getByRole("button", {
@@ -88,18 +98,3 @@ for (const locale of ["en", "ar"] as const) {
     expect(statSync(await file.path()).size).toBeGreaterThan(0);
   });
 }
-
-// Known frontend bug, see ~/replora-reports/p10-8-findings.md (F1): `isTabular` needs
-// `row_count`, which the real API leaves null, so the preview never shows. Remove `test.fail`
-// when it is fixed (this test then fails as "unexpectedly passed").
-test("results show the preview table (en)", async ({ page }) => {
-  test.fail(true, "F1: no preview for an output whose row_count is null");
-  const t = translator("en");
-  await reachResults(page, "en");
-
-  const table = page.getByRole("table", { name: t("results.preview") });
-  for (const status of statuses) {
-    await expect(table).toContainText(t(`results.statuses.${status}`));
-  }
-  await expect(table.getByRole("row", { name: /O-2/ })).toBeVisible();
-});

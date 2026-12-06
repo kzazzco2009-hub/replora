@@ -10,6 +10,11 @@ export const operationIds = [
   "bundle_zip",
   "append_rows",
   "export_csv",
+  "parse_txt",
+  "parse_xlsx",
+  "parse_xls",
+  "parse_xml",
+  "export_xlsx",
 ] as const;
 
 export function operationTitleKey(id: string) {
