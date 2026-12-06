@@ -299,7 +299,7 @@ Goal: frozen domain models that both developers rely on.
 ### Phase 10 — Frontend core flow (L)
 - [x] P10.1 New run wizard, step 1 Upload: drag and drop plus picker, per-file progress, direct-to-storage PUT, validation errors per file.
 - [x] P10.2 Step 2 Describe: pick a template (MVP) or write a natural-language prompt (after Phase 12), with example prompts in AR and EN.
-- [ ] P10.3 Step 3 Review plan: the **pipeline rail** (design.md signature), node details, parameters, warnings, and validation errors mapped to nodes.
+- [x] P10.3 Step 3 Review plan: the **pipeline rail** (design.md signature), node details, parameters, warnings, and validation errors mapped to nodes. *(#293, merged `c8d52e0`: run review issues on their node, a warning shown once per node.)*
 - [x] P10.4 Step 4 Approve: shows the plan hash summary, then explicit approval.
 - [x] P10.5 Run detail: live status (polling `events?after=` with backoff), per-node state, cancel action.
 - [x] P10.6 Results: summary, a server-paged table preview (100 rows a page) with diff colors, and downloads. PARTIAL and NEEDS_REVIEW states are explained.
@@ -329,7 +329,7 @@ Goal: frozen domain models that both developers rely on.
 - [x] P13.1 Save a draft as a versioned workflow. Versions are immutable. *(#247: only a valid draft; version 1 pinned with `workflow_id`/`workflow_version`; no route changes a version; soft delete. Design #246; full suite at `c41ccc6` (stack #247–#251): 2758 passed, 13 skipped; drift 0)*
 - [x] P13.2 Replay on new files with the input contract check. On drift (missing or renamed columns) the run becomes NEEDS_REVIEW with a mapping UI. *(Backend: #248 `replay-check` with rename suggestions, #249 `POST /runs {workflow_id, version, file_ids}`; a drift run can be cancelled, not approved or resolved. The mapping UI is P13.4.)*
 - [x] P13.3 A mapping update creates a new workflow version and needs a new approval. *(#251: `map_columns` inserted after the input's parser, `BASE_VERSION_STALE` on a stale base or a lost race, validator, new `plan_hash`.)*
-- [ ] P13.4 Frontend: workflows list (also saved workflows on the workspace home, moved here from P10.7), version history, replay dialog, mapping editor.
+- [x] P13.4 Frontend: workflows list (also saved workflows on the workspace home, moved here from P10.7), version history, replay dialog, mapping editor. *(#290, #294–#299, merged `ac11680`: list, detail and version history, delete, save as workflow, run again with the replay check, mapping editor; home shows the 3 latest workflows.)*
 - [ ] Tests T13.* pass · **Gate G13**
 
 ### Phase 14 — Formats batch A: TXT, XLSX, XLS, XML (L)
