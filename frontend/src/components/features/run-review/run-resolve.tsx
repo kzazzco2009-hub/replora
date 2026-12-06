@@ -17,6 +17,22 @@ import {
 } from "@/lib/api/runs";
 import { IssueMessage } from "./run-plan";
 
+const OPTION_LABELS: Record<string, string> = {
+  continue: "runReview.optionContinue",
+};
+
+function OptionLabel({ value }: { value: unknown }) {
+  const t = useTranslations();
+  if (typeof value === "string" && Object.hasOwn(OPTION_LABELS, value)) {
+    return <>{t(OPTION_LABELS[value])}</>;
+  }
+  return (
+    <bdi className="whitespace-pre-wrap wrap-anywhere">
+      {typeof value === "string" && value ? value : JSON.stringify(value)}
+    </bdi>
+  );
+}
+
 function NoChoiceNotice({ stuck }: { stuck: boolean }) {
   const t = useTranslations();
   const locale = useLocale();
@@ -27,7 +43,7 @@ function NoChoiceNotice({ stuck }: { stuck: boolean }) {
       className="flex flex-col items-start gap-3 rounded-panel border border-line p-4"
     >
       <h2 id={id} className="font-semibold">
-        {t("runReview.noChoiceTitle")}
+        {t(stuck ? "runReview.noChoiceTitle" : "runReview.noChoiceSomeTitle")}
       </h2>
       <p>{t("runReview.noChoiceBody")}</p>
       {stuck && (
@@ -157,6 +173,9 @@ export function RunResolve({
                     type="radio"
                     name={`${id}-${index}`}
                     required
+                    aria-describedby={
+                      value === "continue" ? `${id}-${index}-hint` : undefined
+                    }
                     checked={answers[index] === optionIndex}
                     onChange={() =>
                       setAnswers((current) => ({
@@ -165,13 +184,14 @@ export function RunResolve({
                       }))
                     }
                   />
-                  <bdi className="whitespace-pre-wrap wrap-anywhere">
-                    {typeof value === "string" && value
-                      ? value
-                      : JSON.stringify(value)}
-                  </bdi>
+                  <OptionLabel value={value} />
                 </label>
               ))}
+              {options.includes("continue") && (
+                <p id={`${id}-${index}-hint`} className="text-sm">
+                  {t("runReview.optionContinueHint")}
+                </p>
+              )}
             </fieldset>
           );
         })}
