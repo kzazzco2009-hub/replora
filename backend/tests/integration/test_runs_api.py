@@ -201,3 +201,11 @@ def test_another_workspaces_run_is_not_found(web, db_url, tmp_path):
 
     assert other.get(f"/api/v1/workspaces/{web.ws}/runs/{run['id']}").status_code == 404
     assert other.get(f"/api/v1/workspaces/{other.ws}/runs/{run['id']}").status_code == 404
+
+
+def test_a_run_names_the_draft_it_came_from(web):
+    draft = make_draft(web)
+
+    run = start(web, draft).json()
+
+    assert run["draft_id"] == draft["id"]
