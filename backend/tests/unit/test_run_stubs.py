@@ -126,7 +126,7 @@ def test_events_poll_after_a_sequence_number(client, schemas):
 def test_run_schemas_match_contract(schemas):
     assert set(schemas["RunState"]["enum"]) == STATES
     assert set(schemas["Run"]["properties"]) == {
-        "id", "state", "plan_hash", "definition", "nodes", "summary", "approved_by",
+        "id", "state", "plan_hash", "definition", "draft_id", "nodes", "summary", "approved_by",
         "approved_at", "approval_expires_at", "created_at", "finished_at", "review_issues",
     }  # fmt: skip
     expires = schemas["Run"]["properties"]["approval_expires_at"]

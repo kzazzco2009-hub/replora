@@ -151,7 +151,7 @@ Both endpoints are **public**: no session is needed, and the answer is the same 
 | GET | `/workspaces/{ws}/runs/{id}/outputs/{artifact_id}/download` | — | `{url, expires_at}` |
 | GET | `/workspaces/{ws}/runs/{id}/outputs/{artifact_id}/rows/{row}/lineage` | — | `Lineage` |
 
-`Run = {id, state, plan_hash, definition, nodes: [{node_id, operation_id, state, attempt, started_at, finished_at, error_code?, warnings[]}], summary?: {matched, value_diff, missing_left, missing_right}, approved_by?, approved_at?, approval_expires_at?, created_at, finished_at?, review_issues: [Issue]}`. `approval_expires_at` is set only while `AWAITING_APPROVAL` (`state_since + APPROVAL_TTL_HOURS`, default 24 h); after it the run is `EXPIRED`.
+`Run = {id, state, plan_hash, definition, draft_id?, nodes: [{node_id, operation_id, state, attempt, started_at, finished_at, error_code?, warnings[]}], summary?: {matched, value_diff, missing_left, missing_right}, approved_by?, approved_at?, approval_expires_at?, created_at, finished_at?, review_issues: [Issue]}`. `approval_expires_at` is set only while `AWAITING_APPROVAL` (`state_since + APPROVAL_TTL_HOURS`, default 24 h); after it the run is `EXPIRED`. `draft_id` names the draft the run started from (CR 2026-12-06); a replay has none, and its `definition.workflow_id` and `workflow_version` name the saved version it runs.
 `state ∈ DRAFT | VALIDATED | AWAITING_APPROVAL | QUEUED | RUNNING | NEEDS_REVIEW | SUCCEEDED | PARTIAL | FAILED | CANCEL_REQUESTED | CANCELLED | EXPIRED`
 **State rules:**
 - `POST /runs` from a draft whose `validation.valid` is `false` returns 422 `DRAFT_INVALID` with the validation issues in `errors`. No run is created.
@@ -198,7 +198,7 @@ Both endpoints are **public**: no session is needed, and the answer is the same 
 ## 8. Workflows and replay (Phase 13)
 | Method | Path | Body | Response |
 |---|---|---|---|
-| POST | `/workspaces/{ws}/workflows` | `{name, draft_id}` | 201 `Workflow` (version 1) |
+| POST | `/workspaces/{ws}/workflows` | `{name, draft_id}`; optional `Idempotency-Key` (CR 2026-12-06) | 201 `Workflow` (version 1); a retry with the same key answers the same workflow; 409 `IDEMPOTENCY_KEY_MISMATCH` for another name or draft |
 | GET | `/workspaces/{ws}/workflows` | `?cursor&limit&q` | page of `Workflow` |
 | GET | `/workspaces/{ws}/workflows/{id}` | — | `Workflow` + `versions[]` |
 | GET | `/workspaces/{ws}/workflows/{id}/versions/{v}` | — | `WorkflowVersion` |

@@ -8,7 +8,7 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID, uuid7
 
-from fastapi import APIRouter, Path, Query, Request
+from fastapi import APIRouter, Header, Path, Query, Request
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -48,6 +48,15 @@ from app.db.repos import cursor_of, get, page_query, scoped
 from app.ops.registry import REGISTRY
 
 STALE = ProblemError(409, "BASE_VERSION_STALE", "A newer version exists; start from it")
+MISMATCH = ProblemError(409, "IDEMPOTENCY_KEY_MISMATCH", "The key was used for another request")
+SaveKey = Annotated[
+    UUID | None,
+    Header(
+        alias="Idempotency-Key",
+        description="Optional, one per save, reused on retry: a retry answers the same workflow. "
+        "A reuse with another name or draft is 409",
+    ),
+]
 
 router = APIRouter(
     prefix="/workspaces/{ws_id}/workflows",
@@ -57,9 +66,33 @@ router = APIRouter(
 
 
 @router.post("", status_code=201, name="create")
-def create_workflow(ws_id: UUID, body: WorkflowCreate, request: Request) -> Workflow:
+def create_workflow(
+    ws_id: UUID, body: WorkflowCreate, request: Request, idempotency_key: SaveKey = None
+) -> Workflow:
     """Save a draft as a workflow (version 1)."""
+    key = idempotency_key and str(idempotency_key)
+    if key and (saved := _saved(request, ws_id, key, body)):
+        return saved
     limits.spend(request, limits.DRAFTS)
+    try:
+        return _save(request, ws_id, body, key)
+    except IntegrityError:  # the same key won a race: answer with its workflow
+        if key and (saved := _saved(request, ws_id, key, body)):
+            return saved
+        raise
+
+
+def _saved(request: Request, ws_id: UUID, key: str, body: WorkflowCreate) -> Workflow | None:
+    """The workflow already saved with this key, or None. 409 if it was another save."""
+    with database(request)() as session:
+        query = scoped(m.Workflow, ws_id).where(m.Workflow.idempotency_key == key)
+        row = session.scalars(query).first()
+    if row and (row.name, row.draft_id) != (body.name, body.draft_id):
+        raise MISMATCH
+    return row and to_workflow(row)
+
+
+def _save(request: Request, ws_id: UUID, body: WorkflowCreate, key: str | None) -> Workflow:
     user = request.state.caller.user
     with database(request).begin() as session:
         draft = get(session, m.Draft, ws_id, body.draft_id)
@@ -69,7 +102,8 @@ def create_workflow(ws_id: UUID, body: WorkflowCreate, request: Request) -> Work
         if not report.valid:
             raise refused(report)
         flow = m.Workflow(id=uuid7(), workspace_id=ws_id, name=body.name, created_by=user.id,
-                          latest_version=1, created_at=now(request))  # fmt: skip
+                          latest_version=1, created_at=now(request), idempotency_key=key,
+                          draft_id=draft.id)  # fmt: skip
         definition = drafted.definition.model_copy(
             update={"workflow_id": flow.id, "workflow_version": 1}
         )

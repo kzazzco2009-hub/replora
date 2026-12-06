@@ -2004,6 +2004,11 @@ export interface components {
              */
             plan_hash: string;
             definition: components["schemas"]["WorkflowDefinition"];
+            /**
+             * Draft Id
+             * @description The draft this run was started from; null for a replay (its `definition` names the workflow and version) or when the draft was deleted
+             */
+            draft_id?: string | null;
             /** Nodes */
             nodes: components["schemas"]["RunNode"][];
             summary?: components["schemas"]["RunCounts"] | null;
@@ -7074,7 +7079,10 @@ export interface operations {
     workflows_create: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional, one per save, reused on retry: a retry answers the same workflow. A reuse with another name or draft is 409 */
+                "Idempotency-Key"?: string | null;
+            };
             path: {
                 ws_id: string;
             };
