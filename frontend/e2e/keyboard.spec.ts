@@ -97,8 +97,12 @@ for (const screen of screens.filter((s) => !s.prepare)) {
     const first = await page.evaluate(() => ({
       skip: document.activeElement?.matches('a[href="#main-content"]') ?? false,
       nav: Boolean(document.activeElement?.closest("nav")),
+      action: Boolean(document.activeElement?.matches("main a, main button")),
     }));
-    expect(first.skip || first.nav, "first Tab target").toBe(!lacksFocusTarget);
+    // The 404 has no nav: its only action ("Back to home") inside <main> also counts.
+    const reached =
+      first.skip || first.nav || (screen.id === "not-found" && first.action);
+    expect(reached, "first Tab target").toBe(!lacksFocusTarget);
   });
 }
 
