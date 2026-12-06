@@ -35,8 +35,11 @@ export function orderedNodes({ nodes, edges }: Run["definition"]) {
 
 export function IssueMessage({ issue }: { issue: RunIssue }) {
   const t = useTranslations();
-  const key = `errors.validation.${issue.code}`;
-  return t.has(key)
+  const key = [
+    `errors.validation.${issue.code}`,
+    `errors.operation.${issue.code}`,
+  ].find((candidate) => t.has(candidate));
+  return key
     ? t(key, issue.params as Record<string, string | number>)
     : t("runReview.genericIssue");
 }

@@ -37,11 +37,12 @@ def log_lines():
     root.removeHandler(handler)
 
 
+UNKNOWN = "01937a5e-7f00-7000-8000-000000000001"
 REQUESTS = [
     ("get", "/api/v1/health", 200),
     ("get", "/api/v1/nope", 404),
     ("post", "/api/v1/auth/login", 422),
-    ("get", "/api/v1/workspaces/01937a5e-7f00-7000-8000-000000000001/workflows", 501),
+    ("get", f"/api/v1/workspaces/{UNKNOWN}/workflows/{UNKNOWN}", 404),
     ("get", "/test/boom", 500),
 ]
 
