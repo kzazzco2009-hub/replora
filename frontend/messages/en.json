@@ -32,6 +32,21 @@
     },
     "export_csv": {
       "title": "Export a CSV file"
+    },
+    "parse_txt": {
+      "title": "Read a text file"
+    },
+    "parse_xlsx": {
+      "title": "Read an Excel (XLSX) file"
+    },
+    "parse_xls": {
+      "title": "Read an Excel (XLS) file"
+    },
+    "parse_xml": {
+      "title": "Read an XML file"
+    },
+    "export_xlsx": {
+      "title": "Export an Excel (XLSX) file"
     }
   },
   "results": {
@@ -117,6 +132,15 @@
     "deleting": "Deleting…",
     "cancel": "Cancel",
     "close": "Close"
+  },
+  "fileTypes": {
+    "csv": "CSV",
+    "json": "JSON",
+    "zip": "ZIP",
+    "xlsx": "Excel (XLSX)",
+    "xls": "Excel 97–2003 (XLS)",
+    "xml": "XML",
+    "txt": "Text (TXT)"
   },
   "fileList": {
     "caption": "Workspace files",
@@ -215,6 +239,10 @@
     "answerQuestions": "Answer review questions",
     "submitAnswers": "Submit answers",
     "answersPlanChanged": "This plan changed. Reload it and review the questions again.",
+    "noChoiceTitle": "Nothing to choose here",
+    "noChoiceBody": "Warnings without options can't be answered, so there is nothing to choose for them.",
+    "noChoiceStuck": "This run can't continue from this page.",
+    "startNewRun": "Start a new run",
 
     "requestFailed": "The request failed. Please try again."
   },
@@ -311,12 +339,31 @@
       "DATE_AMBIGUOUS": "Dates in this column could be read two ways. Choose day-first or month-first.",
       "KEY_DUPLICATED": "A key appears more than once on one side, so its rows weren't compared.",
       "SCHEMA_DRIFT": "A column this workflow expects isn't in the file. Choose how to continue.",
-      "FILE_INTEGRITY": "This file is missing or no longer matches what was uploaded. Upload it again and start a new run."
+      "FILE_INTEGRITY": "This file is missing or no longer matches what was uploaded. Upload it again and start a new run.",
+      "TXT_EMPTY": "This text file has no content.",
+      "SHEET_EMPTY": "The selected sheet has no data.",
+      "SHEET_NOT_FOUND": "This workbook has no sheet with that name.",
+      "SHEET_DUPLICATE_HEADER": "Two columns in this sheet have the same name.",
+      "SHEET_TOO_LARGE": "This sheet has more cells than allowed.",
+      "SHEET_FORMULAS": "Formulas were read as their last saved values; formulas that were never calculated are empty.",
+      "SHEET_MERGED": "Merged cells keep their value only in the top-left cell.",
+      "SHEETS_IGNORED": "Only one sheet was read. The other sheets, including hidden ones, were not.",
+      "SHEET_CELL_ERRORS": "Cells with errors such as #N/A were read as empty.",
+      "XML_INVALID": "This XML file can't be read.",
+      "XML_NO_RECORDS": "This XML file has no repeated records to read as rows.",
+      "XML_RECORD_PATH_NOT_FOUND": "No element in this XML file matches the record path.",
+      "XML_DUPLICATE_FIELD": "Two fields in a record have the same name once namespaces are dropped.",
+      "XML_TOO_DEEP": "This XML file is nested deeper than allowed.",
+      "XML_NESTED_SKIPPED": "Fields nested inside a record field were not read.",
+      "XML_FIELDS_MIXED": "Some records have different fields than others; missing values were left empty.",
+      "SHEET_INVALID": "This workbook can't be read. It may be damaged or contain unsafe content.",
+      "XML_ELEMENTS_IGNORED": "Elements beside the records were not read.",
+      "XLSX_CHARACTERS_REMOVED": "Control characters that an XLSX file can't hold were removed from some cells."
     },
     "rejection": {
       "FILE_EMPTY": "This file has no content. Check the export and upload it again.",
       "FILE_SIZE_MISMATCH": "This file changed while it was uploading. Upload it again.",
-      "FILE_TYPE_UNSUPPORTED": "This file's content isn't a supported type, whatever its name says. Upload a CSV or ZIP file.",
+      "FILE_TYPE_UNSUPPORTED": "This file's content isn't a supported type, whatever its name says. Supported types: {types}.",
       "FILE_CORRUPT": "This file is damaged and can't be read. Re-export it and upload the new copy.",
       "ZIP_ENCRYPTED": "This ZIP is password-protected. Remove the password and upload it again.",
       "ZIP_TOO_MANY_MEMBERS": "This ZIP has more files inside it than allowed. Split it into smaller ZIPs.",
@@ -341,6 +388,10 @@
     "dropHint": "Drag and drop files here, or",
     "browse": "Choose files",
     "limitsHint": "Up to {maxFiles} files, {maxSize} each"
+  },
+  "plans": {
+    "reconcile": "Compare {left} with {right} row by row and show what matches and what differs.",
+    "merge": "Stack {files, plural, one {# file} other {# files}} with the same columns into a single result."
   },
   "templates": {
     "reconcile": {
@@ -461,7 +512,10 @@
     "digits_latn": "Western (0-9)",
     "digits_arab": "Arabic-Indic (٠-٩)",
     "digitsHelp": "Only changes how numbers and dates are shown on this device. It does not change your data or what is sent to the server.",
-    "saveError": "Changes couldn’t be saved. Try saving again."
+    "saveError": "Changes couldn’t be saved. Try saving again.",
+    "gettingStarted": "Getting started",
+    "gettingStartedHelp": "Show the sample-files walkthrough on Home again. It stays there until you dismiss it.",
+    "showGettingStarted": "Show getting started again"
   },
   "members": {
     "heading": "Members",

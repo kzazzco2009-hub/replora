@@ -68,7 +68,15 @@ const DRAFT_OK = {
     review_policy: { on_warning: "review" },
   },
   plan_hash: "0000000000000000000000000000000000000000000000000000000000000000",
-  explanation: { key: "templates.reconcile.title", params: {} },
+  explanation: {
+    key: "plans.reconcile",
+    params: {
+      key: "order_id",
+      value: "amount",
+      left: "orders.csv",
+      right: "payments.csv",
+    },
+  },
   ai_disclosure: { sent_fields: [], samples_sent: false },
   validation: { valid: true, errors: [], warnings: [] },
   created_at: "2026-11-27T09:00:00Z",
