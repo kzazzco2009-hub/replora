@@ -15,7 +15,7 @@ from fastapi import Request
 from sqlalchemy import select
 
 from app.api.problem import ProblemError
-from app.api.session import caller, database
+from app.api.session import database, signed_in
 from app.auth.permissions import Permission, Role, allowed
 from app.db import models as m
 
@@ -111,19 +111,18 @@ def authorize(request: Request) -> None:
     declared = TABLE[request.method, V1 + request.scope["route"].path]
     if declared == PUBLIC:
         return
-    signed_in = caller(request)
-    request.state.caller = signed_in
-    if declared == SIGNED_IN:
-        return
-    try:
-        workspace_id = UUID(request.path_params["ws_id"])
-    except ValueError:
-        raise not_found() from None
     with database(request)() as session:
+        request.state.caller = user = signed_in(request, session)
+        if declared == SIGNED_IN:
+            return
+        try:
+            workspace_id = UUID(request.path_params["ws_id"])
+        except ValueError:
+            raise not_found() from None
         role = session.scalars(
             select(m.Membership.role).where(
                 m.Membership.workspace_id == workspace_id,
-                m.Membership.user_id == signed_in.user.id,
+                m.Membership.user_id == user.user.id,
             )
         ).one_or_none()
     if role is None:
