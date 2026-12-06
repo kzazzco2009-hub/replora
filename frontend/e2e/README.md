@@ -20,3 +20,27 @@ pnpm test:e2e        # or: pnpm test:e2e:ui
 - `auth.setup.ts` creates the run's one shared user through the UI (the verification link is read from the API log, see `support/mail.ts`) and saves its session; specs reuse it.
 - Register is limited to 3 per hour per IP, so keep sign-ups to that one setup test; `support/rate-limits.ts` clears the limits in the run's DB.
 - One worker only: one SQLite DB and one shared user.
+
+## Screenshot matrix (P11.1)
+
+```
+pnpm e2e:shots       # not part of pnpm test:e2e
+```
+
+Visits every screen in `e2e/support/screens.ts` at 390, 820 and 1440 px, light and dark, `en` and `ar` (12 shots per screen) and writes `e2e-shots/<screen>__<width>__<theme>__<locale>.png` plus `<screen>__sheet.png`, a contact sheet per screen (a grid page rendered by Playwright, nothing extra to install). `e2e-shots/` is git-ignored.
+
+- Add a screen: add one entry to the `screens` array. The screenshots and the accessibility specs both use it.
+- Theme: set the way the app reads it, `localStorage.theme` (next-themes) and the `theme` cookie; `data-theme` is asserted. Animations are off through `reducedMotion: "reduce"`.
+- Signed-out screens run without the shared user's session. Data states come from two seeded runs (one waiting for approval, one finished).
+
+## Accessibility checks (P11.4)
+
+Part of `pnpm test:e2e`, over the same `screens.ts` list:
+
+- `a11y.spec.ts`: axe-core (WCAG 2.1 A and AA) on every screen, `en` and `ar`, light and dark, 390 and 1440 px. Serious and critical violations fail with the rule id and the nodes.
+- `keyboard.spec.ts`: the first Tab of each screen reaches the skip link or the nav, and the whole golden flow runs with Tab, Shift+Tab, Enter, Space, Escape and the arrow keys, checking a visible `:focus-visible` outline at each stop.
+- `reduced-motion.spec.ts`: with `prefers-reduced-motion: reduce`, no animation or transition longer than 0.01 s is running.
+
+Known problems are listed in a typed `KNOWN_ISSUES` array at the top of the spec (rule or check, screen, a note). A listed case must still fail in exactly that way, so fixing it turns the test red until the entry is removed; anything not listed fails.
+
+Not covered: `error.tsx` and `global-error.tsx` (no safe way to trigger them) and the dev-only `tokens-preview` page.

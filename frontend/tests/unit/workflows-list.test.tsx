@@ -55,6 +55,9 @@ describe.each([
     const [first, , older] = listedWorkflows;
     const name = await screen.findByText(first.name);
     expect(name.tagName).toBe("BDI");
+    expect(name.closest("a")?.getAttribute("href")).toBe(
+      `/${locale}/workflows/${first.id}`,
+    );
     const row = within(name.closest("tr")!);
     expect(
       row.getByText(String(first.latest_version)).getAttribute("dir"),

@@ -1,4 +1,6 @@
-"""P0.5: the §8 workflows and replay contract is served as 501 stubs and documented in OpenAPI."""
+"""P0.5: the §8 workflows and replay contract is documented in OpenAPI, with its body limits.
+
+Phase 13 implements every route; `tests/integration/test_workflow*_api.py` cover their behaviour."""
 
 import pytest
 
@@ -35,14 +37,6 @@ def test_endpoint_is_documented(openapi, method, path, status, body, operation_i
     assert documented["operationId"] == operation_id
     for error in ("401", "403", "404", "409", "422", "429", "501"):
         assert documented["responses"][error]["content"] == PROBLEM
-
-
-@pytest.mark.parametrize(("method", "path", "status", "body", "operation_id"), ENDPOINTS)
-def test_stub_answers_501_problem_json(client, method, path, status, body, operation_id):
-    response = client.request(method, path.format(**IDS), json=body)
-
-    assert response.status_code == 501
-    assert response.json()["code"] == "NOT_IMPLEMENTED"
 
 
 def test_all_contract_paths_and_nothing_else(openapi):

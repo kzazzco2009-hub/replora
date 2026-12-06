@@ -46,6 +46,8 @@
   --petrol-contrast: #ffffff;
   --saffron: #d99a0b;
   --saffron-contrast: #1e1600;
+  /* Saffron as text: --saffron itself is ~2.4:1 on white. Light theme only differs. */
+  --saffron-text: #946000;
   --ok: #237a57;
   --diff: #a86400;
   --missing: #b3261e;
@@ -71,6 +73,7 @@
   --petrol-contrast: #06171b;
   --saffron: #f0b43a;
   --saffron-contrast: #1e1600;
+  --saffron-text: #f0b43a;
   --ok: #5cc594;
   --diff: #f2a64a;
   --missing: #f2867e;
@@ -101,6 +104,7 @@
     --petrol-contrast: #06171b;
     --saffron: #f0b43a;
     --saffron-contrast: #1e1600;
+    --saffron-text: #f0b43a;
     --ok: #5cc594;
     --diff: #f2a64a;
     --missing: #f2867e;
@@ -132,6 +136,7 @@
   --color-petrol-contrast: var(--petrol-contrast);
   --color-saffron: var(--saffron);
   --color-saffron-contrast: var(--saffron-contrast);
+  --color-saffron-text: var(--saffron-text);
   --color-ok: var(--ok);
   --color-diff: var(--diff);
   --color-missing: var(--missing);

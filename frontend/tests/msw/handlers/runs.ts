@@ -11,6 +11,14 @@ const issue = {
   node_id: "read",
   params: {},
 };
+/** Real shapes: a node's own warning has no node_id; the run's review issue names the node and carries the options. */
+const nodeWarning = { code: "MISSING", path: "rows", params: {} };
+const reviewedWarning = {
+  code: "MISSING",
+  path: "nodes/0/rows",
+  node_id: "read",
+  params: { options: ["continue"] },
+};
 export const reviewQuestions = ["paid_on تاريخ", "received_on"].map(
   (column) => ({
     code: "DATE_AMBIGUOUS",
@@ -56,7 +64,7 @@ export const run: Run = {
       operation_id: "parse_csv",
       state: "PENDING",
       attempt: 0,
-      warnings: [issue],
+      warnings: [nodeWarning],
     },
   ],
   created_at: "2026-11-27T09:00:00Z",
@@ -81,7 +89,7 @@ const resolvedRun: Run = {
   nodes: [],
 };
 
-function problem(status: number, code: string, errors = {}) {
+export function problem(status: number, code: string, errors = {}) {
   return HttpResponse.json(
     {
       type: "about:blank",
@@ -94,6 +102,24 @@ function problem(status: number, code: string, errors = {}) {
     { status, headers: { "Content-Type": "application/problem+json" } },
   );
 }
+
+const createFailures: Record<string, number> = {
+  DRAFT_INVALID: 422,
+  IDEMPOTENCY_KEY_MISMATCH: 409,
+  RATE_LIMITED: 429,
+  NOT_FOUND: 404,
+};
+const driftedRun: Run = {
+  ...run,
+  state: "NEEDS_REVIEW",
+  review_issues: [
+    {
+      code: "INPUT_COLUMNS_MISSING",
+      path: "inputs/0",
+      params: { input: "orders", missing: ["amount"] },
+    },
+  ],
+};
 
 const eventBase = { created_at: run.created_at };
 
@@ -153,11 +179,17 @@ export const runsHandlers = [
       next_cursor: !cursor && historyRuns.length > limit ? historyCursor : null,
     });
   }),
-  http.post(path, () =>
-    getScenario("runs_create") === "DRAFT_INVALID"
-      ? problem(422, "DRAFT_INVALID", { errors: [issue] })
-      : HttpResponse.json(run, { status: 201 }),
-  ),
+  http.post(path, () => {
+    const scenario = getScenario("runs_create");
+    const status = createFailures[scenario];
+    if (status) {
+      const errors = scenario === "DRAFT_INVALID" ? { errors: [issue] } : {};
+      return problem(status, scenario, errors);
+    }
+    return HttpResponse.json(scenario === "REPLAY_DRIFT" ? driftedRun : run, {
+      status: 201,
+    });
+  }),
   http.get(`${path}/:run_id`, () => {
     const scenario = getScenario("runs_get");
     if (scenario === "EXPIRED")
@@ -166,7 +198,8 @@ export const runsHandlers = [
       return HttpResponse.json({
         ...run,
         state: "NEEDS_REVIEW",
-        review_issues: scenario === "NEEDS_REVIEW" ? [issue] : reviewQuestions,
+        review_issues:
+          scenario === "NEEDS_REVIEW" ? [reviewedWarning] : reviewQuestions,
       });
     }
     if (scenario === "RESOLVED") return HttpResponse.json(resolvedRun);

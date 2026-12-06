@@ -9,25 +9,7 @@ import { useRouter } from "@/i18n/routing";
 import { mapProblem } from "@/lib/api/error-messages";
 import { useCreateSampleFiles } from "@/lib/api/files";
 import { isApiError } from "@/lib/api/problem";
-
-const DISMISSED_KEY = "replora:onboarding-dismissed";
-
-function readDismissed(): boolean {
-  try {
-    return localStorage.getItem(DISMISSED_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function writeDismissed(dismissed: boolean): void {
-  try {
-    if (dismissed) localStorage.setItem(DISMISSED_KEY, "1");
-    else localStorage.removeItem(DISMISSED_KEY);
-  } catch {
-    // Private window or blocked storage: the choice just won't survive a reload.
-  }
-}
+import { readOnboarding, writeOnboarding } from "@/lib/onboarding";
 
 function noopSubscribe() {
   return () => {};
@@ -52,25 +34,25 @@ export interface OnboardingCardProps {
   show: boolean;
 }
 
-/** P10.9: "Try it with sample files", dismissible and reopenable from Home. */
+/** P10.9: "Try it with sample files", dismissible; reopened from Home or from Settings. */
 export function OnboardingCard({ wsId, show }: OnboardingCardProps) {
   const t = useTranslations();
   const router = useRouter();
   const mounted = useMounted();
-  const [dismissed, setDismissed] = useState(() => readDismissed());
+  const [state, setState] = useState(readOnboarding);
 
   const mutation = useCreateSampleFiles(wsId);
 
-  if (!show) return null;
+  if (!show && !(mounted && state === "pinned")) return null;
 
-  if (mounted && dismissed) {
+  if (mounted && state === "dismissed") {
     return (
       <Button
         variant="secondary"
         className="self-start motion-reduce:transition-none"
         onClick={() => {
-          writeDismissed(false);
-          setDismissed(false);
+          writeOnboarding(null);
+          setState(null);
         }}
       >
         {t("onboarding.takeTheTour")}
@@ -95,8 +77,8 @@ export function OnboardingCard({ wsId, show }: OnboardingCardProps) {
           aria-label={t("onboarding.dismiss")}
           className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           onClick={() => {
-            writeDismissed(true);
-            setDismissed(true);
+            writeOnboarding("dismissed");
+            setState("dismissed");
           }}
         >
           <X aria-hidden="true" size={18} strokeWidth={1.75} />
