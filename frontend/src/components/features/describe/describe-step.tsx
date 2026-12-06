@@ -2,7 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { CheckCircle2, Circle } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
@@ -12,7 +12,12 @@ import { mapFieldErrors } from "@/lib/api/field-errors";
 import { createRun, runErrorMessages } from "@/lib/api/runs";
 import { useRouter } from "@/i18n/routing";
 import { isApiError } from "@/lib/api/problem";
+import { plannerAlert } from "@/lib/api/planner-errors";
+import { isAiPlannerEnabled } from "@/lib/features";
 import { FormAlert } from "@/components/features/auth/form-alert";
+import { SaveWorkflow } from "@/components/features/workflows/save-workflow";
+import { AiPrompt } from "./ai-prompt";
+import { PlannerExplanation } from "./planner-explanation";
 
 export interface ReadyFile {
   id: string;
@@ -28,14 +33,30 @@ export interface DescribeStepProps {
 /** design.md/plan P10.2: a template picker, then assign the uploaded files to its inputs. */
 export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
   const t = useTranslations();
+  const locale = useLocale();
   const { data: templates } = useTemplates();
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [assignments, setAssignments] = useState<Record<number, string>>({});
+  const [mode, setMode] = useState<"template" | "ai">("template");
+  const [prompt, setPrompt] = useState("");
+  const [shareSamples, setShareSamples] = useState(false);
+  const aiEnabled = isAiPlannerEnabled();
 
   const template = templates?.find((item) => item.id === templateId);
 
   const mutation = useMutation({
     mutationFn: () => {
+      if (mode === "ai") {
+        return createDraft(
+          {
+            file_ids: files.map((file) => file.id),
+            prompt: prompt.trim(),
+            planner: "ai",
+            share_samples: shareSamples,
+          },
+          { wsId },
+        );
+      }
       const fileIds = (template?.required_inputs ?? []).map(
         (_, index) => assignments[index],
       );
@@ -59,15 +80,7 @@ export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
         <h2 className="text-lg font-semibold text-ink">
           {t("describe.draftCreatedHeading")}
         </h2>
-        <p className="text-sm text-ink-muted">
-          {draft.explanation.key
-            ? t(
-                draft.explanation.key,
-                draft.explanation.params as
-                  Record<string, string | number> | undefined,
-              )
-            : draft.explanation.text}
-        </p>
+        <PlannerExplanation draft={draft} />
         <p className="text-xs text-ink-muted">
           {t("describe.draftId")}{" "}
           <bdi className="select-all font-mono">{draft.id}</bdi>
@@ -79,22 +92,27 @@ export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
 
   const apiError = isApiError(mutation.error) ? mutation.error : null;
   const fieldErrors = apiError ? mapFieldErrors(apiError.problem) : null;
+  const planner = apiError ? plannerAlert(apiError, locale) : null;
   const formAlert: {
     messageKey: string;
     params?: Record<string, unknown>;
     correlationId?: string | null;
   } | null =
-    apiError && apiError.problem.code !== "VALIDATION_FAILED"
+    planner ??
+    (apiError && apiError.problem.code !== "VALIDATION_FAILED"
       ? mapProblem(apiError.problem)
-      : (fieldErrors?.form[0] ?? null);
+      : (fieldErrors?.form[0] ?? null));
+  const promptError = fieldErrors?.fields.prompt;
   const templateIdError = fieldErrors?.fields.template_id;
   const fileIdsError = fieldErrors?.fields.file_ids;
 
   const requiredInputs = template?.required_inputs ?? [];
   const isValid =
-    template !== undefined &&
-    requiredInputs.length > 0 &&
-    requiredInputs.every((_, index) => assignments[index]);
+    mode === "ai"
+      ? prompt.trim().length > 0 && files.length > 0
+      : template !== undefined &&
+        requiredInputs.length > 0 &&
+        requiredInputs.every((_, index) => assignments[index]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -109,8 +127,57 @@ export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
         />
       ) : null}
 
+      {aiEnabled ? (
+        <div
+          role="group"
+          aria-label={t("describe.ai.modeLabel")}
+          className="grid gap-3 sm:grid-cols-2"
+        >
+          {(["template", "ai"] as const).map((value) => (
+            <Button
+              key={value}
+              variant="secondary"
+              aria-pressed={mode === value}
+              className={mode === value ? "border-2 border-petrol" : ""}
+              onClick={() => {
+                setMode(value);
+                setShareSamples(false);
+              }}
+            >
+              {mode === value ? (
+                <CheckCircle2 aria-hidden="true" size={18} strokeWidth={1.75} />
+              ) : null}
+              {t(
+                value === "ai"
+                  ? "describe.ai.useAi"
+                  : "describe.ai.useTemplate",
+              )}
+            </Button>
+          ))}
+        </div>
+      ) : null}
+
+      {mode === "ai" ? (
+        <AiPrompt
+          files={files}
+          prompt={prompt}
+          onPrompt={setPrompt}
+          shareSamples={shareSamples}
+          onShareSamples={setShareSamples}
+          error={
+            promptError
+              ? t(
+                  promptError.messageKey,
+                  promptError.params as Record<string, string | number>,
+                )
+              : undefined
+          }
+        />
+      ) : null}
+
       <div
         role="radiogroup"
+        hidden={mode === "ai"}
         aria-label={t("describe.chooseTemplate")}
         aria-describedby={templateIdError ? "template-id-error" : undefined}
         className="grid gap-3 sm:grid-cols-2"
@@ -155,7 +222,7 @@ export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
           );
         })}
       </div>
-      {templateIdError ? (
+      {mode === "template" && templateIdError ? (
         <p id="template-id-error" className="text-sm text-missing">
           {t(
             templateIdError.messageKey,
@@ -164,7 +231,7 @@ export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
         </p>
       ) : null}
 
-      {template ? (
+      {mode === "template" && template ? (
         <div className="flex flex-col gap-3">
           {requiredInputs.map((input, index) => {
             const usedElsewhere = new Set(
@@ -178,7 +245,7 @@ export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
                 key={index}
                 label={t(input.title_key)}
                 placeholder={t("describe.selectFile")}
-                value={assignments[index]}
+                value={assignments[index] ?? ""}
                 onValueChange={(value) =>
                   setAssignments((current) => ({ ...current, [index]: value }))
                 }
@@ -196,7 +263,7 @@ export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
               />
             );
           })}
-          {fileIdsError ? (
+          {mode === "template" && fileIdsError ? (
             <p className="text-sm text-missing">
               {t(
                 fileIdsError.messageKey,
@@ -251,13 +318,17 @@ function ReviewDraft({ wsId, draftId }: { wsId: string; draftId: string }) {
           ))}
         </ul>
       )}
-      <Button
-        disabled={review.isPending || review.isSuccess}
-        className="self-start"
-        onClick={() => review.mutate({ draftId, key: crypto.randomUUID() })}
-      >
-        {review.isPending ? t("runReview.openingReview") : t("describe.review")}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          disabled={review.isPending || review.isSuccess}
+          onClick={() => review.mutate({ draftId, key: crypto.randomUUID() })}
+        >
+          {review.isPending
+            ? t("runReview.openingReview")
+            : t("describe.review")}
+        </Button>
+        <SaveWorkflow wsId={wsId} draftId={draftId} />
+      </div>
     </>
   );
 }

@@ -9,6 +9,11 @@ import {
   PROBLEM_MESSAGE_KEYS,
 } from "../../src/lib/api/error-messages";
 import { VALIDATION_CODES } from "../../src/lib/api/field-errors";
+import {
+  GENERIC_OPERATION_MESSAGE_KEY,
+  OPERATION_CODES,
+  operationMessageKey,
+} from "../../src/lib/api/operation-messages";
 import type { Problem } from "../../src/lib/api/problem";
 import { REJECTION_CODES } from "../../src/lib/api/rejection-messages";
 
@@ -27,15 +32,40 @@ function problem(code: string): Problem {
  * backend PR (from #96 up, e.g. feat/p8.1-resolve) adds these to the
  * contract; each entry is removed once the contract on `main` contains it.
  */
-const AHEAD_OF_MAIN_PROBLEM_CODES = [
-  "OWNS_SHARED_WORKSPACE",
-  "PERMISSION_DENIED",
-  // #180 (feat/s53-body-cap, S-53 1 MiB body cap). Remove once the
-  // contract on main has it.
-  "BODY_TOO_LARGE",
+const AHEAD_OF_MAIN_PROBLEM_CODES = [] as const;
+
+const AHEAD_OF_MAIN_VALIDATION_CODES = [] as const;
+
+/**
+ * Same as above, for `operation_codes`: FILE_INTEGRITY (backend #214,
+ * S-16) isn't on `main` yet. Remove this entry once #214 lands. The
+ * Phase 14 codes (CR #253) are removed once #253 lands.
+ */
+const AHEAD_OF_MAIN_OPERATION_CODES = [
+  "FILE_INTEGRITY",
+  "TXT_EMPTY",
+  "SHEET_EMPTY",
+  "SHEET_NOT_FOUND",
+  "SHEET_DUPLICATE_HEADER",
+  "SHEET_TOO_LARGE",
+  "SHEET_FORMULAS",
+  "SHEET_MERGED",
+  "SHEETS_IGNORED",
+  "SHEET_CELL_ERRORS",
+  "XML_INVALID",
+  "XML_NO_RECORDS",
+  "XML_RECORD_PATH_NOT_FOUND",
+  "XML_DUPLICATE_FIELD",
+  "XML_TOO_DEEP",
+  "XML_NESTED_SKIPPED",
+  "XML_FIELDS_MIXED",
+  "SHEET_INVALID",
+  "XML_ELEMENTS_IGNORED",
+  "XLSX_CHARACTERS_REMOVED",
 ] as const;
 
-const AHEAD_OF_MAIN_VALIDATION_CODES = ["PASSWORD_BREACHED"] as const;
+/** `run_codes` with copy ahead of `main`: RUN_TIMEOUT (S-13) is on fix/run-timeout-watchdog. Remove it once that lands. */
+const AHEAD_OF_MAIN_RUN_CODES = ["RUN_TIMEOUT"] as const;
 
 function union(a: readonly string[], b: readonly string[]): string[] {
   return [...new Set([...a, ...b])];
@@ -60,10 +90,31 @@ describe("error-messages vs contracts/error-codes.json", () => {
     );
   });
 
+  it("maps exactly the contract's operation_codes, plus any not-yet-landed AHEAD_OF_MAIN_OPERATION_CODES", () => {
+    expect([...OPERATION_CODES].sort()).toEqual(
+      union(
+        Object.keys(errorCodes.operation_codes),
+        AHEAD_OF_MAIN_OPERATION_CODES,
+      ).sort(),
+    );
+  });
+
   it("maps exactly the contract's rejection_codes, no more and no fewer", () => {
     expect([...REJECTION_CODES].sort()).toEqual(
       Object.keys(errorCodes.rejection_codes).sort(),
     );
+  });
+});
+
+describe("run_codes copy", () => {
+  it("has the same codes in both locales, each a contract run_code or ahead of main", () => {
+    const codes = Object.keys(en.errors.run).sort();
+    expect(Object.keys(ar.errors.run).sort()).toEqual(codes);
+    const known = union(
+      Object.keys(errorCodes.run_codes),
+      AHEAD_OF_MAIN_RUN_CODES,
+    );
+    expect(codes.filter((code) => !known.includes(code))).toEqual([]);
   });
 });
 
@@ -87,6 +138,14 @@ describe("error message keys exist in both locales", () => {
 
   it.each(VALIDATION_CODES)("ar.json has errors.validation.%s", (code) => {
     expect(ar.errors.validation).toHaveProperty(code);
+  });
+
+  it.each(OPERATION_CODES)("en.json has errors.operation.%s", (code) => {
+    expect(en.errors.operation).toHaveProperty(code);
+  });
+
+  it.each(OPERATION_CODES)("ar.json has errors.operation.%s", (code) => {
+    expect(ar.errors.operation).toHaveProperty(code);
   });
 
   it.each(REJECTION_CODES)("en.json has errors.rejection.%s", (code) => {
@@ -119,5 +178,17 @@ describe("mapProblem", () => {
     };
     const result = mapProblem(withDetail);
     expect(JSON.stringify(result)).not.toContain("stack trace");
+  });
+});
+
+describe("operationMessageKey", () => {
+  it("maps a known code to its message key", () => {
+    expect(operationMessageKey("CSV_EMPTY")).toBe("errors.operation.CSV_EMPTY");
+  });
+
+  it("falls back to the generic key for an unknown code", () => {
+    expect(operationMessageKey("SOME_FUTURE_CODE")).toBe(
+      GENERIC_OPERATION_MESSAGE_KEY,
+    );
   });
 });

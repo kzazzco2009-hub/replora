@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,8 @@ import { isApiError } from "@/lib/api/problem";
 import { useMe } from "@/lib/api/use-me";
 import { useWorkflows } from "@/lib/api/workflows";
 import WorkflowsLoading from "./loading";
+import { workflowPath } from "@/lib/routes";
+import { useFormatters } from "@/lib/use-formatters";
 
 function WorkflowListError({
   error,
@@ -52,11 +55,7 @@ function WorkflowsList({ workspaceId }: { workspaceId: string }) {
   const retry = query.isFetchNextPageError
     ? query.fetchNextPage
     : query.refetch;
-  const dateFormat = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    numberingSystem: "latn",
-  });
+  const { formatDateTime } = useFormatters();
   const columns = [
     { key: "name", header: t("name"), rowHeader: true },
     { key: "version", header: t("version"), numeric: true },
@@ -67,14 +66,19 @@ function WorkflowsList({ workspaceId }: { workspaceId: string }) {
       id: workflow.id,
       cells: {
         name: (
-          <bdi className="whitespace-pre-wrap wrap-anywhere">
-            {workflow.name}
-          </bdi>
+          <Link
+            href={workflowPath(locale, workflow.id)}
+            className="inline-flex items-center rounded-control text-petrol underline [min-block-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
+          >
+            <bdi className="whitespace-pre-wrap wrap-anywhere">
+              {workflow.name}
+            </bdi>
+          </Link>
         ),
         version: workflow.latest_version,
         created: (
           <time dateTime={workflow.created_at}>
-            {dateFormat.format(new Date(workflow.created_at))}
+            {formatDateTime(workflow.created_at)}
           </time>
         ),
       },

@@ -2,7 +2,13 @@ import nextConfig from "eslint-config-next";
 import noPhysicalDirection from "./eslint-rules/no-physical-direction.mjs";
 
 const config = [
-  { ignores: ["src/lib/api/schema.d.ts"] },
+  {
+    ignores: [
+      "src/lib/api/schema.d.ts",
+      "test-results/**",
+      "playwright-report/**",
+    ],
+  },
   ...nextConfig,
   { linterOptions: { reportUnusedDisableDirectives: "error" } },
   {

@@ -80,7 +80,7 @@ const COMPLETE_FIXTURES: Record<string, FixtureCase<UploadedFile>> = {
 export const sampleFiles: UploadedFile[] = [
   {
     id: "01937a5e-7f00-7000-8000-0000000005a1",
-    display_name: "orders-sample.csv",
+    display_name: "orders.csv",
     detected_type: "csv",
     size: 2048,
     sha256: "b".repeat(64),
@@ -93,8 +93,8 @@ export const sampleFiles: UploadedFile[] = [
   },
   {
     id: "01937a5e-7f00-7000-8000-0000000005a2",
-    display_name: "payments-sample.csv",
-    detected_type: "csv",
+    display_name: "payments.json",
+    detected_type: "json",
     size: 2048,
     sha256: "c".repeat(64),
     status: "ready",

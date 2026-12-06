@@ -12,6 +12,7 @@ import { mapProblem } from "@/lib/api/error-messages";
 import { mapFieldErrors } from "@/lib/api/field-errors";
 import { isApiError } from "@/lib/api/problem";
 import { meQueryKey } from "@/lib/api/use-me";
+import { normalizeDigits } from "@/lib/normalize-digits";
 import { safeReturnTo } from "@/lib/safe-return-to";
 import { AuthCard } from "./auth-card";
 import { FormAlert } from "./form-alert";
@@ -44,7 +45,9 @@ export function MfaForm() {
 
   const mutation = useMutation({
     mutationFn: async () => {
-      const body = useRecovery ? { recovery_code: recoveryCode } : { code };
+      const body = useRecovery
+        ? { recovery_code: recoveryCode }
+        : { code: normalizeDigits(code) };
       const { data } = await getApiClient().POST("/api/v1/auth/mfa/challenge", {
         body,
       });
@@ -69,13 +72,15 @@ export function MfaForm() {
   });
 
   const apiError = isApiError(mutation.error) ? mutation.error : null;
+  const isNetworkError = mutation.error != null && !apiError;
   const fieldErrors = apiError ? mapFieldErrors(apiError.problem) : null;
   const formAlert: {
     messageKey: string;
     params?: Record<string, unknown>;
     correlationId?: string | null;
-  } | null =
-    apiError && apiError.problem.code !== "VALIDATION_FAILED"
+  } | null = isNetworkError
+    ? { messageKey: "errors.network" }
+    : apiError && apiError.problem.code !== "VALIDATION_FAILED"
       ? mapProblem(apiError.problem)
       : (fieldErrors?.form[0] ?? null);
 
@@ -120,11 +125,12 @@ export function MfaForm() {
         ) : (
           <Input
             label={t("auth.mfa.codeLabel")}
+            dir="ltr"
             inputMode="numeric"
             autoComplete="one-time-code"
             required
             value={code}
-            onChange={(event) => setCode(event.target.value)}
+            onChange={(event) => setCode(normalizeDigits(event.target.value))}
             error={fieldMessage("code")}
           />
         )}

@@ -32,6 +32,21 @@
     },
     "export_csv": {
       "title": "Export a CSV file"
+    },
+    "parse_txt": {
+      "title": "Read a text file"
+    },
+    "parse_xlsx": {
+      "title": "Read an Excel (XLSX) file"
+    },
+    "parse_xls": {
+      "title": "Read an Excel (XLS) file"
+    },
+    "parse_xml": {
+      "title": "Read an XML file"
+    },
+    "export_xlsx": {
+      "title": "Export an Excel (XLSX) file"
     }
   },
   "results": {
@@ -67,6 +82,8 @@
     "files": "Output files",
     "summary": "Reconciliation summary",
     "noFiles": "This run produced no output files.",
+    "expiredTitle": "Results expired",
+    "expiredBody": "These results have expired. Outputs are kept for 90 days.",
     "notReady": "Results are available after the run finishes.",
     "download": "Download",
     "downloadFile": "Download {filename}",
@@ -94,6 +111,77 @@
     "empty": "No saved workflows.",
     "noResults": "No workflows match your search.",
     "noWorkspace": "No workspace is available."
+  },
+  "workflowDetail": {
+    "heading": "Workflow",
+    "loading": "Loading workflow",
+    "requestFailed": "The request failed. Please try again.",
+    "retry": "Try again",
+    "notFound": "This workflow no longer exists.",
+    "backToList": "Back to workflows",
+    "latestVersion": "Latest version",
+    "created": "Created",
+    "versions": "Version history",
+    "version": "Version {version}",
+    "latest": "Latest",
+    "planHash": "Plan fingerprint",
+    "delete": "Delete workflow",
+    "deleteTitle": "Delete this workflow?",
+    "deleteBody": "Runs already started keep their plan. No new runs can be started from it.",
+    "deleteConfirm": "Delete",
+    "deleting": "Deleting…",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "saveWorkflow": {
+    "action": "Save as workflow",
+    "title": "Save as workflow",
+    "description": "Save this plan to run it again on new files.",
+    "name": "Workflow name",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved as a workflow:",
+    "openWorkflow": "Open workflow",
+    "close": "Close"
+  },
+  "runAgain": {
+    "action": "Run again",
+    "title": "Run again",
+    "description": "Choose one file for each input. The latest version of this workflow is used.",
+    "loading": "Loading workflow inputs",
+    "chooseFile": "Choose a file",
+    "loadMore": "Load more files",
+    "check": "Check files",
+    "checking": "Checking files…",
+    "compatible": "These files match the workflow.",
+    "needsApproval": "You approve the plan before it runs.",
+    "start": "Start run",
+    "starting": "Starting run…",
+    "drift": "These files don't match what the workflow expects.",
+    "expected": "Expected columns",
+    "found": "Found columns",
+    "suggestion": "Suggested: <b>{expected}</b> is now <b>{found}</b>",
+    "wrongCount": "Choose exactly {expected, plural, one {# file} other {# files}}.",
+    "close": "Close"
+  },
+  "mapping": {
+    "title": "Match the changed columns",
+    "intro": "These columns are missing from the new files. Choose the column that replaces each one. Saving creates a new version that you approve before it runs.",
+    "pick": "Choose a column",
+    "suggested": "Suggested match",
+    "save": "Save new version",
+    "saving": "Saving…",
+    "reload": "Reload latest version",
+    "savedVersion": "Saved as version {version}."
+  },
+  "fileTypes": {
+    "csv": "CSV",
+    "json": "JSON",
+    "zip": "ZIP",
+    "xlsx": "Excel (XLSX)",
+    "xls": "Excel 97–2003 (XLS)",
+    "xml": "XML",
+    "txt": "Text (TXT)"
   },
   "fileList": {
     "caption": "Workspace files",
@@ -155,7 +243,9 @@
       "done": "Done",
       "active": "In progress",
       "waiting": "Waiting",
-      "warning": "Warning"
+      "warning": "Warning",
+      "failed": "Failed",
+      "skipped": "Skipped because an earlier step failed"
     },
     "requestFailed": "Run progress could not be loaded."
   },
@@ -186,10 +276,19 @@
     "noPorts": "None listed",
     "warnings": "Warnings",
     "issues": "Review issues",
+    "nodeIssues": "{count, plural, one {# issue} other {# issues}}",
+    "nodeReviewIssues": "Needs review",
     "genericIssue": "This issue needs attention.",
     "answerQuestions": "Answer review questions",
     "submitAnswers": "Submit answers",
     "answersPlanChanged": "This plan changed. Reload it and review the questions again.",
+    "noChoiceTitle": "Nothing to choose here",
+    "noChoiceBody": "Warnings without options can't be answered, so there is nothing to choose for them.",
+    "noChoiceSomeTitle": "Some warnings can't be answered",
+    "optionContinue": "Accept this warning and continue",
+    "optionContinueHint": "You accept the warning named above for this step. The run comes back for your approval again before it starts.",
+    "noChoiceStuck": "This run can't continue from this page.",
+    "startNewRun": "Start a new run",
 
     "requestFailed": "The request failed. Please try again."
   },
@@ -209,6 +308,7 @@
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
+    "network": "Can't reach the server. Check your connection and try again.",
     "problem": {
       "VALIDATION_FAILED": "Some fields need attention. Check the highlighted fields and try again.",
       "NOT_FOUND": "This couldn't be found. It may have been moved, removed, or isn't available to you.",
@@ -220,7 +320,7 @@
       "PASSWORD_INCORRECT": "That password doesn't match your current one. Please try again.",
       "TOKEN_INVALID": "This link has expired or was already used. Request a new one.",
       "CSRF_FAILED": "This session needs to refresh. Please try again.",
-      "OWNS_SHARED_WORKSPACE": "This account still owns a workspace shared with others. Delete it or transfer ownership before deleting the account.",
+      "OWNS_SHARED_WORKSPACE": "Your account can’t be deleted while you own a workspace other than your personal one, even if nobody else is in it.",
       "PERMISSION_DENIED": "Your role in this workspace doesn't allow this action.",
       "EMAIL_NOT_VERIFIED": "Please verify your email address to continue.",
       "MFA_ALREADY_ENABLED": "Two-factor authentication is already on for this account.",
@@ -266,10 +366,53 @@
       "TOO_LONG": "Keep this to {max_length, plural, one {# item} other {# items}} or fewer.",
       "INVALID": "This value isn't valid."
     },
+    "operation": {
+      "CSV_EMPTY": "This CSV file has no rows.",
+      "CSV_DUPLICATE_HEADER": "Two columns in this CSV have the same name.",
+      "CSV_ROW_RAGGED": "Some rows in this CSV have a different number of cells than the header.",
+      "JSON_INVALID": "This JSON file can't be read.",
+      "JSON_NOT_ARRAY": "This JSON file isn't a list of records.",
+      "JSON_EMPTY": "This JSON file has no records.",
+      "JSON_DUPLICATE_KEY": "A record in this JSON file has the same key twice.",
+      "JSON_TOO_DEEP": "This JSON file is nested deeper than allowed.",
+      "JSON_KEYS_MIXED": "Some records in this JSON file have different keys than the first one.",
+      "ZIP_MEMBER_MISSING": "This archive has no file at the expected path.",
+      "COLUMN_MISSING": "A column this step needs isn't in the table.",
+      "COLUMN_CLASH": "Renaming these columns would give two of them the same name.",
+      "COLUMNS_DIFFER": "The tables to merge don't have the same columns.",
+      "NUMBER_INVALID": "Some cells in a number column aren't numbers; they were left empty.",
+      "DATE_INVALID": "Some values in a date column aren't dates.",
+      "DATE_AMBIGUOUS": "Dates in this column could be read two ways. Choose day-first or month-first.",
+      "KEY_DUPLICATED": "A key appears more than once on one side, so its rows weren't compared.",
+      "SCHEMA_DRIFT": "A column this workflow expects isn't in the file. Choose how to continue.",
+      "FILE_INTEGRITY": "This file is missing or no longer matches what was uploaded. Upload it again and start a new run.",
+      "TXT_EMPTY": "This text file has no content.",
+      "SHEET_EMPTY": "The selected sheet has no data.",
+      "SHEET_NOT_FOUND": "This workbook has no sheet with that name.",
+      "SHEET_DUPLICATE_HEADER": "Two columns in this sheet have the same name.",
+      "SHEET_TOO_LARGE": "This sheet has more cells than allowed.",
+      "SHEET_FORMULAS": "Formulas were read as their last saved values; formulas that were never calculated are empty.",
+      "SHEET_MERGED": "Merged cells keep their value only in the top-left cell.",
+      "SHEETS_IGNORED": "Only one sheet was read. The other sheets, including hidden ones, were not.",
+      "SHEET_CELL_ERRORS": "Cells with errors such as #N/A were read as empty.",
+      "XML_INVALID": "This XML file can't be read.",
+      "XML_NO_RECORDS": "This XML file has no repeated records to read as rows.",
+      "XML_RECORD_PATH_NOT_FOUND": "No element in this XML file matches the record path.",
+      "XML_DUPLICATE_FIELD": "Two fields in a record have the same name once namespaces are dropped.",
+      "XML_TOO_DEEP": "This XML file is nested deeper than allowed.",
+      "XML_NESTED_SKIPPED": "Fields nested inside a record field were not read.",
+      "XML_FIELDS_MIXED": "Some records have different fields than others; missing values were left empty.",
+      "SHEET_INVALID": "This workbook can't be read. It may be damaged or contain unsafe content.",
+      "XML_ELEMENTS_IGNORED": "Elements beside the records were not read.",
+      "XLSX_CHARACTERS_REMOVED": "Control characters that an XLSX file can't hold were removed from some cells."
+    },
+    "run": {
+      "RUN_TIMEOUT": "The run took longer than its time limit of {seconds, plural, one {{secondsText} second} other {{secondsText} seconds}}, so it was stopped."
+    },
     "rejection": {
       "FILE_EMPTY": "This file has no content. Check the export and upload it again.",
       "FILE_SIZE_MISMATCH": "This file changed while it was uploading. Upload it again.",
-      "FILE_TYPE_UNSUPPORTED": "This file's content isn't a supported type, whatever its name says. Upload a CSV or ZIP file.",
+      "FILE_TYPE_UNSUPPORTED": "This file's content isn't a supported type, whatever its name says. Supported types: {types}.",
       "FILE_CORRUPT": "This file is damaged and can't be read. Re-export it and upload the new copy.",
       "ZIP_ENCRYPTED": "This ZIP is password-protected. Remove the password and upload it again.",
       "ZIP_TOO_MANY_MEMBERS": "This ZIP has more files inside it than allowed. Split it into smaller ZIPs.",
@@ -288,10 +431,16 @@
     "ready": "Ready — detected as {type}",
     "rejected": "Rejected",
     "failed": "Upload failed",
+    "expired": "This upload expired. Choose the file again to upload it.",
+    "reupload": "Upload again",
     "heading": "Upload your files",
     "dropHint": "Drag and drop files here, or",
     "browse": "Choose files",
     "limitsHint": "Up to {maxFiles} files, {maxSize} each"
+  },
+  "plans": {
+    "reconcile": "Compare {left} with {right} row by row and show what matches and what differs.",
+    "merge": "Stack {files, plural, one {# file} other {# files}} with the same columns into a single result."
   },
   "templates": {
     "reconcile": {
@@ -319,7 +468,44 @@
     "creatingDraft": "Creating draft…",
     "draftCreatedHeading": "Draft created",
     "draftId": "Draft ID",
-    "review": "Review"
+    "review": "Review",
+    "ai": {
+      "modeLabel": "How do you want to build the plan?",
+      "useTemplate": "Use a template",
+      "useAi": "Describe it in words",
+      "promptLabel": "Describe what you want",
+      "examplesHeading": "Try an example",
+      "examples": {
+        "match": "Match the orders file with the payments file by order number and list the orders that have no payment.",
+        "differ": "Compare the amounts in the two files and show every row where the amount differs by more than 1.",
+        "unmatched": "Find the payments that have no matching order and tell me how many there are."
+      },
+      "fallback": "The AI planner wasn’t available, so this plan comes from a template.",
+      "badge": "AI",
+      "writtenByAi": "Written by the AI, check it before approving.",
+      "sentHeading": "What was sent to the AI",
+      "fields": {
+        "request": "Your request text",
+        "file_names": "File names",
+        "file_types": "File types",
+        "columns": "Column names",
+        "row_counts": "Row counts",
+        "sample_rows": "Sample rows",
+        "other": "Other information about your files"
+      },
+      "samplesSent": "Sample rows were sent (up to 5 per file).",
+      "samplesNotSent": "No sample rows were sent.",
+      "filesUsed": "Files used:",
+      "consent": "Also send up to 5 sample rows per file",
+      "disclosureHeading": "What will be sent to the AI",
+      "disclosureDefault": "By default the AI receives only your request text, the file names, file types, column names, row counts and the list of operations. It never receives cell values.",
+      "samplesOff": "No sample rows will be sent.",
+      "samplesOn": "Up to 5 rows per file will be sent, each cell cut to 200 characters. Your consent is recorded in the audit log.",
+      "safety": "The AI never approves or runs anything: our validator checks its plan and you still approve it. Only free AI models are used.",
+      "budgetExceeded": "Today’s AI limit for this workspace is used. Use a template, or try again later.",
+      "budgetExceededWait": "Today’s AI limit for this workspace is used. Use a template, or try again in about {wait}.",
+      "unavailable": "The AI planner isn’t available right now. Use a template or try again later."
+    }
   },
   "newRunWizard": {
     "stepsLabel": "New run steps",
@@ -334,7 +520,8 @@
     "viewAllRuns": "View all runs",
     "viewAllWorkflows": "View all workflows",
     "runsError": "Recent runs couldn’t be loaded.",
-    "workflowsError": "Saved workflows couldn’t be loaded."
+    "workflowsError": "Saved workflows couldn’t be loaded.",
+    "workflowsEmpty": "Save a reviewed plan as a workflow to run it again on new files. Saved workflows appear here."
   },
   "onboarding": {
     "heading": "Try it with sample files",
@@ -370,7 +557,14 @@
     "save": "Save changes",
     "saved": "Changes saved.",
     "loadError": "Your profile couldn’t be loaded.",
-    "saveError": "Changes couldn’t be saved. Try saving again."
+    "digits": "Digits",
+    "digits_latn": "Western (0-9)",
+    "digits_arab": "Arabic-Indic (٠-٩)",
+    "digitsHelp": "Only changes how numbers and dates are shown on this device. It does not change your data or what is sent to the server.",
+    "saveError": "Changes couldn’t be saved. Try saving again.",
+    "gettingStarted": "Getting started",
+    "gettingStartedHelp": "Show the sample-files walkthrough on Home again. It stays there until you dismiss it.",
+    "showGettingStarted": "Show getting started again"
   },
   "members": {
     "heading": "Members",
@@ -400,6 +594,82 @@
     "close": "Close",
     "permissionDenied": "You don’t have permission to manage members.",
     "actionError": "This action couldn’t be completed. Please try again."
+  },
+  "invitations": {
+    "heading": "Invitations",
+    "loading": "Loading invitations",
+    "empty": "No invitations yet.",
+    "email": "Email",
+    "role": "Role",
+    "status": "Status",
+    "expires": "Expires",
+    "statuses": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "revoked": "Revoked",
+      "expired": "Expired"
+    },
+    "permissionDenied": "You don’t have permission to manage invitations.",
+    "actionError": "This action couldn’t be completed. Please try again.",
+    "inviteEmailLabel": "Email",
+    "inviteRoleLabel": "Role",
+    "inviteSubmit": "Send invite",
+    "inviteSubmitPending": "Sending…",
+    "inviteSuccess": "Invitation sent.",
+    "rateLimitedSeconds": "Too many attempts. Try again in {seconds} seconds.",
+    "actions": "Actions",
+    "cancel": "Cancel",
+    "cancelFor": "Cancel invitation for {email}",
+    "cancelTitle": "Cancel invitation?",
+    "cancelBody": "This invitation will no longer be usable.",
+    "cancelConfirm": "Cancel invitation",
+    "cancelPending": "Cancelling…",
+    "keepInvitation": "Keep invitation",
+    "cancelled": "Invitation cancelled.",
+    "acceptHeading": "Accept invitation",
+    "acceptBody": "Join this workspace with your account.",
+    "acceptSubmit": "Accept invitation",
+    "acceptSubmitPending": "Joining…",
+    "acceptLoading": "Checking your invitation…",
+    "acceptMissingToken": "This invitation link is missing its token. Request a new invite.",
+    "acceptRateLimitedSeconds": "Too many attempts. Try again in {seconds} seconds.",
+    "acceptWrongEmail": "This invitation was sent to a different email address. Sign in with the invited account to accept it."
+  },
+  "dataExport": {
+    "heading": "Your data",
+    "intro": "Download a copy of the personal data held in your account.",
+    "includesHeading": "What the export contains",
+    "includes": {
+      "profile": "Your profile",
+      "memberships": "Your workspace memberships",
+      "personal": "In your personal workspace: workflows, drafts, run records and file records"
+    },
+    "excluded": "It does not contain the contents of your files or the output files your runs produced.",
+    "retention": "Exports are kept for 90 days. After that, request a new one.",
+    "start": "Export my data",
+    "again": "Export again",
+    "preparing": "Preparing your export. This can take a moment.",
+    "ready": "Your export is ready.",
+    "download": "Download export",
+    "failed": "The export couldn’t be prepared. Try again."
+  },
+  "account": {
+    "heading": "Delete account",
+    "dangerZone": "Danger zone",
+    "summary": "Deleting your account is permanent. Read what happens before you continue.",
+    "open": "Delete my account…",
+    "dialogTitle": "Delete your account?",
+    "dialogDescription": "Enter your password to confirm. The app has no way to undo this.",
+    "consequences": {
+      "signedOut": "You are signed out everywhere and can no longer sign in.",
+      "personal": "The files, outputs and exports in your personal workspace are deleted after 30 days.",
+      "shared": "If you own a workspace shared with other people, your account can’t be deleted. A deleted shared workspace loses its files and outputs at once."
+    },
+    "confirm": "Delete account",
+    "pending": "Deleting…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "deletedNotice": "Your account is scheduled for deletion and you have been signed out."
   },
   "nav": {
     "home": "Home",
@@ -486,5 +756,10 @@
       "missingTokenBody": "This link is missing its reset code. Check the link in your email, or request a new one.",
       "toForgotPassword": "Request a new link"
     }
+  },
+  "notFound": {
+    "heading": "Page not found",
+    "body": "This page does not exist or has moved.",
+    "home": "Back to home"
   }
 }

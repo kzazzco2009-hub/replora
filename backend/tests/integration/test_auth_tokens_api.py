@@ -130,3 +130,13 @@ def test_forgot_password_answers_the_same_for_known_and_unknown_emails(web):
     assert answers["salma@example.com"] == answers["nobody@example.com"] == (202, b"")
     assert len(web.outbox.sent) == sent + 15
     assert abs(known - unknown) < 0.05
+
+
+def test_email_links_open_the_page_in_the_user_language(web):
+    web.post("/api/v1/auth/register", json=SALMA)
+    web.post("/api/v1/auth/password/forgot", json={"email": SALMA["email"]})
+
+    verify, reset = (m.body for m in web.outbox.sent)
+
+    assert "http://localhost:3000/ar/verify-email?token=" in verify
+    assert "http://localhost:3000/ar/reset-password?token=" in reset

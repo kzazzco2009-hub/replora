@@ -28,6 +28,7 @@ from app.core.artifacts import ArtifactLineage, ArtifactRef
 from app.core.engine.run import Run, check_approval, transition
 from app.core.engine.store import Data, Store
 from app.core.registry import OperationRegistry
+from app.core.review import CONTINUE
 from app.core.run_issue_codes import RunIssueCode
 from app.core.run_state import RunAction, RunState
 from app.core.validation import Issue
@@ -70,6 +71,8 @@ class Done:
 
     outputs: dict[str, ArtifactRef]
     warnings: Sequence[Issue]
+    seconds: float = 0.0
+    """How long the handler took, retries included."""
 
 
 Handler = Callable[[Mapping[str, Data], Mapping[str, JsonValue]], Result]
@@ -204,13 +207,19 @@ class _Runner:
                 return True
         done = self.ledger[key]
         self.produced |= {(node.id, port): ref for port, ref in done.outputs.items()}
+        review = self.run_.definition.review_policy.on_warning == "review"
+        open_ = [w for w in done.warnings if review and w.code not in node.accepted_warnings]
         for warning in done.warnings:
-            self._issue(warning.code, f"{path}/{warning.path}", node.id, warning.params)
-        return not (done.warnings and self.run_.definition.review_policy.on_warning == "review")
+            params = warning.params
+            if warning in open_ and "options" not in params:
+                params = params | {"options": [CONTINUE]}
+            self._issue(warning.code, f"{path}/{warning.path}", node.id, params)
+        return not open_
 
     def _call(self, node: Node, bound: dict[str, ArtifactRef], ports) -> Done:
         """Call the handler, retrying a transient error, and store what it gives."""
         handler = self.handlers[node.operation.id, node.operation.version]
+        began = time.monotonic()
         for attempt in itertools.count(1):
             try:
                 data = {port: self.store.read(ref) for port, ref in bound.items()}
@@ -226,7 +235,7 @@ class _Runner:
                                   parents=[ref.id for _, ref in sorted(bound.items())])  # fmt: skip
         outputs = {p.name: self.store.put(result.outputs[p.name], p.artifact_type, lineage)
                    for p in ports}  # fmt: skip
-        return Done(outputs, result.warnings)
+        return Done(outputs, result.warnings, time.monotonic() - began)
 
     def _outcome(self) -> RunAction:
         for index, out in enumerate(self.run_.definition.outputs):

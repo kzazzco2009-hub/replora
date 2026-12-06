@@ -142,4 +142,48 @@ describe.each([
     showProgress();
     expect(await screen.findByText(messages.runReview.emptyPlan)).toBeTruthy();
   });
+
+  it("shows failed and skipped nodes with icon and text, mapped from error_code, without a finish time", async () => {
+    const ids = ["read", "inspect", "export"];
+    const node = (node_id: string, state: string, error_code?: string) => ({
+      node_id,
+      operation_id: "parse_csv",
+      state,
+      attempt: 1,
+      warnings: [],
+      ...(error_code && { error_code }),
+    });
+    server.use(
+      http.get(path, () =>
+        HttpResponse.json({
+          ...run,
+          state: "FAILED",
+          definition: {
+            ...run.definition,
+            nodes: ids.map((id) => ({ ...run.definition.nodes[0], id })),
+          },
+          nodes: [
+            node("read", "FAILED", "FILE_TOO_LARGE"),
+            node("inspect", "FAILED", "SOME_UNKNOWN_CODE"),
+            node("export", "SKIPPED"),
+          ],
+        }),
+      ),
+    );
+    showProgress();
+    const labels = messages.runProgress.station;
+    const stations = within(
+      await screen.findByRole("list", { name: messages.runReview.pipeline }),
+    ).getAllByRole("listitem");
+    expect(within(stations[0]).getByText(labels.failed)).toBeTruthy();
+    expect(
+      within(stations[0]).getByText(messages.errors.problem.FILE_TOO_LARGE),
+    ).toBeTruthy();
+    expect(within(stations[1]).getByText(messages.errors.generic)).toBeTruthy();
+    expect(within(stations[2]).getByText(labels.skipped)).toBeTruthy();
+    stations.forEach((station) =>
+      expect(station.querySelector("svg")).toBeTruthy(),
+    );
+    expect(screen.queryByText(/Invalid Date|NaN/)).toBeNull();
+  });
 });

@@ -41,13 +41,15 @@ export const runCountStatuses = [
   "missing_right",
 ] as const satisfies readonly (keyof RunCounts)[];
 
+/**
+ * Only CSV outputs have a preview (the API answers 422 for any other format).
+ * `row_count` is not required: the API leaves it null, meaning "unknown".
+ */
 export function isTabular(output: OutputArtifact) {
   return (
     ["TabularArtifact", "ComparisonReport", "OutputFile"].includes(
       output.type,
-    ) &&
-    ["csv", "json"].includes(output.format.toLowerCase()) &&
-    output.row_count != null
+    ) && output.format.toLowerCase() === "csv"
   );
 }
 
@@ -176,4 +178,16 @@ export function resultsErrorKey(error: unknown) {
   return error.problem.status === 429
     ? "errors.problem.RATE_LIMITED"
     : mapProblem(error.problem).messageKey;
+}
+
+/** Outputs are kept for 90 days. */
+export const OUTPUT_RETENTION_DAYS = 90;
+
+/** True once the run is past the retention window, counted from `finished_at` (or `created_at` while unfinished). `now` is injectable for tests. */
+export function outputsPastRetention(
+  run: { finished_at?: string | null; created_at: string },
+  now = Date.now(),
+) {
+  const since = Date.parse(run.finished_at ?? run.created_at);
+  return now - since > OUTPUT_RETENTION_DAYS * 86_400_000;
 }

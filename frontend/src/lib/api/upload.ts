@@ -1,12 +1,10 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { getApiClient } from "./client";
+import { isApiError } from "./problem";
 import type { components } from "./schema";
 
 export type Limits = components["schemas"]["Limits"];
-type ContractFile = components["schemas"]["File"];
-export type UploadedFile = Omit<ContractFile, "detected_type"> & {
-  detected_type: ContractFile["detected_type"] | "json";
-};
+export type UploadedFile = components["schemas"]["File"];
 
 export const limitsQueryKey = ["limits"] as const;
 
@@ -139,4 +137,13 @@ export async function uploadFile(
     throw new Error("complete resolved with no data and no error");
   }
   return completed;
+}
+
+/** `complete` answers 409 `INVALID_STATE_TRANSITION` when the intent is older than 10 minutes or the file is already complete: upload again from a fresh intent. */
+export function isUploadExpired(error: unknown) {
+  return (
+    isApiError(error) &&
+    error.problem.status === 409 &&
+    error.problem.code === "INVALID_STATE_TRANSITION"
+  );
 }

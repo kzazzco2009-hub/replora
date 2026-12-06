@@ -32,6 +32,14 @@ export function resetMembers(): void {
   members = freshMembers();
 }
 
+/** A second admin, for testing that an admin can't manage another admin's row. */
+export const secondAdmin: Member = {
+  user_id: "01937a5e-7f00-7000-8000-000000000604",
+  email: "admin2@example.com",
+  display_name: "Admin Hana هناء",
+  role: "admin",
+};
+
 function problem(status: number, code: string) {
   return HttpResponse.json(
     {
@@ -63,6 +71,9 @@ export const membersHandlers = [
       );
     }
     if (scenario === "EMPTY") return HttpResponse.json([]);
+    if (scenario === "TWO_ADMINS") {
+      return HttpResponse.json([...members, secondAdmin]);
+    }
     return HttpResponse.json(members);
   }),
 
@@ -73,8 +84,6 @@ export const membersHandlers = [
       if (scenario === "PERMISSION_DENIED")
         return problem(403, "PERMISSION_DENIED");
       if (scenario === "NOT_FOUND") return problem(404, "NOT_FOUND");
-      if (scenario === "CONFLICT")
-        return problem(409, "INVALID_STATE_TRANSITION");
       if (scenario === "VALIDATION_FAILED")
         return problem(422, "VALIDATION_FAILED");
 
@@ -91,8 +100,6 @@ export const membersHandlers = [
     if (scenario === "PERMISSION_DENIED")
       return problem(403, "PERMISSION_DENIED");
     if (scenario === "NOT_FOUND") return problem(404, "NOT_FOUND");
-    if (scenario === "CONFLICT")
-      return problem(409, "INVALID_STATE_TRANSITION");
 
     members = members.filter((m) => m.user_id !== params.user_id);
     return new HttpResponse(null, { status: 204 });

@@ -12,7 +12,10 @@ import { setScenario } from "../msw/scenarios";
 import { server } from "../msw/server";
 
 vi.mock("@/lib/api/use-me", () => ({
-  useMe: () => ({ status: "success", data: { memberships: [{ id: "ws-1" }] } }),
+  useMe: () => ({
+    status: "success",
+    data: { timezone: "Africa/Cairo", memberships: [{ id: "ws-1" }] },
+  }),
 }));
 vi.mock("@/i18n/routing", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -44,7 +47,7 @@ describe.each([
     };
   }
 
-  it("loads both previews with limit=5 and renders localized rows and links", async () => {
+  it("loads runs with limit=5, workflows with limit=3, and renders localized rows and links", async () => {
     const requests = vi.fn();
     server.use(
       http.get("/api/v1/workspaces/ws-1/:list", ({ params, request }) => {
@@ -79,12 +82,13 @@ describe.each([
     await runs.findByText(historyRuns[0].title);
     await workflows.findByText(listedWorkflows[0].name);
     expect(requests).toHaveBeenCalledWith("runs", { limit: "5" });
-    expect(requests).toHaveBeenCalledWith("workflows", { limit: "5" });
+    expect(requests).toHaveBeenCalledWith("workflows", { limit: "3" });
     expect(requests).toHaveBeenCalledTimes(2);
     const dateFormat = new Intl.DateTimeFormat(locale, {
       dateStyle: "medium",
       timeStyle: "short",
       numberingSystem: "latn",
+      timeZone: "Africa/Cairo",
     });
     for (const [index, run] of historyRuns.entries()) {
       const link = runs.getByRole("link", { name: run.title });
@@ -103,6 +107,9 @@ describe.each([
       const name = workflows.getByText(workflow.name);
       expect(name.tagName).toBe("BDI");
       expect(name.textContent).toBe(workflow.name);
+      expect(name.closest("a")?.getAttribute("href")).toBe(
+        `/${locale}/workflows/${workflow.id}`,
+      );
     }
   });
 
@@ -111,7 +118,7 @@ describe.each([
     setScenario("workflows_list", "EMPTY");
     const { runs, workflows } = showHome();
     expect(await runs.findByText(runHistory.empty)).toBeTruthy();
-    expect(await workflows.findByText(workflowList.empty)).toBeTruthy();
+    expect(await workflows.findByText(home.workflowsEmpty)).toBeTruthy();
   });
 
   it.each(["runs", "workflows"] as const)(

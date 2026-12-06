@@ -1,27 +1,26 @@
 "use client";
 
-import {
-  FileArchive,
-  FileJson,
-  FileQuestionMark,
-  FileSpreadsheet,
-} from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { FileQuestionMark } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { formatBytes } from "@/components/features/upload/format-bytes";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, type TableColumn } from "@/components/ui/table";
 import { mapProblem } from "@/lib/api/error-messages";
-import { useFiles, type FileType } from "@/lib/api/files";
+import { useFiles } from "@/lib/api/files";
 import { isApiError } from "@/lib/api/problem";
+import {
+  FILE_TYPES,
+  fileTypeIcon,
+  isFileType,
+  useFileTypeLabel,
+  type FileType,
+} from "@/lib/files/types";
 import { useMe } from "@/lib/api/use-me";
 import FilesLoading from "./loading";
-
-const typeIcons = { csv: FileSpreadsheet, json: FileJson, zip: FileArchive };
-const types = ["csv", "json", "zip"] as const satisfies readonly FileType[];
+import { useFormatters } from "@/lib/use-formatters";
 
 function FilesError({ error, retry }: { error: unknown; retry: () => void }) {
   const t = useTranslations();
@@ -42,17 +41,13 @@ function FilesError({ error, retry }: { error: unknown; retry: () => void }) {
 
 function FilesList({ workspaceId }: { workspaceId: string }) {
   const t = useTranslations("fileList");
-  const locale = useLocale();
+  const label = useFileTypeLabel();
   const [type, setType] = useState<FileType | "">("");
   const query = useFiles(workspaceId, type || undefined);
   const retry = query.isFetchNextPageError
     ? query.fetchNextPage
     : query.refetch;
-  const dateFormat = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    numberingSystem: "latn",
-  });
+  const { formatBytes, formatDateTime } = useFormatters();
 
   const columns = [
     { key: "name", header: t("name"), rowHeader: true },
@@ -64,8 +59,8 @@ function FilesList({ workspaceId }: { workspaceId: string }) {
   const rows = (query.data?.pages ?? []).flatMap(({ items }) =>
     items.map((file) => {
       const type = file.detected_type;
-      const known = type && Object.hasOwn(typeIcons, type);
-      const Icon = known ? typeIcons[type] : FileQuestionMark;
+      const known = isFileType(type);
+      const Icon = known ? fileTypeIcon(type) : FileQuestionMark;
       return {
         id: file.id,
         cells: {
@@ -77,13 +72,13 @@ function FilesList({ workspaceId }: { workspaceId: string }) {
           type: (
             <span className="inline-flex items-center gap-2">
               <Icon aria-hidden="true" size={16} />
-              {known ? type.toUpperCase() : t("unknown")}
+              {known ? label(type) : t("unknown")}
             </span>
           ),
           size: formatBytes(file.size),
           created: (
             <time dateTime={file.created_at}>
-              {dateFormat.format(new Date(file.created_at))}
+              {formatDateTime(file.created_at)}
             </time>
           ),
         },
@@ -103,9 +98,9 @@ function FilesList({ workspaceId }: { workspaceId: string }) {
           }
         >
           <option value="">{t("all")}</option>
-          {types.map((value) => (
+          {FILE_TYPES.map((value) => (
             <option key={value} value={value}>
-              {value.toUpperCase()}
+              {label(value)}
             </option>
           ))}
         </select>

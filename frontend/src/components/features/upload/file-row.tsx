@@ -3,7 +3,9 @@
 import {
   AlertTriangle,
   CheckCircle2,
+  Clock,
   Loader2,
+  RotateCw,
   X,
   XCircle,
   type LucideIcon,
@@ -12,7 +14,8 @@ import { useTranslations } from "next-intl";
 import { mapProblem } from "@/lib/api/error-messages";
 import { mapRejectionCode } from "@/lib/api/rejection-messages";
 import { UPLOAD_LIMIT_MESSAGE_KEYS } from "@/lib/api/upload";
-import { formatBytes } from "./format-bytes";
+import { useFileTypeLabel, useSupportedTypes } from "@/lib/files/types";
+import { useFormatters } from "@/lib/use-formatters";
 import type { UploadItem } from "./use-upload-queue";
 
 type StatusTone = "muted" | "ok" | "missing" | "diff";
@@ -22,6 +25,7 @@ const STATUS_ICON: Record<UploadItem["status"], LucideIcon> = {
   ready: CheckCircle2,
   rejected: XCircle,
   blocked: AlertTriangle,
+  expired: Clock,
   error: XCircle,
 };
 
@@ -30,6 +34,7 @@ const STATUS_TONE: Record<UploadItem["status"], StatusTone> = {
   ready: "ok",
   rejected: "missing",
   blocked: "diff",
+  expired: "diff",
   error: "missing",
 };
 
@@ -43,10 +48,14 @@ const TONE_CLASSES: Record<StatusTone, string> = {
 export interface FileRowProps {
   item: UploadItem;
   onRemove: (id: string) => void;
+  onRetry: (item: UploadItem) => void;
 }
 
-export function FileRow({ item, onRemove }: FileRowProps) {
+export function FileRow({ item, onRemove, onRetry }: FileRowProps) {
   const t = useTranslations();
+  const { formatBytes, formatNumber } = useFormatters();
+  const fileTypeLabel = useFileTypeLabel();
+  const types = useSupportedTypes();
   const Icon = STATUS_ICON[item.status];
   const tone = TONE_CLASSES[STATUS_TONE[item.status]];
 
@@ -54,23 +63,26 @@ export function FileRow({ item, onRemove }: FileRowProps) {
   switch (item.status) {
     case "uploading":
       statusText = t("upload.uploading", {
-        percent: Math.round(item.progress * 100),
+        percent: formatNumber(Math.round(item.progress * 100)),
       });
       break;
     case "ready":
       statusText = t("upload.ready", {
-        type: (item.detectedType ?? "").toUpperCase(),
+        type: fileTypeLabel(item.detectedType) ?? "",
       });
       break;
     case "rejected":
       statusText = item.rejectionCode
-        ? t(mapRejectionCode(item.rejectionCode))
+        ? t(mapRejectionCode(item.rejectionCode), { types })
         : t("upload.rejected");
       break;
     case "blocked":
       statusText = item.blockedIssue
         ? t(UPLOAD_LIMIT_MESSAGE_KEYS[item.blockedIssue])
         : t("upload.failed");
+      break;
+    case "expired":
+      statusText = t("upload.expired");
       break;
     case "error":
       statusText = item.problem
@@ -117,6 +129,16 @@ export function FileRow({ item, onRemove }: FileRowProps) {
           {statusText}
         </p>
       </div>
+      {item.status === "expired" ? (
+        <button
+          type="button"
+          onClick={() => onRetry(item)}
+          className="flex min-h-11 items-center justify-center gap-2 rounded-control px-3 text-sm font-medium text-petrol outline-offset-2 hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-focus-ring"
+        >
+          <RotateCw aria-hidden="true" size={16} strokeWidth={1.75} />
+          {t("upload.reupload")}
+        </button>
+      ) : null}
       <button
         type="button"
         onClick={() => onRemove(item.id)}

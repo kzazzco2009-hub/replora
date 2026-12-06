@@ -47,8 +47,22 @@ def test_blank_value_from_env_example_falls_back_to_default(monkeypatch):
 
 
 def test_production_refuses_to_start_without_its_secrets():
-    with pytest.raises(ValidationError, match="openrouter_api_key"):
+    with pytest.raises(ValidationError, match="jwt_secret, mfa_key"):
         make_settings(app_env="production")
+
+
+def test_production_with_ai_off_needs_no_openrouter_key():
+    """The AI planner is off in production for now (decisions.md, 2026-12-04)."""
+    settings = make_settings(app_env="production", jwt_secret=FAKE_JWT, mfa_key=FAKE_JWT,
+                             resend_api_key=FAKE_JWT)  # fmt: skip
+
+    assert settings.openrouter_api_key is None
+
+
+def test_production_with_an_ai_model_needs_the_openrouter_key():
+    with pytest.raises(ValidationError, match="openrouter_api_key"):
+        make_settings(app_env="production", jwt_secret=FAKE_JWT, mfa_key=FAKE_JWT,
+                      openrouter_model="some/model:free")  # fmt: skip
 
 
 def test_production_refuses_to_start_with_debug_on():
@@ -58,6 +72,7 @@ def test_production_refuses_to_start_with_debug_on():
             openrouter_api_key=FAKE_KEY,
             jwt_secret=FAKE_JWT,
             mfa_key=FAKE_JWT,
+            resend_api_key=FAKE_JWT,
             debug="true",
         )
 
@@ -69,6 +84,7 @@ def test_refusal_never_echoes_a_secret():
             openrouter_api_key=FAKE_KEY,
             jwt_secret=FAKE_JWT,
             mfa_key=FAKE_JWT,
+            resend_api_key=FAKE_JWT,
             debug="true",
         )
 
@@ -90,6 +106,7 @@ def test_production_refuses_the_console_mailer():
         openrouter_api_key=FAKE_KEY,
         jwt_secret=FAKE_JWT,
         mfa_key=FAKE_JWT,
+        resend_api_key=FAKE_JWT,
     )
 
     with pytest.raises(ValueError, match="email sender"):
@@ -104,6 +121,7 @@ def test_api_docs_are_disabled_in_production():
                 openrouter_api_key=FAKE_KEY,
                 jwt_secret=FAKE_JWT,
                 mfa_key=FAKE_JWT,
+                resend_api_key=FAKE_JWT,
             ),
             Outbox(),
         )

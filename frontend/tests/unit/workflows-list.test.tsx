@@ -11,7 +11,9 @@ import { setScenario } from "../msw/scenarios";
 import { server } from "../msw/server";
 
 vi.mock("@/lib/api/use-me", () => ({
-  useMe: () => ({ data: { memberships: [{ id: "ws-1" }] } }),
+  useMe: () => ({
+    data: { timezone: "Africa/Cairo", memberships: [{ id: "ws-1" }] },
+  }),
 }));
 afterEach(() => {
   vi.useRealTimers();
@@ -53,6 +55,9 @@ describe.each([
     const [first, , older] = listedWorkflows;
     const name = await screen.findByText(first.name);
     expect(name.tagName).toBe("BDI");
+    expect(name.closest("a")?.getAttribute("href")).toBe(
+      `/${locale}/workflows/${first.id}`,
+    );
     const row = within(name.closest("tr")!);
     expect(
       row.getByText(String(first.latest_version)).getAttribute("dir"),
@@ -61,6 +66,7 @@ describe.each([
       dateStyle: "medium",
       timeStyle: "short",
       numberingSystem: "latn",
+      timeZone: "Africa/Cairo",
     }).format(new Date(first.created_at));
     expect(row.getByText(date).closest('[dir="ltr"]')).toBeTruthy();
     expect(screen.queryByText(older.name)).toBeNull();

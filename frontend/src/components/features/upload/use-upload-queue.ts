@@ -3,7 +3,9 @@
 import { useCallback, useState } from "react";
 import { isApiError, type Problem } from "@/lib/api/problem";
 import type { RejectionCode } from "@/lib/api/rejection-messages";
+import type { components } from "@/lib/api/schema";
 import {
+  isUploadExpired,
   uploadFile,
   validateBeforeUpload,
   type Limits,
@@ -12,14 +14,14 @@ import {
 } from "@/lib/api/upload";
 
 export type UploadItemStatus =
-  "uploading" | "ready" | "rejected" | "blocked" | "error";
+  "uploading" | "ready" | "rejected" | "blocked" | "expired" | "error";
 
 export interface UploadItem {
   id: string;
   file: File;
   status: UploadItemStatus;
   progress: number;
-  detectedType?: UploadedFile["detected_type"];
+  detectedType?: components["schemas"]["File"]["detected_type"];
   rejectionCode?: RejectionCode;
   blockedIssue?: UploadLimitIssue;
   problem?: Problem;
@@ -37,6 +39,50 @@ export function useUploadQueue(wsId: string) {
       current.map((item) => (item.id === id ? { ...item, ...patch } : item)),
     );
   }, []);
+
+  /** Runs intent -> PUT -> complete for one item; every call starts a fresh upload intent. */
+  const startUpload = useCallback(
+    (item: UploadItem) => {
+      const controller = new AbortController();
+      controllers.set(item.id, controller);
+      uploadFile(item.file, {
+        wsId,
+        signal: controller.signal,
+        onProgress: (fraction) => patchItem(item.id, { progress: fraction }),
+      })
+        .then((result) => {
+          if (result.status === "rejected") {
+            patchItem(item.id, {
+              status: "rejected",
+              rejectionCode: result.rejection_code ?? undefined,
+              serverFile: result,
+            });
+          } else {
+            patchItem(item.id, {
+              status: "ready",
+              detectedType: result.detected_type,
+              serverFile: result,
+            });
+          }
+        })
+        .catch((error: unknown) => {
+          if (error instanceof DOMException && error.name === "AbortError") {
+            return;
+          }
+          patchItem(
+            item.id,
+            isUploadExpired(error)
+              ? { status: "expired" }
+              : {
+                  status: "error",
+                  problem: isApiError(error) ? error.problem : undefined,
+                },
+          );
+        })
+        .finally(() => controllers.delete(item.id));
+    },
+    [controllers, patchItem, wsId],
+  );
 
   const addFiles = useCallback(
     (files: File[], limits: Limits | undefined) => {
@@ -58,41 +104,10 @@ export function useUploadQueue(wsId: string) {
           continue;
         }
 
-        const controller = new AbortController();
-        controllers.set(item.id, controller);
-        uploadFile(item.file, {
-          wsId,
-          signal: controller.signal,
-          onProgress: (fraction) => patchItem(item.id, { progress: fraction }),
-        })
-          .then((result) => {
-            if (result.status === "rejected") {
-              patchItem(item.id, {
-                status: "rejected",
-                rejectionCode: result.rejection_code ?? undefined,
-                serverFile: result,
-              });
-            } else {
-              patchItem(item.id, {
-                status: "ready",
-                detectedType: result.detected_type,
-                serverFile: result,
-              });
-            }
-          })
-          .catch((error: unknown) => {
-            if (error instanceof DOMException && error.name === "AbortError") {
-              return;
-            }
-            patchItem(item.id, {
-              status: "error",
-              problem: isApiError(error) ? error.problem : undefined,
-            });
-          })
-          .finally(() => controllers.delete(item.id));
+        startUpload(item);
       }
     },
-    [controllers, items.length, patchItem, wsId],
+    [items.length, patchItem, startUpload],
   );
 
   const removeItem = useCallback(
@@ -104,5 +119,13 @@ export function useUploadQueue(wsId: string) {
     [controllers],
   );
 
-  return { items, addFiles, removeItem };
+  const retryItem = useCallback(
+    (item: UploadItem) => {
+      patchItem(item.id, { status: "uploading", progress: 0 });
+      startUpload(item);
+    },
+    [patchItem, startUpload],
+  );
+
+  return { items, addFiles, removeItem, retryItem };
 }
