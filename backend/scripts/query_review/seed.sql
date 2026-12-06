@@ -39,6 +39,15 @@ insert into jobs (id, kind, payload, run_at, attempts, status)
   from generate_series(1, 50000) g;
 insert into rate_limits (key, window_start, count)
   select 'ip:' || g, date_trunc('minute', now()) - (g % 60) * interval '1 minute', 1 from generate_series(1, 100000) g;
+-- 50k saved workflows (workspace 1 holds 5k), 3 versions each (Phase 13)
+create temp table f as
+  select gen_random_uuid() id, case when g <= 5000 then 1 else 1 + (g % 9999) + 1 end wn, g
+  from generate_series(1, 50000) g;
+insert into workflows (id, workspace_id, name, latest_version, deleted_at, idempotency_key, created_at)
+  select f.id, w.id, 'report ' || g, 3, case when g % 20 = 0 then now() end, 'wf-idem-' || g, now() - g * interval '1 minute'
+  from f join w on w.n = f.wn;
+insert into workflow_versions (id, workflow_id, version, definition, plan_hash, created_at)
+  select gen_random_uuid(), f.id, k, '{}', md5(f.id::text || k), now() from f, generate_series(1, 3) k;
 set session_replication_role = origin;
 analyze;
 select relname, n_live_tup from pg_stat_user_tables where n_live_tup > 0 order by 2 desc;
