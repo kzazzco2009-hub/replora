@@ -1,9 +1,9 @@
 """P17.5 IDOR sweep (S‑22): another user's real ids never reach their objects.
 
-Workspace A holds real files, a draft, a finished run with outputs, an invitation, a session and
-an export. The owner of workspace B tries every route that takes an id with A's ids, under B's own
-workspace and under A's. Each answer is 404, so nothing is read, changed or confirmed to exist.
-Workflow routes join this sweep when Phase 13 lands (they are stubs on `main`).
+Workspace A holds real files, a draft, a finished run with outputs, an invitation, a session, an
+export and a saved workflow. The owner of workspace B tries every route that takes an id with A's
+ids, under B's own workspace and under A's. Each answer is 404, so nothing is read, changed or
+confirmed to exist.
 """
 
 from uuid import uuid4
@@ -25,8 +25,12 @@ def world(tmp_path_factory):
     draft = a.post(f"/api/v1/workspaces/{a.ws}/drafts", json={
         "file_ids": files, "planner": "template", "template_id": "reconcile",
     }).json()  # fmt: skip
+    flow = a.post(f"/api/v1/workspaces/{a.ws}/workflows",
+                  json={"name": "A", "draft_id": draft["id"]}).json()  # fmt: skip
     ids = {
         "a_ws": a.ws,
+        "workflow_id": flow["id"],
+        "version": 1,
         "run_id": run["id"],
         "artifact_id": output["id"],
         "row": 1,
@@ -61,6 +65,11 @@ ID_ROUTES = [
     ("GET", "/api/v1/workspaces/{ws}/runs/{run_id}/outputs/{artifact_id}/preview"),
     ("GET", "/api/v1/workspaces/{ws}/runs/{run_id}/outputs/{artifact_id}/download"),
     ("GET", "/api/v1/workspaces/{ws}/runs/{run_id}/outputs/{artifact_id}/rows/{row}/lineage"),
+    ("GET", "/api/v1/workspaces/{ws}/workflows/{workflow_id}"),
+    ("DELETE", "/api/v1/workspaces/{ws}/workflows/{workflow_id}"),
+    ("POST", "/api/v1/workspaces/{ws}/workflows/{workflow_id}/versions"),
+    ("GET", "/api/v1/workspaces/{ws}/workflows/{workflow_id}/versions/{version}"),
+    ("POST", "/api/v1/workspaces/{ws}/workflows/{workflow_id}/replay-check"),
 ]
 
 
@@ -75,6 +84,10 @@ def body_for(method: str, path: str, run: dict) -> dict | None:
         return {"role": "viewer"}
     if "/drafts/" in path and method == "PATCH":
         return {"definition": run["definition"]}
+    if path.endswith("/versions"):
+        return {"base_version": 1, "mapping": {"orders": {"order_id": "id"}}}
+    if path.endswith("/replay-check"):
+        return {"file_ids": [str(uuid4()), str(uuid4())]}
     return None
 
 
@@ -114,3 +127,30 @@ def test_a_still_has_everything(world):
     assert a.get(f"/api/v1/workspaces/{a.ws}/runs/{ids['run_id']}").json()["state"] == "SUCCEEDED"
     assert a.get(f"/api/v1/workspaces/{a.ws}/files/{ids['file_id']}").status_code == 200
     assert a.get(f"/api/v1/auth/me/export/{ids['export_id']}").status_code != 404
+
+
+def test_a_workflow_cannot_be_saved_from_another_workspaces_draft(world):
+    _, b, ids, _ = world
+
+    response = b.post(f"/api/v1/workspaces/{b.ws}/workflows",
+                      json={"name": "B", "draft_id": ids["draft_id"]})  # fmt: skip
+
+    assert response.status_code == 404, response.json()
+
+
+def test_a_replay_cannot_use_another_workspaces_workflow_or_files(world):
+    _, b, ids, _ = world
+    body = {"workflow_id": ids["workflow_id"], "version": 1, "file_ids": [ids["file_id"]] * 2}
+
+    response = b.post(f"/api/v1/workspaces/{b.ws}/runs", json=body,
+                      headers={"Idempotency-Key": str(uuid4())})  # fmt: skip
+
+    assert response.status_code == 404, response.json()
+
+
+def test_a_still_has_its_workflow(world):
+    a, _, ids, _ = world
+
+    response = a.get(f"/api/v1/workspaces/{a.ws}/workflows/{ids['workflow_id']}")
+
+    assert (response.status_code, response.json()["latest_version"]) == (200, 1)
