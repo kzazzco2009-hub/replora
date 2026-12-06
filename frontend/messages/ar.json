@@ -124,7 +124,14 @@
     "versions": "سجل الإصدارات",
     "version": "الإصدار {version}",
     "latest": "الأحدث",
-    "planHash": "بصمة الخطة"
+    "planHash": "بصمة الخطة",
+    "delete": "حذف مسار العمل",
+    "deleteTitle": "حذف مسار العمل هذا؟",
+    "deleteBody": "تحتفظ التشغيلات التي بدأت بخطتها. لا يمكن بدء تشغيلات جديدة منه.",
+    "deleteConfirm": "حذف",
+    "deleting": "جارٍ الحذف…",
+    "cancel": "إلغاء",
+    "close": "إغلاق"
   },
   "fileTypes": {
     "csv": "CSV",

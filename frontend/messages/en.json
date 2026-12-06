@@ -124,7 +124,14 @@
     "versions": "Version history",
     "version": "Version {version}",
     "latest": "Latest",
-    "planHash": "Plan fingerprint"
+    "planHash": "Plan fingerprint",
+    "delete": "Delete workflow",
+    "deleteTitle": "Delete this workflow?",
+    "deleteBody": "Runs already started keep their plan. No new runs can be started from it.",
+    "deleteConfirm": "Delete",
+    "deleting": "Deleting…",
+    "cancel": "Cancel",
+    "close": "Close"
   },
   "fileTypes": {
     "csv": "CSV",

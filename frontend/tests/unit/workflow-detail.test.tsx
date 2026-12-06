@@ -1,5 +1,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
@@ -7,10 +14,13 @@ import en from "../../messages/en.json";
 import WorkflowDetailPage from "../../src/app/[locale]/(app)/workflows/[workflowId]/page";
 import { WORKFLOW_ID, workflowDetail } from "../msw/handlers/workflows";
 import { setScenario } from "../msw/scenarios";
+import { server } from "../msw/server";
 
+const replace = vi.fn();
 let routeId = WORKFLOW_ID;
 vi.mock("next/navigation", () => ({
   useParams: () => ({ workflowId: routeId }),
+  useRouter: () => ({ replace }),
 }));
 vi.mock("@/lib/api/use-me", () => ({
   useMe: () => ({
@@ -18,6 +28,7 @@ vi.mock("@/lib/api/use-me", () => ({
   }),
 }));
 beforeEach(() => {
+  replace.mockClear();
   routeId = WORKFLOW_ID;
   document.cookie = "replora_csrf=test-token";
 });
@@ -43,6 +54,10 @@ describe.each([
       </div>,
     );
   }
+  const openDelete = async () => {
+    fireEvent.click(await screen.findByRole("button", { name: labels.delete }));
+    return screen.findByRole("dialog", { name: labels.deleteTitle });
+  };
 
   it("shows a loading state, then the name, latest version and history oldest first", async () => {
     show();
@@ -82,5 +97,55 @@ describe.each([
     setScenario("workflows_get", "ok");
     fireEvent.click(screen.getByRole("button", { name: labels.retry }));
     expect(await screen.findByRole("heading", { level: 1 })).toBeTruthy();
+  });
+
+  it("deletes once after confirmation, even on a double click, then returns to the list", async () => {
+    const deleted = vi.fn();
+    server.use(
+      http.delete("/api/v1/workspaces/ws-1/workflows/:id", () => {
+        deleted();
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    show();
+    const dialog = await openDelete();
+    const confirm = within(dialog).getByRole("button", {
+      name: labels.deleteConfirm,
+    });
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith(`/${locale}/workflows`),
+    );
+    expect(deleted).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes the confirm dialog with Escape without deleting", async () => {
+    const deleted = vi.fn();
+    server.use(
+      http.delete("/api/v1/workspaces/ws-1/workflows/:id", () => {
+        deleted();
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    show();
+    await openDelete();
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(deleted).not.toHaveBeenCalled();
+  });
+
+  it("shows a failed delete by code and stays on the page", async () => {
+    setScenario("workflows_delete", "PERMISSION_DENIED");
+    show();
+    const dialog = await openDelete();
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: labels.deleteConfirm }),
+    );
+    expect((await within(dialog).findByRole("alert")).textContent).toBe(
+      messages.errors.problem.PERMISSION_DENIED,
+    );
+    expect(screen.queryByText("internal detail")).toBeNull();
+    expect(replace).not.toHaveBeenCalled();
   });
 });
