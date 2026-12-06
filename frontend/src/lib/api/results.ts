@@ -41,13 +41,15 @@ export const runCountStatuses = [
   "missing_right",
 ] as const satisfies readonly (keyof RunCounts)[];
 
+/**
+ * Only CSV outputs have a preview (the API answers 422 for any other format).
+ * `row_count` is not required: the API leaves it null, meaning "unknown".
+ */
 export function isTabular(output: OutputArtifact) {
   return (
     ["TabularArtifact", "ComparisonReport", "OutputFile"].includes(
       output.type,
-    ) &&
-    ["csv", "json"].includes(output.format.toLowerCase()) &&
-    output.row_count != null
+    ) && output.format.toLowerCase() === "csv"
   );
 }
 
