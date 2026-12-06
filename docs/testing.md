@@ -238,9 +238,9 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 - [x] T12.6 Eval set of 20 prompts (AR and EN) for the reconciliation use case: ≥ 85 % produce a valid draft. The results are recorded.
 
 ## Phase 13 — Saved workflows and replay
-- [ ] T13.1 Saving creates version 1. Editing creates version 2, and version 1 is immutable.
-- [ ] T13.2 Replay on compatible files succeeds with the pinned versions.
-- [ ] T13.3 Replay on drifted files gives NEEDS_REVIEW. Mapping then creates a new version and needs a new approval.
+- [x] T13.1 Saving creates version 1. Editing creates version 2, and version 1 is immutable. *(`test_workflows_api.py`, `test_workflow_versions_api.py::test_a_mapping_makes_version_2_and_leaves_version_1_alone`. Editing a version means a mapping: no route changes one.)*
+- [x] T13.2 Replay on compatible files succeeds with the pinned versions. *(`test_replay_runs_api.py`: a replay on new files with the same columns ends SUCCEEDED with the same report sha256 as the first run; `test_replay_check_api.py` for reordered and extra columns.)*
+- [x] T13.3 Replay on drifted files gives NEEDS_REVIEW. Mapping then creates a new version and needs a new approval. *(`test_workflow_versions_api.py::test_drift_is_fixed_by_a_mapping_and_the_new_version_runs`: drift → NEEDS_REVIEW, the replay-check suggestions as the mapping → version 2, its own `plan_hash` approved → SUCCEEDED.)*
 - [ ] T13.4 E2E: replay dialog and mapping editor on phone, tablet and laptop.
 
 ## Phase 14 — Formats batch A (TXT, XLSX, XLS, XML)

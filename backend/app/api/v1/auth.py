@@ -82,7 +82,7 @@ def register(body: RegisterRequest, request: Request) -> Response:
         if created:
             token = one_time.issue(session, user, "verify", now(request))
             message = compose(
-                user.email, "verify", user.locale, link(request, "verify-email", token)
+                user.email, "verify", user.locale, link(request, user.locale, "verify-email", token)
             )
         else:
             message = compose(user.email, "account_exists", user.locale)
@@ -205,7 +205,7 @@ def forgot_password(body: EmailRequest, request: Request) -> Response:
             user = accounts.find_user(session, body.email)
             if user is not None and user.deleted_at is None:
                 token = one_time.issue(session, user, "reset", now(request))
-                page = link(request, "reset-password", token)
+                page = link(request, user.locale, "reset-password", token)
                 message = compose(user.email, "reset", user.locale, page)
                 audit.record(session, "auth.reset_requested", user.id, ip_hash=ip)
     if limited is not None:
@@ -368,8 +368,9 @@ def token_invalid() -> ProblemError:
     return ProblemError(400, "TOKEN_INVALID", "Invalid or expired token")
 
 
-def link(request: Request, page: str, token: str) -> str:
-    return f"{request.app.state.settings.app_url}/{page}?token={token}"
+def link(request: Request, locale: str, page: str, token: str) -> str:
+    """A one-time link to a frontend page, in the email's language (routes are `/{locale}/...`)."""
+    return f"{request.app.state.settings.app_url}/{locale}/{page}?token={token}"
 
 
 def client_ip(request: Request) -> str:

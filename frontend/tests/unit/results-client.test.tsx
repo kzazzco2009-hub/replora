@@ -30,7 +30,8 @@ it("loads outputs and can distinguish downloadable-only artifacts", async () => 
   const outputs = query(() => useOutputs(location));
   await waitFor(() => expect(outputs.current.data).toEqual([artifact]));
   expect(isTabular(artifact)).toBe(true);
-  expect(isTabular({ ...artifact, row_count: null })).toBe(false);
+  expect(isTabular({ ...artifact, row_count: 3 })).toBe(true);
+  expect(isTabular({ ...artifact, format: "json" })).toBe(false);
   expect(isTabular({ ...artifact, format: "zip" })).toBe(false);
   expect(isTabular({ ...artifact, type: "RawFile" })).toBe(false);
 });
