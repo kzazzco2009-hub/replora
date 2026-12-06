@@ -1,5 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { apiRewrites } from "../../next.config";
+import { apiRewrites, securityHeaders } from "../../next.config";
+
+describe("securityHeaders (S-66, S-80)", () => {
+  it("sets the static headers outside production, with no HSTS", () => {
+    const headers = securityHeaders("development");
+    expect(headers).toEqual([
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      {
+        key: "Permissions-Policy",
+        value: "camera=(), microphone=(), geolocation=()",
+      },
+      { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+      { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+    ]);
+  });
+
+  it("adds HSTS only in production", () => {
+    const headers = securityHeaders("production");
+    expect(headers).toContainEqual({
+      key: "Strict-Transport-Security",
+      value: "max-age=31536000",
+    });
+    expect(headers).toHaveLength(6);
+  });
+});
 
 describe("apiRewrites", () => {
   it("proxies /api/* to the default backend origin in development", () => {
