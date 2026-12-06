@@ -1,7 +1,7 @@
 # D6 spike: in-process OCR (RapidOCR) — local results
 
 **Date:** 2026-12-06. **Branch:** `spike/d6-rapidocr` (not merged). **Proposal:** `docs/ocr_d6_decision.md` (#331), option C.
-**Status:** steps 1–3 done (wheels, holdout, local measurement). Step 4 (a Vercel staging function) is not done.
+**Status:** steps 1–4 done: wheels, holdout, local measurement, and a Vercel staging function (2026-12-06). Real scanned samples are still to measure.
 
 ## Result
 Option C **passes the proposed P16.3 thresholds** on a synthetic holdout set, after two Arabic fixes found during the spike.
@@ -14,7 +14,7 @@ Option C **passes the proposed P16.3 thresholds** on a synthetic holdout set, af
 - Per font (8 pages each), Arabic mean CER: Arial 4.1%, Segoe UI 3.4%, Tahoma 4.9%, Times 4.1%, Traditional Arabic 4.4%. English: 0.0–0.1% for every font.
 - Peak memory of the process (all three engines loaded, both languages): **707 MiB** (Windows working set).
 - Lines below 0.80 confidence: 1.5% of Arabic lines, 0% of English lines.
-- CPU: one Windows laptop core set (onnxruntime defaults); the Vercel numbers come from step 4.
+- CPU: one Windows laptop (onnxruntime defaults). On Vercel the same pages take 4–5 s; see section 5.
 
 Arabic WER is high next to its CER because the recognizer often **joins words** ("رقمالهاتف", "الإجماليالمستحق") and drops colons. Values that matter most (amounts, quantities, item names) were read correctly in the pages checked by hand. A field-level metric (whole value right or wrong) suits P16.4 better than WER; see "Next".
 
@@ -37,10 +37,22 @@ Every package has a cp314 (or abi3 / pure) wheel for **Linux x86-64**, checked o
 ## 4. Size
 New packages installed (Windows wheels): about **285 MB**. The largest are opencv 126 MB, onnxruntime 48 MB, rapidocr with its models 43 MB, numpy 42 MB and Pillow 15 MB. With today's 36 MB bundle that's about 320 MB, under the 500 MB Python limit. Possible trims, if needed: drop the unused classifier and the v6 recognizer, which isn't used once a page is known to be Arabic.
 
+## 5. On Vercel (staging preview, fra1, Python 3.14)
+`app/api/ocr_spike.py` (spike branch only): `POST /api/internal/ocr-spike?page=…` OCRs a page bundled with the deployment and reports OCR seconds and peak memory (`ru_maxrss`). The two Arabic models (12 MB) and four test pages sat in an untracked `spike_ocr/` folder, uploaded by `vercel deploy --environment preview` and never committed. The route ran only on a preview behind Vercel deployment protection (an unauthenticated request got 302 to the login), reached with `vercel curl`.
+
+| Request | OCR seconds | Peak memory |
+|---|---|---|
+| English, cold (first call to the process; 12.7 s round trip with start-up) | 4.41 | 824 MiB |
+| English, warm | 4.01 | 921 MiB |
+| Arabic, warm (three calls) | 4.15–5.04 | 921 MiB |
+
+- **It runs on Vercel's Linux with the cp314 wheels**, and the Arabic text matches the local run ("رقم الفاتورة 76211").
+- **Time:** 4–5 s per page, within ≤ 10 s. That's slower than the laptop (2.3–3.3 s), which fits a smaller CPU share. A 20-page run is about 100 s, and one page per worker step stays far inside the 60 s `maxDuration`.
+- **Memory:** 921 MiB at peak with all three engines loaded (Arabic, English, English digits) plus the app. That's within ≤ 1 GB, but with about 10% headroom. For the product: load only the engines a page needs, and treat a page that kills its worker as `RUN_CRASHED` (#333).
+- **Bundle:** `vercel inspect` shows `λ fastapi (53.41MB)`, against 36.01 MB at P8.8.
 ## Next
-1. **Step 4, staging (needs Developer A's go):** a preview function that OCRs one page through `/api/internal/worker/step`, to measure cold and warm seconds, peak memory and the Linux bundle size (`vercel inspect`).
-2. **Real samples:** replace or extend the synthetic set with 20–40 real scanned pages per language (our own documents, or public-domain ones), and measure per field (amount, date, name) as well as CER.
-3. Both owners then fix the thresholds and close D6 (#331).
+1. **Real samples:** replace or extend the synthetic set with 20–40 real scanned pages per language (our own documents, or public-domain ones), and measure per field (amount, date, name) as well as CER.
+2. Both owners then fix the thresholds and close D6 (#331).
 
 ## Reproduce
 ```

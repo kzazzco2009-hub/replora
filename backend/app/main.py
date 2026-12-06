@@ -59,6 +59,9 @@ def create_app(settings: Settings | None = None, mailer: Mailer | None = None) -
     app.include_router(v1.router)
     app.include_router(storage_routes.router)
     app.include_router(internal.router)
+    from app.api import ocr_spike  # D6 spike branch only
+
+    app.include_router(ocr_spike.router)
     problem.install(app)
     paths = app.openapi()["paths"]
     check_table((method.upper(), path) for path, ops in paths.items() for method in ops)
