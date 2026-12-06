@@ -126,6 +126,26 @@ export default function SettingsPage() {
   return (
     <div className="grid gap-4 [max-inline-size:36rem]">
       <h1 className="text-xl font-semibold">{t("settings.profile")}</h1>
+      <nav
+        aria-label={t("settings.sections")}
+        className="flex flex-wrap gap-x-2 rounded-panel border border-line px-2"
+      >
+        {(
+          [
+            ["security", "security.heading"],
+            ["members", "members.heading"],
+            ["data", "dataExport.heading"],
+          ] as const
+        ).map(([page, label]) => (
+          <Link
+            key={page}
+            href={`/${locale}/settings/${page}`}
+            className="inline-flex items-center rounded-control px-2 text-petrol underline [min-block-size:44px] [min-inline-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
+          >
+            {t(label)}
+          </Link>
+        ))}
+      </nav>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -242,24 +262,6 @@ export default function SettingsPage() {
         <p className="text-sm text-ink-muted">{t("settings.digitsHelp")}</p>
       </fieldset>
       <GettingStarted />
-      <Link
-        href={`/${locale}/settings/security`}
-        className="inline-flex items-center justify-self-start rounded-control text-petrol underline [min-block-size:44px] [min-inline-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
-      >
-        {t("security.heading")}
-      </Link>
-      <Link
-        href={`/${locale}/settings/members`}
-        className="inline-flex items-center justify-self-start rounded-control text-petrol underline [min-block-size:44px] [min-inline-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
-      >
-        {t("members.heading")}
-      </Link>
-      <Link
-        href={`/${locale}/settings/data`}
-        className="inline-flex items-center justify-self-start rounded-control text-petrol underline [min-block-size:44px] [min-inline-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
-      >
-        {t("dataExport.heading")}
-      </Link>
       <Link
         href={`/${locale}/settings/delete-account`}
         className="mt-4 inline-flex items-center justify-self-start rounded-control border-t border-line text-missing underline [min-block-size:44px] [min-inline-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
