@@ -34,17 +34,13 @@ export function orderedNodes({ nodes, edges }: Run["definition"]) {
   return ordered;
 }
 
-const issueKey = (issue: RunIssue) =>
-  JSON.stringify([issue.code, issue.path, issue.params]);
-
-/** A node's own warnings, plus the run's review issues that name it (once each). */
+/** A node's warnings and the run's review issues that name it; a review issue replaces the warning with the same code (it carries the options). */
 function nodeIssues(run: Run, nodeId: string) {
-  const warnings =
-    run.nodes.find((entry) => entry.node_id === nodeId)?.warnings ?? [];
-  const seen = new Set(warnings.map(issueKey));
-  const review = run.review_issues.filter(
-    (issue) => issue.node_id === nodeId && !seen.has(issueKey(issue)),
-  );
+  const review = run.review_issues.filter((issue) => issue.node_id === nodeId);
+  const reviewed = new Set(review.map((issue) => issue.code));
+  const warnings = (
+    run.nodes.find((entry) => entry.node_id === nodeId)?.warnings ?? []
+  ).filter((warning) => !reviewed.has(warning.code));
   return { warnings, review };
 }
 
