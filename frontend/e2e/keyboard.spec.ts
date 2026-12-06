@@ -42,11 +42,6 @@ const KNOWN_ISSUES: KnownIssue[] = [
     stop: "button[role=combobox]",
     note: "F-07: Orders and Payments pickers in the run flow, en and ar: the Select trigger shows no focus ring (outline-none sets --tw-outline-style: none).",
   },
-  {
-    check: "flow-focus",
-    stop: "nothing has focus",
-    note: "F-08: run flow (upload to review), en and ar: after Next, Create draft and Review the clicked button unmounts and focus drops to <body>.",
-  },
 ];
 const known = (check: KnownIssue["check"], screen?: string) =>
   KNOWN_ISSUES.some((k) => k.check === check && k.screen === screen);
