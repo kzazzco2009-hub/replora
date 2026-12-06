@@ -1,3 +1,5 @@
-/** The workflow detail page (P13.4 PR 3 fills it in). */
+export const workflowsPath = (locale: string) => `/${locale}/workflows`;
+
+/** The workflow detail page. */
 export const workflowPath = (locale: string, id: string) =>
-  `/${locale}/workflows/${encodeURIComponent(id)}`;
+  `${workflowsPath(locale)}/${encodeURIComponent(id)}`;

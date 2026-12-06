@@ -113,7 +113,18 @@
     "noWorkspace": "No workspace is available."
   },
   "workflowDetail": {
-    "heading": "Workflow"
+    "heading": "Workflow",
+    "loading": "Loading workflow",
+    "requestFailed": "The request failed. Please try again.",
+    "retry": "Try again",
+    "notFound": "This workflow no longer exists.",
+    "backToList": "Back to workflows",
+    "latestVersion": "Latest version",
+    "created": "Created",
+    "versions": "Version history",
+    "version": "Version {version}",
+    "latest": "Latest",
+    "planHash": "Plan fingerprint"
   },
   "fileTypes": {
     "csv": "CSV",
