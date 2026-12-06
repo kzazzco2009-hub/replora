@@ -201,12 +201,32 @@ def main() -> None:
     storage = LocalStorage(settings.data_dir / "storage", "worker: never signs")
     due = datetime.now(UTC)
     while True:
-        at = datetime.now(UTC)
-        if at >= due:
-            logger.info("housekeeping %s", housekeep(sessions, storage, settings, at))
-            due = at + EVERY
-        if not work_once(sessions, storage):
-            time.sleep(1)
+        due = tick(sessions, storage, settings, due)
+
+
+def tick(sessions, storage, settings: Settings, due: datetime) -> datetime:
+    """One pass of the worker loop; the next time housekeeping is due.
+
+    An error (a DB restart, a storage timeout) is logged and never ends the process: the job
+    stays leased and is retried after the lease (T17.6). Housekeeping moves on even when it fails,
+    so a broken sweep can't stop the jobs.
+    """
+    at = datetime.now(UTC)
+    if at >= due:
+        due = at + EVERY
+        _logged(lambda: logger.info("housekeeping %s", housekeep(sessions, storage, settings, at)))
+    if not _logged(lambda: work_once(sessions, storage)):
+        time.sleep(1)
+    return due
+
+
+def _logged(action: Callable[[], object]) -> object:
+    """The action's result, or False when it raised (logged with its traceback)."""
+    try:
+        return action()
+    except Exception:
+        logger.exception("worker pass failed; its job is retried after the lease")
+        return False
 
 
 if __name__ == "__main__":

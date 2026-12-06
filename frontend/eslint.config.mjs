@@ -5,7 +5,6 @@ const config = [
   {
     ignores: [
       "src/lib/api/schema.d.ts",
-      "e2e/**",
       "test-results/**",
       "playwright-report/**",
     ],

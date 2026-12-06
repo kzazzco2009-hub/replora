@@ -1,6 +1,7 @@
 select w.id ws, (select id from runs where workspace_id = w.id order by created_at desc limit 1) run,
        (select id from files where workspace_id = w.id limit 1) file, (select id from artifacts where workspace_id = w.id limit 1) art,
-       (select id from users limit 1) usr, (select id from sessions limit 1) sess
+       (select id from users limit 1) usr, (select id from sessions limit 1) sess,
+       (select id from workflows where workspace_id = w.id limit 1) wf
   from workspaces w where w.name = 'ws 1' \gset
 \pset pager off
 \echo Q1 run by id
@@ -55,3 +56,11 @@ explain (analyze, costs off, timing off, summary on) select * from artifacts whe
 explain (analyze, costs off, timing off, summary on) select * from audit_events where created_at <= now() - interval '20 days';
 \echo Q-active sessions
 explain (analyze, costs off, timing off, summary on) select * from sessions where user_id = :'usr' and revoked_at is null and expires_at > now() order by created_at;
+\echo Q-workflows page
+explain (analyze, costs off, timing off, summary on) select * from workflows where workspace_id = :'ws' and deleted_at is null order by created_at desc, id desc limit 26;
+\echo Q-workflows name search
+explain (analyze, costs off, timing off, summary on) select * from workflows where workspace_id = :'ws' and deleted_at is null and lower(name) like '%report 12%' order by created_at desc, id desc limit 26;
+\echo Q-workflow by save key
+explain (analyze, costs off, timing off, summary on) select * from workflows where workspace_id = :'ws' and idempotency_key = 'wf-idem-5';
+\echo Q-workflow versions
+explain (analyze, costs off, timing off, summary on) select workflow_versions.* from workflow_versions join workflows on workflow_versions.workflow_id = workflows.id where workflows.workspace_id = :'ws' and workflow_versions.workflow_id = :'wf' order by workflow_versions.version;
