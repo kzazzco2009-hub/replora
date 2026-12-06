@@ -88,6 +88,9 @@ export function RunPlan({ run }: { run: Run }) {
   const t = useTranslations();
   const operations = useOperations();
   const nodes = orderedNodes(run.definition);
+  // A port without a label (a new operation) shows its id.
+  const portLabel = (name: string) =>
+    t.has(`runReview.ports.${name}`) ? t(`runReview.ports.${name}`) : name;
 
   if (nodes.length && operations.isPending) {
     return <Skeleton variant="card" aria-label={t("runReview.loadingPlan")} />;
@@ -153,7 +156,7 @@ export function RunPlan({ run }: { run: Run }) {
                           {operation?.[kind].length
                             ? operation[kind].map((port) => (
                                 <div key={port.name}>
-                                  <bdi>{port.name}</bdi>
+                                  <bdi>{portLabel(port.name)}</bdi>
                                 </div>
                               ))
                             : t("runReview.noPorts")}

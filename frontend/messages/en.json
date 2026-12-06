@@ -274,6 +274,15 @@
     "inputs": "Inputs",
     "outputs": "Outputs",
     "noPorts": "None listed",
+    "ports": {
+      "archive": "Archive",
+      "file": "File",
+      "table": "Table",
+      "left": "Left file",
+      "right": "Right file",
+      "report": "Report",
+      "summary": "Summary"
+    },
     "warnings": "Warnings",
     "issues": "Review issues",
     "nodeIssues": "{count, plural, one {# issue} other {# issues}}",
