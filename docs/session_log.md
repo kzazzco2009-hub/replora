@@ -22,21 +22,21 @@ Add one entry per session, newest at the top. For each step, record what was don
 ## Current status
 | Item | Value |
 |---|---|
-| Phase | **8 done. 12 done (G12 2026-12-06). 13: backend merged** (#246 → #251); G13 waits for the frontend's P13.4 (stack #290 → #299). **14: backend done** in drafts #252 → #262 (after G13; #301 is a prerequisite). **15: backend done** in drafts #272 → #281 (after G14). **17:** P17.2 in #266, P17.3 done, P17.5/P17.6 under way (#303, #305). **Progress:** `plan.md` on `main` **96/143**; **98** once #300 merges (P10.7, P10.9). |
-| Last full run | Session 34: `fix/save-without-key-reraises` (on #306) **2948 passed**, 13 skipped (`ab114aa`). Session 33: #306 `3184f95` **2947 passed**; #304 2944; #305 2943. |
-| `main` | `2ec60f2` (the frontend merged #285–#289, #291, #292 on 2026-12-06). |
-| Open PRs (backend) | **All approved at head, CI green, waiting only for Developer A's merge go:** #263, #270, #266, #300 `4ada321`, #301, #302, #303, #304, #305, #306, #316 `ab114aa` (on #306), #307 (on #306). Drafts: #252–#262 (14), #272–#281 (15). |
-| Waiting on Developer A | 1) **The go to merge the backend PRs** (all approved at head, CI green). Frontend PRs: all 14 approved by Developer A at head (2026-12-06). 2) Legal review of #218/#219. 3) Rotate staging secrets before Phase 18. 4) Optional: semgrep and ZAP (Session 33). |
-| Waiting on frontend | After #305 merges, drop `AHEAD_OF_MAIN_RUN_CODES` in #311's parity test; after #315, drop the F-06/F-07 `KNOWN_ISSUES` in #309; P13.4 for G13. **Review window:** one batch a day at 21:00 Cairo (19:00 UTC); line up PRs with heads before then; mark time-sensitive ones in the PR (#1 7457480794). |
-| Next step | 1) Read #1 and the reviews. 2) **Ask Developer A for the merge go**, then merge in order: #263 → #270 → #266 → #300 → #301 → #302 → #303 → #304 → #305 → #306 → #316 → #307 (each approved at head, CI green; #316/#307 retarget to `main` after #306). 3) Tick P17.2 (#266), P19.2 (#263/#270), P10.3 (#293), P13.4 (#299) as they merge. 4) Daily: review the frontend PRs and give Developer A the approve commands. 5) Rest of T17.6 and the semgrep/ZAP runs. 6) P17.1 after Phases 14–15. 7) Phase 14 after G13. |
-| Blockers | None on the backend. G13 waits for the frontend. |
+| Phase | **8 done. 12 done (G12 2026-12-06). 13: backend merged** (#246 → #251), **frontend P13.4 merged** (#290, #294–#299, `ac11680`); G13 waits for T13.4 (frontend e2e) and #322. **14: backend done** in drafts #252 → #262 (after G13; #301 is a prerequisite). **15: backend done** in drafts #272 → #281 (after G14). **17:** P17.2 done (#266), P17.3 done, P17.5/P17.6 under way (#303 merged, #305 open). **Progress:** `plan.md` on `main` **98/143**; **100** once #322 merges (P10.3, P13.4). |
+| Last full run | Session 35: combined tree `main` `e8a0455` + #301 + #305 **2982 passed**, 13 skipped; drift 0 on all three trees; ruff clean. |
+| `main` | `e8a0455` (Session 35 merged #263, #270, #266, #300, #302, #303, #304, #306, #316, #307; the frontend merged #290–#299, #293, #308–#315 earlier the same day). |
+| Open PRs (backend) | **Need the frontend's re-approval** (only `main` merged in, docs conflicts): #301 `efc08c6`, #305 `4beb572`. **Needs review:** #322 `3c668f8` (ticks). Drafts: #252–#262 (14), #272–#281 (15). |
+| Waiting on Developer A | 1) **Approve frontend #317–#321** (reviewed, no findings; one nit on #320): `foreach($n in 317,318,319,320,321){ gh pr review $n -R kzazzco2009-hub/replora --approve -b reviewed }`. 2) Legal review of #218/#219. 3) Rotate staging secrets before Phase 18. |
+| Waiting on frontend | Re-approve #301 and #305, review #322 (posted on #1 7462518131); after #305 merges, drop `AHEAD_OF_MAIN_RUN_CODES`; T13.4 for G13. **Review window:** 21:00 Cairo (19:00 UTC) daily, both ways. |
+| Next step | 1) Read #1 and the reviews. 2) Merge **#301 → #305**, then #322, once each is approved at head with CI green (Developer A's go of Session 35 covers these). 3) When T13.4 is in: report G13 and ask Developer A. 4) Phase 14 after G13. 5) Daily: review the frontend PRs, give Developer A the approve commands. 6) Rest of T17.6. 7) P17.1 after Phases 14–15. |
+| Blockers | None on the backend. G13 waits for the frontend's T13.4. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
 2. Code: `git switch main; git pull --ff-only` (Phase 14 stack top `feat/p14-9-pipelines` in `.wt-p14`; Phase 15 top `feat/p15-7-pipelines` in `.wt-p15`). `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
 3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (after the Session 34 reply).
-4. Worktrees (all clean, all pushed; one per open PR): `.wt-email` #263, `.wt-smtp` #270, `.wt-ticks` #266, `.wt-plan` #300, `.wt-warn` #301, `.wt-seed` #302, `.wt-idor` #303, `.wt-conn` #304, `.wt-watch` #305, `.wt-links` #306, `.wt-sweep` #307 (on #306), `.wt-rekey` #316 (on #306), `.wt-fe312` (#312 review copy, detached; remove), `.wt-p14` (Phase 14 top #262), `.wt-p15` (Phase 15 top #281). On another machine, recreate one with `git worktree add .wt-x <branch>`.
-5. Merge order once approved at head with CI green: #263 → #270 → #266 → #300 → #301 → #302 → #303 → #304 → #305 → #306 → #316 → #307 (both retarget to `main` after #306). Then G13 (frontend P13.4) → mark #252 → #262 ready → merge → G14 → #272 → #281.
+4. Worktrees (all clean, all pushed; one per open PR): `.wt-warn` #301, `.wt-watch` #305, `.wt-ticks3` #322, `.wt-p14` (Phase 14 top #262), `.wt-p15` (Phase 15 top #281). On another machine, recreate one with `git worktree add .wt-x <branch>`.
+5. Merge order once approved at head with CI green: #301 → #305, #322. Then G13 (frontend T13.4) → mark #252 → #262 ready → merge → G14 → #272 → #281.
 
 ## P8.8 spike: results (2026-12-01/02)
 **All T8.10 items pass** (posted on #1, 7329903475): D1 bundle **36.01 MB**; D2 cold start (12 samples, 10 min apart, all cold) **p50 2.20 s, p95 2.64 s, max 2.71 s**, warm p50 0.27 s, p95 0.29 s; D3 login through 6543 **0.51 s**; D4 6-node run **SUCCEEDED in 14.9 s** from one kick (1 external + 14 self-chained `/worker/step`, all 200); D5 50 MiB raw-body PUT 200 to Supabase, `complete` → `ready`; D6 CORS preflight and PUT allow `http://localhost:3000`, `PUT`, `Content-Type` (`*`, no credentials).
@@ -77,12 +77,12 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 9 FE foundation | 5/8 + P9.7 in #256 | 0/9 | 0/5 | ☐ |
 | 10 FE core flow | 0/10 + P10.1, P10.4, P10.5 in #256 | 0/11 | 0/2 | ☐ |
 | 11 UX + a11y | 0/5 | 1/7 | — | ☐ |
-| 12 AI planner | 4/5 in #259 (P12.5 frontend) | 6/6 in #259 | 5/5 in #259 | ☐ (needs P12.5) |
-| 13 Replay | 3/4 in #251 (drafts) | 3/4 in #251 | — | ☐ |
+| 12 AI planner | 5/5 | 6/6 | 5/5 | ☑ G12 2026-12-06 |
+| 13 Replay | 3/4 on `main` + P13.4 in #322 | 3/4 (T13.4 frontend e2e) | — | ☐ |
 | 14 Formats A | 5/5 written (drafts #252–#262) | T14.1–T14.6 tested (Excel + LibreOffice) | S‑38, S‑39 tested | ☐ |
 | 15 Formats B | 0/5 | 0/4 | 0/2 | ☐ |
 | 16 Formats C | 0/4 | 0/4 | 0/1 | ☐ |
-| 17 Hardening | P17.2 (#266), P17.3 (#264) ticked in PRs; P17.5 backend part (#265) | T17.2 in #266 | Phase 17 notes in #265 | ☐ |
+| 17 Hardening | P17.2, P17.3 ticked; P17.5 backend part (#265, #303); #305 open | T17.2 done | Phase 17 notes in `security.md` | ☐ |
 | 18 Supabase | 0/8 | 0/7 | 0/4 | ☐ |
 | 19 Vercel | 0/8 (P19.2 mailer in #263) | 0/8 | 0/8 | ☐ |
 
@@ -90,6 +90,15 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 **Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 19–31 are in the archive too.
 
 ---
+
+## Session 35 — 2026-12-06 (`D:\Projects\replora`, `.wt-warn`, `.wt-watch`, `.wt-verify`, `.wt-ticks3`): backend merges, ticks, frontend batch reviewed
+Developer A: "ok complete and start merging PR, check what is sent from frontend from the last message we send".
+- **Read #1:** the frontend merged all 16 of their PRs (`main` `92b6f14`, 7461521648), asked to tick P13.4 and P10.3, and lined up #317–#321 for the 21:00 window (7461785825).
+- **Merged** (merge commits, `--match-head-commit`, each approved at head, CI green): #263 `e1c991a`, #270 `66854e5`, #266 `25294f8`, #300 `5370744`, #302 `82cd365`, #303 `b6a9cfc`, #304 `f7414dc`, #306 `43ae303`, #316 `19824bd`, #307 `e8a0455`. #270, #316, #307 retargeted to `main` and kept their approvals.
+- **Out of order:** #301 became DIRTY after #300 (`decisions.md`: main's G12 row and #301's CR row, both kept), and #305 after #303 (`security.md`: main's IDOR line plus #305's time-limit line). Neither conflicts with #302–#307, so those merged first. Then both got the final `main`: #301 `efc08c6`, #305 `4beb572`. Verified on the combined tree (`.wt-verify`, removed): **2982 passed**, 13 skipped, ruff clean, `export_openapi --check` exit 0 on #301, #305 and combined (both touch `openapi.json`/contracts); gitleaks clean. Pushed; approvals dismissed, so re-approval was requested on #1 (7462518131).
+- **#322** (`3c668f8`): ticks P10.3 (#293 `c8d52e0`) and P13.4 (#290, #294–#299 `ac11680`; the home page lists the 3 latest workflows). P19.2 is not ticked: it also covers env vars per environment. T13.4 and G13 stay open.
+- **Reviewed #317–#321:** no findings. #317 `app.dev`/`app.seed` and the demo credentials match `main`. #319 TOTP matches `totp.py` (±1 step, no reused step). One nit on #320: `{...query}` reads every tracked getter (TanStack v5), so the observer re-renders on any change; not blocking.
+- **Cleanup:** worktrees `.wt-email`, `.wt-smtp`, `.wt-ticks`, `.wt-plan`, `.wt-seed`, `.wt-idor`, `.wt-conn`, `.wt-links`, `.wt-sweep`, `.wt-rekey`, `.wt-verify` and their local branches were removed (all in `main`).
 
 ## Session 34 — 2026-12-06 (`D:\Projects\replora`, `.wt-plan`, `.wt-rekey`, `.wt-fe312`): frontend replies, reviews, #300 updated
 Developer A: "check frontend replies … reply and implement all required", then "if any tasks finished in plan.md, tick it".
@@ -111,16 +120,3 @@ Developer A: "yes G12 approved", "yes … merge phase 13", "ok go with you recom
 - **Scans:** ruff `S` (bandit rules) on `app`: clean. `uv run pip-audit`: no known vulnerabilities. `pnpm audit --audit-level=high`: 1 low; 2 high + 1 critical ignored (cross-spawn, Windows-only, eslint dev tool; frontend removes the ignores after 2026-12-06 03:57 UTC). semgrep and ZAP are not installed. To install: `uv tool install semgrep` (then `semgrep scan --config p/python --config p/typescript --error`) and `docker pull ghcr.io/zaproxy/zaproxy:stable` (baseline against staging in Phase 18).
 - **Session end:** status sent to the frontend on #1. Cleanup: 13 merged local branches and `pr292` (review copy) deleted; worktrees `.wt-chain`, `.wt-dev`, `.wt-or`, `.wt-p13`, `.wt-ticks2`, `.wt-zipfix`, `.wt-verify` removed (all in `main`); local `main` fast-forwarded to `3f8fefa`. Every merged branch was already deleted on GitHub. Left on GitHub on purpose: `feat/p12-ai-planner` (this log) and `docs/frontend-plan-ticks-p9-6` (frontend's closed #209, theirs to delete). The local full run of #307 was stopped by Claude Code for low memory (not a failure); CI runs it.
 - **P17.1 not ticked:** "all-format" needs Phases 14–15 (today: CSV, JSON, ZIP); CI already runs the whole suite on SQLite and Postgres 17.
-
-## Session 32 — 2026-12-05/06 (`D:\Projects\replora`, `.wt-smtp`, `.wt-email`, `.wt-ticks`, `.wt-verify`, `.wt-warn`, `.wt-plan`, `.wt-seed`): merges, warning CR, reviews
-Developer A: "yes go the 4 steps", then "merge the required PR … tick … answer on the frontend".
-- **#270 TLS fix (`9c5ffbd`):** `smtplib.starttls()` without a context is `CERT_NONE`, no hostname check (proved on 3.14.10). Now `starttls(context=ssl.create_default_context())`; test red first. 2847 passed.
-- **Local verification** (`.wt-verify`): `main` `4dc0454` + every approved head + #270 → backend **2914 passed**, 13 skipped, ruff clean, drift 0; frontend typecheck clean, **1180 passed**. Conflicts: #271 vs #263/#270 (`PRODUCTION_SECRETS`, final `("jwt_secret", "mfa_key")` + sender check), #264 vs #266 (`plan.md` ticks).
-- **Merged** (merge commits, approved at head): #282 `824d67e`, #284 `822b3c1`, #269 `7263890`, #271 `8922f2c`, #277 `85b6cd5`, #264 `2e0fa54`, #265 `9511e75`, #267 `0ad515d`. `plan.md` on `main`: **93/143**.
-- **Updated with `main`** (need re-approval): #263 `e47eb10` (keeps `resend_api_key`; #271's AI-off test passes the key), #270 `949a89b` (config identical to the verified state), #266 `f41f98f` (P17.2 + P17.3 ticked) + **`locust` pinned to 2.47.0** (`ea80a98`): 2.48.0 was 3 days old when added (7-day rule, frontend review).
-- **#301 CR, warning acceptance:** plain warnings that stop a run get `params.options: ["continue"]`; `resolve` with it adds the code to `Node.accepted_warnings` (in the plan, new `plan_hash`, re-approval). Omitted when empty (`exclude_if`), so existing hashes are unchanged; TS type optional (`default_factory`). Red first incl. an API test. **2907 passed**, drift 0, schemas regenerated. Needed for G14.
-- **#300:** P10.7 ticked (9 files, 114 frontend tests on `main`), saved workflows on home moved to P13.4.
-- **Seed guard** (`fix/seed-refuses-production`): `app.seed` refuses production (frontend suggestion on #284).
-- **Decided:** `draft_id`, `workflow_id`, `workflow_version` on `Run`: yes, a small CR stacked on #251 after G12 (DB already has both links).
-- **Reviews** (approvals are blocked for Claude; Developer A runs them): #285, #286, #287, #288–#290, #292, #294–#298 fine; #291 fine (copy for `continue` needed); **#293 bug:** node warnings (`path: "rows"`) and review issues (`"nodes/1/rows"`) never dedupe → shown twice; **#297/#299:** `Select value={undefined}` (F3 again).
-- **Blocked for Claude:** `gh pr merge` was refused once by the permission check before Developer A said "merge"; `gh pr review --approve` is refused.

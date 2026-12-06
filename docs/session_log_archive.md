@@ -63,6 +63,19 @@ The lockfiles (`uv.lock`, `pnpm-lock.yaml`) are the source of truth once they ex
 
 ---
 
+## Session 32 — 2026-12-05/06 (`D:\Projects\replora`, `.wt-smtp`, `.wt-email`, `.wt-ticks`, `.wt-verify`, `.wt-warn`, `.wt-plan`, `.wt-seed`): merges, warning CR, reviews
+Developer A: "yes go the 4 steps", then "merge the required PR … tick … answer on the frontend".
+- **#270 TLS fix (`9c5ffbd`):** `smtplib.starttls()` without a context is `CERT_NONE`, no hostname check (proved on 3.14.10). Now `starttls(context=ssl.create_default_context())`; test red first. 2847 passed.
+- **Local verification** (`.wt-verify`): `main` `4dc0454` + every approved head + #270 → backend **2914 passed**, 13 skipped, ruff clean, drift 0; frontend typecheck clean, **1180 passed**. Conflicts: #271 vs #263/#270 (`PRODUCTION_SECRETS`, final `("jwt_secret", "mfa_key")` + sender check), #264 vs #266 (`plan.md` ticks).
+- **Merged** (merge commits, approved at head): #282 `824d67e`, #284 `822b3c1`, #269 `7263890`, #271 `8922f2c`, #277 `85b6cd5`, #264 `2e0fa54`, #265 `9511e75`, #267 `0ad515d`. `plan.md` on `main`: **93/143**.
+- **Updated with `main`** (need re-approval): #263 `e47eb10` (keeps `resend_api_key`; #271's AI-off test passes the key), #270 `949a89b` (config identical to the verified state), #266 `f41f98f` (P17.2 + P17.3 ticked) + **`locust` pinned to 2.47.0** (`ea80a98`): 2.48.0 was 3 days old when added (7-day rule, frontend review).
+- **#301 CR, warning acceptance:** plain warnings that stop a run get `params.options: ["continue"]`; `resolve` with it adds the code to `Node.accepted_warnings` (in the plan, new `plan_hash`, re-approval). Omitted when empty (`exclude_if`), so existing hashes are unchanged; TS type optional (`default_factory`). Red first incl. an API test. **2907 passed**, drift 0, schemas regenerated. Needed for G14.
+- **#300:** P10.7 ticked (9 files, 114 frontend tests on `main`), saved workflows on home moved to P13.4.
+- **Seed guard** (`fix/seed-refuses-production`): `app.seed` refuses production (frontend suggestion on #284).
+- **Decided:** `draft_id`, `workflow_id`, `workflow_version` on `Run`: yes, a small CR stacked on #251 after G12 (DB already has both links).
+- **Reviews** (approvals are blocked for Claude; Developer A runs them): #285, #286, #287, #288–#290, #292, #294–#298 fine; #291 fine (copy for `continue` needed); **#293 bug:** node warnings (`path: "rows"`) and review issues (`"nodes/1/rows"`) never dedupe → shown twice; **#297/#299:** `Select value={undefined}` (F3 again).
+- **Blocked for Claude:** `gh pr merge` was refused once by the permission check before Developer A said "merge"; `gh pr review --approve` is refused.
+
 ## Session 31 — 2026-12-05 (`D:\Projects\replora`, `.wt-email`, `.wt-smtp`, `.wt-or`, `.wt-zipfix`, `.wt-p15`, `.wt-ticks2`): email decided and tested, Phase 15 written, ZIP crash found
 
 - **D4 (hosting and email):** Vercel `*.vercel.app` only, no domain. Gmail SMTP from a dedicated account with an app password until commercial launch, then Resend on our own domain plus Vercel Pro. The frontend agreed (#1 7436834309). Docs: #269.
