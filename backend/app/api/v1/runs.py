@@ -352,6 +352,7 @@ def to_run(session: Session, ws_id: UUID, row: m.Run, request: Request) -> api.R
     nodes = session.scalars(scoped(m.RunNode, ws_id).where(m.RunNode.run_id == row.id)).all()
     return api.Run(
         id=row.id, state=row.state, plan_hash=row.plan_hash, definition=run.definition,
+        draft_id=row.draft_id,
         nodes=[api.RunNode(node_id=n.node_id, operation_id=operations[n.node_id], state=n.state,
                            attempt=n.attempt, started_at=n.started_at, finished_at=n.finished_at,
                            error_code=n.error_code, warnings=n.warnings) for n in nodes]

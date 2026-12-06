@@ -124,3 +124,13 @@ def test_a_missing_version_or_a_deleted_workflow_is_404(web):
     assert replay(web, flow, files(web), version=2).status_code == 404
     web.delete(f"/api/v1/workspaces/{web.ws}/workflows/{flow['id']}")
     assert replay(web, flow, files(web)).status_code == 404
+
+
+def test_a_replay_names_its_workflow_version_and_no_draft(web):
+    _, flow = saved_after_a_run(web)
+
+    run = replay(web, flow, files(web)).json()
+
+    assert run["draft_id"] is None
+    workflow = run["definition"]
+    assert (workflow["workflow_id"], workflow["workflow_version"]) == (flow["id"], 1)
