@@ -65,7 +65,7 @@ describe.each(["ltr", "rtl"] as const)("StatusChip (dir=%s)", (dir) => {
     );
   });
 
-  it("uses saffron for awaiting approval", () => {
+  it("uses the saffron text colour for awaiting approval", () => {
     render(
       <div dir={dir}>
         <StatusChip status="AWAITING_APPROVAL" label="Awaiting approval" />
@@ -74,7 +74,7 @@ describe.each(["ltr", "rtl"] as const)("StatusChip (dir=%s)", (dir) => {
 
     expect(
       screen.getByText("Awaiting approval").closest("span")?.className,
-    ).toContain("text-saffron");
+    ).toContain("text-saffron-text");
   });
 
   it("uses muted for a non-terminal lifecycle state with no defined colour", () => {

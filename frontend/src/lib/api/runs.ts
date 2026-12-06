@@ -42,10 +42,11 @@ interface RunWrite {
   idempotencyKey: string;
 }
 
-export async function createRun(
-  draftId: string,
-  options: RunWrite,
-): Promise<Run> {
+type RunBody =
+  | components["schemas"]["RunFromDraft"]
+  | components["schemas"]["RunFromWorkflow"];
+
+async function postRun(body: RunBody, options: RunWrite): Promise<Run> {
   const { data } = await getApiClient().POST(
     "/api/v1/workspaces/{ws_id}/runs",
     {
@@ -53,12 +54,21 @@ export async function createRun(
         path: { ws_id: options.wsId },
         header: { "Idempotency-Key": options.idempotencyKey },
       },
-      body: { draft_id: draftId },
+      body,
     },
   );
   if (!data) throw new Error("Missing run response");
   return data;
 }
+
+export const createRun = (draftId: string, options: RunWrite) =>
+  postRun({ draft_id: draftId }, options);
+
+/** Replays a saved workflow version on new files; `file_ids[i]` feeds input `i`. */
+export const createWorkflowRun = (
+  body: components["schemas"]["RunFromWorkflow"],
+  options: RunWrite,
+) => postRun(body, options);
 
 export const runQueryKey = (wsId: string, runId: string) =>
   ["run", wsId, runId] as const;

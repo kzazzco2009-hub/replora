@@ -9,6 +9,7 @@ import {
   operationTitleKey,
 } from "../../src/components/features/run-review/operation-labels";
 import { RunPlan } from "../../src/components/features/run-review/run-plan";
+import type { Run, RunIssue } from "../../src/lib/api/runs";
 import { run } from "../msw/handlers/runs";
 
 const ids = [
@@ -23,6 +24,11 @@ const ids = [
   "bundle_zip",
   "append_rows",
   "export_csv",
+  "parse_txt",
+  "parse_xlsx",
+  "parse_xls",
+  "parse_xml",
+  "export_xlsx",
 ] as const;
 
 it("has exactly the canonical operation labels in both locales", () => {
@@ -96,5 +102,143 @@ describe.each([
       }),
     ).toBeTruthy();
     expect(rail.textContent).not.toContain("unknown-raw-id");
+  });
+
+  function showPlan(reviewIssues: RunIssue[], state: Run["state"]) {
+    const result: Run = {
+      ...run,
+      state,
+      nodes: run.nodes.map((node) => ({ ...node, warnings: [] })),
+      review_issues: reviewIssues,
+    };
+    render(
+      <div dir={dir}>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <QueryClientProvider client={new QueryClient()}>
+            <RunPlan run={result} />
+          </QueryClientProvider>
+        </NextIntlClientProvider>
+      </div>,
+    );
+    return screen.findByRole("article");
+  }
+  const onNode = { code: "MISSING", path: "x", params: {}, node_id: "read" };
+  const offNode = { code: "INVALID_EMAIL", path: "y", params: {} };
+
+  it("maps a review issue to its node, with a text marker and the localized message", async () => {
+    const station = await showPlan([onNode, offNode], "NEEDS_REVIEW");
+    expect(
+      within(station).getByText(messages.errors.validation.MISSING),
+    ).toBeTruthy();
+    expect(
+      within(station).getByText(locale === "en" ? "1 issue" : "مشكلة واحدة"),
+    ).toBeTruthy();
+    expect(station.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    expect(
+      within(station).queryByText(messages.errors.validation.INVALID_EMAIL),
+    ).toBeNull();
+  });
+
+  it("keeps issues without a node in the run-level list", async () => {
+    const station = await showPlan([onNode, offNode], "NEEDS_REVIEW");
+    const list = screen
+      .getByRole("heading", { name: messages.runReview.issues })
+      .closest("section");
+    expect(
+      within(list as HTMLElement).getByText(
+        messages.errors.validation.INVALID_EMAIL,
+      ),
+    ).toBeTruthy();
+    expect(station.contains(list)).toBe(false);
+  });
+
+  it("shows no marker on a node without issues", async () => {
+    const station = await showPlan([offNode], "NEEDS_REVIEW");
+    expect(within(station).queryByText(/1 issue|مشكلة/)).toBeNull();
+  });
+
+  it("shows a warning once when the run also reviews it (real shapes: node warning at rows, review issue at nodes/1/rows with its options)", async () => {
+    const warning = {
+      code: "NUMBER_INVALID",
+      path: "rows",
+      params: { column: "amount" },
+    };
+    const reviewed = {
+      code: "NUMBER_INVALID",
+      path: "nodes/1/rows",
+      node_id: "read",
+      params: { column: "amount", options: ["continue"] },
+    };
+    const result: Run = {
+      ...run,
+      state: "NEEDS_REVIEW",
+      nodes: run.nodes.map((node) => ({ ...node, warnings: [warning] })),
+      review_issues: [reviewed],
+    };
+    render(
+      <div dir={dir}>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <QueryClientProvider client={new QueryClient()}>
+            <RunPlan run={result} />
+          </QueryClientProvider>
+        </NextIntlClientProvider>
+      </div>,
+    );
+    const station = await screen.findByRole("article");
+    expect(
+      within(station).getAllByText(messages.errors.operation.NUMBER_INVALID),
+    ).toHaveLength(1);
+    expect(
+      within(station).getByText(locale === "en" ? "1 issue" : "مشكلة واحدة"),
+    ).toBeTruthy();
+    expect(
+      within(station).queryByRole("heading", {
+        name: messages.runReview.warnings,
+      }),
+    ).toBeNull();
+    expect(
+      within(station).getByRole("heading", {
+        name: messages.runReview.nodeReviewIssues,
+      }),
+    ).toBeTruthy();
+  });
+
+  it("keeps a node warning that the run does not review", async () => {
+    const warning = {
+      code: "NUMBER_INVALID",
+      path: "rows",
+      params: { column: "amount" },
+    };
+    const other = {
+      code: "DATE_INVALID",
+      path: "nodes/1/rows",
+      node_id: "read",
+      params: { column: "paid_on", options: ["continue"] },
+    };
+    const result: Run = {
+      ...run,
+      state: "NEEDS_REVIEW",
+      nodes: run.nodes.map((node) => ({ ...node, warnings: [warning] })),
+      review_issues: [other],
+    };
+    render(
+      <div dir={dir}>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <QueryClientProvider client={new QueryClient()}>
+            <RunPlan run={result} />
+          </QueryClientProvider>
+        </NextIntlClientProvider>
+      </div>,
+    );
+    const station = await screen.findByRole("article");
+    expect(
+      within(station).getByText(messages.errors.operation.NUMBER_INVALID),
+    ).toBeTruthy();
+    expect(
+      within(station).getByText(messages.errors.operation.DATE_INVALID),
+    ).toBeTruthy();
+    expect(
+      within(station).getByText(locale === "en" ? "2 issues" : "مشكلتان"),
+    ).toBeTruthy();
   });
 });

@@ -4,10 +4,7 @@ import { isApiError } from "./problem";
 import type { components } from "./schema";
 
 export type Limits = components["schemas"]["Limits"];
-type ContractFile = components["schemas"]["File"];
-export type UploadedFile = Omit<ContractFile, "detected_type"> & {
-  detected_type: ContractFile["detected_type"] | "json";
-};
+export type UploadedFile = components["schemas"]["File"];
 
 export const limitsQueryKey = ["limits"] as const;
 

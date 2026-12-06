@@ -120,8 +120,12 @@ describe.each([
   it("shows read-only review issues when the run needs further review", async () => {
     setScenario("runs_get", "NEEDS_REVIEW");
     renderReview();
+    const station = await screen.findByRole("article");
     expect(
-      await screen.findByRole("heading", { name: labels.issues }),
+      within(station).getByText(messages.errors.validation.MISSING),
+    ).toBeTruthy();
+    expect(
+      within(station).getByText(locale === "en" ? "1 issue" : "مشكلة واحدة"),
     ).toBeTruthy();
     expect(screen.queryByRole("button", { name: labels.approve })).toBeNull();
   });
@@ -224,4 +228,60 @@ describe.each([
       expect(replace).not.toHaveBeenCalled();
     },
   );
+
+  function showIssues(issues: (typeof reviewQuestions)[number][] | object[]) {
+    server.use(
+      http.get(path, () =>
+        HttpResponse.json({
+          ...run,
+          state: "NEEDS_REVIEW",
+          review_issues: issues,
+        }),
+      ),
+    );
+    return renderReview();
+  }
+
+  const warning = {
+    code: "CSV_ROW_RAGGED",
+    path: "definition.read",
+    params: {},
+  };
+
+  it("explains a warning without options and offers a new run, not a form", async () => {
+    showIssues([warning]);
+    expect(
+      await screen.findByRole("heading", { name: labels.noChoiceTitle }),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(messages.errors.operation.CSV_ROW_RAGGED),
+    ).toBeTruthy();
+    expect(screen.getByText(labels.noChoiceBody)).toBeTruthy();
+    expect(screen.getByText(labels.noChoiceStuck)).toBeTruthy();
+    expect(
+      screen
+        .getByRole("link", { name: labels.startNewRun })
+        .getAttribute("href"),
+    ).toBe(`/${locale}/new-run`);
+    expect(screen.queryByRole("button", submitLabel)).toBeNull();
+    expect(screen.queryByRole("radio")).toBeNull();
+  });
+
+  it("keeps the form working when warnings and questions are mixed", async () => {
+    showIssues([warning, ...reviewQuestions]);
+    await answerQuestions();
+    expect(
+      screen.getByRole("heading", { name: labels.noChoiceSomeTitle }),
+    ).toBeTruthy();
+    expect(screen.queryByText(labels.noChoiceTitle)).toBeNull();
+    expect(screen.getByText(labels.noChoiceBody)).toBeTruthy();
+    expect(screen.queryByText(labels.noChoiceStuck)).toBeNull();
+    expect(screen.queryByRole("link", { name: labels.startNewRun })).toBeNull();
+  });
+
+  it("shows no notice when every issue has options", async () => {
+    showQuestions();
+    await answerQuestions();
+    expect(screen.queryByText(labels.noChoiceTitle)).toBeNull();
+  });
 });

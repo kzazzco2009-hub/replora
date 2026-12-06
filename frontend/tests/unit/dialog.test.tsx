@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Dialog, type DialogProps } from "../../src/components/ui/dialog";
 
@@ -31,6 +32,52 @@ describe.each(["ltr", "rtl"] as const)("Dialog (dir=%s)", (dir) => {
     );
     return onOpenChange;
   }
+
+  function WithOpener() {
+    const [open, setOpen] = useState(false);
+    return (
+      <div dir={dir}>
+        <button onClick={() => setOpen(true)}>Open it</button>
+        <Dialog
+          open={open}
+          onOpenChange={setOpen}
+          title="Delete workspace"
+          closeLabel="Close"
+        >
+          <p>Body content</p>
+        </Dialog>
+      </div>
+    );
+  }
+
+  it.each([
+    [
+      "Escape",
+      () =>
+        fireEvent.keyDown(document.activeElement ?? document.body, {
+          key: "Escape",
+        }),
+    ],
+    [
+      "the close button",
+      () => fireEvent.click(screen.getByRole("button", { name: "Close" })),
+    ],
+  ])(
+    "returns focus to the element that opened it after %s",
+    async (_name, close) => {
+      render(<WithOpener />);
+      const opener = screen.getByRole("button", { name: "Open it" });
+      opener.focus();
+      fireEvent.click(opener);
+      expect(await screen.findByRole("dialog")).toBeTruthy();
+      expect(document.activeElement).not.toBe(opener);
+
+      close();
+
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expect(document.activeElement).toBe(opener);
+    },
+  );
 
   it("sets the document dir for this case", () => {
     expect(document.documentElement.dir).toBe(dir);

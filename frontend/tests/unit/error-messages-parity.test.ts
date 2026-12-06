@@ -38,9 +38,34 @@ const AHEAD_OF_MAIN_VALIDATION_CODES = [] as const;
 
 /**
  * Same as above, for `operation_codes`: FILE_INTEGRITY (backend #214,
- * S-16) isn't on `main` yet. Remove this entry once #214 lands.
+ * S-16) isn't on `main` yet. Remove this entry once #214 lands. The
+ * Phase 14 codes (CR #253) are removed once #253 lands.
  */
-const AHEAD_OF_MAIN_OPERATION_CODES = ["FILE_INTEGRITY"] as const;
+const AHEAD_OF_MAIN_OPERATION_CODES = [
+  "FILE_INTEGRITY",
+  "TXT_EMPTY",
+  "SHEET_EMPTY",
+  "SHEET_NOT_FOUND",
+  "SHEET_DUPLICATE_HEADER",
+  "SHEET_TOO_LARGE",
+  "SHEET_FORMULAS",
+  "SHEET_MERGED",
+  "SHEETS_IGNORED",
+  "SHEET_CELL_ERRORS",
+  "XML_INVALID",
+  "XML_NO_RECORDS",
+  "XML_RECORD_PATH_NOT_FOUND",
+  "XML_DUPLICATE_FIELD",
+  "XML_TOO_DEEP",
+  "XML_NESTED_SKIPPED",
+  "XML_FIELDS_MIXED",
+  "SHEET_INVALID",
+  "XML_ELEMENTS_IGNORED",
+  "XLSX_CHARACTERS_REMOVED",
+] as const;
+
+/** `run_codes` with copy ahead of `main`: RUN_TIMEOUT (S-13) is on fix/run-timeout-watchdog. Remove it once that lands. */
+const AHEAD_OF_MAIN_RUN_CODES = ["RUN_TIMEOUT"] as const;
 
 function union(a: readonly string[], b: readonly string[]): string[] {
   return [...new Set([...a, ...b])];
@@ -78,6 +103,18 @@ describe("error-messages vs contracts/error-codes.json", () => {
     expect([...REJECTION_CODES].sort()).toEqual(
       Object.keys(errorCodes.rejection_codes).sort(),
     );
+  });
+});
+
+describe("run_codes copy", () => {
+  it("has the same codes in both locales, each a contract run_code or ahead of main", () => {
+    const codes = Object.keys(en.errors.run).sort();
+    expect(Object.keys(ar.errors.run).sort()).toEqual(codes);
+    const known = union(
+      Object.keys(errorCodes.run_codes),
+      AHEAD_OF_MAIN_RUN_CODES,
+    );
+    expect(codes.filter((code) => !known.includes(code))).toEqual([]);
   });
 });
 

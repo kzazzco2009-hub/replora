@@ -78,6 +78,9 @@ const textPairs: Array<[string, string]> = [
   ["--ink-muted", "--surface-raised"],
   ["--petrol-contrast", "--petrol"],
   ["--saffron-contrast", "--saffron"],
+  ["--saffron-text", "--bg"],
+  ["--saffron-text", "--surface"],
+  ["--saffron-text", "--surface-raised"],
 ];
 
 const uiPairs: Array<[string, string]> = [

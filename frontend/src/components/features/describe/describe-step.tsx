@@ -15,6 +15,7 @@ import { isApiError } from "@/lib/api/problem";
 import { plannerAlert } from "@/lib/api/planner-errors";
 import { isAiPlannerEnabled } from "@/lib/features";
 import { FormAlert } from "@/components/features/auth/form-alert";
+import { SaveWorkflow } from "@/components/features/workflows/save-workflow";
 import { AiPrompt } from "./ai-prompt";
 import { PlannerExplanation } from "./planner-explanation";
 
@@ -244,7 +245,7 @@ export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
                 key={index}
                 label={t(input.title_key)}
                 placeholder={t("describe.selectFile")}
-                value={assignments[index]}
+                value={assignments[index] ?? ""}
                 onValueChange={(value) =>
                   setAssignments((current) => ({ ...current, [index]: value }))
                 }
@@ -317,13 +318,17 @@ function ReviewDraft({ wsId, draftId }: { wsId: string; draftId: string }) {
           ))}
         </ul>
       )}
-      <Button
-        disabled={review.isPending || review.isSuccess}
-        className="self-start"
-        onClick={() => review.mutate({ draftId, key: crypto.randomUUID() })}
-      >
-        {review.isPending ? t("runReview.openingReview") : t("describe.review")}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          disabled={review.isPending || review.isSuccess}
+          onClick={() => review.mutate({ draftId, key: crypto.randomUUID() })}
+        >
+          {review.isPending
+            ? t("runReview.openingReview")
+            : t("describe.review")}
+        </Button>
+        <SaveWorkflow wsId={wsId} draftId={draftId} />
+      </div>
     </>
   );
 }

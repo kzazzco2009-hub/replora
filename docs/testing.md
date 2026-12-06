@@ -266,7 +266,7 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 
 ## Phase 17 — Hardening
 - [ ] T17.1 Full regression (all phases) is green on SQLite and Postgres.
-- [ ] T17.2 Load test meets NFR‑1, NFR‑2, NFR‑3 and NFR‑7. The report is saved to `docs/reports/`.
+- [x] T17.2 Load test meets NFR‑1, NFR‑2, NFR‑3 and NFR‑7. The report is saved to `docs/reports/`.
 - [ ] T17.3 Lighthouse CI meets NFR‑4, NFR‑5 and NFR‑8 on the 5 key screens.
 - [ ] T17.4 `EXPLAIN` shows index use (no sequential scans on large tables) for the top 20 queries.
 - [ ] T17.5 The security suite (security.md) passes: ZAP baseline has no high findings, semgrep and bandit have no high findings, and dependency audit has no known critical CVEs.
