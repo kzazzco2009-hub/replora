@@ -14,7 +14,7 @@ import { useMe } from "@/lib/api/use-me";
 import { useWorkflows } from "@/lib/api/workflows";
 import WorkflowsLoading from "./loading";
 import { workflowPath } from "@/lib/routes";
-import { useFormatters } from "@/lib/use-formatters";
+import { DateTime } from "@/components/ui/date-time";
 
 function WorkflowListError({
   error,
@@ -55,7 +55,6 @@ function WorkflowsList({ workspaceId }: { workspaceId: string }) {
   const retry = query.isFetchNextPageError
     ? query.fetchNextPage
     : query.refetch;
-  const { formatDateTime } = useFormatters();
   const columns = [
     { key: "name", header: t("name"), rowHeader: true },
     { key: "version", header: t("version"), numeric: true },
@@ -76,11 +75,7 @@ function WorkflowsList({ workspaceId }: { workspaceId: string }) {
           </Link>
         ),
         version: workflow.latest_version,
-        created: (
-          <time dateTime={workflow.created_at}>
-            {formatDateTime(workflow.created_at)}
-          </time>
-        ),
+        created: <DateTime value={workflow.created_at} />,
       },
     })),
   );
