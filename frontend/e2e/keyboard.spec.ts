@@ -142,6 +142,13 @@ for (const locale of ["en", "ar"] as Locale[]) {
     ).toContainText(t("upload.ready", { type: "CSV" }));
     await tab(page.getByRole("button", { name: t("newRunWizard.next") }));
     await page.keyboard.press("Enter");
+    // The step change must leave focus on the new step's title (P11 F-08), not on <body>.
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: t("newRunWizard.stepDescribe"),
+      }),
+    ).toBeFocused();
 
     const template = t("templates.reconcile.title");
     await tab(page.getByRole("radio", { name: template }));
@@ -164,8 +171,13 @@ for (const locale of ["en", "ar"] as Locale[]) {
     }
     await tab(page.getByRole("button", { name: t("describe.createDraft") }));
     await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("heading", { name: t("describe.draftCreatedHeading") }),
+    ).toBeFocused();
     await tab(page.getByRole("button", { name: t("describe.review") }));
     await page.keyboard.press("Enter");
+    // A client navigation leaves focus on the new page's <main>.
+    await expect(page.getByRole("main")).toBeFocused({ timeout: 30_000 });
 
     const approve = page.getByRole("button", { name: t("runReview.approve") });
     await tab(approve);
