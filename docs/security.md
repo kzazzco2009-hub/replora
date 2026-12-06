@@ -190,7 +190,42 @@ Not a member gives 404 `NOT_FOUND`. A member without the permission gives 403 `P
 - [x] **OWASP ZAP API scan** (`zap-api-scan.py`, the whole `contracts/openapi.json`, against a local development server): **0 FAIL, 117 PASS, 3 WARN**. (1) `X-Content-Type-Options` missing on JSON responses: **fixed**, `NoSniffMiddleware` sets `nosniff` on every response (S‑66, `test_nosniff.py`, 6 tests, red first). (2) `replora_csrf` without `HttpOnly`: **by design**, the double-submit CSRF token must be readable by the frontend and grants nothing alone (S‑25). (3) `Cross-Origin-Resource-Policy` missing: **deferred to P19.4**, its value (`same-site` or `same-origin`) depends on the production domain layout.
 - [x] **IDOR sweep (S‑22):** `test_idor_sweep.py`. The owner of workspace B uses workspace A's real ids (file, draft, run, output, row, invitation, member, session, export, workflow) on all 25 id routes (incl. the 5 workflow routes since Phase 13), under B's workspace and under A's: **50 × 404**; a draft from A's files, a run from A's draft, a workflow saved from A's draft and a replay of A's workflow: 404. Mutation-checked: run lookup by id only → 5 failures; workflow lookup by id only → 3 failures.
 - [x] **Run time limit (S‑13, part of T17.6):** the full checklist run found `run_timeout_seconds` and `node_timeout_seconds` declared but never enforced. Now each worker step fails a `RUNNING` run that is past `run_timeout_seconds` since it started (`RUN_TIMEOUT`, `params.seconds`), so a node that keeps outliving the 60 s function is not claimed forever (`test_a_run_past_its_time_limit_fails_instead_of_running_on`, red first). A single node is bounded by the function's `maxDuration` (60 s, `vercel.json`), below the 120 s node limit. Still open for T17.6: the DB-restart and storage-timeout chaos cases, the memory guard and the temp-dir quota.
-- [ ] The rest of P17.5 (the full checklist run, the frontend part) and P17.6.
+- [x] **Full checklist run, backend part** (2026-12-06, `main` `e8a0455`): every S‑item of a finished phase (0–8, 12, 13) was re-checked against its verifying tests on that tree, one group per item (`uv run pytest -q <files>`). All pass:
+
+  | S‑items | Tests | Result |
+  |---|---|---|
+  | S‑02 | `test_config.py` | 13 passed |
+  | S‑10 | `test_no_code_execution.py` | 138 passed |
+  | S‑11 | `test_plan_hash.py`, `test_engine_run.py` | 166 passed |
+  | S‑12 | `test_validator_limits.py` | 18 passed |
+  | S‑13 (retry, cancel) | `test_engine_retry.py`, `test_engine_cancel.py` | 26 passed |
+  | S‑14, S‑15 | `test_tenant_scoping_lint.py`, `test_repos.py` | 278 passed |
+  | S‑16 | `test_integrity.py`, `test_runs_api.py` | 21 passed |
+  | S‑17, S‑51 | `test_error_leaks.py`, `test_problem_audit.py` | 61 passed |
+  | S‑20 | `test_passwords.py` | 14 passed |
+  | S‑21, S‑22, S‑64 | `test_permissions.py`, `test_idor_sweep.py` | 446 passed, 12 skipped (by design: they would sign the shared caller out) |
+  | S‑23 | `test_workspaces_api.py`, `test_invitations_api.py` | 30 passed |
+  | S‑24 | `test_tokens.py`, `test_auth_sessions.py` | 15 passed |
+  | S‑25, S‑50 | `test_csrf.py` | 14 passed |
+  | S‑26, S‑52 | `test_throttle_audit.py`, `test_auth_api.py` | 26 passed |
+  | S‑27 | `test_auth_tokens_api.py` | 10 passed |
+  | S‑28 | `test_totp.py`, `test_mfa_api.py` | 23 passed |
+  | S‑29 | `test_privacy_api.py`, `test_retention.py` | 16 passed |
+  | S‑30 | `test_file_detection.py` | 24 passed |
+  | S‑31, S‑33, S‑34, S‑36 | `test_files_api.py`, `test_outputs_api.py` | 34 passed |
+  | S‑32 | `test_zip_safety.py` | 17 passed |
+  | S‑37 (CSV) | `test_outputs.py` | 17 passed |
+  | S‑53 | `test_body_cap.py`, `test_user_rate_limits.py`, `test_draft_stubs.py` | 39 passed |
+  | S‑66 (API part) | `test_nosniff.py` | 6 passed |
+  | S‑70 | `test_ai_planner.py`, `test_ai_drafts_api.py` | 32 passed |
+  | S‑71 | `test_planner_prompt.py` | 5 passed |
+  | S‑72 | `test_shared_file.py` | 13 passed |
+  | S‑73, S‑74 | `test_planner_budget.py`, `test_openrouter.py` | 32 passed |
+
+  The test names cited above (`test_an_injected_column_name_approves_and_runs_nothing`, `test_formula_cells_are_escaped_but_plain_numbers_are_not`, `test_injected_cells_are_escaped_in_the_report`) still exist. **S‑35, no network from operations:** manual check, no network import (`urllib`, `http`, `socket`, `smtplib`, `subprocess`) anywhere under `app/core/`; they appear only in the mailer, the OpenRouter client, Supabase storage, the worker kick and `app.dev`.  **Same tree:** `uv run pip-audit -r <uv export --frozen --no-hashes>`: no known vulnerabilities; `pnpm audit --audit-level=high`: exit 0 (1 low); `gitleaks git .` over the whole history: no leaks.
+- **Finding, S‑05 (open, for the admin):** `gh api repos/kzazzco2009-hub/replora/rules/branches/main` today shows `pull_request` with 1 approval, **`dismiss_stale_reviews_on_push: false`**, merge methods `squash, merge`, and **5** required checks (gitleaks, Backend, Frontend, Contract freeze, Backend on Postgres 17). Stale-review dismissal was turned off for the 2026-12-01 stacked merge run (#1 7319544988) and was never turned back on, so an approval now survives later pushes; until it is restored, "approved at the final head" is a manual rule. Merge commits are allowed on purpose (`merge-rules`, 2026-12-05). To decide: turn dismissal back on, or record keeping it off in `decisions.md`.
+- **Not in scope of this run** (verified at their own phase): S‑13 time limits (#305, merged after this run) and the memory guard and temp-dir quota (P17.6); S‑38, S‑39, S‑41, S‑42 (Phase 14–15 drafts); S‑43 (Phase 16); S‑40, S‑44…S‑46 (Phase 18); S‑80…S‑87 (Phase 19); S‑60…S‑66 frontend parts (frontend track); S‑47 is reviewed at G17.
+- [ ] The rest of P17.5 (the frontend part, the ZAP baseline on staging) and P17.6.
 
 ## Phase 18 — Supabase
 | ID | Control | Implementation | Verify |
