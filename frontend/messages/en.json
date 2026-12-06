@@ -112,6 +112,9 @@
     "noResults": "No workflows match your search.",
     "noWorkspace": "No workspace is available."
   },
+  "workflowDetail": {
+    "heading": "Workflow"
+  },
   "fileTypes": {
     "csv": "CSV",
     "json": "JSON",
@@ -450,7 +453,8 @@
     "viewAllRuns": "View all runs",
     "viewAllWorkflows": "View all workflows",
     "runsError": "Recent runs couldn’t be loaded.",
-    "workflowsError": "Saved workflows couldn’t be loaded."
+    "workflowsError": "Saved workflows couldn’t be loaded.",
+    "workflowsEmpty": "Save a reviewed plan as a workflow to run it again on new files. Saved workflows appear here."
   },
   "onboarding": {
     "heading": "Try it with sample files",
