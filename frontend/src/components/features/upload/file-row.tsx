@@ -14,6 +14,7 @@ import { useTranslations } from "next-intl";
 import { mapProblem } from "@/lib/api/error-messages";
 import { mapRejectionCode } from "@/lib/api/rejection-messages";
 import { UPLOAD_LIMIT_MESSAGE_KEYS } from "@/lib/api/upload";
+import { useFileTypeLabel, useSupportedTypes } from "@/lib/files/types";
 import { useFormatters } from "@/lib/use-formatters";
 import type { UploadItem } from "./use-upload-queue";
 
@@ -53,6 +54,8 @@ export interface FileRowProps {
 export function FileRow({ item, onRemove, onRetry }: FileRowProps) {
   const t = useTranslations();
   const { formatBytes, formatNumber } = useFormatters();
+  const fileTypeLabel = useFileTypeLabel();
+  const types = useSupportedTypes();
   const Icon = STATUS_ICON[item.status];
   const tone = TONE_CLASSES[STATUS_TONE[item.status]];
 
@@ -65,12 +68,12 @@ export function FileRow({ item, onRemove, onRetry }: FileRowProps) {
       break;
     case "ready":
       statusText = t("upload.ready", {
-        type: (item.detectedType ?? "").toUpperCase(),
+        type: fileTypeLabel(item.detectedType) ?? "",
       });
       break;
     case "rejected":
       statusText = item.rejectionCode
-        ? t(mapRejectionCode(item.rejectionCode))
+        ? t(mapRejectionCode(item.rejectionCode), { types })
         : t("upload.rejected");
       break;
     case "blocked":

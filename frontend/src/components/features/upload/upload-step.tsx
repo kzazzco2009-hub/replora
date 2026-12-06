@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLimits, type Limits } from "@/lib/api/upload";
+import { useFileTypeLabel } from "@/lib/files/types";
 import { useFormatters } from "@/lib/use-formatters";
 import { FileRow } from "./file-row";
 import type { UploadItem } from "./use-upload-queue";
@@ -30,6 +31,7 @@ export function UploadStep({
 }: UploadStepProps) {
   const t = useTranslations();
   const { formatBytes, formatNumber } = useFormatters();
+  const fileTypeLabel = useFileTypeLabel();
   const inputRef = useRef<HTMLInputElement>(null);
   const browseId = useId();
   const { data: limits } = useLimits();
@@ -45,7 +47,7 @@ export function UploadStep({
         const label =
           item.status === "ready"
             ? t("upload.ready", {
-                type: (item.detectedType ?? "").toUpperCase(),
+                type: fileTypeLabel(item.detectedType) ?? "",
               })
             : item.status === "rejected"
               ? t("upload.rejected")
@@ -55,7 +57,7 @@ export function UploadStep({
         setAnnouncement(`${item.file.name}: ${label}`);
       }
     }
-  }, [items, t]);
+  }, [items, t, fileTypeLabel]);
 
   function handleFiles(fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return;

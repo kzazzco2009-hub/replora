@@ -7,15 +7,9 @@ import { getApiClient } from "./client";
 import type { components, operations } from "./schema";
 import type { UploadedFile } from "./upload";
 
-export type FileType = NonNullable<UploadedFile["detected_type"]>;
 type FilesQuery = NonNullable<operations["files_list"]["parameters"]["query"]>;
-type ListFilesParams = Omit<FilesQuery, "type"> & {
-  workspaceId: string;
-  type?: FileType | null;
-};
-type FilePage = Omit<components["schemas"]["FilePage"], "items"> & {
-  items: UploadedFile[];
-};
+type ListFilesParams = FilesQuery & { workspaceId: string };
+type FilePage = components["schemas"]["FilePage"];
 
 export async function listFiles(
   { workspaceId, cursor, limit, type }: ListFilesParams,
@@ -26,8 +20,7 @@ export async function listFiles(
     {
       params: {
         path: { ws_id: workspaceId },
-        // Main's generated query enum omits JSON. Send the selected type verbatim.
-        query: { cursor, limit, type: type as FilesQuery["type"] },
+        query: { cursor, limit, type },
       },
       signal,
     },
@@ -36,7 +29,7 @@ export async function listFiles(
   return data;
 }
 
-export function useFiles(workspaceId: string, type?: FileType) {
+export function useFiles(workspaceId: string, type?: FilesQuery["type"]) {
   return useInfiniteQuery({
     queryKey: ["files", workspaceId, type],
     initialPageParam: undefined as string | undefined,
