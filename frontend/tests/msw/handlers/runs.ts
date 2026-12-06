@@ -11,6 +11,14 @@ const issue = {
   node_id: "read",
   params: {},
 };
+/** Real shapes: a node's own warning has no node_id; the run's review issue names the node and carries the options. */
+const nodeWarning = { code: "MISSING", path: "rows", params: {} };
+const reviewedWarning = {
+  code: "MISSING",
+  path: "nodes/0/rows",
+  node_id: "read",
+  params: { options: ["continue"] },
+};
 export const reviewQuestions = ["paid_on تاريخ", "received_on"].map(
   (column) => ({
     code: "DATE_AMBIGUOUS",
@@ -56,7 +64,7 @@ export const run: Run = {
       operation_id: "parse_csv",
       state: "PENDING",
       attempt: 0,
-      warnings: [issue],
+      warnings: [nodeWarning],
     },
   ],
   created_at: "2026-11-27T09:00:00Z",
@@ -190,7 +198,8 @@ export const runsHandlers = [
       return HttpResponse.json({
         ...run,
         state: "NEEDS_REVIEW",
-        review_issues: scenario === "NEEDS_REVIEW" ? [issue] : reviewQuestions,
+        review_issues:
+          scenario === "NEEDS_REVIEW" ? [reviewedWarning] : reviewQuestions,
       });
     }
     if (scenario === "RESOLVED") return HttpResponse.json(resolvedRun);

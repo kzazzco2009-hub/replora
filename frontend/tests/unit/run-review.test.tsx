@@ -120,8 +120,12 @@ describe.each([
   it("shows read-only review issues when the run needs further review", async () => {
     setScenario("runs_get", "NEEDS_REVIEW");
     renderReview();
+    const station = await screen.findByRole("article");
     expect(
-      await screen.findByRole("heading", { name: labels.issues }),
+      within(station).getByText(messages.errors.validation.MISSING),
+    ).toBeTruthy();
+    expect(
+      within(station).getByText(locale === "en" ? "1 issue" : "مشكلة واحدة"),
     ).toBeTruthy();
     expect(screen.queryByRole("button", { name: labels.approve })).toBeNull();
   });

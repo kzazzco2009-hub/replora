@@ -276,6 +276,8 @@
     "noPorts": "لا توجد عناصر مدرجة",
     "warnings": "التحذيرات",
     "issues": "مسائل تحتاج إلى مراجعة",
+    "nodeIssues": "{count, plural, zero {لا مشكلات} one {مشكلة واحدة} two {مشكلتان} few {# مشكلات} many {# مشكلة} other {# مشكلة}}",
+    "nodeReviewIssues": "تحتاج إلى مراجعة",
     "genericIssue": "تحتاج هذه المسألة إلى مراجعة.",
     "answerQuestions": "أجب عن أسئلة المراجعة",
     "submitAnswers": "إرسال الإجابات",
