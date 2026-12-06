@@ -136,6 +136,8 @@ for (const locale of ["en", "ar"] as Locale[]) {
     ).toBeFocused();
 
     const template = t("templates.reconcile.title");
+    // The templates load after the step opens; Tab pressed before they appear walks off the page.
+    await expect(page.getByRole("radio", { name: template })).toBeVisible();
     await tab(page.getByRole("radio", { name: template }));
     await page.keyboard.press("Space");
     await expect(page.getByRole("radio", { name: template })).toBeChecked();
@@ -191,18 +193,25 @@ for (const locale of ["en", "ar"] as Locale[]) {
     );
     await page.keyboard.press("Space");
 
-    await tab(page.getByRole("link", { name: t("runReview.openRun") }));
+    // Wait for the approval to land before tabbing on: Tab pressed earlier walks off the page.
+    const openRun = page.getByRole("link", { name: t("runReview.openRun") });
+    await expect(openRun).toBeVisible({ timeout: 30_000 });
+    await tab(openRun);
     await page.keyboard.press("Enter");
     await expect(
       page.getByText(t("runProgress.outcome.succeeded")),
     ).toBeVisible({
       timeout: 60_000,
     });
-    await tab(page.getByRole("link", { name: t("runProgress.viewResults") }));
+    const viewResults = page.getByRole("link", {
+      name: t("runProgress.viewResults"),
+    });
+    await expect(viewResults).toBeVisible();
+    await tab(viewResults);
     await page.keyboard.press("Enter");
     await expect(
       page.getByRole("heading", { name: t("results.heading") }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 30_000 });
 
     const expected = KNOWN_ISSUES.filter((k) => k.check === "flow-focus").map(
       (k) => k.stop,
