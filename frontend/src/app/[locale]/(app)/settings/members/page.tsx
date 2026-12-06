@@ -45,6 +45,7 @@ import { isApiError } from "@/lib/api/problem";
 import { useMe } from "@/lib/api/use-me";
 import MembersLoading from "./loading";
 import { useFormatters } from "@/lib/use-formatters";
+import { useMounted } from "@/lib/use-mounted";
 
 type ManageRole = UpdateMemberRequest["role"];
 type InviteRole = InvitationRequest["role"];
@@ -592,12 +593,14 @@ function InvitationsSection({ workspaceId }: { workspaceId: string }) {
 export default function MembersPage() {
   const t = useTranslations();
   const me = useMe();
+  const mounted = useMounted();
   const membership = me.data?.memberships[0];
   const workspaceId = membership?.id;
   const canManage =
     membership?.role === "owner" || membership?.role === "admin";
 
-  if (me.isPending) return <MembersLoading />;
+  // The server never has `me`; the cache can already hold it when this hydrates.
+  if (!mounted || me.isPending) return <MembersLoading />;
 
   return (
     <div className="flex flex-col gap-4">
