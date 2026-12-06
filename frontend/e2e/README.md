@@ -16,7 +16,7 @@ pnpm test:e2e        # or: pnpm test:e2e:ui
 
 ## How it works
 
-- `playwright.config.ts` creates a temp folder, migrates a new DB there, and starts the API (log in `api.log`), the worker and `pnpm dev`.
-- `auth.setup.ts` creates the run's one shared user through the UI (the verification link is read from the API log, see `support/mail.ts`) and saves its session; specs reuse it.
-- Register is limited to 3 per hour per IP, so keep sign-ups to that one setup test; `support/rate-limits.ts` clears the limits in the run's DB.
+- `playwright.config.ts` creates a temp folder and starts `uv run python -m app.dev` (migrates a new DB there, then runs the worker and the API; log in `api.log`) and `pnpm dev`.
+- `auth.setup.ts` seeds the run's one shared user with `uv run python -m app.seed` (the demo user), signs them in through the UI and saves the session; specs reuse it.
+- Mail links (verify, reset, invite) are read from the API log, see `support/mail.ts`. Register is limited to 3 per hour per IP (the seed uses one), so `support/rate-limits.ts` clears the limits in the run's DB.
 - One worker only: one SQLite DB and one shared user.

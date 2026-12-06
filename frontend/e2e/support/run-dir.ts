@@ -14,3 +14,13 @@ export function runDir(): string {
 export const dbPath = () => path.join(runDir(), "replora.db");
 export const apiLogPath = () => path.join(runDir(), "api.log");
 export const authStatePath = () => path.join(runDir(), "user.json");
+
+export const backendDir = path.resolve(import.meta.dirname, "../../../backend");
+
+const posix = (file: string) => file.replaceAll("\\", "/");
+
+/** The backend's env: a fresh SQLite DB and data folder for every run. */
+export const backendEnv = () => ({
+  DATABASE_URL: `sqlite:///${posix(dbPath())}`,
+  DATA_DIR: posix(path.join(runDir(), "data")),
+});
