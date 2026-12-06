@@ -119,7 +119,12 @@ def test_a_reused_refresh_token_signs_everyone_out(client):
 @pytest.mark.parametrize(("env", "secure"), [("development", False), ("production", True)])
 def test_session_cookies_are_httponly_lax_on_root_and_secure_in_production(db_url, env, secure):
     extra = (
-        {"openrouter_api_key": "k", "jwt_secret": "j" * 43, "mfa_key": "m" * 43}
+        {
+            "openrouter_api_key": "k",
+            "jwt_secret": "j" * 43,
+            "mfa_key": "m" * 43,
+            "resend_api_key": "r",
+        }
         if env == "production"
         else {}
     )
