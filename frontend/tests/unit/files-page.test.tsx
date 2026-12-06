@@ -68,6 +68,12 @@ describe.each([
       const date = format.format(new Date(file.created_at));
       expect(row.getByText(date).closest('[dir="ltr"]')).toBeTruthy();
     }
+    // At 390 px the table scrolls and the name stays in view (P11 N-02).
+    const nameCell = screen.getByText(listedFiles[0].display_name);
+    expect(nameCell.closest("th, td")?.className).toContain("sticky");
+    expect(
+      screen.getByRole("columnheader", { name: labels.name }).className,
+    ).toContain("sticky");
     const filter = screen.getByRole("combobox", { name: labels.filter });
     expect(within(filter).getAllByRole("option")).toHaveLength(4);
     fireEvent.change(filter, { target: { value: "json" } });

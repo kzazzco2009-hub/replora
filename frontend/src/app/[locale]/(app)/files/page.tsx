@@ -109,6 +109,7 @@ function FilesList({ workspaceId }: { workspaceId: string }) {
         <Table
           caption={t("caption")}
           hideCaption
+          stickyColumn
           columns={columns}
           rows={rows}
           loading={
