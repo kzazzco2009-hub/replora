@@ -77,7 +77,9 @@ def create_workflow(
     try:
         return _save(request, ws_id, body, key)
     except IntegrityError:  # the same key won a race: answer with its workflow
-        return _saved(request, ws_id, key, body)
+        if key and (saved := _saved(request, ws_id, key, body)):
+            return saved
+        raise
 
 
 def _saved(request: Request, ws_id: UUID, key: str, body: WorkflowCreate) -> Workflow | None:
