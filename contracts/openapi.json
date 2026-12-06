@@ -7900,6 +7900,15 @@
               }
             ],
             "title": "Label"
+          },
+          "accepted_warnings": {
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Accepted Warnings"
           }
         },
         "additionalProperties": false,
