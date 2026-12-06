@@ -106,7 +106,7 @@ function RunAgainForm({
           key={input.name}
           label={input.label || input.name}
           placeholder={t("chooseFile")}
-          value={chosen[index]}
+          value={chosen[index] ?? ""}
           options={ready.map((file) => ({
             value: file.id,
             label: file.display_name,

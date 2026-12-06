@@ -81,6 +81,17 @@ describe.each([
     await waitFor(() => expect(check.disabled).toBe(false));
   });
 
+  it("picks the files without a React console warning (controlled Select)", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    show();
+    await chooseBoth(await open());
+    const logged = [...error.mock.calls, ...warn.mock.calls];
+    error.mockRestore();
+    warn.mockRestore();
+    expect(logged).toEqual([]);
+  });
+
   it("checks the chosen files and shows a compatible result without starting anything", async () => {
     const created = vi.fn();
     server.use(
