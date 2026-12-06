@@ -19,6 +19,9 @@ Name = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,64}$")]
 Label = Annotated[str, Field(max_length=100)]
 """A display name in any script, for example Arabic."""
 
+WarningCode = Annotated[str, Field(pattern=r"^[A-Z][A-Z0-9_]{0,63}$")]
+"""An operation warning code, for example `NUMBER_INVALID`."""
+
 
 class PortRef(ContractModel):
     """One port of one node."""
@@ -34,6 +37,12 @@ class Node(ContractModel):
     operation: OperationRef
     params: dict[str, JsonValue] = {}
     label: Label | None = None
+    accepted_warnings: Annotated[
+        list[WarningCode],
+        Field(default_factory=list, max_length=50, exclude_if=lambda codes: not codes),
+    ]
+    """Warning codes the user accepted here (`resolve` with `continue`). They no longer stop the
+    run. Left out when empty, so older plans keep their plan_hash."""
 
 
 class Edge(ContractModel):

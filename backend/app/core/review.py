@@ -1,8 +1,9 @@
 """Answers to a run's review questions (§7 `resolve`): each answer edits the definition.
 
 An open question is a review issue with `params.options`. Every one must be answered with one of
-its options, and the answer sets a parameter of the node that asked. The edited definition has a
-new plan_hash, so the run must be approved again.
+its options. A choice sets a parameter of the node that asked; `continue` accepts a warning there
+(`Node.accepted_warnings`). The edited definition has a new plan_hash, so the run must be approved
+again.
 """
 
 from collections.abc import Sequence
@@ -12,6 +13,9 @@ from app.core.workflow import WorkflowDefinition
 
 ANSWERS = {"DATE_AMBIGUOUS": "date_order"}
 """The node parameter each answerable code sets."""
+
+CONTINUE = "continue"
+"""The one option of a warning that has no other choice: accept it and go on."""
 
 
 class AnswerError(ValueError):
@@ -31,9 +35,15 @@ def answer(definition: WorkflowDefinition, issues: Sequence[Issue],
     answered = set()
     for index, (code, path, value) in enumerate(choices):
         issue = questions.get((code, path))
-        if issue is None or code not in ANSWERS or value not in issue.params["options"]:
+        if issue is None or value not in issue.params["options"]:
             raise AnswerError(index, "INVALID")
-        nodes[issue.node_id]["params"][ANSWERS[code]] = value
+        node = nodes[issue.node_id]
+        if value == CONTINUE:
+            node["accepted_warnings"] = sorted({*node.get("accepted_warnings", []), code})
+        elif code in ANSWERS:
+            node["params"][ANSWERS[code]] = value
+        else:
+            raise AnswerError(index, "INVALID")
         answered.add((code, path))
     if answered != set(questions):
         raise AnswerError(None, "MISSING")
