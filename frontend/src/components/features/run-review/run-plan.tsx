@@ -126,6 +126,10 @@ export function RunPlan({ run }: { run: Run }) {
               titleKey && operation?.title_key === titleKey && t.has(titleKey)
                 ? t(titleKey)
                 : t("runReview.unknownOperation");
+            // The file a read step takes is the label of the input that targets it.
+            const fileName = run.definition.inputs.find((input) =>
+              input.targets.some((target) => target.node_id === node.id),
+            )?.label;
             const { warnings, review } = nodeIssues(run, node.id);
             const count = warnings.length + review.length;
             return (
@@ -143,6 +147,11 @@ export function RunPlan({ run }: { run: Run }) {
                       </span>
                     )}
                   </div>
+                  {fileName && (
+                    <p className="text-sm text-ink-muted wrap-anywhere">
+                      <bdi>{fileName}</bdi>
+                    </p>
+                  )}
                   <dl className="flex flex-col gap-2 text-sm">
                     {(["inputs", "outputs"] as const).map((kind) => (
                       <div key={kind}>
