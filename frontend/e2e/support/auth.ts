@@ -48,3 +48,12 @@ export async function signIn(
     .fill(secret);
   await page.getByRole("button", { name: t("auth.signIn.submit") }).click();
 }
+
+/** Opens the user menu and signs out. */
+export async function signOut(page: Page, locale: Locale, displayName: string) {
+  await page.getByText(displayName).click();
+  await page
+    .getByRole("button", { name: translator(locale)("shell.signOut") })
+    .click();
+  await expect(page).toHaveURL(new RegExp(`/${locale}/sign-in`));
+}
