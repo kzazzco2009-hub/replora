@@ -180,6 +180,8 @@ for (const locale of ["en", "ar"] as Locale[]) {
     await expect(page.getByRole("main")).toBeFocused({ timeout: 30_000 });
 
     const approve = page.getByRole("button", { name: t("runReview.approve") });
+    // The plan loads after the page opens; wait for it, as a user would.
+    await expect(approve).toBeVisible({ timeout: 30_000 });
     await tab(approve);
     await page.keyboard.press("Enter");
     const dialog = page.getByRole("dialog", {
