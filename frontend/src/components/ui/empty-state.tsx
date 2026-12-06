@@ -9,7 +9,7 @@ export interface EmptyStateProps {
   /** Decorative only; always aria-hidden. */
   icon?: LucideIcon;
   /** Defaults to h2 so this fits any page outline. */
-  headingLevel?: "h2" | "h3" | "h4";
+  headingLevel?: "h1" | "h2" | "h3" | "h4";
 }
 
 /** design.md §4: the only centered content on the page is an empty state. */
