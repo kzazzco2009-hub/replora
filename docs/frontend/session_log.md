@@ -363,3 +363,14 @@ Decisions:
 Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, typecheck and audit green.
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
+
+---
+
+## Session 20 — 2026-12-07 (S-61 CSP, S-66 headers)
+`feat/s61-csp-headers`: a nonce CSP from the proxy (`src/lib/csp.ts`), static security headers and `poweredByHeader: false` in `next.config.ts`, optional `STORAGE_ORIGIN`. Supersedes #217.
+
+Deviation: `style-src 'self' 'unsafe-inline'` (Radix style attributes). S-61 in both security docs needs it.
+
+Evidence: unit `csp`, `next-config`, `proxy` 41 passed; `csp.spec.ts` on dev 8 passed; `csp` + `golden-flow` on a production build 10 passed; `golden-flow`, `a11y`, `keyboard` on dev 218 passed. Route table of `pnpm build` same as `main`.
+
+Next: Developer A re-runs the ZAP baseline.

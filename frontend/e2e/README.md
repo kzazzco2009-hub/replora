@@ -14,6 +14,8 @@ Run the real app against the real backend (no MSW): `next dev`, the API and the 
 pnpm test:e2e        # or: pnpm test:e2e:ui
 ```
 
+`E2E_PRODUCTION=1 pnpm test:e2e` runs against `pnpm build` and `next start` instead of `next dev` (`support/prod-server.ts` adds the `/api` proxy). Use it for what differs in production, such as the CSP (`csp.spec.ts`).
+
 ## How it works
 
 - `playwright.config.ts` creates a temp folder and starts `uv run python -m app.dev` (migrates a new DB there, then runs the worker and the API; log in `api.log`) and `pnpm dev`.
