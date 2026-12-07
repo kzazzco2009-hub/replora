@@ -363,3 +363,14 @@ Decisions:
 Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, typecheck and audit green.
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
+
+---
+
+## Session 19 — 2026-12-07 (T13.4 replay e2e)
+`test/t13-4-replay-e2e`: `e2e/replay.spec.ts` covers the replay dialog and the mapping editor at 390x844, 820x1180 and 1280x800; axe in `en` and `ar` on phone and laptop. Local only, not in CI.
+
+Bug found and fixed: a `Select` list had no maximum height, so a long file list ran off the screen (58% visible in the repro at 400 px high).
+
+Evidence: `playwright test replay.spec.ts` three times, 15 passed each; `a11y`, `keyboard`, `golden-flow` 218 passed; 77 unit tests; lint, typecheck, format clean. No known issues added.
+
+Next: Developer A ticks T13.4 and G13.
