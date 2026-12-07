@@ -377,3 +377,8 @@ Evidence: `playwright test history.spec.ts time-zones.spec.ts` twice, 23 passed 
 The step is in `?step=` (other parameters stay), so browser back and forward move between Upload and Describe, and the template and assignments survive Back. A refresh still loses them (next slice). `history.spec.ts` updated to match.
 
 Evidence: `playwright test history.spec.ts` twice, 11 passed each; `pnpm test` 1399 passed; lint, typecheck, format clean. Nothing ticked.
+
+## 2026-12-07 — F3a 2/3: the wizard survives a refresh (`feat/wizard-state-restore`)
+File ids, template and assignments are kept in `sessionStorage` per workspace (every access in try/catch, no names or contents). On load the files are read again from the API and missing ids are dropped; the bare `/new-run` starts over; creating a run clears the entry. A created draft is not found again yet (next slice).
+
+Evidence: `playwright test history.spec.ts` twice, 11 passed each; `pnpm test` 1407 passed; lint, typecheck, format clean. Nothing ticked.

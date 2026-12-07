@@ -18,7 +18,8 @@ export type UploadItemStatus =
 
 export interface UploadItem {
   id: string;
-  file: File;
+  /** The picked `File`; only name and size for one that was already on the server. */
+  file: Pick<File, "name" | "size">;
   status: UploadItemStatus;
   progress: number;
   detectedType?: components["schemas"]["File"]["detected_type"];
@@ -29,9 +30,23 @@ export interface UploadItem {
   serverFile?: UploadedFile;
 }
 
+/** A file already on the server (a sample, or one from before a refresh), listed as ready. */
+function serverItem(file: UploadedFile): UploadItem {
+  return {
+    id: file.id,
+    file: { name: file.display_name, size: file.size },
+    status: "ready",
+    progress: 1,
+    detectedType: file.detected_type,
+    serverFile: file,
+  };
+}
+
 /** Drives one workspace's upload queue: client pre-check, then intent -> PUT -> complete per file. */
-export function useUploadQueue(wsId: string) {
-  const [items, setItems] = useState<UploadItem[]>([]);
+export function useUploadQueue(wsId: string, existing: UploadedFile[] = []) {
+  const [items, setItems] = useState<UploadItem[]>(() =>
+    existing.map(serverItem),
+  );
   const [controllers] = useState(() => new Map<string, AbortController>());
 
   const patchItem = useCallback((id: string, patch: Partial<UploadItem>) => {
@@ -45,7 +60,8 @@ export function useUploadQueue(wsId: string) {
     (item: UploadItem) => {
       const controller = new AbortController();
       controllers.set(item.id, controller);
-      uploadFile(item.file, {
+      // Only picked files are uploaded: a server item is ready and never retried.
+      uploadFile(item.file as File, {
         wsId,
         signal: controller.signal,
         onProgress: (fraction) => patchItem(item.id, { progress: fraction }),
@@ -87,7 +103,7 @@ export function useUploadQueue(wsId: string) {
   const addFiles = useCallback(
     (files: File[], limits: Limits | undefined) => {
       const selectedCount = items.length + files.length;
-      const newItems: UploadItem[] = files.map((file) => ({
+      const newItems = files.map((file): UploadItem & { file: File } => ({
         id: crypto.randomUUID(),
         file,
         status: "uploading",

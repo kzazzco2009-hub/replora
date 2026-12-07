@@ -7,17 +7,19 @@ import { Button } from "@/components/ui/button";
 import {
   DescribeStep,
   type Choices,
-  type ReadyFile,
 } from "@/components/features/describe/describe-step";
 import { UploadStep } from "@/components/features/upload/upload-step";
 import { useUploadQueue } from "@/components/features/upload/use-upload-queue";
+import type { UploadedFile } from "@/lib/api/upload";
+import { writeWizardState, type WizardState } from "@/lib/wizard-state";
 
 type WizardStep = "upload" | "describe";
 
 export interface NewRunWizardProps {
   wsId: string;
-  /** Preselected files (the onboarding sample bundle); skips straight to Describe. */
-  initialFiles?: ReadyFile[];
+  /** Files already on the server: the onboarding samples, or those saved before a refresh. */
+  initialFiles?: UploadedFile[];
+  saved?: WizardState | null;
 }
 
 /** The step to show for the one the URL asks for, given what there is to show. */
@@ -38,26 +40,27 @@ function goTo(step: WizardStep) {
 }
 
 /**
- * Upload and Describe on one page, with the step in `?step=`. The upload queue and the
- * choices live here, so they survive moving between the two. Review opens a route keyed
- * by the run ID.
+ * Upload and Describe on one page: the step is in `?step=`, and the ids needed to come
+ * back after a refresh are saved for this tab. Review opens a route keyed by the run ID.
  */
-export function NewRunWizard({ wsId, initialFiles }: NewRunWizardProps) {
+export function NewRunWizard({ wsId, initialFiles, saved }: NewRunWizardProps) {
   const t = useTranslations("newRunWizard");
-  const { items, addFiles, removeItem, retryItem } = useUploadQueue(wsId);
-  const [choices, setChoices] = useState<Choices>({
-    templateId: null,
-    assignments: {},
-  });
+  const { items, addFiles, removeItem, retryItem } = useUploadQueue(
+    wsId,
+    initialFiles,
+  );
+  const [choices, setChoices] = useState<Choices>(() => ({
+    templateId: saved?.templateId ?? null,
+    assignments: saved?.assignments ?? {},
+  }));
   const [firstStep] = useState(initialFiles?.length ? "describe" : "upload");
 
-  const uploadedFiles = items
+  const readyFiles = items
     .filter((item) => item.status === "ready" && item.serverFile)
     .map((item) => ({
       id: item.serverFile!.id,
       displayName: item.serverFile!.display_name,
     }));
-  const readyFiles = [...(initialFiles ?? []), ...uploadedFiles];
   const hasFiles = readyFiles.length > 0;
 
   const asked = useSearchParams().get("step");
@@ -72,6 +75,13 @@ export function NewRunWizard({ wsId, initialFiles }: NewRunWizardProps) {
     }
     window.history.replaceState(null, "", stepUrl(step));
   }, [asked, step, hasFiles]);
+
+  useEffect(() => {
+    const fileIds = items.flatMap((item) =>
+      item.status === "ready" && item.serverFile ? [item.serverFile.id] : [],
+    );
+    writeWizardState(wsId, { ...choices, fileIds });
+  }, [wsId, items, choices]);
 
   /** A choice can point at a file that has since been removed. */
   const assignments = Object.fromEntries(
