@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Info, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/routing";
@@ -51,15 +51,16 @@ export function SignInForm() {
       queryClient.invalidateQueries({ queryKey: meQueryKey });
       router.replace(safeReturnTo(returnTo, locale) ?? `/${locale}`);
     },
-    onError: () => {
-      requestAnimationFrame(() => {
-        const invalid = formRef.current?.querySelector<HTMLElement>(
-          '[aria-invalid="true"]',
-        );
-        (invalid ?? alertRef.current)?.focus();
-      });
-    },
   });
+
+  // After the render that shows the errors: the first invalid field, else the alert.
+  useEffect(() => {
+    if (!mutation.error) return;
+    const invalid = formRef.current?.querySelector<HTMLElement>(
+      '[aria-invalid="true"]',
+    );
+    (invalid ?? alertRef.current)?.focus();
+  }, [mutation.error]);
 
   const apiError = isApiError(mutation.error) ? mutation.error : null;
   const isNetworkError = mutation.error != null && !apiError;
