@@ -120,6 +120,15 @@
           ],
           "default": null,
           "title": "Label"
+        },
+        "accepted_warnings": {
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Accepted Warnings",
+          "type": "array"
         }
       },
       "required": [

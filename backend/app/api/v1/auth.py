@@ -1,10 +1,9 @@
 """§2 auth endpoints (docs/api_contract.md). Contract stubs: each one answers 501 until Phase 5."""
 
 import secrets
-from typing import Annotated
 from uuid import UUID, uuid7
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Request, Response
 from sqlalchemy import delete, select
 
 from app.api.csrf import issue_csrf
@@ -16,7 +15,6 @@ from app.api.problem import (
 )
 from app.api.session import (
     REFRESH_COOKIE,
-    Caller,
     caller,
     clear_session_cookies,
     database,
@@ -147,8 +145,9 @@ def refresh(request: Request, response: Response) -> None:
 
 
 @router.get("/me")
-def get_me(signed_in: Annotated[Caller, Depends(caller)], request: Request) -> Me:
+def get_me(request: Request) -> Me:
     """The current user with their workspace memberships."""
+    signed_in = request.state.caller
     with database(request)() as session:
         rows = session.execute(
             select(m.Workspace, m.Membership.role)

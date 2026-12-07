@@ -82,6 +82,19 @@ def test_a_replay_on_compatible_files_runs_the_pinned_plan_to_the_same_report(we
         assert session.get(m.WorkflowVersion, row.workflow_version_id).version == 1
 
 
+def test_a_replay_is_listed_under_the_files_it_read(web):
+    """The saved definition keeps the first run's file names as input labels; the runs list
+    must name the files this run actually read."""
+    _, flow = saved_after_a_run(web)
+    new = [upload(web, "december_orders.csv", ORDERS)["id"],
+           upload(web, "december_payments.json", PAYMENTS)["id"]]  # fmt: skip
+
+    run = replay(web, flow, new).json()
+
+    listed = {r["id"]: r["title"] for r in web.get(runs(web)).json()["items"]}
+    assert listed[run["id"]] == "december_orders.csv · december_payments.json"
+
+
 def test_a_renamed_column_stops_the_replay_for_review(web):
     _, flow = saved_after_a_run(web)
 
@@ -124,3 +137,13 @@ def test_a_missing_version_or_a_deleted_workflow_is_404(web):
     assert replay(web, flow, files(web), version=2).status_code == 404
     web.delete(f"/api/v1/workspaces/{web.ws}/workflows/{flow['id']}")
     assert replay(web, flow, files(web)).status_code == 404
+
+
+def test_a_replay_names_its_workflow_version_and_no_draft(web):
+    _, flow = saved_after_a_run(web)
+
+    run = replay(web, flow, files(web)).json()
+
+    assert run["draft_id"] is None
+    workflow = run["definition"]
+    assert (workflow["workflow_id"], workflow["workflow_version"]) == (flow["id"], 1)

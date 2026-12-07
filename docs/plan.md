@@ -299,13 +299,13 @@ Goal: frozen domain models that both developers rely on.
 ### Phase 10 — Frontend core flow (L)
 - [x] P10.1 New run wizard, step 1 Upload: drag and drop plus picker, per-file progress, direct-to-storage PUT, validation errors per file.
 - [x] P10.2 Step 2 Describe: pick a template (MVP) or write a natural-language prompt (after Phase 12), with example prompts in AR and EN.
-- [ ] P10.3 Step 3 Review plan: the **pipeline rail** (design.md signature), node details, parameters, warnings, and validation errors mapped to nodes.
+- [x] P10.3 Step 3 Review plan: the **pipeline rail** (design.md signature), node details, parameters, warnings, and validation errors mapped to nodes. *(#293, merged `c8d52e0`: run review issues on their node, a warning shown once per node.)*
 - [x] P10.4 Step 4 Approve: shows the plan hash summary, then explicit approval.
 - [x] P10.5 Run detail: live status (polling `events?after=` with backoff), per-node state, cancel action.
 - [x] P10.6 Results: summary, a server-paged table preview (100 rows a page) with diff colors, and downloads. PARTIAL and NEEDS_REVIEW states are explained.
-- [ ] P10.7 Files library, runs history, workspace home (recent runs, saved workflows), and settings: profile, language, theme, timezone, MFA, members and invitations, export my data, delete account. Also the invitation-accept page.
+- [x] P10.7 Files library, runs history, workspace home (recent runs), and settings: profile, language, theme, timezone, MFA, members and invitations, export my data, delete account. Also the invitation-accept page.
 - [ ] P10.8 Integrate with the real backend (MSW off). Fix contract mismatches through Change Requests only.
-- [ ] P10.9 First-run onboarding: "Try it with sample files" loads the bilingual sample orders and payments files and walks through the wizard once. It can be dismissed and reopened from Help.
+- [x] P10.9 First-run onboarding: "Try it with sample files" loads the bilingual sample orders and payments files and walks through the wizard once. It can be dismissed and reopened from settings ("show getting started again"). *(#287, merged `17389b1`; per browser, `localStorage`)*
 - [x] P10.10 Timezone: stored per user (default from the browser). All dates are displayed in the user's timezone and locale, and stored in UTC.
 - [ ] Tests T10.* pass · Security S‑65, S‑66 verified · **Gate G10 (end-to-end MVP on localhost)**
 
@@ -323,13 +323,13 @@ Goal: frozen domain models that both developers rely on.
 - [x] P12.3 The prompt treats all file-derived text as data (prompt-injection defense). Output is always re-validated by the independent validator and never auto-approved.
 - [x] P12.4 Timeouts, a token budget and cost cap per workspace, and a fallback to the MockPlanner or a manual template on failure.
 - [x] P12.5 Frontend: a planner explanation panel, "what will be sent to AI" disclosure, and the consent toggle.
-- [ ] Tests T12.* pass · Security S‑70…S‑74 verified · **Gate G12**
+- [x] Tests T12.* pass · Security S‑70…S‑74 verified · **Gate G12**
 
 ### Phase 13 — Saved workflows, replay and schema drift (M)
 - [x] P13.1 Save a draft as a versioned workflow. Versions are immutable. *(#247: only a valid draft; version 1 pinned with `workflow_id`/`workflow_version`; no route changes a version; soft delete. Design #246; full suite at `c41ccc6` (stack #247–#251): 2758 passed, 13 skipped; drift 0)*
 - [x] P13.2 Replay on new files with the input contract check. On drift (missing or renamed columns) the run becomes NEEDS_REVIEW with a mapping UI. *(Backend: #248 `replay-check` with rename suggestions, #249 `POST /runs {workflow_id, version, file_ids}`; a drift run can be cancelled, not approved or resolved. The mapping UI is P13.4.)*
 - [x] P13.3 A mapping update creates a new workflow version and needs a new approval. *(#251: `map_columns` inserted after the input's parser, `BASE_VERSION_STALE` on a stale base or a lost race, validator, new `plan_hash`.)*
-- [ ] P13.4 Frontend: workflows list, version history, replay dialog, mapping editor.
+- [x] P13.4 Frontend: workflows list (also saved workflows on the workspace home, moved here from P10.7), version history, replay dialog, mapping editor. *(#290, #294–#299, merged `ac11680`: list, detail and version history, delete, save as workflow, run again with the replay check, mapping editor; home shows the 3 latest workflows.)*
 - [ ] Tests T13.* pass · **Gate G13**
 
 ### Phase 14 — Formats batch A: TXT, XLSX, XLS, XML (L)
@@ -357,7 +357,7 @@ Goal: frozen domain models that both developers rely on.
 
 ### Phase 17 — Hardening: performance, caching, regression, security audit (M)
 - [ ] P17.1 Full all-format regression suite in CI (SQLite and Postgres).
-- [ ] P17.2 Load test (Locust via `uv run locust`) against the agreed targets (testing.md NFR table).
+- [x] P17.2 Load test (Locust via `uv run locust`) against the agreed targets (testing.md NFR table).
 - [x] P17.3 Query review: `EXPLAIN` on the top 20 queries in Postgres to confirm index usage. Add missing indexes.
 - [ ] P17.4 Frontend performance: Lighthouse CI budgets, bundle analysis, image and font optimization, immutable caching for static assets.
 - [ ] P17.5 Security audit: run the full security.md checklist, OWASP ZAP baseline scan, semgrep, dependency audit, and a manual IDOR sweep.

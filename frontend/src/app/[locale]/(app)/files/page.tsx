@@ -21,6 +21,7 @@ import {
 import { useMe } from "@/lib/api/use-me";
 import FilesLoading from "./loading";
 import { useFormatters } from "@/lib/use-formatters";
+import { DateTime } from "@/components/ui/date-time";
 
 function FilesError({ error, retry }: { error: unknown; retry: () => void }) {
   const t = useTranslations();
@@ -47,13 +48,13 @@ function FilesList({ workspaceId }: { workspaceId: string }) {
   const retry = query.isFetchNextPageError
     ? query.fetchNextPage
     : query.refetch;
-  const { formatBytes, formatDateTime } = useFormatters();
+  const { formatBytes } = useFormatters();
 
   const columns = [
     { key: "name", header: t("name"), rowHeader: true },
     { key: "type", header: t("type") },
     { key: "size", header: t("size"), numeric: true },
-    { key: "created", header: t("created"), numeric: true },
+    { key: "created", header: t("created"), align: "end" },
   ] satisfies TableColumn[];
 
   const rows = (query.data?.pages ?? []).flatMap(({ items }) =>
@@ -76,11 +77,7 @@ function FilesList({ workspaceId }: { workspaceId: string }) {
             </span>
           ),
           size: formatBytes(file.size),
-          created: (
-            <time dateTime={file.created_at}>
-              {formatDateTime(file.created_at)}
-            </time>
-          ),
+          created: <DateTime value={file.created_at} />,
         },
       };
     }),

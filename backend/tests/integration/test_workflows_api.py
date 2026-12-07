@@ -5,8 +5,10 @@ from uuid import uuid4
 
 import pytest
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from web import draft_etag, signed_in, upload
 
+from app.api.v1 import workflows
 from app.auth import limits
 from app.core.plan_hash import plan_hash
 from app.core.workflow import WorkflowDefinition
@@ -172,3 +174,33 @@ def test_saving_spends_the_drafts_limit(web):
     response = save(web, draft=draft)
 
     assert (response.status_code, response.json()["code"]) == (429, "RATE_LIMITED")
+
+
+def test_a_retried_save_with_the_same_key_makes_one_workflow(web):
+    draft, key = make_draft(web), {"Idempotency-Key": str(uuid4())}
+    body = {"name": "Monthly", "draft_id": draft["id"]}
+
+    first = web.post(flows(web), json=body, headers=key)
+    again = web.post(flows(web), json=body, headers=key)
+    other = web.post(flows(web), json=body | {"name": "Other"}, headers=key)
+
+    assert (first.status_code, again.status_code) == (201, 201)
+    assert again.json()["id"] == first.json()["id"]
+    assert web.get(flows(web)).json()["items"] == [first.json()]
+    assert (other.status_code, other.json()["code"]) == (409, "IDEMPOTENCY_KEY_MISMATCH")
+
+
+def test_a_save_without_a_key_still_works(web):
+    assert save(web).status_code == 201
+
+
+def test_a_failed_save_without_a_key_is_not_answered_with_another_workflow(web, monkeypatch):
+    draft = make_draft(web)
+    save(web, name="Monthly", draft=draft)
+
+    def lost(*args):
+        raise IntegrityError("insert", {}, Exception("draft deleted meanwhile"))
+
+    monkeypatch.setattr(workflows, "_save", lost)
+    with pytest.raises(IntegrityError):
+        save(web, name="Monthly", draft=draft)

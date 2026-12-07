@@ -5765,6 +5765,25 @@
               "format": "uuid",
               "title": "Ws Id"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional, one per save, reused on retry: a retry answers the same workflow. A reuse with another name or draft is 409",
+              "title": "Idempotency-Key"
+            },
+            "description": "Optional, one per save, reused on retry: a retry answers the same workflow. A reuse with another name or draft is 409"
           }
         ],
         "requestBody": {
@@ -7900,6 +7919,15 @@
               }
             ],
             "title": "Label"
+          },
+          "accepted_warnings": {
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Accepted Warnings"
           }
         },
         "additionalProperties": false,
@@ -8594,6 +8622,19 @@
           },
           "definition": {
             "$ref": "#/components/schemas/WorkflowDefinition"
+          },
+          "draft_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Id",
+            "description": "The draft this run was started from; null for a replay (its `definition` names the workflow and version) or when the draft was deleted"
           },
           "nodes": {
             "items": {

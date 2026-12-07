@@ -1,10 +1,16 @@
 "use client";
 
+import { Monitor, Moon, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
+import { Segmented, SegmentedOption } from "@/components/ui/segmented";
 
-const OPTIONS = ["light", "dark", "system"] as const;
+const OPTIONS = [
+  { value: "light", Icon: Sun },
+  { value: "dark", Icon: Moon },
+  { value: "system", Icon: Monitor },
+] as const;
 
 function noopSubscribe() {
   return () => {};
@@ -28,17 +34,17 @@ export function ThemeToggle() {
   const mounted = useMounted();
 
   return (
-    <div role="group" aria-label={t("groupLabel")}>
-      {OPTIONS.map((option) => (
-        <button
-          key={option}
-          type="button"
-          aria-pressed={mounted && theme === option}
-          onClick={() => setTheme(option)}
+    <Segmented label={t("groupLabel")}>
+      {OPTIONS.map(({ value, Icon }) => (
+        <SegmentedOption
+          key={value}
+          selected={mounted && theme === value}
+          onClick={() => setTheme(value)}
         >
-          {t(option)}
-        </button>
+          <Icon aria-hidden="true" className="size-5" />
+          <span className="sr-only">{t(value)}</span>
+        </SegmentedOption>
       ))}
-    </div>
+    </Segmented>
   );
 }

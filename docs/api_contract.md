@@ -151,13 +151,13 @@ Both endpoints are **public**: no session is needed, and the answer is the same 
 | GET | `/workspaces/{ws}/runs/{id}/outputs/{artifact_id}/download` | — | `{url, expires_at}` |
 | GET | `/workspaces/{ws}/runs/{id}/outputs/{artifact_id}/rows/{row}/lineage` | — | `Lineage` |
 
-`Run = {id, state, plan_hash, definition, nodes: [{node_id, operation_id, state, attempt, started_at, finished_at, error_code?, warnings[]}], summary?: {matched, value_diff, missing_left, missing_right}, approved_by?, approved_at?, approval_expires_at?, created_at, finished_at?, review_issues: [Issue]}`. `approval_expires_at` is set only while `AWAITING_APPROVAL` (`state_since + APPROVAL_TTL_HOURS`, default 24 h); after it the run is `EXPIRED`.
+`Run = {id, state, plan_hash, definition, draft_id?, nodes: [{node_id, operation_id, state, attempt, started_at, finished_at, error_code?, warnings[]}], summary?: {matched, value_diff, missing_left, missing_right}, approved_by?, approved_at?, approval_expires_at?, created_at, finished_at?, review_issues: [Issue]}`. `approval_expires_at` is set only while `AWAITING_APPROVAL` (`state_since + APPROVAL_TTL_HOURS`, default 24 h); after it the run is `EXPIRED`. `draft_id` names the draft the run started from (CR 2026-12-06); a replay has none, and its `definition.workflow_id` and `workflow_version` name the saved version it runs.
 `state ∈ DRAFT | VALIDATED | AWAITING_APPROVAL | QUEUED | RUNNING | NEEDS_REVIEW | SUCCEEDED | PARTIAL | FAILED | CANCEL_REQUESTED | CANCELLED | EXPIRED`
 **State rules:**
 - `POST /runs` from a draft whose `validation.valid` is `false` returns 422 `DRAFT_INVALID` with the validation issues in `errors`. No run is created.
 - `approve` is allowed **only** in `AWAITING_APPROVAL`. In any other state, including `NEEDS_REVIEW`, it returns 409 `INVALID_STATE_TRANSITION` with `params: {from, action}`.
 - `cancel` is allowed in `AWAITING_APPROVAL`, `QUEUED` and `RUNNING` (→ `CANCEL_REQUESTED`), and in `NEEDS_REVIEW`, where nothing is running, so it goes straight to `CANCELLED`. In a terminal state it returns 409 `INVALID_STATE_TRANSITION`.
-- `NEEDS_REVIEW` is resolved by a user decision (for example a date format or a column mapping). The open questions are `Run.review_issues`; each `Issue` lists its allowed answers in `params.options`. `POST …/resolve` answers them with one `{code, path, value}` per issue, plus the `plan_hash` the user reviewed. The decision produces a new `plan_hash` and returns the run to `AWAITING_APPROVAL`, where it must be approved again. Outside `NEEDS_REVIEW`, `resolve` returns 409 `INVALID_STATE_TRANSITION`. It needs an `Idempotency-Key`.
+- `NEEDS_REVIEW` is resolved by a user decision (for example a date format or a column mapping). The open questions are `Run.review_issues`; each `Issue` lists its allowed answers in `params.options`. A warning that offers no other choice lists `["continue"]`: answering `continue` accepts it on that node (`Node.accepted_warnings`, part of the plan and its `plan_hash`), so the approved run carries on past it. A choice such as a date order sets the node's parameter instead. (CR 2026-12-06, additive: `accepted_warnings` is omitted when empty, so existing plan hashes do not change.) `POST …/resolve` answers them with one `{code, path, value}` per issue, plus the `plan_hash` the user reviewed. The decision produces a new `plan_hash` and returns the run to `AWAITING_APPROVAL`, where it must be approved again. Outside `NEEDS_REVIEW`, `resolve` returns 409 `INVALID_STATE_TRANSITION`. It needs an `Idempotency-Key`.
 
 **Transition table (P1.5, `backend/app/core/run_state.py`).** Every pair not listed is illegal (409 `INVALID_STATE_TRANSITION`, `params: {from, action}`). `SUCCEEDED`, `PARTIAL`, `FAILED`, `CANCELLED` and `EXPIRED` are terminal.
 
@@ -198,7 +198,7 @@ Both endpoints are **public**: no session is needed, and the answer is the same 
 ## 8. Workflows and replay (Phase 13)
 | Method | Path | Body | Response |
 |---|---|---|---|
-| POST | `/workspaces/{ws}/workflows` | `{name, draft_id}` | 201 `Workflow` (version 1) |
+| POST | `/workspaces/{ws}/workflows` | `{name, draft_id}`; optional `Idempotency-Key` (CR 2026-12-06) | 201 `Workflow` (version 1); a retry with the same key answers the same workflow; 409 `IDEMPOTENCY_KEY_MISMATCH` for another name or draft |
 | GET | `/workspaces/{ws}/workflows` | `?cursor&limit&q` | page of `Workflow` |
 | GET | `/workspaces/{ws}/workflows/{id}` | — | `Workflow` + `versions[]` |
 | GET | `/workspaces/{ws}/workflows/{id}/versions/{v}` | — | `WorkflowVersion` |
