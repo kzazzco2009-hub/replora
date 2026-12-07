@@ -363,3 +363,9 @@ Decisions:
 Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, typecheck and audit green.
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
+
+## 2026-12-07 — Save as workflow sends a save key (#306)
+
+- Every save sends `Idempotency-Key`: kept for a retry of the same name and draft in the same dialog, new after a change, in a new dialog, and after `IDEMPOTENCY_KEY_MISMATCH` (own short message).
+- Offering the save on the run page via `Run.draft_id` is a proposal in the PR only, not built.
+- Evidence: 10 touched test files, 316 passed; lint, typecheck, format:check clean. Not run against the real backend (`e2e/replay.spec.ts` is not on `main`).
