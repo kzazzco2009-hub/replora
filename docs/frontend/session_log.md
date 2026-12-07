@@ -363,3 +363,8 @@ Decisions:
 Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, typecheck and audit green.
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
+
+---
+
+## 2026-12-07 — #325 review notes
+Ports `in_0`..`in_9` read "Table 1".."Table 10"; `left` and `right` read "First file" and "Second file" (the order picked, not screen sides), in both locales.

@@ -117,6 +117,48 @@ describe.each([
     expect(rail.textContent).not.toContain("unknown-raw-id");
   });
 
+  it("numbers the inputs of a multi-table operation from 1", async () => {
+    server.use(
+      http.get("/api/v1/operations", () =>
+        HttpResponse.json([
+          {
+            ...operation,
+            inputs: ["in_0", "in_9"].map((name) => ({
+              name,
+              artifact_type: "TabularArtifact",
+              required: false,
+            })),
+          },
+        ]),
+      ),
+    );
+    render(
+      <div dir={dir}>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <QueryClientProvider client={new QueryClient()}>
+            <RunPlan run={run} />
+          </QueryClientProvider>
+        </NextIntlClientProvider>
+      </div>,
+    );
+
+    const table = locale === "en" ? "Table" : "الجدول";
+    const card = await screen.findByRole("article");
+    for (const n of [1, 10]) {
+      expect(within(card).getByText(`${table} ${n}`).tagName).toBe("BDI");
+    }
+    expect(within(card).queryByText(/in_\d/)).toBeNull();
+  });
+
+  it("names the two compared files first and second, not left and right", () => {
+    const { left, right } = messages.runReview.ports;
+    expect([left, right]).toEqual(
+      locale === "en"
+        ? ["First file", "Second file"]
+        : ["الملف الأول", "الملف الثاني"],
+    );
+  });
+
   it("falls back to the raw id for a port it has no label for", async () => {
     server.use(
       http.get("/api/v1/operations", () =>

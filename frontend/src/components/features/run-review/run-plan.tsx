@@ -87,10 +87,21 @@ export function IssueList({
 export function RunPlan({ run }: { run: Run }) {
   const t = useTranslations();
   const operations = useOperations();
+  const { formatNumber } = useFormatters();
   const nodes = orderedNodes(run.definition);
-  // A port without a label (a new operation) shows its id.
-  const portLabel = (name: string) =>
-    t.has(`runReview.ports.${name}`) ? t(`runReview.ports.${name}`) : name;
+  // `in_0`, `in_1`, ... (a multi-table operation) read "Table 1", "Table 2". A port
+  // without a label (a new operation) shows its id.
+  const portLabel = (name: string) => {
+    const index = /^in_(\d+)$/.exec(name)?.[1];
+    if (index !== undefined) {
+      return t("runReview.ports.numbered", {
+        n: formatNumber(Number(index) + 1),
+      });
+    }
+    return t.has(`runReview.ports.${name}`)
+      ? t(`runReview.ports.${name}`)
+      : name;
+  };
 
   if (nodes.length && operations.isPending) {
     return <Skeleton variant="card" aria-label={t("runReview.loadingPlan")} />;

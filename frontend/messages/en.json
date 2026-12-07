@@ -278,8 +278,9 @@
       "archive": "Archive",
       "file": "File",
       "table": "Table",
-      "left": "Left file",
-      "right": "Right file",
+      "numbered": "Table {n}",
+      "left": "First file",
+      "right": "Second file",
       "report": "Report",
       "summary": "Summary"
     },
