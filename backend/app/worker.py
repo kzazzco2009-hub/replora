@@ -41,6 +41,7 @@ from app.storage.local import LocalStorage
 from app.storage.verified import read_verified
 
 LEASE = timedelta(minutes=5)
+CRASHES = 3  # a step whose worker died this many times fails its run (RUN_CRASHED)
 ACTIVE = {RunState.QUEUED, RunState.RUNNING, RunState.CANCEL_REQUESTED}
 logger = logging.getLogger(__name__)
 
@@ -85,6 +86,11 @@ def run_step(sessions: sessionmaker[Session], storage, ws_id: UUID, run_id: UUID
         run = load_run(session, ws_id, run_id)
         file_ids = get(session, m.Run, ws_id, run_id).file_ids
     if run.state not in ACTIVE:
+        return False
+    if _overdue(run, clock()):
+        limit = run.definition.resource_policy.run_timeout_seconds
+        issue = Issue(code=RunIssueCode.RUN_TIMEOUT, path="", params={"seconds": limit})
+        _fail(sessions, ws_id, run, issue, clock())
         return False
     store = DbArtifactStore(sessions, ws_id, storage, run_id=run_id)
     inputs = {}
@@ -151,14 +157,31 @@ def _save(sessions, ws_id: UUID, run: Run) -> None:
             emit(session, run.id, "state_changed", run.state_since, state=row.state)
 
 
+def _overdue(run: Run, now: datetime) -> bool:
+    """S-13: a RUNNING run past `run_timeout_seconds` since it started. A node that outlives the
+    function is claimed again after each lease; this ends that loop (T17.6)."""
+    limit = timedelta(seconds=run.definition.resource_policy.run_timeout_seconds)
+    return run.state is RunState.RUNNING and now - run.state_since > limit
+
+
 def _fail(sessions, ws_id: UUID, run: Run, issue: Issue, at: datetime) -> None:
-    """End a run whose inputs are bad: no node of it can run."""
+    """End a run that can't go on: its inputs are bad, or it ran out of time."""
     if run.state is RunState.QUEUED:
         run = transition(run, RunAction.START, at)
         _save(sessions, ws_id, run)
     failed = transition(run, RunAction.FAIL, at)
     _save(sessions, ws_id, failed)
     _record_issues(sessions, ws_id, Execution(failed, {}, {}, [issue]))
+
+
+def _crashed(sessions, ws_id: UUID, run_id: UUID, at: datetime) -> None:
+    """S-13 memory guard (T17.6): this step's worker died `CRASHES` times, for example out of
+    memory, so its run fails instead of the step being claimed forever."""
+    with sessions() as session:
+        run = load_run(session, ws_id, run_id)
+    if run.state in ACTIVE:
+        issue = Issue(code=RunIssueCode.RUN_CRASHED, path="", params={"attempts": CRASHES})
+        _fail(sessions, ws_id, run, issue, at)
 
 
 def _record_issues(sessions, ws_id: UUID, done: Execution) -> None:
@@ -172,8 +195,12 @@ def work_once(sessions: sessionmaker[Session], storage, clock=lambda: datetime.n
     job = claim(sessions, clock(), LEASE)
     if job is None:
         return False
-    more = run_step(sessions, storage, UUID(job.payload["workspace_id"]),
-                    UUID(job.payload["run_id"]), clock)  # fmt: skip
+    ws_id, run_id = UUID(job.payload["workspace_id"]), UUID(job.payload["run_id"])
+    if job.attempts > CRASHES:
+        _crashed(sessions, ws_id, run_id, clock())
+        more = False
+    else:
+        more = run_step(sessions, storage, ws_id, run_id, clock)
     with sessions.begin() as session:
         finish(session, job.id)
         if more:
@@ -188,12 +215,32 @@ def main() -> None:
     storage = LocalStorage(settings.data_dir / "storage", "worker: never signs")
     due = datetime.now(UTC)
     while True:
-        at = datetime.now(UTC)
-        if at >= due:
-            logger.info("housekeeping %s", housekeep(sessions, storage, settings, at))
-            due = at + EVERY
-        if not work_once(sessions, storage):
-            time.sleep(1)
+        due = tick(sessions, storage, settings, due)
+
+
+def tick(sessions, storage, settings: Settings, due: datetime) -> datetime:
+    """One pass of the worker loop; the next time housekeeping is due.
+
+    An error (a DB restart, a storage timeout) is logged and never ends the process: the job
+    stays leased and is retried after the lease (T17.6). Housekeeping moves on even when it fails,
+    so a broken sweep can't stop the jobs.
+    """
+    at = datetime.now(UTC)
+    if at >= due:
+        due = at + EVERY
+        _logged(lambda: logger.info("housekeeping %s", housekeep(sessions, storage, settings, at)))
+    if not _logged(lambda: work_once(sessions, storage)):
+        time.sleep(1)
+    return due
+
+
+def _logged(action: Callable[[], object]) -> object:
+    """The action's result, or False when it raised (logged with its traceback)."""
+    try:
+        return action()
+    except Exception:
+        logger.exception("worker pass failed; its job is retried after the lease")
+        return False
 
 
 if __name__ == "__main__":

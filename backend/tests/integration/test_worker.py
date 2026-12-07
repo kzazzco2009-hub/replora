@@ -1,7 +1,7 @@
 """P8.2 and P8.3 the job worker: one node per job, resumable after a crash (T8.6)."""
 
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
@@ -87,6 +87,38 @@ def test_a_job_whose_worker_died_is_done_by_another_after_the_lease(web):
     assert get(web, run)["state"] == "SUCCEEDED"
 
 
+def crash(web, times: int, start: datetime) -> datetime:
+    """`times` workers claim the step in turn and die; the time after the last lease ends."""
+    for i in range(times):
+        claim(web.app.state.sessions, start + (LEASE + timedelta(seconds=1)) * i, LEASE)
+    return start + (LEASE + timedelta(seconds=1)) * times
+
+
+def test_a_step_that_crashed_three_times_fails_the_run(web):
+    """S-13 memory guard, T17.6: a step that keeps killing its worker (for example by running
+    out of memory) is claimed a 4th time only to fail the run, instead of being retried forever."""
+    run = approved_run(web)
+    after = crash(web, 3, datetime.now(UTC))
+
+    drain(web, clock=lambda: after)
+
+    assert get(web, run)["state"] == "FAILED"
+    with web.app.state.sessions() as session:
+        row = session.get(m.Run, UUID(run["id"]))
+        assert [(i["code"], i["path"], i["params"]) for i in row.issues] == [
+            ("RUN_CRASHED", "", {"attempts": 3})
+        ]
+
+
+def test_a_step_that_crashed_twice_is_still_tried_a_third_time(web):
+    run = approved_run(web)
+    after = crash(web, 2, datetime.now(UTC))
+
+    drain(web, clock=lambda: after)
+
+    assert get(web, run)["state"] == "SUCCEEDED"
+
+
 def test_a_run_cancelled_before_it_starts_is_cancelled_by_the_worker(web):
     run = approved_run(web)
     web.post(f"/api/v1/workspaces/{web.ws}/runs/{run['id']}/cancel")
@@ -105,3 +137,21 @@ def test_the_inputs_are_stored_once_for_the_whole_run(web):
         inputs = session.scalars(select(m.Artifact).where(
             m.Artifact.run_id == UUID(run["id"]), m.Artifact.node_id.is_(None))).all()  # fmt: skip
     assert sorted(a.source["file"] for a in inputs) == ["orders.csv", "payments.json"]
+
+
+def test_a_run_past_its_time_limit_fails_instead_of_running_on(web):
+    """S-13, T17.6: a node that outlives every function is claimed again and again; once the run
+    is past `run_timeout_seconds` the next step fails it, so nothing stays RUNNING."""
+    run = approved_run(web)
+    start = datetime.now(UTC)
+    assert work_once(web.app.state.sessions, web.app.state.storage, lambda: start)
+    limit = run["definition"]["resource_policy"]["run_timeout_seconds"]
+
+    drain(web, clock=lambda: start + timedelta(seconds=limit + 1))
+
+    assert get(web, run)["state"] == "FAILED"
+    with web.app.state.sessions() as session:
+        row = session.get(m.Run, UUID(run["id"]))
+        assert [(i["code"], i["params"]) for i in row.issues] == [
+            ("RUN_TIMEOUT", {"seconds": limit})
+        ]

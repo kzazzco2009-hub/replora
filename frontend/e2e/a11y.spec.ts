@@ -14,20 +14,7 @@ interface KnownIssue extends Partial<Combo> {
   rules: string[];
   note: string;
 }
-const KNOWN_ISSUES: KnownIssue[] = [
-  {
-    screen: "not-found",
-    rules: ["html-has-lang"],
-    note: "F-01: /en|ar/no-such-page, all viewports and themes: the built-in 404 renders <html> without lang or dir.",
-  },
-  ...["home", "runs"].map((screen) => ({
-    screen,
-    theme: "light" as const,
-    locale: "en" as const,
-    rules: ["color-contrast"],
-    note: "F-02: /en home and runs, light, 390 and 1440: the 12px saffron 'Awaiting approval' badge text is about 2.4:1 on white (needs 4.5:1).",
-  })),
-];
+const KNOWN_ISSUES: KnownIssue[] = [];
 
 const combos: Combo[] = (["phone", "laptop"] as const).flatMap((viewport) =>
   (["light", "dark"] as const).flatMap((theme) =>
