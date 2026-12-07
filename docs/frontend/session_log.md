@@ -374,3 +374,10 @@ Fixed: settings scrolled sideways at 320 px (381 px); sign-up and sign-in someti
 Findings, not fixed: first-visit Home shifts when the onboarding card arrives (0.21 phone, 0.06 laptop); empty and malformed fields show the browser's own bubble, not app copy.
 
 Evidence: `playwright test shell.spec.ts auth-sizes.spec.ts auth.spec.ts` twice, 52 passed each; `pnpm test` 1396 passed; lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## 2026-12-07 — first-visit layout and auth validation (`fix/auth-validation-and-cls`, on #345)
+Home shows neutral placeholders until the runs have answered, so the onboarding card never pushes the lists. Sign-in, sign-up, forgot and reset are `noValidate` with app messages (`MISSING`, `INVALID_EMAIL`) under the field; `use-form-errors.ts` also replaces the animation-frame focus in forgot, reset and MFA.
+
+Evidence: new unit tests red first (17), then `pnpm test` 1413 passed; `playwright test auth-sizes.spec.ts shell.spec.ts auth.spec.ts` twice, 52 passed each; `mfa.spec.ts` twice, 3 passed; lint, typecheck, format clean. Nothing ticked.

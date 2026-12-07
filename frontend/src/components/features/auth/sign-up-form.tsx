@@ -3,7 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/routing";
@@ -13,12 +13,11 @@ import { mapFieldErrors } from "@/lib/api/field-errors";
 import { isApiError } from "@/lib/api/problem";
 import { AuthCard } from "./auth-card";
 import { FormAlert } from "./form-alert";
+import { useFormErrors } from "./use-form-errors";
 
 export function SignUpForm() {
   const t = useTranslations();
   const locale = useLocale() as "ar" | "en";
-  const formRef = useRef<HTMLFormElement>(null);
-  const alertRef = useRef<HTMLDivElement>(null);
 
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -32,15 +31,9 @@ export function SignUpForm() {
       }),
     onSuccess: () => setSubmitted(true),
   });
-
-  // After the render that shows the errors: the first invalid field, else the alert.
-  useEffect(() => {
-    if (!mutation.error) return;
-    const invalid = formRef.current?.querySelector<HTMLElement>(
-      '[aria-invalid="true"]',
-    );
-    (invalid ?? alertRef.current)?.focus();
-  }, [mutation.error]);
+  const { formRef, alertRef, fieldChecks, check } = useFormErrors(
+    mutation.error,
+  );
 
   // S-26: this is the one success state for every address, used or not.
   if (submitted) {
@@ -71,6 +64,7 @@ export function SignUpForm() {
       : (fieldErrors?.form[0] ?? null);
 
   function fieldMessage(name: string) {
+    if (fieldChecks[name]) return t(fieldChecks[name]);
     const field = fieldErrors?.fields[name];
     return field
       ? t(field.messageKey, field.params as Record<string, string | number>)
@@ -81,10 +75,13 @@ export function SignUpForm() {
     <AuthCard heading={t("auth.signUp.heading")}>
       <form
         ref={formRef}
+        noValidate
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!mutation.isPending) mutation.mutate();
+          if (mutation.isPending) return;
+          if (check()) mutation.mutate();
+          else mutation.reset();
         }}
       >
         {formAlert ? (
@@ -101,6 +98,7 @@ export function SignUpForm() {
         ) : null}
         <Input
           label={t("auth.signUp.emailLabel")}
+          name="email"
           type="email"
           autoComplete="email"
           required
@@ -110,6 +108,7 @@ export function SignUpForm() {
         />
         <Input
           label={t("auth.signUp.displayNameLabel")}
+          name="display_name"
           autoComplete="name"
           required
           value={displayName}
@@ -118,6 +117,7 @@ export function SignUpForm() {
         />
         <Input
           label={t("auth.signUp.passwordLabel")}
+          name="password"
           type="password"
           autoComplete="new-password"
           required
