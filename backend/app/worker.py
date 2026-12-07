@@ -41,6 +41,7 @@ from app.storage.local import LocalStorage
 from app.storage.verified import read_verified
 
 LEASE = timedelta(minutes=5)
+CRASHES = 3  # a step whose worker died this many times fails its run (RUN_CRASHED)
 ACTIVE = {RunState.QUEUED, RunState.RUNNING, RunState.CANCEL_REQUESTED}
 logger = logging.getLogger(__name__)
 
@@ -173,6 +174,16 @@ def _fail(sessions, ws_id: UUID, run: Run, issue: Issue, at: datetime) -> None:
     _record_issues(sessions, ws_id, Execution(failed, {}, {}, [issue]))
 
 
+def _crashed(sessions, ws_id: UUID, run_id: UUID, at: datetime) -> None:
+    """S-13 memory guard (T17.6): this step's worker died `CRASHES` times, for example out of
+    memory, so its run fails instead of the step being claimed forever."""
+    with sessions() as session:
+        run = load_run(session, ws_id, run_id)
+    if run.state in ACTIVE:
+        issue = Issue(code=RunIssueCode.RUN_CRASHED, path="", params={"attempts": CRASHES})
+        _fail(sessions, ws_id, run, issue, at)
+
+
 def _record_issues(sessions, ws_id: UUID, done: Execution) -> None:
     with sessions.begin() as session:
         row = get(session, m.Run, ws_id, done.run.id)
@@ -184,8 +195,12 @@ def work_once(sessions: sessionmaker[Session], storage, clock=lambda: datetime.n
     job = claim(sessions, clock(), LEASE)
     if job is None:
         return False
-    more = run_step(sessions, storage, UUID(job.payload["workspace_id"]),
-                    UUID(job.payload["run_id"]), clock)  # fmt: skip
+    ws_id, run_id = UUID(job.payload["workspace_id"]), UUID(job.payload["run_id"])
+    if job.attempts > CRASHES:
+        _crashed(sessions, ws_id, run_id, clock())
+        more = False
+    else:
+        more = run_step(sessions, storage, ws_id, run_id, clock)
     with sessions.begin() as session:
         finish(session, job.id)
         if more:
