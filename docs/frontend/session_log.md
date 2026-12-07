@@ -363,3 +363,9 @@ Decisions:
 Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, typecheck and audit green.
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
+
+## 2026-12-07 — T10.7 empty states with a primary action
+
+- Empty Files, Runs and Workflows show one line on what the place is for and one link to `/new-run`; filtered "no results" states stay as they were, without the link.
+- Home keeps its single action at the top; its empty recent runs use the design.md §5 wording.
+- Evidence: `vitest run files-page runs-history workflows-list home button messages-parity empty-state` 266 passed; `playwright test empty-states.spec.ts` 3 passed (setup, en, ar, 390 px, new user); lint, typecheck, format:check clean.

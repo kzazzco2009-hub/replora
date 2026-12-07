@@ -108,9 +108,11 @@
     "version": "Latest version",
     "created": "Created",
     "more": "Load more",
-    "empty": "No saved workflows.",
+    "empty": "No saved workflows yet.",
     "noResults": "No workflows match your search.",
-    "noWorkspace": "No workspace is available."
+    "noWorkspace": "No workspace is available.",
+    "emptyHint": "Workflows come from a run: start one, then save its plan to reuse it on next month's files.",
+    "emptyAction": "Start a new run"
   },
   "workflowDetail": {
     "heading": "Workflow",
@@ -194,8 +196,11 @@
     "created": "Created",
     "unknown": "Unknown type",
     "more": "Load more",
-    "empty": "No files found.",
-    "noWorkspace": "No workspace is available."
+    "empty": "No files yet.",
+    "noWorkspace": "No workspace is available.",
+    "emptyHint": "Files you upload appear here.",
+    "emptyAction": "Upload files",
+    "noResults": "No files of this type."
   },
   "runHistory": {
     "heading": "Run history",
@@ -208,8 +213,11 @@
     "finished": "Finished",
     "unfinished": "Not finished",
     "more": "Load more",
-    "empty": "No runs found.",
-    "noWorkspace": "No workspace is available."
+    "empty": "No runs yet.",
+    "noWorkspace": "No workspace is available.",
+    "emptyHint": "Every comparison or merge you start is listed here.",
+    "emptyAction": "Start a new run",
+    "noResults": "No runs with this status."
   },
   "runProgress": {
     "cancel": "Cancel run",
@@ -265,7 +273,6 @@
     "needsReview": "This run needs further review.",
     "unavailable": "This run is no longer awaiting approval.",
     "openingReview": "Opening review…",
-
     "loadingPlan": "Loading plan",
     "retry": "Try again",
     "pipeline": "Plan steps",
@@ -289,7 +296,6 @@
     "optionContinueHint": "You accept the warning named above for this step. The run comes back for your approval again before it starts.",
     "noChoiceStuck": "This run can't continue from this page.",
     "startNewRun": "Start a new run",
-
     "requestFailed": "The request failed. Please try again."
   },
   "theme": {
@@ -521,7 +527,8 @@
     "viewAllWorkflows": "View all workflows",
     "runsError": "Recent runs couldn’t be loaded.",
     "workflowsError": "Saved workflows couldn’t be loaded.",
-    "workflowsEmpty": "Save a reviewed plan as a workflow to run it again on new files. Saved workflows appear here."
+    "workflowsEmpty": "Save a reviewed plan as a workflow to run it again on new files. Saved workflows appear here.",
+    "runsEmpty": "No runs yet. Upload two files to compare them."
   },
   "onboarding": {
     "heading": "Try it with sample files",

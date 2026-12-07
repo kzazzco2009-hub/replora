@@ -3,6 +3,7 @@
 import { FileQuestionMark } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { NewRunLink } from "@/components/features/new-run-link";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -102,19 +103,27 @@ function FilesList({ workspaceId }: { workspaceId: string }) {
           ))}
         </select>
       </label>
-      {(query.data || query.isPending) && (
-        <Table
-          caption={t("caption")}
-          hideCaption
-          columns={columns}
-          rows={rows}
-          loading={
-            query.isPending && (
-              <Skeleton variant="table-rows" aria-label={t("loading")} />
-            )
-          }
-          emptyState={<EmptyState title={t("empty")} />}
+      {query.data && !type && rows.length === 0 ? (
+        <EmptyState
+          title={t("empty")}
+          description={t("emptyHint")}
+          action={<NewRunLink label={t("emptyAction")} />}
         />
+      ) : (
+        (query.data || query.isPending) && (
+          <Table
+            caption={t("caption")}
+            hideCaption
+            columns={columns}
+            rows={rows}
+            loading={
+              query.isPending && (
+                <Skeleton variant="table-rows" aria-label={t("loading")} />
+              )
+            }
+            emptyState={<EmptyState title={t("noResults")} />}
+          />
+        )
       )}
       {query.isError && (
         <FilesError error={query.error} retry={() => void retry()} />
