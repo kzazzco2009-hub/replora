@@ -363,3 +363,8 @@ Decisions:
 Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, typecheck and audit green.
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
+
+---
+
+## 2026-12-07 — #326 review fix
+The file line shows only when `definition.workflow_version` is null (a run from a draft). On a replay or remapped run the input labels name the files the draft was planned with.

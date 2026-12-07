@@ -65,6 +65,19 @@ describe.each([
     expect(within(cards[0]).queryByText("payments.csv")).toBeNull();
   });
 
+  it("shows no file line on a replay, whose labels name the planned files", async () => {
+    const [card] = await show({
+      ...run,
+      definition: {
+        ...run.definition,
+        workflow_version: 1,
+        inputs: [input("left", "orders.csv", "read")],
+      },
+    });
+    expect(within(card).queryByText("orders.csv")).toBeNull();
+    expect(card.querySelector("p")).toBeNull();
+  });
+
   it("shows no file line for a step with no named input", async () => {
     const [card] = await show({
       ...run,
