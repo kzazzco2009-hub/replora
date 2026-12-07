@@ -374,3 +374,5 @@ Deviation: `style-src 'self' 'unsafe-inline'` (Radix style attributes). S-61 in 
 Evidence: unit `csp`, `next-config`, `proxy` 41 passed; `csp.spec.ts` on dev 8 passed; `csp` + `golden-flow` on a production build 10 passed; `golden-flow`, `a11y`, `keyboard` on dev 218 passed. Route table of `pnpm build` same as `main`.
 
 Next: Developer A re-runs the ZAP baseline.
+
+CI fix: the two locale layout tests mock `headers()`, and one asserts the nonce on the theme script. `pnpm test`: 1417 passed.
