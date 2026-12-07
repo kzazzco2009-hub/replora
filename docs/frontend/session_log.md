@@ -374,3 +374,10 @@ Fixed: a dropped upload offered no retry.
 Findings, not fixed: a ZIP uploads but no plan can be made from it; a duplicate file is not flagged; after "too many files", removing one leaves the rest blocked; there is no Help screen (reopen is in Settings).
 
 Evidence: `playwright test wizard.spec.ts uploads.spec.ts onboarding.spec.ts` twice, 31 passed each; `pnpm test` 1396 passed; lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## 2026-12-07 — T10.2 fixes and ZIP input (`fix/upload-edge-cases`)
+A file already listed (same name and size) is skipped with one inline note. Removing a row lets an over-the-limit pick go ahead once it fits. A ZIP is no longer selectable as an input in Describe, with one line saying why (no ZIP member support).
+
+Evidence: `playwright test uploads.spec.ts wizard.spec.ts` twice, 29 passed each; `pnpm test` 1401 passed; lint, typecheck, format clean. Nothing ticked.
