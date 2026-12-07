@@ -363,3 +363,14 @@ Decisions:
 Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, typecheck and audit green.
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
+
+---
+
+## 2026-12-07 — T9.5, T9.7, T9.8 (`test/t9-5-7-8-shell-auth`)
+`e2e/auth-sizes.spec.ts` (390, 820, 1280 px × en/ar) and `e2e/shell.spec.ts` (navigation at 1440/820/390, no scroll at 320, skeletons and layout shift at 390 and 1280). Local only, not in CI.
+
+Fixed: settings scrolled sideways at 320 px (381 px); sign-up and sign-in sometimes lost focus after a server error (27 of 60 throttled submits).
+
+Findings, not fixed: first-visit Home shifts when the onboarding card arrives (0.21 phone, 0.06 laptop); empty and malformed fields show the browser's own bubble, not app copy.
+
+Evidence: `playwright test shell.spec.ts auth-sizes.spec.ts auth.spec.ts` twice, 52 passed each; `pnpm test` 1396 passed; lint, typecheck, format clean. Nothing ticked.
