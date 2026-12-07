@@ -363,3 +363,9 @@ Decisions:
 Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, typecheck and audit green.
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
+
+## 2026-12-07 — S-60 XSS guard and returnTo dot segments
+
+- Lint (`src/**`): `react/no-danger` (also on components), `no-eval`, `no-new-func`, and `no-restricted-syntax` for `innerHTML`/`outerHTML` assignment, `insertAdjacentHTML`, `document.write` and a spread `dangerouslySetInnerHTML`.
+- `safeReturnTo` rejects `.`/`..` path segments, plain or encoded.
+- Evidence: `vitest run lint-xss safe-return-to proxy sign-in-form mfa-form session-guard accept-invitation` 121 passed; `playwright test xss.spec.ts` 3 passed (setup, en, ar); lint, typecheck, format:check clean.
