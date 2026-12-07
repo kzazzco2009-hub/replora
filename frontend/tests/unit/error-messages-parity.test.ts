@@ -8,7 +8,10 @@ import {
   PROBLEM_CODES,
   PROBLEM_MESSAGE_KEYS,
 } from "../../src/lib/api/error-messages";
-import { VALIDATION_CODES } from "../../src/lib/api/field-errors";
+import {
+  VALIDATION_CODES,
+  WORKFLOW_CODES,
+} from "../../src/lib/api/field-errors";
 import {
   GENERIC_OPERATION_MESSAGE_KEY,
   OPERATION_CODES,
@@ -64,9 +67,6 @@ const AHEAD_OF_MAIN_OPERATION_CODES = [
   "XLSX_CHARACTERS_REMOVED",
 ] as const;
 
-/** `run_codes` with copy ahead of `main`: RUN_TIMEOUT (S-13) is on fix/run-timeout-watchdog. Remove it once that lands. */
-const AHEAD_OF_MAIN_RUN_CODES = ["RUN_TIMEOUT"] as const;
-
 function union(a: readonly string[], b: readonly string[]): string[] {
   return [...new Set([...a, ...b])];
 }
@@ -106,15 +106,70 @@ describe("error-messages vs contracts/error-codes.json", () => {
   });
 });
 
-describe("run_codes copy", () => {
-  it("has the same codes in both locales, each a contract run_code or ahead of main", () => {
-    const codes = Object.keys(en.errors.run).sort();
-    expect(Object.keys(ar.errors.run).sort()).toEqual(codes);
-    const known = union(
-      Object.keys(errorCodes.run_codes),
-      AHEAD_OF_MAIN_RUN_CODES,
+/** Where each contract group's copy lives. A new group fails the test below. */
+const COPY_NAMESPACES: Record<string, string> = {
+  problem_codes: "errors.problem",
+  validation_codes: "errors.validation",
+  rejection_codes: "errors.rejection",
+  operation_codes: "errors.operation",
+  run_codes: "errors.run",
+  workflow_codes: "errors.workflow",
+  planner_codes: "errors.planner",
+};
+
+/** The one code whose copy is not under its group's namespace: the planner step shows it. */
+const COPY_ELSEWHERE: Record<string, string> = {
+  "errors.planner.AI_FALLBACK": "describe.ai.fallback",
+};
+
+const groups = Object.entries(errorCodes).filter(([group]) =>
+  group.endsWith("_codes"),
+);
+
+function copyAt(messages: object, path: string): unknown {
+  return path
+    .split(".")
+    .reduce<unknown>(
+      (node, key) => (node as Record<string, unknown> | undefined)?.[key],
+      messages,
     );
-    expect(codes.filter((code) => !known.includes(code))).toEqual([]);
+}
+
+describe("every contract code has copy (T9.4)", () => {
+  it("knows every code group in the contract", () => {
+    expect(groups.map(([group]) => group).sort()).toEqual(
+      Object.keys(COPY_NAMESPACES).sort(),
+    );
+  });
+
+  it.each([
+    ["en", en],
+    ["ar", ar],
+  ])("%s.json has a message for each code", (_locale, messages) => {
+    const missing = groups.flatMap(([group, codes]) =>
+      Object.keys(codes)
+        .map((code) => `${COPY_NAMESPACES[group]}.${code}`)
+        .filter((path) => !copyAt(messages, COPY_ELSEWHERE[path] ?? path)),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it("maps exactly the contract's workflow_codes", () => {
+    expect([...WORKFLOW_CODES].sort()).toEqual(
+      Object.keys(errorCodes.workflow_codes).sort(),
+    );
+  });
+
+  it.each([
+    ["run", errorCodes.run_codes],
+    ["workflow", errorCodes.workflow_codes],
+    ["planner", errorCodes.planner_codes],
+  ] as const)("has no errors.%s copy for an unknown code", (ns, codes) => {
+    for (const messages of [en, ar]) {
+      expect(
+        Object.keys(messages.errors[ns]).filter((code) => !(code in codes)),
+      ).toEqual([]);
+    }
   });
 });
 

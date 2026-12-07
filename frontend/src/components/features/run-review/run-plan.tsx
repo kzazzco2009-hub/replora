@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertTriangle } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -48,14 +48,19 @@ function nodeIssues(run: Run, nodeId: string) {
 export function IssueMessage({ issue }: { issue: RunIssue }) {
   const t = useTranslations();
   const { formatNumber } = useFormatters();
+  const format = useFormatter();
   const key = [
     `errors.validation.${issue.code}`,
     `errors.operation.${issue.code}`,
     `errors.run.${issue.code}`,
   ].find((candidate) => t.has(candidate));
   const seconds = issue.params?.seconds;
+  const missing = issue.params?.missing;
   const params = {
     ...issue.params,
+    ...(Array.isArray(missing) && {
+      missingText: format.list(missing.map(String)),
+    }),
     ...(typeof seconds === "number" && { secondsText: formatNumber(seconds) }),
   } as Record<string, string | number>;
   return key ? t(key, params) : t("runReview.genericIssue");
