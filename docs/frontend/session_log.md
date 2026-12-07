@@ -372,3 +372,8 @@ Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026
 Findings: Upload and Describe are not in browser history and a refresh loses them (and a just-created draft); a new account shows UTC until a timezone is saved; the run page shows no time.
 
 Evidence: `playwright test history.spec.ts time-zones.spec.ts` twice, 23 passed each; `pnpm test` 1394 passed; lint, typecheck, format clean. Nothing ticked.
+
+## 2026-12-07 — F3a 1/3: wizard step in the URL (`feat/wizard-state`)
+The step is in `?step=` (other parameters stay), so browser back and forward move between Upload and Describe, and the template and assignments survive Back. A refresh still loses them (next slice). `history.spec.ts` updated to match.
+
+Evidence: `playwright test history.spec.ts` twice, 11 passed each; `pnpm test` 1399 passed; lint, typecheck, format clean. Nothing ticked.

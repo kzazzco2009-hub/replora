@@ -1,10 +1,12 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   DescribeStep,
+  type Choices,
   type ReadyFile,
 } from "@/components/features/describe/describe-step";
 import { UploadStep } from "@/components/features/upload/upload-step";
@@ -18,18 +20,36 @@ export interface NewRunWizardProps {
   initialFiles?: ReadyFile[];
 }
 
+/** The step to show for the one the URL asks for, given what there is to show. */
+function stepFor(asked: string, hasFiles: boolean): WizardStep {
+  return hasFiles && asked === "describe" ? "describe" : "upload";
+}
+
+/** This page's query with `step` set; other parameters (the sample ids) stay. */
+function stepUrl(step: WizardStep) {
+  const params = new URLSearchParams(window.location.search);
+  params.set("step", step);
+  return `?${params}`;
+}
+
+/** Pushed, so the browser's back and forward move between the steps. */
+function goTo(step: WizardStep) {
+  window.history.pushState(null, "", stepUrl(step));
+}
+
 /**
- * Owns the upload queue so it survives moving from Upload to Describe: one
- * page, one component tree, no route or context needed for two steps whose
- * state (a handful of already-`ready` server `File` records) already lives
- * in memory here. Review opens a separate route keyed by the created run ID.
+ * Upload and Describe on one page, with the step in `?step=`. The upload queue and the
+ * choices live here, so they survive moving between the two. Review opens a route keyed
+ * by the run ID.
  */
 export function NewRunWizard({ wsId, initialFiles }: NewRunWizardProps) {
   const t = useTranslations("newRunWizard");
   const { items, addFiles, removeItem, retryItem } = useUploadQueue(wsId);
-  const [step, setStep] = useState<WizardStep>(
-    initialFiles && initialFiles.length > 0 ? "describe" : "upload",
-  );
+  const [choices, setChoices] = useState<Choices>({
+    templateId: null,
+    assignments: {},
+  });
+  const [firstStep] = useState(initialFiles?.length ? "describe" : "upload");
 
   const uploadedFiles = items
     .filter((item) => item.status === "ready" && item.serverFile)
@@ -38,6 +58,27 @@ export function NewRunWizard({ wsId, initialFiles }: NewRunWizardProps) {
       displayName: item.serverFile!.display_name,
     }));
   const readyFiles = [...(initialFiles ?? []), ...uploadedFiles];
+  const hasFiles = readyFiles.length > 0;
+
+  const asked = useSearchParams().get("step");
+  const step = stepFor(asked ?? firstStep, hasFiles);
+
+  // Keeps `?step=` true to what is shown.
+  useEffect(() => {
+    // The live URL can be ahead of this render (a click's `pushState`): leave that one alone.
+    const live = new URLSearchParams(window.location.search).get("step");
+    if (live !== asked || asked === step || (asked === null && !hasFiles)) {
+      return;
+    }
+    window.history.replaceState(null, "", stepUrl(step));
+  }, [asked, step, hasFiles]);
+
+  /** A choice can point at a file that has since been removed. */
+  const assignments = Object.fromEntries(
+    Object.entries(choices.assignments).filter(([, id]) =>
+      readyFiles.some((file) => file.id === id),
+    ),
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -76,8 +117,8 @@ export function NewRunWizard({ wsId, initialFiles }: NewRunWizardProps) {
           />
           <Button
             className="self-start"
-            disabled={readyFiles.length === 0}
-            onClick={() => setStep("describe")}
+            disabled={!hasFiles}
+            onClick={() => goTo("describe")}
           >
             {t("next")}
           </Button>
@@ -86,7 +127,9 @@ export function NewRunWizard({ wsId, initialFiles }: NewRunWizardProps) {
         <DescribeStep
           wsId={wsId}
           files={readyFiles}
-          onBack={() => setStep("upload")}
+          saved={{ ...choices, assignments }}
+          onChange={setChoices}
+          onBack={() => goTo("upload")}
         />
       )}
     </div>

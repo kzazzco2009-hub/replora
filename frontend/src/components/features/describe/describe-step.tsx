@@ -28,21 +28,43 @@ export interface DescribeStepProps {
   wsId: string;
   files: ReadyFile[];
   onBack: () => void;
+  /** The choices to start from when the user comes back to this step. */
+  saved?: Choices;
+  onChange?: (choices: Choices) => void;
+}
+
+export interface Choices {
+  templateId: string | null;
+  /** Template input index to file id. */
+  assignments: Record<number, string>;
 }
 
 /** design.md/plan P10.2: a template picker, then assign the uploaded files to its inputs. */
-export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
+export function DescribeStep({
+  wsId,
+  files,
+  onBack,
+  saved,
+  onChange,
+}: DescribeStepProps) {
   const t = useTranslations();
   const locale = useLocale();
   const { data: templates } = useTemplates();
-  const [templateId, setTemplateId] = useState<string | null>(null);
-  const [assignments, setAssignments] = useState<Record<number, string>>({});
+  const [choices, setChoices] = useState<Choices>(
+    () => saved ?? { templateId: null, assignments: {} },
+  );
+  const { templateId, assignments } = choices;
   const [mode, setMode] = useState<"template" | "ai">("template");
   const [prompt, setPrompt] = useState("");
   const [shareSamples, setShareSamples] = useState(false);
   const aiEnabled = isAiPlannerEnabled();
 
   const template = templates?.find((item) => item.id === templateId);
+
+  function choose(next: Choices) {
+    setChoices(next);
+    onChange?.(next);
+  }
 
   const mutation = useMutation({
     mutationFn: () => {
@@ -191,10 +213,9 @@ export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
                 name="template"
                 id={`template-${item.id}`}
                 checked={checked}
-                onChange={() => {
-                  setTemplateId(item.id);
-                  setAssignments({});
-                }}
+                onChange={() =>
+                  choose({ templateId: item.id, assignments: {} })
+                }
                 className="peer sr-only"
               />
               <label
@@ -247,7 +268,10 @@ export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
                 placeholder={t("describe.selectFile")}
                 value={assignments[index] ?? ""}
                 onValueChange={(value) =>
-                  setAssignments((current) => ({ ...current, [index]: value }))
+                  choose({
+                    templateId,
+                    assignments: { ...assignments, [index]: value },
+                  })
                 }
                 error={
                   fieldError
