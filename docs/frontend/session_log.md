@@ -363,3 +363,12 @@ Decisions:
 Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, typecheck and audit green.
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
+
+---
+
+## 2026-12-07 — T10.8, T10.10 (`test/t10-8-10-history-time`)
+`e2e/history.spec.ts` (back, forward and refresh in the wizard, en/ar) and `e2e/time-zones.spec.ts` (Cairo and Riyadh, both sides of Egypt's 2026 clock changes read from the browser's Intl, en/ar). Local only, not in CI. No product change.
+
+Findings: Upload and Describe are not in browser history and a refresh loses them (and a just-created draft); a new account shows UTC until a timezone is saved; the run page shows no time.
+
+Evidence: `playwright test history.spec.ts time-zones.spec.ts` twice, 23 passed each; `pnpm test` 1394 passed; lint, typecheck, format clean. Nothing ticked.
