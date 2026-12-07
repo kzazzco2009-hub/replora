@@ -48,7 +48,14 @@ function NewRunEntry({ wsId }: { wsId: string }) {
   if (ids.length > 0 && files.isPending) {
     return <Skeleton variant="card" aria-label={t("heading")} />;
   }
-  return <NewRunWizard wsId={wsId} initialFiles={files.data} saved={saved} />;
+  const lostFiles = files.data?.length !== ids.length;
+  return (
+    <NewRunWizard
+      wsId={wsId}
+      initialFiles={files.data}
+      saved={saved && lostFiles ? { ...saved, draftId: null } : saved}
+    />
+  );
 }
 
 export default function NewRunPage() {

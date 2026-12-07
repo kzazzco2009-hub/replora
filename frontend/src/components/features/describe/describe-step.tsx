@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
-import { createDraft, useTemplates } from "@/lib/api/drafts";
+import { createDraft, useTemplates, type Draft } from "@/lib/api/drafts";
 import { mapProblem } from "@/lib/api/error-messages";
 import { mapFieldErrors } from "@/lib/api/field-errors";
 import { createRun, runErrorMessages } from "@/lib/api/runs";
@@ -32,6 +32,7 @@ export interface DescribeStepProps {
   /** The choices to start from when the user comes back to this step. */
   saved?: Choices;
   onChange?: (choices: Choices) => void;
+  onDraft?: (draft: Draft) => void;
 }
 
 export type Choices = Pick<WizardState, "templateId" | "assignments">;
@@ -43,6 +44,7 @@ export function DescribeStep({
   onBack,
   saved,
   onChange,
+  onDraft,
 }: DescribeStepProps) {
   const t = useTranslations();
   const locale = useLocale();
@@ -90,23 +92,11 @@ export function DescribeStep({
         { wsId },
       );
     },
+    onSuccess: ({ draft }) => onDraft?.(draft),
   });
 
   if (mutation.isSuccess) {
-    const { draft } = mutation.data;
-    return (
-      <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold text-ink">
-          {t("describe.draftCreatedHeading")}
-        </h2>
-        <PlannerExplanation draft={draft} />
-        <p className="text-xs text-ink-muted">
-          {t("describe.draftId")}{" "}
-          <bdi className="select-all font-mono">{draft.id}</bdi>
-        </p>
-        <ReviewDraft wsId={wsId} draftId={draft.id} />
-      </div>
-    );
+    return <DraftCreated wsId={wsId} draft={mutation.data.draft} />;
   }
 
   const apiError = isApiError(mutation.error) ? mutation.error : null;
@@ -309,6 +299,25 @@ export function DescribeStep({
             : t("describe.createDraft")}
         </Button>
       </div>
+    </div>
+  );
+}
+
+/** What a created draft shows, right after creating it and when the user comes back to it. */
+export function DraftCreated({ wsId, draft }: { wsId: string; draft: Draft }) {
+  const t = useTranslations();
+
+  return (
+    <div className="flex flex-col gap-3">
+      <h2 className="text-lg font-semibold text-ink">
+        {t("describe.draftCreatedHeading")}
+      </h2>
+      <PlannerExplanation draft={draft} />
+      <p className="text-xs text-ink-muted">
+        {t("describe.draftId")}{" "}
+        <bdi className="select-all font-mono">{draft.id}</bdi>
+      </p>
+      <ReviewDraft wsId={wsId} draftId={draft.id} />
     </div>
   );
 }

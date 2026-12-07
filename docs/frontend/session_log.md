@@ -382,3 +382,8 @@ Evidence: `playwright test history.spec.ts` twice, 11 passed each; `pnpm test` 1
 File ids, template and assignments are kept in `sessionStorage` per workspace (every access in try/catch, no names or contents). On load the files are read again from the API and missing ids are dropped; the bare `/new-run` starts over; creating a run clears the entry. A created draft is not found again yet (next slice).
 
 Evidence: `playwright test history.spec.ts` twice, 11 passed each; `pnpm test` 1407 passed; lint, typecheck, format clean. Nothing ticked.
+
+## 2026-12-07 — F3a 3/3: back to the created draft (`feat/wizard-state-draft`)
+The saved entry also holds the draft id, so a refresh on "Draft created" reads that draft again and Review works from it. A changed choice, a removed or missing file, or a draft the API no longer has leads back to Describe. `history.spec.ts` now expects every wizard step to come back.
+
+Evidence: `playwright test history.spec.ts` twice, 11 passed each; `golden-flow keyboard a11y reduced-motion` once, 242 passed; `pnpm test` 1409 passed; lint, typecheck, format clean. Nothing ticked.
