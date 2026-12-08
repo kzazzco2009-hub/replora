@@ -364,15 +364,7 @@ Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, 
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
 
----
+## 2026-12-08 — minimatch 11.0.10, Dependabot alert #4 (`fix/minimatch-11-0-10`)
+Low severity (GHSA-3924-r96c-gp9w), dev-only: ESLint tooling pulled 11.0.9. Override `minimatch@^11: 11.0.10` in `pnpm-workspace.yaml` (published 2026-11-30, BlueOak-1.0.0). An exact pin, because `>=11.0.10` would take 11.0.11, published 2026-12-07. 3.1.5 and 5.1.9 are untouched.
 
-## Session 20 — 2026-12-07 (S-61 CSP, S-66 headers)
-`feat/s61-csp-headers`: a nonce CSP from the proxy (`src/lib/csp.ts`), static security headers and `poweredByHeader: false` in `next.config.ts`, optional `STORAGE_ORIGIN`. Supersedes #217.
-
-Deviation: `style-src 'self' 'unsafe-inline'` (Radix style attributes). S-61 in both security docs needs it.
-
-Evidence: unit `csp`, `next-config`, `proxy` 41 passed; `csp.spec.ts` on dev 8 passed; `csp` + `golden-flow` on a production build 10 passed; `golden-flow`, `a11y`, `keyboard` on dev 218 passed. Route table of `pnpm build` same as `main`.
-
-Next: Developer A re-runs the ZAP baseline.
-
-CI fix: the two locale layout tests mock `headers()`, and one asserts the nonce on the theme script. `pnpm test`: 1417 passed.
+Evidence: `pnpm audit` and `pnpm audit --prod` no known vulnerabilities; `pnpm install --frozen-lockfile` up to date; `pnpm test` 1394 passed; lint, typecheck, format, build clean. Nothing ticked.
