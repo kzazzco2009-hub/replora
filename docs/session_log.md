@@ -22,21 +22,21 @@ Add one entry per session, newest at the top. For each step, record what was don
 ## Current status
 | Item | Value |
 |---|---|
-| Phase | **8, 12 done** (G12 2026-12-06). **13:** P13.1–P13.4 merged; **T13.4 is #337**, re-approved by Developer A at `525472a` (2026-12-08 evening): when the frontend merges it, tick T13.4 and report G13. **14: written**, drafts #252 → #262 (top `42c6b1d`); waits for G13. **15: written**, drafts #272 → #281 (top `0e31971`); waits for G14; its copy is #371 (approved). **16:** D6 thresholds **final, agreed by both owners** with a real-scan condition before launch (#387, which also ticks **P16.3**); no product code. **17:** P17.2, P17.3, T17.4, T17.6 done; T17.5 waits for #338 + a ZAP re-scan; P17.6 waits for #367. **Progress:** `plan.md` on `main` **101/143**; **102/143** once #387 merges (local log branch already shows it).
-| Last full run | Session 38: **#367** `7a5023c` (main merged in) 3133 passed, 13 skipped, drift 0; **#365** `0ff34b2` 3134 passed, drift 0, frontend vitest 1403/1403 + typecheck; **combined `main` after 7 Dependabot merges** `30cbfed`: **3130 passed**, 13 skipped, drift 0. |
-| `main` | `30cbfed` (2026-12-08 evening: #364, #366, Dependabot #373, #374, #375, #379, #381, #382, #383). |
-| Open PRs (backend) | **Need the frontend's approval at head:** **#367** `7a5023c` (`NODE_TIMEOUT`; approval dismissed by the `main` merge), **#365** `0ff34b2` (timezone), **#386** `b29cdcc` (`app.dev` makes `.data/`), **#387** `f13b1aa` (D6 final + P16.3 tick). **#362** `3895470` approved (merge after #338). Drafts: #252–#262 (14), #272–#281 (15). |
-| Open PRs (frontend) | **All approved by Developer A at their current heads (2026-12-08 evening)**: #325, #326, #336–#347, #348–#353 (approved earlier), #354–#361, #368, #369, #371, #372, #385, Dependabot #376–#378, #380, #384. The frontend merges them in their chain (#368 last; #385 their call). Not reviewed: #370 (draft, legal files, stacked on #218/#219), #197 (waits until Dec 10), drafts #217, #218, #219. |
-| Waiting on Developer A | 1) **Legal facts given (2026-12-08):** operator, contact and country are in Developer A's message (not written here: the repo is public). Developer A chose env vars: proposed on #370 (**7529281743**): placeholders in the legal JSON, filled on the server from `LEGAL_OPERATOR_NAME`, `LEGAL_OPERATOR_COUNTRY`, `LEGAL_CONTACT_EMAIL` (no `NEXT_PUBLIC_`), production build fails if missing; **values sent to the frontend privately by Developer A (2026-12-08)**. Email is Gmail SMTP. **AI planner is on at launch** (posted on #1 7529167170; `decisions.md` row once the frontend agrees; set `OPENROUTER_*` at P19.2 and a cost alert at P19.5). 3) Rotate staging secrets before Phase 18. 4) Approve G13 when reported. Merge go is standing for our PRs once approved at head with CI green. |
-| Waiting on frontend | Approvals of #365, #367, #386, #387; merging their approved chain (#337 → G13, #338 → #362 and the ZAP re-scan, #371 → Phase 15 parity); legal: #370 after the 4 facts; **agree the ZIP draft shape** (#1 7515049603: `DraftCreate.member_paths`). **Review window:** 21:00 Cairo (19:00 UTC) daily. |
-| Next step | 1) Read #1 and the reviews after our Session 38 reply. 2) Merge #367, #365, #386, #387 once approved at head (in that order; each may need `main` merged in for `decisions.md`). 3) After #337 merges: tick T13.4, report G13 to Developer A, then mark #252 → #262 ready and merge in order in one window; tick T14.6 when Phase 14 lands. 4) After #338: merge #362, ZAP re-scan on a production build (`.wt-zap`, recipe in `docs/reports/p17-5-zap-baseline.md`), tick T17.5. 5) After #367: S‑13 closed, tick P17.6. 6) When the frontend agrees the ZIP shape: build it (CR). 7) Pass Developer A's legal facts and AI answer to the frontend on #1. |
-| Blockers | None on the backend. The frontend is unblocked except for the legal facts and the AI-at-launch answer (Developer A). |
+| Phase | **8, 12 done.** **13: complete, waits only for Developer A's G13 approval** (P13.1–P13.4 and T13.1–T13.4 done; T13.4 by #337, merged `954c1c9`; its tick is in #396). **14: written**, drafts #252 → #262 (top `42c6b1d`, T14.1–T14.6 tested); waits for G13. **15: written**, drafts #272 → #281; waits for G14. **16: written as drafts** #389 → #394 (design, contract, detection, engine, `ocr`, pipeline); waits for G15. **18: P18.4 draft** #395 (RLS). **Progress:** `plan.md` on the local log branch **105/143** steps (with #396). |
+| Last full run | Session 39: Phase 16 top `aed6fe5` **3390 passed**, 13 skipped, drift 0 (also `171c794` 3335, `8ab6f60` 3370); **#395** `b334377` on local **Postgres 17.12** (Docker): **3137 passed**, 12 skipped. |
+| `main` | `d96c2b5`, **CI red (frontend typecheck)**: #354 made `Seed.workflow` required in `e2e/support/flow.ts`; #346's `wizard.spec.ts:34` passes `{ review: "", finished: "" }`. Fix (frontend): add `workflow: ""`. This blocks every merge, Dependabot #377/#384 included. |
+| Open PRs (backend) | **#396** (ticks: 17 tests, P11.1, P11.4, T13.4; needs the frontend's review). Drafts: #252–#262 (14), #272–#281 (15), #389–#394 (16), #395 (P18.4). |
+| Open PRs (frontend) | Approved by Developer A, not merged: #342, #343, #348–#353, #359, #360, #369, #371, #372, #385. **New, not reviewed:** #388 (Save as workflow on results, stacked on #344, +870 lines). Dependabot #377, #384: rebased (approvals dismissed), frontend job red only because of `main`. |
+| Waiting on Developer A | **Approve G13** (nothing else is left; then the Phase 14 stack goes ready). Rotate staging secrets before Phase 18. |
+| Waiting on frontend | Fix `main`'s typecheck; review #396; merge their approved chain; ZIP draft shape (`DraftCreate.member_paths`); `operations.ocr` + 7 `OCR_*` copy and `plans.read_scan` when Phase 16 nears. **Review window:** 21:00 Cairo (19:00 UTC). |
+| Next step | 1) Read #1 and the reviews after Session 39's post. 2) On G13 approval: tick G13 (plan.md gate line), merge `main` into #252 → #262 in order, re-run the full suite at the top, mark them ready, merge in one window once approved at head; then T14.* and G14 ticks. 3) Review #388; re-approve #377/#384 once `main` is green. 4) After #338's ZAP re-scan: T17.5. |
+| Blockers | `main` red (frontend fix, one line). G13 approval (Developer A). |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
 2. Code: `git switch main; git pull --ff-only` (Phase 14 stack top `feat/p14-9-pipelines` in `.wt-p14`; Phase 15 top `feat/p15-7-pipelines` in `.wt-p15`). `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
 3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (after the Session 34 reply).
-4. Worktrees (all clean, all pushed): `.wt-docs` #362, `.wt-ntime` #367, `.wt-tz` #365, `.wt-devdata` #386, `.wt-d6final` #387, `.wt-maincheck` (detached `main`, remove any time), `.wt-t14-6-check` (T14.6 file, `legal.txt`, `excel-check.ps1`, `lo_check.py`; first machine only), `.wt-ocr-real` (stress pages + `measure-ar-conf.txt`; first machine only; regenerate with `stress_holdout.py`), `.wt-zap` (keep for the ZAP re-scan), `.wt-ocr` spike/d6-rapidocr (keep), `.wt-p14` (Phase 14 top #262), `.wt-p15` (Phase 15 top #281). Remove each after its PR merges. On another machine, recreate one with `git worktree add .wt-x <branch>`.
+4. Worktrees (all clean, all pushed): `.wt-p14` (Phase 14 top #262), `.wt-p15` (Phase 15 top #281), `.wt-p16b` (Phase 16 branches and `feat/p18-4-rls`; `backend/models/ocr` fetched), `.wt-ocr` spike/d6-rapidocr (keep), `.wt-legal` (#219/#370), `.wt-ticks` (#396), `.wt-t14-6-check` and `.wt-ocr-real` (first machine only, files not worktrees). Remove each after its PR merges. Merged worktrees and 40 old local branches were removed in Session 39.
 5. Merge once approved at head with CI green: #367, #365, #386, #387; #362 after #338. Then G13 (#337) → mark #252 → #262 ready → merge → G14 → #272 → #281.
 
 ## P8.8 spike: results (2026-12-01/02)
@@ -75,22 +75,35 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 6 Files | 7/7 | 10/10 | 7/7 + S‑29 rest (S‑35 partly at T15.2/T17.6) | ☑ G6 2026-11-27 (backend; pre-approved; I2 with the frontend) |
 | 7 First pipeline | 6/6 | 12/12 | 1/1 (S‑37 CSV part; XLSX at T14.6) | ☑ G7 2026-11-27 (backend; pre-approved) |
 | 8 API + worker | 9/9 | 10/10 | 6/6 | ☑ G8 (on `main` via #223, 2026-12-04) |
-| 9 FE foundation | 5/8 + P9.7 in #256 | 0/9 | 0/5 | ☐ |
-| 10 FE core flow | 0/10 + P10.1, P10.4, P10.5 in #256 | 0/11 | 0/2 | ☐ |
-| 11 UX + a11y | 0/5 | 1/7 | — | ☐ |
+| 9 FE foundation | 8/8 | 6/9 (T9.4, T9.5, T9.8 wait for #342, #348) | S‑60, S‑61, S‑66 merged (#341, #338) | ☐ (frontend) |
+| 10 FE core flow | 10/10 | 6/11 (T10.1 ZIP, T10.2, T10.7, T10.8, T10.10 wait for #343, #349–#353) | S‑65 met | ☐ (frontend) |
+| 11 UX + a11y | 2/5 (P11.1, P11.4) | 5/7 (T11.5, T11.7 need people) | — | ☐ (frontend) |
 | 12 AI planner | 5/5 | 6/6 | 5/5 | ☑ G12 2026-12-06 |
-| 13 Replay | 4/4 | 3/4 (T13.4 frontend e2e) | — | ☐ |
+| 13 Replay | 4/4 | 4/4 (T13.4 #337) | — | ☐ **ready: waits for Developer A** |
 | 14 Formats A | 5/5 written (drafts #252–#262, rebased 2026-12-07) | T14.1–T14.6 tested (Excel + LibreOffice) | S‑38, S‑39 tested | ☐ |
 | 15 Formats B | 5/5 written (drafts #272–#281, rebased 2026-12-08) | T15.* tested in drafts | S‑41, S‑42 tested in drafts | ☐ |
-| 16 Formats C | 0/4 (D6 decided: option C; spike passed) | 0/4 | 0/1 | ☐ |
+| 16 Formats C | P16.3 ticked; P16.1, P16.2, P16.4 backend written (drafts #389–#394) | T16.1–T16.4 CI parts tested in drafts | S‑43 tested in drafts | ☐ |
 | 17 Hardening | P17.2, P17.3 ticked; P17.5 backend part (#323); ZAP #335; P17.6 after #328/#333 | T17.2, T17.4 done | Phase 17 notes in `security.md` | ☐ |
-| 18 Supabase | 0/8 | 0/7 | 0/4 | ☐ |
+| 18 Supabase | 0/8 (P18.4 draft #395) | 0/7 | S‑40 tested in draft | ☐ |
 | 19 Vercel | 0/8 (P19.2 mailer in #263) | 0/8 | 0/8 | ☐ |
 
 ## Moved to the archive
 **Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 19–35 are in the archive too.
 
 ---
+
+## Session 39 — 2026-12-08 night (`D:\Projects\replora`, `.wt-p16`, `.wt-p16b`, `.wt-ticks`): Phase 16 and P18.4 drafts, ticks, cleanup
+Developer A: "go with the recommendation" (Phase 16 drafts, then the P18.4 RLS draft on local Postgres 17; not the ZIP CR or P17.1), then "after testing finish, tick everything finished on the local plan.md, remove branches not needed, check frontend replies", then "what stops G13; tick what is finished on the frontend phases; what still holds Phase 14".
+- **Phase 16 drafts (never merged), stacked on #389:**
+  - **#390** `171c794`: contract CR (png/jpg/webp, `FILE_IMAGE_TOO_LARGE`, 7 `OCR_*`, `LIMIT_OCR_NODES`). 3335 passed, drift 0.
+  - **#391** `7c73260`: detection, 20 MP refused before decode (Pillow 13.0.0), 12 tests.
+  - **#392** `8ab6f60`: `app.ocr.models` (pinned SHA-256, from RapidOCR 3.10.0's manifest; CI fetch step; production refuses to start without them) and `app.ocr.engine` (D6 setup; engine tests on 2 real stress pages with sockets blocked). 3370 passed. `python-bidi` is LGPL-3.0 (noted on the PR).
+  - **#393** `efb16ea`: the `ocr` operation (EXIF upright, PDF page images size-checked before decode, 20/21 pages, 100 s, low-confidence and empty-page warnings), 10 tests.
+  - **#394** `aed6fe5`: `text_lines` page/line/text/confidence, `read_scan` template (photo and scanned PDF of a real receipt to CSV, end to end), T16.2 no-image-output guard, `maxDuration` 300 s, 2 `decisions.md` rows, S‑13 wording. **3390 passed**, 13 skipped, drift 0.
+- **#395** `b334377` (P18.4 draft): migration `0015` RLS on every table, API roles' grants revoked; `test_rls.py` red first; Postgres 17.12 in Docker: **3137 passed**, 12 skipped; `docs/rls_design.md` has the Supabase role and Data API steps.
+- **Frontend since our 19:52 UTC posts:** no new comments on #1 (only Dependabot rebases on #377/#384). Merged by them since 30cbfed: #337, #338, #341, #344–#347, #354–#357, #361, #362, #368, Dependabot #376, #378, #380. **`main` `d96c2b5` is red:** #354 + #346 type clash in `e2e/wizard.spec.ts` (one-line frontend fix). New: #388 (not reviewed).
+- **Ticks** (#396, merged into the log branch): T13.4; T9.1, T9.2, T9.3, T9.6, T9.7, T9.9, T10.3, T10.4, T10.5, T10.6, T10.9, T10.11, T11.1, T11.2, T11.4, T11.6; P11.1, P11.4, each with its evidence. Left open on purpose: listed in #396. **G13 is complete and waits only for Developer A's approval.**
+- **Cleanup:** removed worktrees `.wt-d6final`, `.wt-devdata`, `.wt-docs`, `.wt-ntime`, `.wt-tz`, `.wt-zap`, `.wt-p16`; deleted 10 local branches of merged PRs and 30 `pr-NNN` review checkouts. No remote branch was left over.
 
 ## Session 38 — 2026-12-08 evening (`D:\Projects\replora`, `.wt-ntime`, `.wt-tz`, `.wt-devdata`, `.wt-d6final`, `.wt-ocr`, `.wt-maincheck`): merges, every frontend ask answered
 Developer A: "yes go with all steps", then "ensure that you checked all points from frontend since the last message we sent … implemented all and merged all requests and nothing is stopping his work; tick every task finished in plan.md in local directory".
