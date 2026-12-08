@@ -33,7 +33,7 @@ Visits every screen in `e2e/support/screens.ts` at 390, 820 and 1440 px, light a
 
 - Add a screen: add one entry to the `screens` array. The screenshots and the accessibility specs both use it.
 - Theme: set the way the app reads it, `localStorage.theme` (next-themes) and the `theme` cookie; `data-theme` is asserted. Animations are off through `reducedMotion: "reduce"`.
-- Signed-out screens run without the shared user's session. Data states come from two seeded runs (one waiting for approval, one finished).
+- Signed-out screens run without the shared user's session. Data states come from two seeded runs (one waiting for approval, one finished) and one saved workflow.
 
 ## Accessibility checks (P11.4)
 
