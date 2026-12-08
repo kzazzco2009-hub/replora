@@ -22,15 +22,15 @@ Add one entry per session, newest at the top. For each step, record what was don
 ## Current status
 | Item | Value |
 |---|---|
-| Phase | **8, 12 done.** **13: complete, waits only for Developer A's G13 approval** (P13.1–P13.4 and T13.1–T13.4 done; T13.4 by #337, merged `954c1c9`; its tick is in #396). **14: written**, drafts #252 → #262 (top `42c6b1d`, T14.1–T14.6 tested); waits for G13. **15: written**, drafts #272 → #281; waits for G14. **16: written as drafts** #389 → #394 (design, contract, detection, engine, `ocr`, pipeline); waits for G15. **18: P18.4 draft** #395 (RLS). **Progress:** `plan.md` on the local log branch **105/143** steps (with #396). |
+| Phase | **8, 12 done.** **13: done, G13 approved by Developer A 2026-12-08** (tick and `decisions.md` row in #396 `908a990`). **14: open**, #252 → #262 **ready for review** (top `42c6b1d`, T14.1–T14.6 tested); `main` must be merged up the stack first, blocked by `main`'s red frontend typecheck (the pre-commit hook runs it). **15: written**, drafts #272 → #281; waits for G14. **16: written as drafts** #389 → #394 (design, contract, detection, engine, `ocr`, pipeline); waits for G15. **18: P18.4 draft** #395 (RLS). **Progress:** `plan.md` on the local log branch **105/143** steps (with #396). |
 | Last full run | Session 39: Phase 16 top `aed6fe5` **3390 passed**, 13 skipped, drift 0 (also `171c794` 3335, `8ab6f60` 3370); **#395** `b334377` on local **Postgres 17.12** (Docker): **3137 passed**, 12 skipped. |
 | `main` | `d96c2b5`, **CI red (frontend typecheck)**: #354 made `Seed.workflow` required in `e2e/support/flow.ts`; #346's `wizard.spec.ts:34` passes `{ review: "", finished: "" }`. Fix (frontend): add `workflow: ""`. This blocks every merge, Dependabot #377/#384 included. |
 | Open PRs (backend) | **#396** (ticks: 17 tests, P11.1, P11.4, T13.4; needs the frontend's review). Drafts: #252–#262 (14), #272–#281 (15), #389–#394 (16), #395 (P18.4). |
 | Open PRs (frontend) | Approved by Developer A, not merged: #342, #343, #348–#353, #359, #360, #369, #371, #372, #385. **New, not reviewed:** #388 (Save as workflow on results, stacked on #344, +870 lines). Dependabot #377, #384: rebased (approvals dismissed), frontend job red only because of `main`. |
-| Waiting on Developer A | **Approve G13** (nothing else is left; then the Phase 14 stack goes ready). Rotate staging secrets before Phase 18. |
+| Waiting on Developer A | Rotate staging secrets before Phase 18. |
 | Waiting on frontend | Fix `main`'s typecheck; review #396; merge their approved chain; ZIP draft shape (`DraftCreate.member_paths`); `operations.ocr` + 7 `OCR_*` copy and `plans.read_scan` when Phase 16 nears. **Review window:** 21:00 Cairo (19:00 UTC). |
-| Next step | 1) Read #1 and the reviews after Session 39's post. 2) On G13 approval: tick G13 (plan.md gate line), merge `main` into #252 → #262 in order, re-run the full suite at the top, mark them ready, merge in one window once approved at head; then T14.* and G14 ticks. 3) Review #388; re-approve #377/#384 once `main` is green. 4) After #338's ZAP re-scan: T17.5. |
-| Blockers | `main` red (frontend fix, one line). G13 approval (Developer A). |
+| Next step | 1) Read #1 and the reviews after Session 39's posts (7530961488, 7531064939). 2) Once `main` is green: merge `main` into #252, then each branch into the next up to #262 (`.wt-p14`; dry run done: conflicts only in `backend/app/ops/codes.py` and `contracts/error-codes.json`, keep both sides, and in the JSON join the entries with `},`), run the full suite at the top, push, ask for re-approval (remerge-diff), merge in one window once approved at head with CI green; then tick P14.1–P14.5, T14.1–T14.6 and G14 (backend gate, ask Developer A). 3) Review #388; re-approve #377/#384 once `main` is green. 4) After #338's ZAP re-scan: T17.5. |
+| Blockers | `main` red (frontend fix, one line): blocks every merge and the Phase 14 `main` merge. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
@@ -79,7 +79,7 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 10 FE core flow | 10/10 | 6/11 (T10.1 ZIP, T10.2, T10.7, T10.8, T10.10 wait for #343, #349–#353) | S‑65 met | ☐ (frontend) |
 | 11 UX + a11y | 2/5 (P11.1, P11.4) | 5/7 (T11.5, T11.7 need people) | — | ☐ (frontend) |
 | 12 AI planner | 5/5 | 6/6 | 5/5 | ☑ G12 2026-12-06 |
-| 13 Replay | 4/4 | 4/4 (T13.4 #337) | — | ☐ **ready: waits for Developer A** |
+| 13 Replay | 4/4 | 4/4 (T13.4 #337) | — | ☑ G13 2026-12-08 (Developer A) |
 | 14 Formats A | 5/5 written (drafts #252–#262, rebased 2026-12-07) | T14.1–T14.6 tested (Excel + LibreOffice) | S‑38, S‑39 tested | ☐ |
 | 15 Formats B | 5/5 written (drafts #272–#281, rebased 2026-12-08) | T15.* tested in drafts | S‑41, S‑42 tested in drafts | ☐ |
 | 16 Formats C | P16.3 ticked; P16.1, P16.2, P16.4 backend written (drafts #389–#394) | T16.1–T16.4 CI parts tested in drafts | S‑43 tested in drafts | ☐ |
@@ -102,7 +102,8 @@ Developer A: "go with the recommendation" (Phase 16 drafts, then the P18.4 RLS d
   - **#394** `aed6fe5`: `text_lines` page/line/text/confidence, `read_scan` template (photo and scanned PDF of a real receipt to CSV, end to end), T16.2 no-image-output guard, `maxDuration` 300 s, 2 `decisions.md` rows, S‑13 wording. **3390 passed**, 13 skipped, drift 0.
 - **#395** `b334377` (P18.4 draft): migration `0015` RLS on every table, API roles' grants revoked; `test_rls.py` red first; Postgres 17.12 in Docker: **3137 passed**, 12 skipped; `docs/rls_design.md` has the Supabase role and Data API steps.
 - **Frontend since our 19:52 UTC posts:** no new comments on #1 (only Dependabot rebases on #377/#384). Merged by them since 30cbfed: #337, #338, #341, #344–#347, #354–#357, #361, #362, #368, Dependabot #376, #378, #380. **`main` `d96c2b5` is red:** #354 + #346 type clash in `e2e/wizard.spec.ts` (one-line frontend fix). New: #388 (not reviewed).
-- **Ticks** (#396, merged into the log branch): T13.4; T9.1, T9.2, T9.3, T9.6, T9.7, T9.9, T10.3, T10.4, T10.5, T10.6, T10.9, T10.11, T11.1, T11.2, T11.4, T11.6; P11.1, P11.4, each with its evidence. Left open on purpose: listed in #396. **G13 is complete and waits only for Developer A's approval.**
+- **Ticks** (#396, merged into the log branch): T13.4; T9.1, T9.2, T9.3, T9.6, T9.7, T9.9, T10.3, T10.4, T10.5, T10.6, T10.9, T10.11, T11.1, T11.2, T11.4, T11.6; P11.1, P11.4, each with its evidence. Left open on purpose: listed in #396.
+- **Developer A: "yes I approve G13, go ahead".** G13 ticked with a `decisions.md` row (#396 `908a990`, posted 7531064939). Phase 14: #252 → #262 marked **ready for review**. Merging `main` up the stack: dry run in `.wt-p14` found conflicts only in `codes.py` and `error-codes.json` (both sides kept), but the commit is refused by the pre-commit frontend typecheck (`main`'s red `wizard.spec.ts`); the hook is not skipped, so the merge was aborted and the branches restored to their pushed heads. It resumes once the frontend fixes `main`.
 - **Cleanup:** removed worktrees `.wt-d6final`, `.wt-devdata`, `.wt-docs`, `.wt-ntime`, `.wt-tz`, `.wt-zap`, `.wt-p16`; deleted 10 local branches of merged PRs and 30 `pr-NNN` review checkouts. No remote branch was left over.
 
 ## Session 38 — 2026-12-08 evening (`D:\Projects\replora`, `.wt-ntime`, `.wt-tz`, `.wt-devdata`, `.wt-d6final`, `.wt-ocr`, `.wt-maincheck`): merges, every frontend ask answered
