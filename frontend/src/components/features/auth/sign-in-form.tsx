@@ -158,13 +158,13 @@ export function SignInForm() {
         <div className="flex items-center justify-between gap-2 text-sm">
           <Link
             href="/sign-up"
-            className="font-medium text-petrol hover:underline"
+            className="inline-flex min-h-11 items-center font-medium text-petrol hover:underline"
           >
             {t("auth.signIn.createAccount")}
           </Link>
           <Link
             href="/forgot-password"
-            className="text-ink-muted hover:underline"
+            className="inline-flex min-h-11 items-center text-ink-muted hover:underline"
           >
             {t("auth.signIn.forgotPassword")}
           </Link>
