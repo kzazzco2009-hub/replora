@@ -64,12 +64,18 @@ def table_of(
 
 
 def lines_of(document: Document) -> Table:
-    """One row per block: where it came from (`page`, `paragraph` or `slide`) and its text."""
+    """One row per block: where it came from (`page`, `paragraph` or `slide`) and its text.
+
+    OCR blocks also name their `line` and carry a `confidence` column (P16.2).
+    """
     if not document.blocks:
         raise OperationError("DOCUMENT_EMPTY")
     where = next(key for key in ("page", "paragraph", "slide") if key in document.blocks[0])
+    keys = [where, "line"] if "line" in document.blocks[0] else [where]
+    extra = ["confidence"] if "confidence" in document.blocks[0] else []
     base = {k: v for k, v in document.source.items() if k != "ops"}
     ops = list(document.source.get("ops", []))
-    lineage = [{**base, where: block[where], "ops": ops} for block in document.blocks]
-    rows = [[str(block[where]), block["text"]] for block in document.blocks]
-    return Table([where, "text"], rows, lineage)
+    lineage = [{**base, **{k: block[k] for k in keys}, "ops": ops} for block in document.blocks]
+    rows = [[*(str(block[k]) for k in keys), block["text"], *(str(block[k]) for k in extra)]
+            for block in document.blocks]  # fmt: skip
+    return Table([*keys, "text", *extra], rows, lineage)

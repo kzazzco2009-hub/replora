@@ -483,6 +483,13 @@
       "inputs": {
         "0": "File with a table"
       }
+    },
+    "read_scan": {
+      "title": "Read a scan or photo to CSV",
+      "description": "Read the text of an image or a scanned PDF into one row per line, with how sure the reading is.",
+      "inputs": {
+        "0": "Scan or photo"
+      }
     }
   },
   "describe": {
