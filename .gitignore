@@ -5,6 +5,8 @@
 
 # Local data (SQLite, local storage)
 .data/
+# OCR models, fetched with `uv run python -m app.ocr.models` (pinned SHA-256)
+backend/models/
 
 # Python
 .venv/
