@@ -69,6 +69,7 @@ export const run: Run = {
   ],
   created_at: "2026-11-27T09:00:00Z",
   review_issues: [],
+  failure_issues: [],
 };
 
 const path = "/api/v1/workspaces/:ws_id/runs";
