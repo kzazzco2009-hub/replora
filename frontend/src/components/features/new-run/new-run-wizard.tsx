@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { FocusHeading } from "@/components/ui/focus-heading";
 import {
   DescribeStep,
   type ReadyFile,
@@ -26,10 +27,17 @@ export interface NewRunWizardProps {
  */
 export function NewRunWizard({ wsId, initialFiles }: NewRunWizardProps) {
   const t = useTranslations("newRunWizard");
+  const tUpload = useTranslations("upload");
   const { items, addFiles, removeItem, retryItem } = useUploadQueue(wsId);
   const [step, setStep] = useState<WizardStep>(
     initialFiles && initialFiles.length > 0 ? "describe" : "upload",
   );
+  // Focus the title only after the user moved: the first load keeps its natural focus.
+  const [moved, setMoved] = useState(false);
+  const go = (next: WizardStep) => {
+    setMoved(true);
+    setStep(next);
+  };
 
   const uploadedFiles = items
     .filter((item) => item.status === "ready" && item.serverFile)
@@ -41,6 +49,14 @@ export function NewRunWizard({ wsId, initialFiles }: NewRunWizardProps) {
 
   return (
     <div className="flex flex-col gap-6">
+      <FocusHeading
+        key={step}
+        as="h1"
+        autoFocus={moved}
+        className="text-xl font-semibold text-ink"
+      >
+        {step === "upload" ? tUpload("heading") : t("stepDescribe")}
+      </FocusHeading>
       <ol
         className="flex items-center gap-2 text-sm"
         aria-label={t("stepsLabel")}
@@ -51,7 +67,7 @@ export function NewRunWizard({ wsId, initialFiles }: NewRunWizardProps) {
             step === "upload" ? "font-semibold text-ink" : "text-ink-muted"
           }
         >
-          1. {t("stepUpload")}
+          <bdi dir="ltr">1.</bdi> {t("stepUpload")}
         </li>
         <li aria-hidden="true" className="text-ink-muted">
           ──
@@ -62,7 +78,7 @@ export function NewRunWizard({ wsId, initialFiles }: NewRunWizardProps) {
             step === "describe" ? "font-semibold text-ink" : "text-ink-muted"
           }
         >
-          2. {t("stepDescribe")}
+          <bdi dir="ltr">2.</bdi> {t("stepDescribe")}
         </li>
       </ol>
 
@@ -77,7 +93,7 @@ export function NewRunWizard({ wsId, initialFiles }: NewRunWizardProps) {
           <Button
             className="self-start"
             disabled={readyFiles.length === 0}
-            onClick={() => setStep("describe")}
+            onClick={() => go("describe")}
           >
             {t("next")}
           </Button>
@@ -86,7 +102,7 @@ export function NewRunWizard({ wsId, initialFiles }: NewRunWizardProps) {
         <DescribeStep
           wsId={wsId}
           files={readyFiles}
-          onBack={() => setStep("upload")}
+          onBack={() => go("upload")}
         />
       )}
     </div>
