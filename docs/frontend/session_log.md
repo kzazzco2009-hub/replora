@@ -363,3 +363,8 @@ Decisions:
 Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, typecheck and audit green.
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
+
+## 2026-12-08 — 320 px and 44 px targets (`test/t11-320-and-targets`)
+`e2e/narrow.spec.ts`: every screen in `screens.ts` at 320 px, en and ar: no sideways page scroll, no clipped primary button, controls at least 44×44 px (links inside running text excepted). Fixed: the signed-out header overflowed (342 px); the "Replora" link and the standalone auth links were 20–40 px tall. Known: settings is 381 px wide, fixed by open #345. Only each screen's first state is measured (no open menus or dialogs).
+
+Evidence: `playwright test narrow` twice, 49 passed each, against a warm `pnpm dev` with longer timeouts: the disk was too slow for the committed 5 s wait in `auth.setup.ts`. `vitest run` on the auth tests 195 passed; lint, typecheck, format clean. Nothing ticked.
