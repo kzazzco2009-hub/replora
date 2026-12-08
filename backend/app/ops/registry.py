@@ -14,6 +14,7 @@ from app.core.engine.store import Data
 from app.core.operations import OperationContract, Port
 from app.core.registry import OperationRegistry
 from app.core.validation import Issue
+from app.ocr import engine as ocr_engine
 from app.ops import outputs
 from app.ops.compare import compare
 from app.ops.csv_adapter import parse_csv
@@ -21,6 +22,7 @@ from app.ops.document import Document, lines_of, table_of
 from app.ops.docx_adapter import parse_docx
 from app.ops.json_adapter import parse_json
 from app.ops.normalize import normalize
+from app.ops.ocr_adapter import ocr
 from app.ops.pdf_adapter import parse_pdf
 from app.ops.pptx_adapter import parse_pptx
 from app.ops.presentation import Presentation, text_document
@@ -67,6 +69,8 @@ CONTRACTS = [
     _contract("presentation_table", [("slides", T.PRESENTATION, True)], [("table", T.TABULAR)],
               slide={"type": "integer", "minimum": 1}, table={"type": "integer", "minimum": 1}),
     _contract("text_lines", [("text", T.TEXT_DOCUMENT, True)], [("table", T.TABULAR)]),
+    _contract("ocr", [("file", T.RAW_FILE, True)], [("text", T.TEXT_DOCUMENT)],
+              language={"type": "string", "enum": ["ar", "en"]}),
     _contract("normalize", [("table", T.TABULAR, True)], [("table", T.TABULAR)], key=TEXT,
               key_case={"type": "string", "enum": ["upper", "lower", "as_is"]}, numbers=LIST,
               dates=LIST, date_order={"type": "string", "enum": ["DMY", "MDY"]}),
@@ -136,6 +140,15 @@ def _parse_document(parse: Callable, op: str, port: str) -> Handler:
         return Result({port: document.to_data()}, warnings)
 
     return handle
+
+
+def _ocr(inputs, params) -> Result:
+    """An image or a scanned PDF (the detected type is `Data.format`) to a document (P16.2)."""
+    data = inputs["file"]
+    source = {k: v for k, v in data.source.items() if k != "ops"}
+    document, warnings = ocr(data.content, data.format, source, read=ocr_engine.read, **params)
+    document.source = {**source, "ops": [*data.source.get("ops", []), "ocr@1"]}
+    return Result({"text": document.to_data()}, warnings)
 
 
 def _document_table(inputs, params) -> Result:
@@ -258,6 +271,7 @@ HANDLERS: dict[tuple[str, int], Handler] = {
     ("parse_pptx", 1): _parse_document(parse_pptx, "parse_pptx", "slides"),
     ("presentation_text", 1): _presentation_text,
     ("presentation_table", 1): _presentation_table,
+    ("ocr", 1): _ocr,
     ("text_lines", 1): lambda inputs, params: _table(
         "text_lines", lines_of(Document.from_data(inputs["text"]))
     ),
