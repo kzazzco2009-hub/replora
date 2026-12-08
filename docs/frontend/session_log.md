@@ -363,3 +363,8 @@ Decisions:
 Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, typecheck and audit green.
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
+
+## 2026-12-08 — P11.1, T11.1: every screen (`test/p11-1-all-screens`)
+`e2e/support/screens.ts` was missing only the workflow detail page (`/workflows/[workflowId]`); added, with a saved workflow in the shared seed. The workflows list is therefore shot with one row, not its empty state. Still left out on purpose: `error.tsx`, `global-error.tsx`, dev-only `tokens-preview`. No axe violations found, `KNOWN_ISSUES` stays empty.
+
+Evidence: `playwright test a11y keyboard reduced-motion` twice, 250 passed each; `pnpm e2e:shots` 26 passed (300 shots); lint, typecheck, format clean. Nothing ticked.
