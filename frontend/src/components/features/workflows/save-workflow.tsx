@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
 import { FormAlert } from "@/components/features/auth/form-alert";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { LazyDialog as Dialog } from "@/components/ui/lazy-overlays";
 import { Input } from "@/components/ui/input";
 import { useCreateWorkflow, workflowError } from "@/lib/api/workflows";
 import { workflowPath } from "@/lib/routes";
