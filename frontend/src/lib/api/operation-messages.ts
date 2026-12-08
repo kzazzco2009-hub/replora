@@ -58,6 +58,13 @@ export const OPERATION_CODES = [
   "TABLES_IGNORED",
   "NODE_TIMEOUT",
   "OUTPUT_TOO_LARGE",
+  "OCR_LOW_CONFIDENCE",
+  "OCR_PAGES_WITHOUT_TEXT",
+  "OCR_NO_TEXT",
+  "OCR_TOO_MANY_PAGES",
+  "OCR_TIMEOUT",
+  "OCR_IMAGE_TOO_LARGE",
+  "OCR_INVALID",
 ] as const;
 
 export type OperationCode = (typeof OPERATION_CODES)[number];

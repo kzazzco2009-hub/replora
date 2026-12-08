@@ -50,6 +50,7 @@ SCENARIOS = {
         ),
         (),
     ),  # fmt: skip
+    C.LIMIT_OCR_NODES: (definition([node("o1", "ocr"), node("o2", "ocr")]), ()),
     C.LIMIT_FILES: (ok.model_copy(update={"resource_policy": ResourcePolicy(max_files=1)}), ()),
     C.LIMIT_FILE_SIZE: (ok, (51 * 1024 * 1024,)),
 }

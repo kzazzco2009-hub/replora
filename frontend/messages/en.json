@@ -455,6 +455,13 @@
       "FILE_INTEGRITY": "This file is missing or no longer matches what was uploaded. Upload it again and start a new run.",
       "NODE_TIMEOUT": "This step took longer than the allowed time ({seconds, plural, one {{secondsText} second} other {{secondsText} seconds}}), so it was stopped and nothing was kept from it. Try a smaller file, or split the file into parts.",
       "OUTPUT_TOO_LARGE": "The result of this step is larger than the file size limit, so it couldn't be saved. Filter or split the data to make a smaller result, then run it again.",
+      "OCR_LOW_CONFIDENCE": "{count, plural, one {One line was read with low confidence.} other {{countText} lines were read with low confidence.}} Page numbers include {pagesText}. Check those pages against the original before you use the result.",
+      "OCR_PAGES_WITHOUT_TEXT": "{count, plural, one {One page gave no text, perhaps because it is blank or too faint.} other {{countText} pages gave no text, perhaps because they are blank or too faint.}} Page numbers include {pagesText}. Check that nothing you need is missing.",
+      "OCR_NO_TEXT": "No text could be read from this image or scan. Check that it is sharp, upright and not too dark, then upload it again.",
+      "OCR_TOO_MANY_PAGES": "This scan has {pagesText} pages and one run reads at most {limitText}. Split it into smaller files and upload them.",
+      "OCR_TIMEOUT": "Reading this scan took longer than {seconds, plural, one {{secondsText} second} other {{secondsText} seconds}}, so it was stopped. Try fewer pages or a smaller image.",
+      "OCR_IMAGE_TOO_LARGE": "The image on page {pageText} is too large to read (more than {limitText} pixels). Scan it at a lower resolution and upload it again.",
+      "OCR_INVALID": "The image on page {pageText} can't be read; it may be damaged. Save or scan the file again and upload the new copy.",
       "TXT_EMPTY": "This text file has no content.",
       "SHEET_EMPTY": "The selected sheet has no data.",
       "SHEET_NOT_FOUND": "This workbook has no sheet with that name.",
@@ -519,7 +526,8 @@
       "FILE_MACROS": "This file contains macros, which can run code, so it was refused. Save a copy without macros (as XLSX, DOCX or PPTX) and upload that.",
       "FILE_ENCRYPTED": "This file is password-protected, so it can't be read. Remove the password and upload it again.",
       "FILE_UNSAFE": "This XML file contains extra definitions (a DTD or entities), which are refused for safety. Export it again without them and upload the new copy.",
-      "FILE_LEGACY_OFFICE": "This is an old Word or PowerPoint format (DOC or PPT), which isn't supported. Open it, save it as DOCX or PPTX, and upload it again."
+      "FILE_LEGACY_OFFICE": "This is an old Word or PowerPoint format (DOC or PPT), which isn't supported. Open it, save it as DOCX or PPTX, and upload it again.",
+      "FILE_IMAGE_TOO_LARGE": "This image is too large to read (over 20 megapixels). Save it at a smaller size and upload it again."
     },
     "workflow": {
       "OP_UNKNOWN": "The plan uses a step that no longer exists. Create the plan again.",
@@ -538,7 +546,8 @@
       "LIMIT_FAN_IN": "Too many inputs go into one step. Use fewer files.",
       "LIMIT_FAN_OUT": "One step feeds too many other steps. Make the task smaller.",
       "LIMIT_FILES": "There are more files than one run allows. Use fewer files.",
-      "LIMIT_FILE_SIZE": "A file is larger than a run allows. Use a smaller file."
+      "LIMIT_FILE_SIZE": "A file is larger than a run allows. Use a smaller file.",
+      "LIMIT_OCR_NODES": "The plan reads more than one scan or image. Use one scanned file per run."
     },
     "planner": {
       "KEY_NOT_FOUND": "No key column was picked: no column is in both files with a different value on every row. Add an ID column to both files.",

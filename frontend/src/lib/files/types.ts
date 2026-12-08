@@ -1,6 +1,7 @@
 import {
   FileArchive,
   FileCode,
+  FileImage,
   FileJson,
   FileSpreadsheet,
   FileText,
@@ -31,6 +32,9 @@ const FILE_TYPE_ICONS: { readonly [K in FileType]: LucideIcon } = {
   pdf: FileText,
   docx: FileText,
   pptx: FileText,
+  png: FileImage,
+  jpg: FileImage,
+  webp: FileImage,
 };
 
 export const FILE_TYPES = Object.keys(FILE_TYPE_ICONS) as FileType[];
