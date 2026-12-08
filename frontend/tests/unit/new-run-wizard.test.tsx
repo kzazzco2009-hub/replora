@@ -74,7 +74,7 @@ describe("NewRunWizard", () => {
         name: /Match orders with payments/,
       }),
     );
-    fireEvent.click(await screen.findByLabelText("Orders"));
+    fireEvent.click(screen.getByLabelText("Orders"));
     expect(screen.getByRole("option", { name: "orders.csv" })).toBeTruthy();
   });
 

@@ -83,7 +83,7 @@ describe.each([
         [slots[0], "orders.csv"],
         [slots[1], "payments.csv"],
       ]) {
-        fireEvent.click(await screen.findByLabelText(label));
+        fireEvent.click(screen.getByLabelText(label));
         fireEvent.click(screen.getByRole("option", { name: file }));
       }
       fireEvent.click(
@@ -109,7 +109,7 @@ describe.each([
         [slots[0], "orders.csv"],
         [slots[1], "payments.csv"],
       ]) {
-        fireEvent.click(await screen.findByLabelText(label));
+        fireEvent.click(screen.getByLabelText(label));
         fireEvent.click(screen.getByRole("option", { name: file }));
       }
       fireEvent.click(
