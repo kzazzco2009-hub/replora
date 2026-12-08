@@ -304,7 +304,7 @@ Goal: frozen domain models that both developers rely on.
 - [x] P10.5 Run detail: live status (polling `events?after=` with backoff), per-node state, cancel action.
 - [x] P10.6 Results: summary, a server-paged table preview (100 rows a page) with diff colors, and downloads. PARTIAL and NEEDS_REVIEW states are explained.
 - [x] P10.7 Files library, runs history, workspace home (recent runs), and settings: profile, language, theme, timezone, MFA, members and invitations, export my data, delete account. Also the invitation-accept page.
-- [ ] P10.8 Integrate with the real backend (MSW off). Fix contract mismatches through Change Requests only.
+- [x] P10.8 Integrate with the real backend (MSW off). Fix contract mismatches through Change Requests only. *(#280, #283–#285, #317–#320: the Playwright suite runs the app against the real backend, 253 passed on `1bcb87d`, 2026-12-07; the mismatches it found were frontend bugs, fixed in #285.)*
 - [x] P10.9 First-run onboarding: "Try it with sample files" loads the bilingual sample orders and payments files and walks through the wizard once. It can be dismissed and reopened from settings ("show getting started again"). *(#287, merged `17389b1`; per browser, `localStorage`)*
 - [x] P10.10 Timezone: stored per user (default from the browser). All dates are displayed in the user's timezone and locale, and stored in UTC.
 - [ ] Tests T10.* pass · Security S‑65, S‑66 verified · **Gate G10 (end-to-end MVP on localhost)**

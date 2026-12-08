@@ -44,6 +44,8 @@ describe.each([
     );
   }
 
+  // Renders 100 rows several times and waits out the 300 ms debounce: about 1.3 s
+  // alone, past the 5 s default when the suite loads the machine.
   it("paginates, debounces search, and restores the query on Back", async () => {
     setScenario("outputs_preview", "large");
     show();
@@ -70,7 +72,7 @@ describe.each([
     history.back();
     await waitFor(() => expect(location.search).toBe("?q=O-102"));
     expect(search.value).toBe("O-102");
-  });
+  }, 30_000);
 
   it("labels duplicate keys and filters the preview to those rows", async () => {
     setScenario("outputs_preview", "duplicate");
