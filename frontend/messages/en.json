@@ -142,7 +142,8 @@
     "saving": "Saving…",
     "saved": "Saved as a workflow:",
     "openWorkflow": "Open workflow",
-    "close": "Close"
+    "close": "Close",
+    "keyMismatch": "That save didn't go through. Press Save again."
   },
   "runAgain": {
     "action": "Run again",
@@ -265,7 +266,6 @@
     "needsReview": "This run needs further review.",
     "unavailable": "This run is no longer awaiting approval.",
     "openingReview": "Opening review…",
-
     "loadingPlan": "Loading plan",
     "retry": "Try again",
     "pipeline": "Plan steps",
@@ -299,7 +299,6 @@
     "optionContinueHint": "You accept the warning named above for this step. The run comes back for your approval again before it starts.",
     "noChoiceStuck": "This run can't continue from this page.",
     "startNewRun": "Start a new run",
-
     "requestFailed": "The request failed. Please try again."
   },
   "theme": {
