@@ -5945,6 +5945,25 @@
               "title": "Q"
             },
             "description": "Search by name"
+          },
+          {
+            "name": "run_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only those saved from this run",
+              "title": "Run Id"
+            },
+            "description": "Only those saved from this run"
           }
         ],
         "responses": {
