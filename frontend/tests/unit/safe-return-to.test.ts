@@ -44,6 +44,9 @@ describe("safeReturnTo", () => {
     ["very long", `/en/${"a".repeat(3000)}`],
     ["a stray backslash", "/en/dash\\board"],
     ["a stray @", "/en/da@shboard"],
+    ["a scheme with no slashes", "https:evil.com"],
+    ["a script URL", "javascript:alert(1)"],
+    ["an encoded backslash host trick", "/%5Cevil.com"],
   ])("rejects %s", (_label, value) => {
     expect(safeReturnTo(value, "en")).toBeNull();
   });
