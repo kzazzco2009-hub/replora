@@ -2396,6 +2396,11 @@ export interface components {
              * Format: uuid
              */
             draft_id: string;
+            /**
+             * Run Id
+             * @description A run of this draft: save the definition it ran (with its review answers) instead of the draft's current one. 404 if it is not a run of `draft_id` (CR 2026-12-08)
+             */
+            run_id?: string | null;
         };
         /**
          * WorkflowDefinition
