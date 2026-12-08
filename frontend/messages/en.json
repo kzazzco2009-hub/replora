@@ -396,6 +396,7 @@
       "KEY_DUPLICATED": "A key appears more than once on one side, so its rows weren't compared.",
       "SCHEMA_DRIFT": "A column this workflow expects isn't in the file. Choose how to continue.",
       "FILE_INTEGRITY": "This file is missing or no longer matches what was uploaded. Upload it again and start a new run.",
+      "NODE_TIMEOUT": "This step took longer than its time limit, so it was stopped. Try again with smaller files.",
       "TXT_EMPTY": "This text file has no content.",
       "SHEET_EMPTY": "The selected sheet has no data.",
       "SHEET_NOT_FOUND": "This workbook has no sheet with that name.",
