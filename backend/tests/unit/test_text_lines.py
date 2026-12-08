@@ -30,3 +30,20 @@ def test_a_document_without_blocks_is_empty():
         HANDLERS["text_lines", 1]({"text": Document([], source=SOURCE).to_data()}, {})
 
     assert error.value.code == "DOCUMENT_EMPTY"
+
+
+def test_ocr_lines_keep_their_line_number_and_confidence():
+    """P16.2 (ocr_design.md decision 6): one row per line; the review can sort by confidence."""
+    source = {"file": "scan.png", "file_id": "f-4", "ops": ["ocr@1"]}
+    blocks = [{"page": 1, "line": 1, "text": "Total 9.50", "confidence": 0.912},
+              {"page": 2, "line": 1, "text": "رقم 7", "confidence": 0.61}]  # fmt: skip
+
+    result = HANDLERS["text_lines", 1]({"text": Document(blocks, source=source).to_data()}, {})
+
+    table = Table.from_data(result.outputs["table"])
+    assert (table.columns, table.rows) == (
+        ["page", "line", "text", "confidence"],
+        [["1", "1", "Total 9.50", "0.912"], ["2", "1", "رقم 7", "0.61"]],
+    )
+    assert table.lineage[1] == {"file": "scan.png", "file_id": "f-4", "page": 2, "line": 1,
+                                "ops": ["ocr@1", "text_lines@1"]}  # fmt: skip

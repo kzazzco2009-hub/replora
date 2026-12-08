@@ -105,3 +105,20 @@ def test_ocr_reads_an_image_into_a_document_and_records_itself(monkeypatch):
     assert document.source == {"file": "a.png", "ops": ["ocr@1"]}
     assert seen == ["ar"]
     assert contract.params_schema["properties"]["language"]["enum"] == ["ar", "en"]
+
+
+WRITERS = {"report_csv", "summary_json", "bundle_zip", "export_csv", "export_xlsx"}
+
+
+def test_no_operation_writes_an_image():
+    """T16.2, S-43: EXIF (GPS included) can't reach an output, because no output is an image.
+
+    Every writer produces CSV, XLSX, JSON or a ZIP of them. A new writer fails this test until it
+    is checked; an image output must strip the metadata first.
+    """
+    contracts = REGISTRY.list()
+    outputs = {port.artifact_type for c in contracts for port in c.outputs}
+    writers = {c.id for c in contracts if any(p.artifact_type == "OutputFile" for p in c.outputs)}
+
+    assert "ImageArtifact" not in outputs
+    assert writers == WRITERS

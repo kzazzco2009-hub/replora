@@ -2,6 +2,7 @@
 
 from typing import Literal
 
+from app.core.engine.executor import OperationError
 from app.core.planner.template import Column, FileFacts, FileFormat
 from app.ops.csv_adapter import parse_csv
 from app.ops.dates import read_dates
@@ -29,6 +30,15 @@ PARSERS = {
     "docx": parse_docx,
     "pptx": parse_pptx,
 }
+IMAGES = ("png", "jpg", "webp")
+FORMATS = frozenset([*PARSERS, *IMAGES])
+SCAN_COLUMNS = [
+    Column(name="page", kind="number"),
+    Column(name="line", kind="number"),
+    Column(name="text", kind="text"),
+    Column(name="confidence", kind="number"),
+]
+"""What OCR gives (ocr_design.md decision 6). A draft never runs OCR: it is too slow there."""
 MAX_LABEL = 100
 """A file name can be 255 characters; a label in a plan can't."""
 
@@ -37,9 +47,17 @@ def file_facts(label: str, format_: FileFormat, content: bytes) -> FileFacts:
     """Parse the file with its adapter. An unreadable file raises its `OperationError`.
 
     A DOCX or PPTX gives the columns of its first table, or, without one, its text lines (`reads`
-    says which, so the planner picks the matching chain). A PDF always gives its text lines.
+    says which, so the planner picks the matching chain). A PDF gives its text lines; an image,
+    or a PDF without a text layer, gives the columns OCR will give (`reads` is `scan`).
     """
-    parsed, _ = PARSERS[format_](content, {})
+    if format_ in IMAGES:
+        return _scan(label, format_)
+    try:
+        parsed, _ = PARSERS[format_](content, {})
+    except OperationError as error:
+        if error.code != "PDF_NEEDS_OCR":
+            raise
+        return _scan(label, format_)
     table, reads = _table(format_, parsed)
     columns = []
     for index, name in enumerate(table.columns):
@@ -47,6 +65,10 @@ def file_facts(label: str, format_: FileFormat, content: bytes) -> FileFacts:
         columns.append(Column(name=name, kind=_kind(values),
                               unique=bool(values) and len(set(values)) == len(values)))  # fmt: skip
     return FileFacts(label=label[:MAX_LABEL], format=format_, columns=columns, reads=reads)
+
+
+def _scan(label: str, format_: FileFormat) -> FileFacts:
+    return FileFacts(label=label[:MAX_LABEL], format=format_, columns=SCAN_COLUMNS, reads="scan")
 
 
 def _table(format_: FileFormat, parsed) -> tuple[Table, Literal["table", "text"]]:

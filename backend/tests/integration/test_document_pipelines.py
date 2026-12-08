@@ -93,3 +93,39 @@ def test_old_word_and_powerpoint_files_are_refused_at_upload(web, stream):
     found = upload(web, "old.doc", ole_stream_named(stream))
 
     assert (found["status"], found["rejection_code"]) == ("rejected", "FILE_LEGACY_OFFICE")
+
+
+RECEIPT = (Path(__file__).parents[1] / "fixtures" / "ocr" / "en_receipt.jpg").read_bytes()
+
+
+def scanned_pdf(jpeg: bytes) -> bytes:
+    """The receipt as a one-page scanned PDF (no text layer), as a scanner app writes it."""
+    import io
+
+    from PIL import Image
+
+    buffer = io.BytesIO()
+    Image.open(io.BytesIO(jpeg)).save(buffer, "PDF")
+    return buffer.getvalue()
+
+
+@pytest.mark.parametrize(("name", "data"), [("receipt.jpg", RECEIPT),
+                                            ("receipt.pdf", scanned_pdf(RECEIPT))])  # fmt: skip
+def test_a_photo_or_a_scan_becomes_one_csv_row_per_line(web, name, data):
+    """P16.2 (ocr_design.md decisions 6, 7): `ocr` → `text_lines` → `export_csv`."""
+    run = run_template(web, [(name, data)], "read_scan")
+
+    assert run["state"] == "SUCCEEDED"
+    first = csv_rows(web, run)[0]
+    assert first[:2] == ["1", "1"] and first[2].startswith("Payment Receipt")
+    assert 0.8 <= float(first[3]) <= 1
+
+
+def test_reading_a_scan_needs_an_image_or_a_scanned_pdf(web):
+    found = upload(web, "invoice.pdf", text_pdf(["Invoice 1001"]))
+    body = {"file_ids": [found["id"]], "planner": "template", "template_id": "read_scan"}
+
+    response = web.post(f"/api/v1/workspaces/{web.ws}/drafts", json=body)
+
+    assert response.status_code == 422
+    assert [error["path"] for error in response.json()["errors"]] == ["body.file_ids"]
