@@ -63,10 +63,11 @@ Real scanned pages were not available. **Developer A accepted this run in place 
 - **All thresholds pass** (CER ≤ 3% / 8%, ≤ 10 s, ≤ 1 GB).
 - Arabic time: the first run of all 80 pages gave 11.0 s mean, while the laptop was busy (the same English pages went from 5–7 s to 2.5–3 s as it freed up). The 40 Arabic pages run again alone: 4.6 s mean, 6.0 s max, same CER (OCR is deterministic).
 - **Worst Arabic pages:** 14.2% and 10.2% CER (two pages above 8%); the next is 7.8%. The threshold is on the mean, but P16.4 should flag low-confidence pages for review rather than trust them.
+- **Does the confidence rule catch them?** (`measure.py` now prints each page's lines below 0.80 and its lowest score; Arabic pages run again 2026-12-08.) **Yes, at page level:** `ar_14` has 2 of 38 lines below 0.80 (min 0.754), `ar_19` 1 of 32 (min 0.737), so both go to review under "a line below 0.80 goes to review". **Not at line level:** most of their wrong words are in lines scored ≥ 0.80, so P16.4 must show the whole flagged page, not only the low lines. Cost: 17 of the 40 Arabic stress pages have at least one low line (0 of 40 English in the first run), so on phone-photo quality about 4 Arabic pages in 10 go to review.
 
 ## Next
-1. **Real samples** (optional since the stress set above): replace or extend the synthetic set with 20–40 real scanned pages per language (our own documents, or public-domain ones), and measure per field (amount, date, name) as well as CER.
-2. Both owners then fix the thresholds and close D6 (#331).
+1. **Thresholds final (2026-12-08, both owners, `decisions.md`)**, on one condition: before the first public launch, run `measure.py` on at least 20 Arabic and 20 English real pages (our own phone photos or consenting beta users). Real Arabic CER above 8% reopens the threshold or the engine.
+2. P16.4: review shows the whole page when any of its lines is below 0.80.
 
 ## Reproduce
 ```

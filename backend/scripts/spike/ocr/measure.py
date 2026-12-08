@@ -99,7 +99,9 @@ def measure(folder: Path) -> dict:
         s["sec"].append(seconds)
         s["mib"].append(peak)
         s["low"].append(sum(x < LOW for x in scores) / max(len(scores), 1))
-        print(f"{name} cer={s['cer'][-1]:.3f} wer={s['wer'][-1]:.3f} {seconds:.2f}s", flush=True)
+        low = sum(x < LOW for x in scores)
+        print(f"{name} cer={s['cer'][-1]:.3f} wer={s['wer'][-1]:.3f} {seconds:.2f}s "
+              f"low={low}/{len(scores)} min={min(scores, default=0):.3f}", flush=True)  # fmt: skip
     summary = {lang: {k: round(mean(v), 4) for k, v in s.items()} for lang, s in stats.items()}
     return {lang: summary[lang] | {"max_sec": round(max(s["sec"]), 2)} for lang, s in stats.items()}
 
