@@ -324,14 +324,20 @@ def _run(session: Session, ws_id: UUID, run_id: UUID) -> m.Run:
     return row
 
 
-def _title(run: EngineRun) -> str:
-    """The run's input files, for the list: `orders.csv · payments.json`."""
-    return " · ".join(i.label or i.name for i in run.definition.inputs)
+def _title(session: Session, ws_id: UUID, row: m.Run, run: EngineRun) -> str:
+    """The files the run read, for the list: `orders.csv · payments.json`. A replay's definition
+    keeps the first run's names as labels, so the names come from the run's own files; a file
+    deleted since (retention) falls back to its input's label."""
+    ids = [UUID(i) for i in row.file_ids]
+    names = dict(session.execute(scoped(m.File, ws_id).with_only_columns(
+        m.File.id, m.File.display_name).where(m.File.id.in_(ids))).tuples().all())  # fmt: skip
+    return " · ".join(names.get(file_id) or i.label or i.name
+                      for file_id, i in zip(ids, run.definition.inputs, strict=True))  # fmt: skip
 
 
 def _summary(session: Session, ws_id: UUID, row: m.Run, storage) -> api.RunSummary:
     run = load_run(session, ws_id, row.id)
-    return api.RunSummary(id=row.id, state=row.state, title=_title(run),
+    return api.RunSummary(id=row.id, state=row.state, title=_title(session, ws_id, row, run),
                           created_at=row.created_at, finished_at=row.finished_at,
                           summary=summary(session, ws_id, row.id, storage))  # fmt: skip
 
