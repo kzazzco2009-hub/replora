@@ -3,7 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/routing";
@@ -31,15 +31,16 @@ export function SignUpForm() {
         body: { email, password, display_name: displayName, locale },
       }),
     onSuccess: () => setSubmitted(true),
-    onError: () => {
-      requestAnimationFrame(() => {
-        const invalid = formRef.current?.querySelector<HTMLElement>(
-          '[aria-invalid="true"]',
-        );
-        (invalid ?? alertRef.current)?.focus();
-      });
-    },
   });
+
+  // After the render that shows the errors: the first invalid field, else the alert.
+  useEffect(() => {
+    if (!mutation.error) return;
+    const invalid = formRef.current?.querySelector<HTMLElement>(
+      '[aria-invalid="true"]',
+    );
+    (invalid ?? alertRef.current)?.focus();
+  }, [mutation.error]);
 
   // S-26: this is the one success state for every address, used or not.
   if (submitted) {

@@ -124,7 +124,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="grid gap-4 [max-inline-size:36rem]">
+    <div className="grid grid-cols-1 gap-4 [max-inline-size:36rem]">
       <h1 className="text-xl font-semibold">{t("settings.profile")}</h1>
       <nav
         aria-label={t("settings.sections")}
@@ -165,7 +165,7 @@ export default function SettingsPage() {
       >
         <fieldset
           disabled={mutation.isPending}
-          className="grid justify-items-stretch gap-4 rounded-panel border border-line p-4"
+          className="grid justify-items-stretch gap-4 rounded-panel border border-line p-4 [min-inline-size:0]"
         >
           <Input
             label={t("settings.display_name")}
@@ -189,7 +189,7 @@ export default function SettingsPage() {
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? `${name}-error` : undefined}
                   dir={name === "timezone" ? "ltr" : undefined}
-                  className="rounded-control border border-line bg-surface px-3 [min-block-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
+                  className="rounded-control border border-line bg-surface px-3 [min-block-size:44px] [min-inline-size:0] focus-visible:outline-2 focus-visible:outline-focus-ring"
                   onChange={(event) => change(name, event.target.value)}
                 >
                   {options[name].map(([value, label]) => (
