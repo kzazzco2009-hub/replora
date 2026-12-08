@@ -368,3 +368,9 @@ Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026
 Low severity (GHSA-3924-r96c-gp9w), dev-only: ESLint tooling pulled 11.0.9. Override `minimatch@^11: 11.0.10` in `pnpm-workspace.yaml` (published 2026-11-30, BlueOak-1.0.0). An exact pin, because `>=11.0.10` would take 11.0.11, published 2026-12-07. 3.1.5 and 5.1.9 are untouched.
 
 Evidence: `pnpm audit` and `pnpm audit --prod` no known vulnerabilities; `pnpm install --frozen-lockfile` up to date; `pnpm test` 1394 passed; lint, typecheck, format, build clean. Nothing ticked.
+
+## 2026-12-08: less JavaScript on mobile (stacked on #359)
+
+- Dialogs and the lineage sheet load on first open. Lighthouse mobile JS: review 208 → 197, progress 209 → 198, results 215 → 207 KB; describe unchanged. Score changes are inside the noise.
+- A lazy Select on Describe was reverted: it broke the keyboard golden flow. Numbers and what was not applied: `docs/frontend/lighthouse.md`.
+- Checks: 177 touched unit tests, typecheck, lint, format:check; golden-flow, keyboard, axe and reduced-motion e2e 242 passed twice in a row.
