@@ -37,7 +37,7 @@ This contract is what lets the two developers work at the same time. **Draft agr
 | Method | Path | Body | Response |
 |---|---|---|---|
 | GET | `/auth/csrf` | — | 204 + sets the `replora_csrf` cookie (no auth needed) |
-| POST | `/auth/register` | `{email, password, display_name, locale}` | 202, no body, in every case (S‑26): a new address gets the verification email, an existing account gets a notice email. The client gets the `User` after the first login |
+| POST | `/auth/register` | `{email, password, display_name, locale, timezone?}`; `timezone` is the browser's IANA name, validated like `PATCH /auth/me`, default `UTC`, ignored for an existing account (CR 2026-12-08) | 202, no body, in every case (S‑26): a new address gets the verification email, an existing account gets a notice email. The client gets the `User` after the first login |
 | POST | `/auth/login` | `{email, password}` | 200 `User` + cookies, **or** 200 `{mfa_required: true}` + challenge cookie (see below) |
 | POST | `/auth/logout` | — | 204, clears cookies, revokes the session |
 | POST | `/auth/refresh` | — (refresh cookie) | 204 + rotated cookies |

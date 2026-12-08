@@ -1908,6 +1908,11 @@ export interface components {
              * @enum {string}
              */
             locale: "ar" | "en";
+            /**
+             * Timezone
+             * @description IANA name from the browser, e.g. Africa/Cairo; UTC when omitted (CR 2026-12-08)
+             */
+            timezone?: string | null;
         };
         /** ReplayCheck */
         ReplayCheck: {

@@ -8425,6 +8425,18 @@
               "en"
             ],
             "title": "Locale"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone",
+            "description": "IANA name from the browser, e.g. Africa/Cairo; UTC when omitted (CR 2026-12-08)"
           }
         },
         "additionalProperties": false,
