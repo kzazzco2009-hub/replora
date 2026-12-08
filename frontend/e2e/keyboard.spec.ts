@@ -27,13 +27,7 @@ interface KnownIssue {
   stop?: string;
   note: string;
 }
-const KNOWN_ISSUES: KnownIssue[] = [
-  {
-    check: "flow-focus",
-    stop: "nothing has focus",
-    note: "F-08: run flow (upload to review), en and ar: after Next, Create draft and Review the clicked button unmounts and focus drops to <body>.",
-  },
-];
+const KNOWN_ISSUES: KnownIssue[] = [];
 const known = (check: KnownIssue["check"], screen?: string) =>
   KNOWN_ISSUES.some((k) => k.check === check && k.screen === screen);
 
@@ -133,8 +127,17 @@ for (const locale of ["en", "ar"] as Locale[]) {
     ).toContainText(t("upload.ready", { type: "CSV" }));
     await tab(page.getByRole("button", { name: t("newRunWizard.next") }));
     await page.keyboard.press("Enter");
+    // The step change must leave focus on the new step's title (P11 F-08), not on <body>.
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: t("newRunWizard.stepDescribe"),
+      }),
+    ).toBeFocused();
 
     const template = t("templates.reconcile.title");
+    // The templates load after the step opens; Tab pressed before they appear walks off the page.
+    await expect(page.getByRole("radio", { name: template })).toBeVisible();
     await tab(page.getByRole("radio", { name: template }));
     await page.keyboard.press("Space");
     await expect(page.getByRole("radio", { name: template })).toBeChecked();
@@ -155,10 +158,17 @@ for (const locale of ["en", "ar"] as Locale[]) {
     }
     await tab(page.getByRole("button", { name: t("describe.createDraft") }));
     await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("heading", { name: t("describe.draftCreatedHeading") }),
+    ).toBeFocused();
     await tab(page.getByRole("button", { name: t("describe.review") }));
     await page.keyboard.press("Enter");
+    // A client navigation leaves focus on the new page's <main>.
+    await expect(page.getByRole("main")).toBeFocused({ timeout: 30_000 });
 
     const approve = page.getByRole("button", { name: t("runReview.approve") });
+    // The plan loads after the page opens; wait for it, as a user would.
+    await expect(approve).toBeVisible({ timeout: 30_000 });
     await tab(approve);
     await page.keyboard.press("Enter");
     const dialog = page.getByRole("dialog", {
@@ -183,18 +193,25 @@ for (const locale of ["en", "ar"] as Locale[]) {
     );
     await page.keyboard.press("Space");
 
-    await tab(page.getByRole("link", { name: t("runReview.openRun") }));
+    // Wait for the approval to land before tabbing on: Tab pressed earlier walks off the page.
+    const openRun = page.getByRole("link", { name: t("runReview.openRun") });
+    await expect(openRun).toBeVisible({ timeout: 30_000 });
+    await tab(openRun);
     await page.keyboard.press("Enter");
     await expect(
       page.getByText(t("runProgress.outcome.succeeded")),
     ).toBeVisible({
       timeout: 60_000,
     });
-    await tab(page.getByRole("link", { name: t("runProgress.viewResults") }));
+    const viewResults = page.getByRole("link", {
+      name: t("runProgress.viewResults"),
+    });
+    await expect(viewResults).toBeVisible();
+    await tab(viewResults);
     await page.keyboard.press("Enter");
     await expect(
       page.getByRole("heading", { name: t("results.heading") }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 30_000 });
 
     const expected = KNOWN_ISSUES.filter((k) => k.check === "flow-focus").map(
       (k) => k.stop,
