@@ -143,7 +143,8 @@
     "saved": "Saved as a workflow:",
     "openWorkflow": "Open workflow",
     "close": "Close",
-    "keyMismatch": "That save didn't go through. Press Save again."
+    "keyMismatch": "That save didn't go through. Press Save again.",
+    "runGone": "This run or its plan is no longer available, so it can't be saved."
   },
   "runAgain": {
     "action": "Run again",

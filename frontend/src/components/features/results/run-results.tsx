@@ -18,6 +18,7 @@ import {
 import { useRun, type Run } from "@/lib/api/runs";
 import { DownloadOutput } from "./download-output";
 import { ResultsBrowser } from "./results-browser";
+import { SaveRunWorkflow } from "./save-run-workflow";
 
 /** Outputs are kept for 90 days; an older run still opens but has none. */
 function ExpiredOutputs() {
@@ -148,9 +149,24 @@ export function RunResults({ wsId, runId }: { wsId: string; runId: string }) {
       />
     );
   const ready = run.data.state === "SUCCEEDED" || run.data.state === "PARTIAL";
+  // A run of a saved version is already a workflow; a replay has no draft either.
+  const draftId =
+    ready && run.data.definition.workflow_version == null
+      ? run.data.draft_id
+      : null;
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <h1 className="text-xl font-semibold">{t("results.heading")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-semibold">{t("results.heading")}</h1>
+        {draftId && (
+          <SaveRunWorkflow
+            key={runId}
+            wsId={wsId}
+            runId={runId}
+            draftId={draftId}
+          />
+        )}
+      </div>
       {run.data.state === "PARTIAL" && (
         <p>{t("runProgress.outcome.partial")}</p>
       )}
