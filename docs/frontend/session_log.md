@@ -363,3 +363,10 @@ Decisions:
 Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, typecheck and audit green.
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
+
+## 2026-12-08 — T11.6: visual baselines (`test/t11-6-visual-baselines`)
+`pnpm e2e:visual` (`e2e/visual/`, its own config) compares 144 committed screenshots (5.3 MB): the six MVP-flow screens in all 12 combinations, the others light theme at 390 and 1440. Fixed clock and timestamps, ids masked. Generated on the Codespace's Linux image.
+
+Found: run progress names every step "Workflow step" (`run-progress.tsx` passes `title_key` to `operationTitleKey`, which takes an operation id). Not fixed here; the baselines show it.
+
+Evidence: `pnpm e2e:visual` twice after generating, 145 passed each, no diffs; lint, typecheck, format clean. Nothing ticked.
