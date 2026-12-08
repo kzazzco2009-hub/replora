@@ -59,6 +59,9 @@ describe("safeReturnTo", () => {
     ["double-encoded dot segments", "/en/%252e%252e//evil.com"],
     ["dot segments after an encoded ?", "/en/a%3F/../..//evil.com"],
     ["a single dot segment", "/en/./runs"],
+    ["a scheme with no slashes", "https:evil.com"],
+    ["a script URL", "javascript:alert(1)"],
+    ["an encoded backslash host trick", "/%5Cevil.com"],
   ])("rejects %s", (_label, value) => {
     expect(safeReturnTo(value, "en")).toBeNull();
   });

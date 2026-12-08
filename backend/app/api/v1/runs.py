@@ -368,4 +368,5 @@ def to_run(session: Session, ws_id: UUID, row: m.Run, request: Request) -> api.R
         approval_expires_at=approval_expires_at(run, _ttl(request)),
         created_at=row.created_at, finished_at=row.finished_at,
         review_issues=row.issues if row.state == RunState.NEEDS_REVIEW else [],
+        failure_issues=row.issues if row.state == RunState.FAILED else [],
     )  # fmt: skip

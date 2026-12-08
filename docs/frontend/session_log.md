@@ -364,8 +364,7 @@ Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, 
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
 
-## 2026-12-07 — S-60 XSS guard and returnTo dot segments
+## 2026-12-08 — minimatch 11.0.10, Dependabot alert #4 (`fix/minimatch-11-0-10`)
+Low severity (GHSA-3924-r96c-gp9w), dev-only: ESLint tooling pulled 11.0.9. Override `minimatch@^11: 11.0.10` in `pnpm-workspace.yaml` (published 2026-11-30, BlueOak-1.0.0). An exact pin, because `>=11.0.10` would take 11.0.11, published 2026-12-07. 3.1.5 and 5.1.9 are untouched.
 
-- Lint (`src/**`): `react/no-danger` (also on components), `no-eval`, `no-new-func`, and `no-restricted-syntax` for `innerHTML`/`outerHTML` assignment, `insertAdjacentHTML`, `document.write` and a spread `dangerouslySetInnerHTML`.
-- `safeReturnTo` rejects `.`/`..` path segments, plain or encoded.
-- Evidence: `vitest run lint-xss safe-return-to proxy sign-in-form mfa-form session-guard accept-invitation` 121 passed; `playwright test xss.spec.ts` 3 passed (setup, en, ar); lint, typecheck, format:check clean.
+Evidence: `pnpm audit` and `pnpm audit --prod` no known vulnerabilities; `pnpm install --frozen-lockfile` up to date; `pnpm test` 1394 passed; lint, typecheck, format, build clean. Nothing ticked.
