@@ -248,7 +248,8 @@
       "failed": "فشلت",
       "skipped": "تم تخطيها لأن خطوة سابقة فشلت"
     },
-    "requestFailed": "تعذّر تحميل تقدّم التشغيل."
+    "requestFailed": "تعذّر تحميل تقدّم التشغيل.",
+    "unknownStep": "الخطوة {number}"
   },
   "runReview": {
     "heading": "مراجعة الخطة",

@@ -248,7 +248,8 @@
       "failed": "Failed",
       "skipped": "Skipped because an earlier step failed"
     },
-    "requestFailed": "Run progress could not be loaded."
+    "requestFailed": "Run progress could not be loaded.",
+    "unknownStep": "Step {number}"
   },
   "runReview": {
     "heading": "Review the plan",
