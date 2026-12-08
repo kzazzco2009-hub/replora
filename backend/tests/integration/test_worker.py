@@ -102,12 +102,11 @@ def test_a_step_that_crashed_three_times_fails_the_run(web):
 
     drain(web, clock=lambda: after)
 
-    assert get(web, run)["state"] == "FAILED"
-    with web.app.state.sessions() as session:
-        row = session.get(m.Run, UUID(run["id"]))
-        assert [(i["code"], i["path"], i["params"]) for i in row.issues] == [
-            ("RUN_CRASHED", "", {"attempts": 3})
-        ]
+    failed = get(web, run)
+    assert failed["state"] == "FAILED"
+    assert [(i["code"], i["path"], i["params"]) for i in failed["failure_issues"]] == [
+        ("RUN_CRASHED", "", {"attempts": 3})
+    ]
 
 
 def test_a_step_that_crashed_twice_is_still_tried_a_third_time(web):
@@ -116,7 +115,9 @@ def test_a_step_that_crashed_twice_is_still_tried_a_third_time(web):
 
     drain(web, clock=lambda: after)
 
-    assert get(web, run)["state"] == "SUCCEEDED"
+    done = get(web, run)
+    assert done["state"] == "SUCCEEDED"
+    assert done["failure_issues"] == []
 
 
 def test_a_run_cancelled_before_it_starts_is_cancelled_by_the_worker(web):
@@ -149,9 +150,8 @@ def test_a_run_past_its_time_limit_fails_instead_of_running_on(web):
 
     drain(web, clock=lambda: start + timedelta(seconds=limit + 1))
 
-    assert get(web, run)["state"] == "FAILED"
-    with web.app.state.sessions() as session:
-        row = session.get(m.Run, UUID(run["id"]))
-        assert [(i["code"], i["params"]) for i in row.issues] == [
-            ("RUN_TIMEOUT", {"seconds": limit})
-        ]
+    failed = get(web, run)
+    assert failed["state"] == "FAILED"
+    assert [(i["code"], i["params"]) for i in failed["failure_issues"]] == [
+        ("RUN_TIMEOUT", {"seconds": limit})
+    ]
