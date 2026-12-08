@@ -61,15 +61,19 @@ class DbLedger:
 
     def __setitem__(self, key: NodeKey, done: Done) -> None:
         with self.sessions.begin() as session:
-            row = self._node(session, key[1])
-            if row is None:
-                row = m.RunNode(run_id=self.run_id, node_id=key[1], attempt=0)
-                session.add(row)
-            row.state, row.idempotency_key, row.finished_at = "DONE", self._hash(key), utc_now()
-            row.started_at = row.finished_at - timedelta(seconds=done.seconds)
-            row.attempt += 1
-            row.outputs = {port: ref.model_dump(mode="json") for port, ref in done.outputs.items()}
-            row.warnings = [warning.model_dump(mode="json") for warning in done.warnings]
+            self.record(session, key, done)
+
+    def record(self, session: Session, key: NodeKey, done: Done) -> None:
+        """Mark the node done in `session`, so the caller can commit more with it."""
+        row = self._node(session, key[1])
+        if row is None:
+            row = m.RunNode(run_id=self.run_id, node_id=key[1], attempt=0)
+            session.add(row)
+        row.state, row.idempotency_key, row.finished_at = "DONE", self._hash(key), utc_now()
+        row.started_at = row.finished_at - timedelta(seconds=done.seconds)
+        row.attempt += 1
+        row.outputs = {port: ref.model_dump(mode="json") for port, ref in done.outputs.items()}
+        row.warnings = [warning.model_dump(mode="json") for warning in done.warnings]
 
 
 class DbArtifactStore:

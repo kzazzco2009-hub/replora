@@ -43,11 +43,13 @@ export default function NewRunPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-semibold text-ink">{t("heading")}</h1>
       {wsId && !stillResolving ? (
         <NewRunWizard wsId={wsId} initialFiles={resolved.data} />
       ) : (
-        <Skeleton variant="card" aria-label={t("heading")} />
+        <>
+          <h1 className="text-xl font-semibold text-ink">{t("heading")}</h1>
+          <Skeleton variant="card" aria-label={t("heading")} />
+        </>
       )}
     </div>
   );
