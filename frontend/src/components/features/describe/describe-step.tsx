@@ -2,11 +2,11 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { CheckCircle2, Circle } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FocusHeading } from "@/components/ui/focus-heading";
-import { Select } from "@/components/ui/select";
 import { createDraft, useTemplates } from "@/lib/api/drafts";
 import { mapProblem } from "@/lib/api/error-messages";
 import { mapFieldErrors } from "@/lib/api/field-errors";
@@ -19,6 +19,12 @@ import { FormAlert } from "@/components/features/auth/form-alert";
 import { SaveWorkflow } from "@/components/features/workflows/save-workflow";
 import { AiPrompt } from "./ai-prompt";
 import { PlannerExplanation } from "./planner-explanation";
+
+/** Only shown once a template is picked, so its code is not loaded with the page. */
+const Select = dynamic(
+  () => import("@/components/ui/select").then((module) => module.Select),
+  { ssr: false },
+);
 
 export interface ReadyFile {
   id: string;

@@ -52,7 +52,7 @@ describe.each([
     );
     for (const [index, file] of files.entries()) {
       fireEvent.click(
-        screen.getByLabelText(template.inputs[`${index}` as "0" | "1"]),
+        await screen.findByLabelText(template.inputs[`${index}` as "0" | "1"]),
       );
       fireEvent.click(screen.getByRole("option", { name: file.displayName }));
     }
@@ -70,7 +70,7 @@ describe.each([
     );
     for (const [index, file] of files.entries()) {
       fireEvent.click(
-        screen.getByLabelText(template.inputs[`${index}` as "0" | "1"]),
+        await screen.findByLabelText(template.inputs[`${index}` as "0" | "1"]),
       );
       fireEvent.click(screen.getByRole("option", { name: file.displayName }));
     }

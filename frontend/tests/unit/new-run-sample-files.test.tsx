@@ -62,7 +62,7 @@ describe("new-run page: sample-file preselection", () => {
     renderPage();
     await chooseTemplate();
 
-    fireEvent.click(screen.getByLabelText("Orders"));
+    fireEvent.click(await screen.findByLabelText("Orders"));
     expect(
       screen.getByRole("option", { name: sampleFiles[0].display_name }),
     ).toBeTruthy();
@@ -78,7 +78,7 @@ describe("new-run page: sample-file preselection", () => {
     renderPage();
     await chooseTemplate();
 
-    fireEvent.click(screen.getByLabelText("Orders"));
+    fireEvent.click(await screen.findByLabelText("Orders"));
     expect(screen.getAllByRole("option")).toHaveLength(2);
   });
 
