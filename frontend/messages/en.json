@@ -184,7 +184,10 @@
     "txt": "Text (TXT)",
     "pdf": "PDF",
     "docx": "Word (DOCX)",
-    "pptx": "PowerPoint (PPTX)"
+    "pptx": "PowerPoint (PPTX)",
+    "png": "Image (PNG)",
+    "jpg": "Image (JPEG)",
+    "webp": "Image (WEBP)"
   },
   "fileList": {
     "caption": "Workspace files",
@@ -428,7 +431,8 @@
       "FILE_MACROS": "This file contains macros, which aren't allowed. Save it without macros (.xlsx, .docx or .pptx) and upload it again.",
       "FILE_ENCRYPTED": "This file is password-protected. Remove the password and upload it again.",
       "FILE_UNSAFE": "This XML file declares a DTD or entities, which are refused for safety. Export it without them and upload it again.",
-      "FILE_LEGACY_OFFICE": "Old Word and PowerPoint files (.doc, .ppt) aren't supported. Save the file as .docx or .pptx and upload it again."
+      "FILE_LEGACY_OFFICE": "Old Word and PowerPoint files (.doc, .ppt) aren't supported. Save the file as .docx or .pptx and upload it again.",
+      "FILE_IMAGE_TOO_LARGE": "This image is too large to read (over 20 megapixels). Save it at a smaller size and upload it again."
     }
   },
   "upload": {
