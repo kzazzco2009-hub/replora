@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { LocaleSwitch } from "@/components/locale/locale-switch";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { BottomTabBar } from "./bottom-tab-bar";
@@ -16,6 +16,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const t = useTranslations("nav");
   const shellT = useTranslations("shell");
   const navLabel = shellT("primaryNav");
+  const main = useRef<HTMLElement>(null);
+  const shownPath = useRef(pathname);
+  // A client navigation unmounts the clicked link or button: move focus to the
+  // new page instead of <body>. The first render keeps its natural focus.
+  useEffect(() => {
+    if (shownPath.current === pathname) return;
+    shownPath.current = pathname;
+    main.current?.focus();
+  }, [pathname]);
 
   const items: ShellNavItem[] = NAV_ITEMS.map((item) => {
     const href = `/${locale}${item.path}`;
@@ -44,7 +53,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           <ThemeToggle />
           <UserMenu />
         </header>
-        <main id="main-content" className="flex-1 p-4 pb-20 sm:pb-4">
+        <main
+          ref={main}
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 p-4 pb-20 outline-none sm:pb-4"
+        >
           {children}
         </main>
       </div>

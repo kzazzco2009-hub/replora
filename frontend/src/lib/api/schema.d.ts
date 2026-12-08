@@ -2034,6 +2034,12 @@ export interface components {
              * @default []
              */
             review_issues: components["schemas"]["Issue"][];
+            /**
+             * Failure Issues
+             * @description Why the run is `FAILED` (for example `RUN_TIMEOUT`, `RUN_CRASHED`, `OUTPUT_MISSING`); empty in every other state
+             * @default []
+             */
+            failure_issues: components["schemas"]["Issue"][];
         };
         /**
          * RunCounts

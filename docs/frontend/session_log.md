@@ -364,9 +364,7 @@ Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, 
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
 
-## 2026-12-07 — T9.4 copy for every error code
+## 2026-12-08 — minimatch 11.0.10, Dependabot alert #4 (`fix/minimatch-11-0-10`)
+Low severity (GHSA-3924-r96c-gp9w), dev-only: ESLint tooling pulled 11.0.9. Override `minimatch@^11: 11.0.10` in `pnpm-workspace.yaml` (published 2026-11-30, BlueOak-1.0.0). An exact pin, because `>=11.0.10` would take 11.0.11, published 2026-12-07. 3.1.5 and 5.1.9 are untouched.
 
-- Added EN and AR copy for 29 codes (7 `run_codes`, 17 `workflow_codes`, 5 `planner_codes`); a refused plan now shows its workflow code's message, not "invalid value".
-- The parity test fails on any contract code without copy in either locale; no code is allowlisted.
-- Found: the API sends no issues for a FAILED run (so `RUN_TIMEOUT`, `RUN_CRASHED`, `OUTPUT_MISSING` have copy but never show), and the UI renders no planner warning except `AI_FALLBACK`.
-- Evidence: 15 touched test files, 376 passed; lint, typecheck, format:check clean.
+Evidence: `pnpm audit` and `pnpm audit --prod` no known vulnerabilities; `pnpm install --frozen-lockfile` up to date; `pnpm test` 1394 passed; lint, typecheck, format, build clean. Nothing ticked.
