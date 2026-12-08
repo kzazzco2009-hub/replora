@@ -372,3 +372,10 @@ Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026
 Findings: Upload and Describe are not in browser history and a refresh loses them (and a just-created draft); a new account shows UTC until a timezone is saved; the run page shows no time.
 
 Evidence: `playwright test history.spec.ts time-zones.spec.ts` twice, 23 passed each; `pnpm test` 1394 passed; lint, typecheck, format clean. Nothing ticked.
+
+## 2026-12-08 — F3b: times on the run page (`feat/browser-timezone-and-run-time`)
+The run page shows created and finished times with the lists' `DateTime` (profile timezone, `<bdi>`), and reads the run again when the events report the end so the finished time appears. `time-zones.spec.ts` updated to match.
+
+Not done, backend need: sending the browser timezone for a new account. Register accepts no `timezone`, and `/auth/me` cannot say whether Settings was ever saved. Needs a Change Request: an optional `timezone` on `RegisterRequest`.
+
+Evidence: `playwright test time-zones.spec.ts` twice in a row, 15 passed each (an earlier run timed out in `auth.setup.ts` on a cold start); `golden-flow keyboard a11y reduced-motion` once, 242 passed; `pnpm test` 1398 passed; lint, typecheck, format clean. Nothing ticked.
