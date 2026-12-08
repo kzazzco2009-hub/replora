@@ -363,3 +363,8 @@ Decisions:
 Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, typecheck and audit green.
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
+
+## 2026-12-08 — run progress step names (`fix/run-progress-step-names`)
+Every station read "Workflow step": `run-progress.tsx` passed the registry's `title_key` to `operationTitleKey`, which takes an operation id. It now uses the node's own `operation.id` (no `/operations` request on this page), and an unknown operation reads "Step {number}". `golden-flow.spec.ts` asserts the names in en and ar.
+
+Evidence: `playwright test golden-flow` twice, 3 passed each; `vitest run run-progress messages parity i18n` 275 passed; lint, typecheck, format clean. Nothing ticked.
