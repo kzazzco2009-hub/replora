@@ -39,7 +39,8 @@ const AHEAD_OF_MAIN_VALIDATION_CODES = [] as const;
 /**
  * Same as above, for `operation_codes`: FILE_INTEGRITY (backend #214,
  * S-16) isn't on `main` yet. Remove this entry once #214 lands. The
- * Phase 14 codes (CR #253) are removed once #253 lands.
+ * Phase 14 codes (CR #253) are removed once #253 lands, and the Phase 15
+ * codes (PDF, DOCX, PPTX, tables; CR #273) once #273 lands.
  */
 const AHEAD_OF_MAIN_OPERATION_CODES = [
   "FILE_INTEGRITY",
@@ -62,6 +63,21 @@ const AHEAD_OF_MAIN_OPERATION_CODES = [
   "SHEET_INVALID",
   "XML_ELEMENTS_IGNORED",
   "XLSX_CHARACTERS_REMOVED",
+  "PDF_INVALID",
+  "PDF_NEEDS_OCR",
+  "PDF_TOO_MANY_PAGES",
+  "PDF_TIMEOUT",
+  "PDF_PAGES_WITHOUT_TEXT",
+  "PDF_TEXT_ORDER_UNCERTAIN",
+  "DOCUMENT_EMPTY",
+  "DOCUMENT_INVALID",
+  "DOCX_OBJECTS_IGNORED",
+  "DOCX_PARTS_IGNORED",
+  "PPTX_OBJECTS_IGNORED",
+  "TABLE_NOT_FOUND",
+  "TABLE_DUPLICATE_HEADER",
+  "TABLE_MERGED_CELLS",
+  "TABLES_IGNORED",
 ] as const;
 
 /** `run_codes` with copy ahead of `main`: RUN_TIMEOUT (S-13) is on fix/run-timeout-watchdog. Remove it once that lands. */

@@ -368,3 +368,9 @@ Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026
 Low severity (GHSA-3924-r96c-gp9w), dev-only: ESLint tooling pulled 11.0.9. Override `minimatch@^11: 11.0.10` in `pnpm-workspace.yaml` (published 2026-11-30, BlueOak-1.0.0). An exact pin, because `>=11.0.10` would take 11.0.11, published 2026-12-07. 3.1.5 and 5.1.9 are untouched.
 
 Evidence: `pnpm audit` and `pnpm audit --prod` no known vulnerabilities; `pnpm install --frozen-lockfile` up to date; `pnpm test` 1394 passed; lint, typecheck, format, build clean. Nothing ticked.
+
+## 2026-12-08: AR and EN copy for the Phase 15 operation codes (ahead of main)
+
+- 15 codes (PDF, DOCX, PPTX, tables) in `errors.operation` and `OPERATION_CODES`, listed in the parity test's `AHEAD_OF_MAIN_OPERATION_CODES` until backend #273 lands. `IssueMessage` now also passes `<name>Text` for number and list params.
+- Checks: touched unit tests 321 passed (parity included); typecheck, lint, format:check clean.
+- Found: a failed node shows only the generic error (`errorCodeMessageKey` knows problem codes only) and `failure_issues` is not rendered, so operation failure copy is not visible yet. Needs its own PR.

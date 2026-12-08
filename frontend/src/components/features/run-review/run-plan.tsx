@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertTriangle } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -47,16 +47,26 @@ function nodeIssues(run: Run, nodeId: string) {
 
 export function IssueMessage({ issue }: { issue: RunIssue }) {
   const t = useTranslations();
+  const locale = useLocale();
   const { formatNumber } = useFormatters();
   const key = [
     `errors.validation.${issue.code}`,
     `errors.operation.${issue.code}`,
     `errors.run.${issue.code}`,
   ].find((candidate) => t.has(candidate));
-  const seconds = issue.params?.seconds;
+  const asText = (value: unknown) =>
+    typeof value === "number" ? formatNumber(value) : String(value);
+  // Numbers and lists also arrive as `<name>Text`, ready to read. Each listed
+  // value is isolated, so it keeps its own direction inside Arabic text.
+  const texts = Object.entries(issue.params ?? {}).flatMap(([name, value]) => {
+    if (typeof value === "number") return [[`${name}Text`, asText(value)]];
+    if (!Array.isArray(value)) return [];
+    const items = value.map((item) => `\u2068${asText(item)}\u2069`);
+    return [[`${name}Text`, new Intl.ListFormat(locale).format(items)]];
+  });
   const params = {
     ...issue.params,
-    ...(typeof seconds === "number" && { secondsText: formatNumber(seconds) }),
+    ...Object.fromEntries(texts),
   } as Record<string, string | number>;
   return key ? t(key, params) : t("runReview.genericIssue");
 }
