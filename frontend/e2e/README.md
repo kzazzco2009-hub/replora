@@ -14,6 +14,12 @@ Run the real app against the real backend (no MSW): `next dev`, the API and the 
 pnpm test:e2e        # or: pnpm test:e2e:ui
 ```
 
+## Open the app from a forwarded port (Codespaces)
+
+Run `uv run python -m app.dev` in `backend/` (once it is up, `uv run python -m app.seed` adds the demo user) and `pnpm dev` in `frontend/`.
+Open port 3000's `https://<name>-3000.app.github.dev` link from the Ports tab, keep it private and click Continue once; port 8000 is not needed (`/api` is proxied).
+Sign in stays greyed out if the page's JavaScript did not start: look for `Blocked cross-origin request` in the `pnpm dev` terminal and errors in the browser console.
+
 ## How it works
 
 - `playwright.config.ts` creates a temp folder and starts `uv run python -m app.dev` (migrates a new DB there, then runs the worker and the API; log in `api.log`) and `pnpm dev`.

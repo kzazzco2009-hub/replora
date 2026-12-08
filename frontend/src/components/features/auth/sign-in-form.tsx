@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Info, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/routing";
@@ -14,6 +14,7 @@ import { mapFieldErrors } from "@/lib/api/field-errors";
 import { isApiError } from "@/lib/api/problem";
 import { meQueryKey } from "@/lib/api/use-me";
 import { safeReturnTo } from "@/lib/safe-return-to";
+import { useMounted } from "@/lib/use-mounted";
 import { AuthCard } from "./auth-card";
 import { FormAlert } from "./form-alert";
 export function SignInForm() {
@@ -25,8 +26,12 @@ export function SignInForm() {
   const formRef = useRef<HTMLFormElement>(null);
   const alertRef = useRef<HTMLDivElement>(null);
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  // Read from the DOM: text typed before React loads never reaches state.
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  // Before React loads, a submit would only reload the page.
+  const ready = useMounted();
+  const [isLeaving, startTransition] = useTransition();
   const notice =
     searchParams.get("sessionExpired") === "1"
       ? "errors.problem.UNAUTHENTICATED"
@@ -37,7 +42,10 @@ export function SignInForm() {
   const mutation = useMutation({
     mutationFn: async () => {
       const { data } = await getApiClient().POST("/api/v1/auth/login", {
-        body: { email, password },
+        body: {
+          email: emailRef.current!.value,
+          password: passwordRef.current!.value,
+        },
       });
       return data;
     },
@@ -45,11 +53,12 @@ export function SignInForm() {
       const returnTo = searchParams.get("returnTo");
       const query = returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : "";
       if (data && "mfa_required" in data) {
-        router.replace(`/${locale}/mfa${query}`);
+        startTransition(() => router.replace(`/${locale}/mfa${query}`));
         return;
       }
       queryClient.invalidateQueries({ queryKey: meQueryKey });
-      router.replace(safeReturnTo(returnTo, locale) ?? `/${locale}`);
+      const next = safeReturnTo(returnTo, locale) ?? `/${locale}`;
+      startTransition(() => router.replace(next));
     },
     onError: () => {
       requestAnimationFrame(() => {
@@ -61,6 +70,7 @@ export function SignInForm() {
     },
   });
 
+  const busy = mutation.isPending || isLeaving;
   const apiError = isApiError(mutation.error) ? mutation.error : null;
   const isNetworkError = mutation.error != null && !apiError;
   const fieldErrors = apiError ? mapFieldErrors(apiError.problem) : null;
@@ -102,10 +112,12 @@ export function SignInForm() {
       ) : null}
       <form
         ref={formRef}
+        // Never GET: credentials must not be able to reach a URL.
+        method="post"
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!mutation.isPending) mutation.mutate();
+          if (!busy) mutation.mutate();
         }}
       >
         {formAlert ? (
@@ -125,8 +137,7 @@ export function SignInForm() {
           type="email"
           autoComplete="email"
           required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          ref={emailRef}
           error={fieldMessage("email")}
         />
         <Input
@@ -134,16 +145,17 @@ export function SignInForm() {
           type="password"
           autoComplete="current-password"
           required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          ref={passwordRef}
           error={fieldMessage("password")}
         />
+        {/* No fade out of disabled: the half-faded label fails contrast. */}
         <Button
           type="submit"
-          aria-busy={mutation.isPending}
-          disabled={mutation.isPending}
+          className="transition-none"
+          aria-busy={busy}
+          disabled={!ready || busy}
         >
-          {mutation.isPending ? (
+          {busy ? (
             <Loader2
               aria-hidden="true"
               size={16}
@@ -151,9 +163,7 @@ export function SignInForm() {
               className="animate-spin motion-reduce:animate-none"
             />
           ) : null}
-          {mutation.isPending
-            ? t("auth.signIn.submitPending")
-            : t("auth.signIn.submit")}
+          {busy ? t("auth.signIn.submitPending") : t("auth.signIn.submit")}
         </Button>
         <div className="flex items-center justify-between gap-2 text-sm">
           <Link
