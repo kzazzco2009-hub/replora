@@ -1,0 +1,57 @@
+{
+  "version": "1.0",
+  "effective": "2026-12-15",
+  "sections": [
+    {
+      "title": "Acceptance of these terms",
+      "paragraphs": [
+        "By creating an account or using Replora, you agree to these terms. [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "The service",
+      "paragraphs": [
+        "Replora turns a description of a repetitive file task into a typed workflow of known operations, which you approve before it runs. [DRAFT - needs legal review]",
+        "Every operation a workflow runs comes from a fixed, reviewed set. [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Accounts and security",
+      "paragraphs": [
+        "You are responsible for keeping your credentials confidential and for all activity under your account. [DRAFT - needs legal review]",
+        "We strongly recommend turning on two-factor authentication, especially for workspace owners and admins. [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Acceptable use",
+      "paragraphs": [
+        "You may not upload unlawful content, attempt to bypass the service's limits, or use it to harm others. [DRAFT - needs legal review]",
+        "File size, run and storage limits apply per workspace and are shown in the app. [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Your content",
+      "paragraphs": [
+        "You keep ownership of the files you upload. You grant us the license needed to process them to provide the service you request. [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Availability and changes",
+      "paragraphs": [
+        "We aim to keep the service available but do not guarantee uninterrupted access, and features may change over time. [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Governing law",
+      "paragraphs": [
+        "These terms are governed by the laws of Egypt. [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Contact us",
+      "paragraphs": [
+        "Questions about these terms can be sent to the contact address shown in your account settings. [DRAFT - needs legal review]"
+      ]
+    }
+  ]
+}

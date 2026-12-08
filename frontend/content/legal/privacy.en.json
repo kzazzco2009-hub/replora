@@ -1,0 +1,67 @@
+{
+  "version": "1.0",
+  "effective": "2026-12-15",
+  "sections": [
+    {
+      "title": "",
+      "paragraphs": [
+        "This policy describes what information Replora collects, how it is used, and the choices you have about it. [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Data we collect",
+      "paragraphs": [
+        "Account information: your name, email address and password hash. [DRAFT - needs legal review]",
+        "The files you upload and the workflows you run, together with metadata such as file names, column names and row counts. [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "How we use it",
+      "paragraphs": [
+        "We use your data to run the workflows you approve, to keep your account secure, and to operate and improve the service. [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "AI processing",
+      "paragraphs": [
+        "Replora does not send your data to any AI service today. AI-assisted planning will be introduced later; before it is, this policy will be updated to say what is sent and when your consent is asked. [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Retention and deletion",
+      "paragraphs": [
+        "Uploaded files are kept for 30 days, then deleted. Run outputs and data exports are kept for 90 days, and the audit log for 1 year. [DRAFT - needs legal review]",
+        "When you delete your account, your sessions end and you can no longer sign in. Files, outputs and exports of your personal workspace are deleted after 30 days. Deleting a shared workspace deletes its files and outputs right away. You cannot delete your account while you own a shared workspace. [DRAFT - needs legal review]",
+        "If you delete a single file, copies of it inside your earlier runs stay until their own retention period ends. [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Your rights",
+      "paragraphs": [
+        "You can export a copy of your data or delete your account at any time from Settings. The export contains your profile, your memberships and your personal workspace's workflows, drafts, run records and file records. It does not contain the contents of your files or your run outputs. [DRAFT - needs legal review]",
+        "These rights follow Egypt's Personal Data Protection Law (151/2020). [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Security",
+      "paragraphs": [
+        "Access to a workspace is limited by role, and the secrets of two-factor authentication are stored encrypted. Details about encryption in transit and at rest will be added once they are verified for production. [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Cookies",
+      "paragraphs": [
+        "Replora uses only cookies that are strictly necessary for the service to work. It sets no tracking, advertising or analytics cookies. [DRAFT - needs legal review]",
+        "For signing in: replora_access (15 minutes) and replora_refresh (30 days) keep you signed in, replora_csrf (30 days) protects your requests against forgery, and replora_mfa_challenge (5 minutes) is set only while you enter a two-factor code. [DRAFT - needs legal review]",
+        "For your choices: NEXT_LOCALE remembers your language until the browser session ends, and theme (1 year) remembers the light or dark theme when you choose one. [DRAFT - needs legal review]",
+        "Your browser's own storage also keeps display preferences, such as the theme, the digit style and whether you closed the welcome card. [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Contact us",
+      "paragraphs": [
+        "Questions about this policy can be sent to the contact address shown in your account settings. [DRAFT - needs legal review]"
+      ]
+    }
+  ]
+}

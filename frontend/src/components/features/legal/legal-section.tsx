@@ -7,7 +7,9 @@ interface LegalSectionProps {
 export function LegalSection({ title, paragraphs }: LegalSectionProps) {
   return (
     <section className="space-y-2">
-      <h2 className="text-lg font-semibold text-ink">{title}</h2>
+      {title ? (
+        <h2 className="text-lg font-semibold text-ink">{title}</h2>
+      ) : null}
       {paragraphs.map((paragraph) => (
         <p key={paragraph} className="text-sm text-ink-muted">
           {paragraph}

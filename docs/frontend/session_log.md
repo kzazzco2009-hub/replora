@@ -286,3 +286,10 @@ Next / waiting:
 - Queue: invitations PR 2 (invite form and cancel), `PERMISSION_DENIED` special-case removal in members once #170 is in that branch, remaining Settings items, invitation-accept page, QR for MFA, SessionGuard, saved-workflow UI, a11y/perf/e2e polish.
 
 Next step: wait for the backend developer to approve #119 and #183; once #119 merges, update #120–#122 from `main` with `git merge origin/main` (we do not rebase), one at a time, then ask the backend developer to re-approve.
+
+## 2026-12-08: legal text moved to versioned files (P17.8, stacked on #219)
+
+- Privacy and terms text moved from `messages/*.json` to `frontend/content/legal/*.json` (version 1.0, effective 2026-12-15), wording unchanged; a cookies section added to the privacy policy (EN and AR). How to change it: `legal-content.md`.
+- Checks: `pnpm test` 588 passed; typecheck, lint, format:check clean; the four legal pages checked in Chromium at 320 and 1440 px (200, axe clean, no sideways scroll). This branch has no Playwright setup, so no e2e spec was added.
+- Waiting on the backend owner: contact address, operator name, operator country, processors and region.
+- Found: on `main` the AI planner exists, but the policy still says no data goes to an AI service. Fix before publishing.
