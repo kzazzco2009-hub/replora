@@ -25,8 +25,16 @@ function Refusal() {
 }
 
 describe.each([
-  { locale: "en", messages: en, list: "order_id and amount" },
-  { locale: "ar", messages: ar, list: "order_id وamount" },
+  {
+    locale: "en",
+    messages: en,
+    list: "\u2068order_id\u2069 and \u2068amount\u2069",
+  },
+  {
+    locale: "ar",
+    messages: ar,
+    list: "\u2068order_id\u2069 و\u2068amount\u2069",
+  },
 ] as const)("plan issue copy ($locale)", ({ locale, messages, list }) => {
   const show = (children: React.ReactNode) =>
     render(
