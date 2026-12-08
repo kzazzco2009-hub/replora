@@ -126,47 +126,26 @@ export default function SettingsPage() {
   return (
     <div className="grid gap-4 [max-inline-size:36rem]">
       <h1 className="text-xl font-semibold">{t("settings.profile")}</h1>
-      <fieldset className="grid gap-1 rounded-panel border border-line p-4">
-        <legend className="text-sm font-medium">{t("settings.digits")}</legend>
-        <div className="flex flex-wrap gap-x-4">
-          {(["latn", "arab"] as const satisfies readonly Digits[]).map(
-            (value) => (
-              <label
-                key={value}
-                className="inline-flex items-center gap-2 [min-block-size:44px] [min-inline-size:44px]"
-              >
-                <input
-                  type="radio"
-                  name="digits"
-                  checked={digits === value}
-                  onChange={() => writeDigits(value)}
-                />
-                {t(`settings.digits_${value}`)}
-              </label>
-            ),
-          )}
-        </div>
-        <p className="text-sm text-ink-muted">{t("settings.digitsHelp")}</p>
-      </fieldset>
-      <GettingStarted />
-      <Link
-        href={`/${locale}/settings/security`}
-        className="inline-flex items-center justify-self-start rounded-control text-petrol underline [min-block-size:44px] [min-inline-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
+      <nav
+        aria-label={t("settings.sections")}
+        className="flex flex-wrap gap-x-2 rounded-panel border border-line px-2"
       >
-        {t("security.heading")}
-      </Link>
-      <Link
-        href={`/${locale}/settings/members`}
-        className="inline-flex items-center justify-self-start rounded-control text-petrol underline [min-block-size:44px] [min-inline-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
-      >
-        {t("members.heading")}
-      </Link>
-      <Link
-        href={`/${locale}/settings/data`}
-        className="inline-flex items-center justify-self-start rounded-control text-petrol underline [min-block-size:44px] [min-inline-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
-      >
-        {t("dataExport.heading")}
-      </Link>
+        {(
+          [
+            ["security", "security.heading"],
+            ["members", "members.heading"],
+            ["data", "dataExport.heading"],
+          ] as const
+        ).map(([page, label]) => (
+          <Link
+            key={page}
+            href={`/${locale}/settings/${page}`}
+            className="inline-flex items-center rounded-control px-2 text-petrol underline [min-block-size:44px] [min-inline-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
+          >
+            {t(label)}
+          </Link>
+        ))}
+      </nav>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -219,11 +198,6 @@ export default function SettingsPage() {
                     </option>
                   ))}
                 </select>
-                {name === "timezone" && (
-                  <bdi dir="ltr" className="text-sm">
-                    {values.timezone}
-                  </bdi>
-                )}
                 {fieldMessage(name, error)}
               </div>
             );
@@ -265,6 +239,29 @@ export default function SettingsPage() {
           </p>
         </fieldset>
       </form>
+      <fieldset className="grid gap-1 rounded-panel border border-line p-4">
+        <legend className="text-sm font-medium">{t("settings.digits")}</legend>
+        <div className="flex flex-wrap gap-x-4">
+          {(["latn", "arab"] as const satisfies readonly Digits[]).map(
+            (value) => (
+              <label
+                key={value}
+                className="inline-flex items-center gap-2 [min-block-size:44px] [min-inline-size:44px]"
+              >
+                <input
+                  type="radio"
+                  name="digits"
+                  checked={digits === value}
+                  onChange={() => writeDigits(value)}
+                />
+                {t(`settings.digits_${value}`)}
+              </label>
+            ),
+          )}
+        </div>
+        <p className="text-sm text-ink-muted">{t("settings.digitsHelp")}</p>
+      </fieldset>
+      <GettingStarted />
       <Link
         href={`/${locale}/settings/delete-account`}
         className="mt-4 inline-flex items-center justify-self-start rounded-control border-t border-line text-missing underline [min-block-size:44px] [min-inline-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
