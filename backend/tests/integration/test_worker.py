@@ -87,6 +87,38 @@ def test_a_job_whose_worker_died_is_done_by_another_after_the_lease(web):
     assert get(web, run)["state"] == "SUCCEEDED"
 
 
+def crash(web, times: int, start: datetime) -> datetime:
+    """`times` workers claim the step in turn and die; the time after the last lease ends."""
+    for i in range(times):
+        claim(web.app.state.sessions, start + (LEASE + timedelta(seconds=1)) * i, LEASE)
+    return start + (LEASE + timedelta(seconds=1)) * times
+
+
+def test_a_step_that_crashed_three_times_fails_the_run(web):
+    """S-13 memory guard, T17.6: a step that keeps killing its worker (for example by running
+    out of memory) is claimed a 4th time only to fail the run, instead of being retried forever."""
+    run = approved_run(web)
+    after = crash(web, 3, datetime.now(UTC))
+
+    drain(web, clock=lambda: after)
+
+    assert get(web, run)["state"] == "FAILED"
+    with web.app.state.sessions() as session:
+        row = session.get(m.Run, UUID(run["id"]))
+        assert [(i["code"], i["path"], i["params"]) for i in row.issues] == [
+            ("RUN_CRASHED", "", {"attempts": 3})
+        ]
+
+
+def test_a_step_that_crashed_twice_is_still_tried_a_third_time(web):
+    run = approved_run(web)
+    after = crash(web, 2, datetime.now(UTC))
+
+    drain(web, clock=lambda: after)
+
+    assert get(web, run)["state"] == "SUCCEEDED"
+
+
 def test_a_run_cancelled_before_it_starts_is_cancelled_by_the_worker(web):
     run = approved_run(web)
     web.post(f"/api/v1/workspaces/{web.ws}/runs/{run['id']}/cancel")
