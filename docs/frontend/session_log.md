@@ -364,13 +364,7 @@ Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, 
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
 
----
+## 2026-12-08 — minimatch 11.0.10, Dependabot alert #4 (`fix/minimatch-11-0-10`)
+Low severity (GHSA-3924-r96c-gp9w), dev-only: ESLint tooling pulled 11.0.9. Override `minimatch@^11: 11.0.10` in `pnpm-workspace.yaml` (published 2026-11-30, BlueOak-1.0.0). An exact pin, because `>=11.0.10` would take 11.0.11, published 2026-12-07. 3.1.5 and 5.1.9 are untouched.
 
-## Session 18 — 2026-12-07 (RUN_CRASHED copy)
-`feat/run-crashed-copy`: EN and AR copy for `RUN_CRASHED` (#333), without `params.attempts`. Removed the run, problem and validation ahead-of-main lists and the stale `FILE_INTEGRITY` entry. The Phase 14 operation list stays until #253 merges.
-
-Evidence (`bc754be`): `pnpm lint`, `pnpm typecheck`, `pnpm format:check` clean; `pnpm vitest run error-messages-parity review-continue-copy run-review run-plan`: 264 passed.
-
-Found, not fixed (backend): `to_run` returns `review_issues` only for `NEEDS_REVIEW`, so the `RUN_CRASHED` and `RUN_TIMEOUT` copy of a `FAILED` run never reaches the UI.
-
-Next: raise that gap with Developer A.
+Evidence: `pnpm audit` and `pnpm audit --prod` no known vulnerabilities; `pnpm install --frozen-lockfile` up to date; `pnpm test` 1394 passed; lint, typecheck, format, build clean. Nothing ticked.
