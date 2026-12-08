@@ -50,8 +50,22 @@ New packages installed (Windows wheels): about **285 MB**. The largest are openc
 - **Time:** 4–5 s per page, within ≤ 10 s. That's slower than the laptop (2.3–3.3 s), which fits a smaller CPU share. A 20-page run is about 100 s, and one page per worker step stays far inside the 60 s `maxDuration`.
 - **Memory:** 921 MiB at peak with all three engines loaded (Arabic, English, English digits) plus the app. That's within ≤ 1 GB, but with about 10% headroom. For the product: load only the engines a page needs, and treat a page that kills its worker as `RUN_CRASHED` (#333).
 - **Bundle:** `vercel inspect` shows `λ fastapi (53.41MB)`, against 36.01 MB at P8.8.
+## Stress set (2026-12-08)
+Real scanned pages were not available. **Developer A accepted this run in place of them** ("you run the tests with the same steps and if accepted 100% consider it tested from me"). It is still synthetic: real stamps, folds, handwriting and odd layouts are not covered.
+
+`scripts/spike/ocr/stress_holdout.py` makes **80 new pages** (another seed, so none of the pages above) with the same generator, degraded like phone photos and photocopies: skew up to ±4°, a perspective tilt, a smooth shadow across the page (25–45% darker on one side), grey paper and grey ink (contrast cut to about 30–230), blur 0.5–1.5, stronger noise, JPEG quality 45–75. Two pages were checked by eye.
+
+| 80 pages, measured with `measure.py`, same laptop | CER (mean) | WER | Seconds per page (mean / max) | Peak memory |
+|---|---|---|---|---|
+| English, 40 pages (≤ 3%) | **0.08%** | 1.1% | 5.4 / 9.1 | 155 MiB |
+| Arabic, 40 pages (≤ 8%) | **4.14%** | 20.5% | **4.6 / 6.0** | 155 MiB |
+
+- **All thresholds pass** (CER ≤ 3% / 8%, ≤ 10 s, ≤ 1 GB).
+- Arabic time: the first run of all 80 pages gave 11.0 s mean, while the laptop was busy (the same English pages went from 5–7 s to 2.5–3 s as it freed up). The 40 Arabic pages run again alone: 4.6 s mean, 6.0 s max, same CER (OCR is deterministic).
+- **Worst Arabic pages:** 14.2% and 10.2% CER (two pages above 8%); the next is 7.8%. The threshold is on the mean, but P16.4 should flag low-confidence pages for review rather than trust them.
+
 ## Next
-1. **Real samples:** replace or extend the synthetic set with 20–40 real scanned pages per language (our own documents, or public-domain ones), and measure per field (amount, date, name) as well as CER.
+1. **Real samples** (optional since the stress set above): replace or extend the synthetic set with 20–40 real scanned pages per language (our own documents, or public-domain ones), and measure per field (amount, date, name) as well as CER.
 2. Both owners then fix the thresholds and close D6 (#331).
 
 ## Reproduce
