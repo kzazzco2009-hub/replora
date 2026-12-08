@@ -213,12 +213,12 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 - [ ] T10.3 Validation errors are shown at the correct node in the pipeline rail.
 - [ ] T10.4 The approve button is disabled until review. A changed plan requires re-approval.
 - [ ] T10.5 Cancel during a run gives the CANCELLED UI. FAILED, PARTIAL and NEEDS_REVIEW have distinct explanations and next actions.
-- [ ] T10.6 Results table: 100k rows scroll smoothly (virtualized, < 16 ms frames on laptop), with sticky header and RTL column order.
+- [ ] T10.6 Results table: a 100k-row result is server-paged (100 rows per page, a page in < 1 s) and the search finds a row in it in < 1 s, with sticky header and RTL column order. No client-side virtualization: the browser never holds more than one page (2026-12-08).
 - [ ] T10.7 Empty states for no files, no runs and no workflows each have a primary action.
 - [ ] T10.8 Browser back and forward works through the wizard. A refresh mid-wizard keeps the draft.
 - [ ] T10.9 Integration against the real local backend: the full suite passes with MSW disabled.
 - [ ] T10.10 Times show in the user's timezone (test with `Africa/Cairo` and `Asia/Riyadh`). The DST transition displays correctly.
-- [ ] T10.11 Onboarding: a new user sees "Try it with sample files" and completes the sample run in AR and EN. After dismissal it stays hidden, and it can be reopened from Help.
+- [ ] T10.11 Onboarding: a new user sees "Try it with sample files" and completes the sample run in AR and EN. After dismissal it stays hidden, and it can be reopened from Settings → Getting started (P10.9).
 
 ## Phase 11 — UX iteration and accessibility
 - [ ] T11.1 axe has zero serious or critical violations on all screens × 2 languages × 2 themes.
