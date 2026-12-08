@@ -159,3 +159,9 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 - **P8.8 C2–C4 done:** project `khaledelsaidhagar/replora-api-staging`, system env vars exposed, 12 Preview env vars set. Next: confirm the bypass secret (C3), then deploy (C5).
 - **Session end (2026-12-01):** this log rewritten as the handover (Current status + "P8.8 spike: where we stopped"); a PowerShell double-quote bug had mangled earlier lines of this entry (backticks became control characters) and they were rewritten. Working tree clean; all branches pushed.
 - **Log:** shortened. Sessions 1–17, the old decisions table and the recorded versions moved verbatim to `session_log_archive.md`.
+
+## Frontend — 2026-12-08: Save as workflow on the results page (`feat/results-save-workflow`, on #344)
+- A `SUCCEEDED` or `PARTIAL` run with a `draft_id` and no `workflow_version` offers it; sends `{name, draft_id, run_id}`. `origin/main` was merged into the branch for `run_id` (#364).
+- The API doesn't link a run to the workflow saved from it, so the browser keeps the id (`localStorage`) and offers saving again if that workflow answers 404. Another browser offers it again.
+- Fixed in the shared dialog: `autoFocus` lost the opener, so focus didn't return to the button.
+- Checks: `vitest run` on 19 touched and dialog files 260 passed; typecheck, lint, format:check clean. Playwright (new `save-run`, golden flow, and a11y, keyboard, reduced motion for results and the plan step) 26 passed, twice. Nothing ticked.
