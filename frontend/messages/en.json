@@ -407,7 +407,8 @@
       "XLSX_CHARACTERS_REMOVED": "Control characters that an XLSX file can't hold were removed from some cells."
     },
     "run": {
-      "RUN_TIMEOUT": "The run took longer than its time limit of {seconds, plural, one {{secondsText} second} other {{secondsText} seconds}}, so it was stopped."
+      "RUN_TIMEOUT": "The run took longer than its time limit of {seconds, plural, one {{secondsText} second} other {{secondsText} seconds}}, so it was stopped.",
+      "RUN_CRASHED": "This run stopped because one step kept failing to finish, for example because a file was too large to process. Try again with smaller files."
     },
     "rejection": {
       "FILE_EMPTY": "This file has no content. Check the export and upload it again.",
