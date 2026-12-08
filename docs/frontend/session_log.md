@@ -363,3 +363,10 @@ Decisions:
 Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, typecheck and audit green.
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
+
+## 2026-12-08 — G11 evidence and kits (`docs/g11-evidence-and-kits`)
+P11.2 findings now in the repo: `p11-findings.md` (rounds 1 and 2) and `p10-8-findings.md`, copied unchanged from the working notes. They are snapshots of 2026-12-05/06, so "open" and "not yet pushed" mean then. Several screens were machine-checked only, as `p11-findings.md` lists.
+
+Kits for the work only people can do: `t11-5-screen-reader-kit.md` and `t11-7-usability-kit.md`. Neither test has been run.
+
+Evidence: docs only; secret and email scan of the four files clean. Nothing ticked.
