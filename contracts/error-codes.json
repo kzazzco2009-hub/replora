@@ -240,7 +240,7 @@
       "description": "An old Word or PowerPoint file (.doc, .ppt); save it as .docx or .pptx (D5)."
     },
     "FILE_IMAGE_TOO_LARGE": {
-      "description": "The image has more pixels than allowed, checked before it is decoded (params.pixels, params.limit: 20,000,000; S-43)."
+      "description": "The image has more than 20,000,000 pixels, checked before it is decoded (S-43)."
     }
   },
   "workflow_codes": {

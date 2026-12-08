@@ -33,7 +33,7 @@ def test_supported_content_is_recognized_whatever_the_name(data, kind):
     (b"", "FILE_EMPTY"),
     (b"MZ\x90\x00\x03\x00\x00\x00" + b"\x00" * 64, "FILE_TYPE_UNSUPPORTED"),
     (b"<!DOCTYPE html><html><script>alert(1)</script></html>", "FILE_TYPE_UNSUPPORTED"),
-    (b"\x89PNG\r\n\x1a\n" + b"\x00" * 20, "FILE_TYPE_UNSUPPORTED"),
+    (b"GIF89a" + b"\x00" * 20, "FILE_TYPE_UNSUPPORTED"),
     (b"%PDF-1.7\n", "FILE_CORRUPT"),
     (b"id,name\n1,\x00x\n", "FILE_TYPE_UNSUPPORTED"),
     (b'{"broken": ', "FILE_CORRUPT"),
