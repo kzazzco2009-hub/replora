@@ -363,3 +363,8 @@ Decisions:
 Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, typecheck and audit green.
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
+
+## 2026-12-08 — P17.4: Lighthouse baseline (`test/p17-4-lighthouse`)
+`pnpm lighthouse` audits six key screens, en and ar, mobile and desktop, on a production build with the e2e backend; results in `lighthouse.md`. `lighthouse` 13.6.0 added (dev). Mobile performance (63–80), LCP and, on four screens, the 200 KB JS budget miss their targets; no product code changed.
+
+Evidence: `pnpm lighthouse` twice in a row, 2 passed each; lint, typecheck, format clean. Nothing ticked.

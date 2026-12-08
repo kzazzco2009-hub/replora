@@ -13,6 +13,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "e2e:shots": "playwright test -c e2e/shots/playwright.shots.config.ts",
+    "lighthouse": "playwright test -c e2e/lighthouse/playwright.lighthouse.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "gen:api": "openapi-typescript ../contracts/openapi.json -o src/lib/api/schema.d.ts"
@@ -44,6 +45,7 @@
     "eslint": "10.15.0",
     "eslint-config-next": "16.4.6",
     "jsdom": "31.0.1",
+    "lighthouse": "13.6.0",
     "msw": "3.0.7",
     "openapi-typescript": "7.13.0",
     "postcss": "8.5.33",
