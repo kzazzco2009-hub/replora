@@ -13,6 +13,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "e2e:shots": "playwright test -c e2e/shots/playwright.shots.config.ts",
+    "e2e:browsers": "playwright test -c e2e/cross-browser/playwright.cross-browser.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "gen:api": "openapi-typescript ../contracts/openapi.json -o src/lib/api/schema.d.ts"

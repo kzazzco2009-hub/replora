@@ -14,6 +14,15 @@ Run the real app against the real backend (no MSW): `next dev`, the API and the 
 pnpm test:e2e        # or: pnpm test:e2e:ui
 ```
 
+## Firefox and WebKit (P17.7)
+
+```
+pnpm exec playwright install --with-deps firefox webkit   # once
+pnpm e2e:browsers                                          # not part of pnpm test:e2e
+```
+
+Runs the golden flow (`en`, `ar`), all of `keyboard.spec.ts` and `a11y.spec.ts` on the six key screens in each engine (`cross-browser/playwright.cross-browser.config.ts`). The rest of the suite runs in Chromium only, so this is not yet the "full suite" of T17.7. Playwright's WebKit on Linux is close to Safari but is not Safari or iOS.
+
 ## How it works
 
 - `playwright.config.ts` creates a temp folder and starts `uv run python -m app.dev` (migrates a new DB there, then runs the worker and the API; log in `api.log`) and `pnpm dev`.

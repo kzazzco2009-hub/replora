@@ -363,3 +363,8 @@ Decisions:
 Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, typecheck and audit green.
 
 Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
+
+## 2026-12-08 — P17.7: Firefox and WebKit (`test/p17-7-cross-browser`)
+`pnpm e2e:browsers` runs the golden flow, the keyboard spec and axe on the six key screens in Firefox 159 and WebKit 27.2 (Playwright 1.65.1). Found one engine-only bug, fixed: after Approve, focus fell to `<body>` and WebKit tabbed on from the end of the page, so Tab never reached "Open run". No `KNOWN_ISSUES` entries. Not the full suite of T17.7.
+
+Evidence: `pnpm e2e:browsers` twice, 147 passed each; Chromium `keyboard golden-flow` 26 passed; `vitest run run-review` 22 passed; lint, typecheck, format clean. Nothing ticked.
