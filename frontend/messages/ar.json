@@ -181,7 +181,10 @@
     "xlsx": "Excel (XLSX)",
     "xls": "Excel 97–2003 (XLS)",
     "xml": "XML",
-    "txt": "نص (TXT)"
+    "txt": "نص (TXT)",
+    "pdf": "PDF",
+    "docx": "Word (DOCX)",
+    "pptx": "PowerPoint (PPTX)"
   },
   "fileList": {
     "caption": "ملفات مساحة العمل",
