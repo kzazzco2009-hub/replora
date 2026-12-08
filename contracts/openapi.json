@@ -8727,6 +8727,15 @@
             "title": "Review Issues",
             "description": "What the user must decide while the run is `NEEDS_REVIEW`",
             "default": []
+          },
+          "failure_issues": {
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "type": "array",
+            "title": "Failure Issues",
+            "description": "Why the run is `FAILED` (for example `RUN_TIMEOUT`, `RUN_CRASHED`, `OUTPUT_MISSING`); empty in every other state",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -9560,6 +9569,19 @@
             "type": "string",
             "format": "uuid",
             "title": "Draft Id"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id",
+            "description": "A run of this draft: save the definition it ran (with its review answers) instead of the draft's current one. 404 if it is not a run of `draft_id` (CR 2026-12-08)"
           }
         },
         "additionalProperties": false,

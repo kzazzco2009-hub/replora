@@ -2039,6 +2039,12 @@ export interface components {
              * @default []
              */
             review_issues: components["schemas"]["Issue"][];
+            /**
+             * Failure Issues
+             * @description Why the run is `FAILED` (for example `RUN_TIMEOUT`, `RUN_CRASHED`, `OUTPUT_MISSING`); empty in every other state
+             * @default []
+             */
+            failure_issues: components["schemas"]["Issue"][];
         };
         /**
          * RunCounts
@@ -2395,6 +2401,11 @@ export interface components {
              * Format: uuid
              */
             draft_id: string;
+            /**
+             * Run Id
+             * @description A run of this draft: save the definition it ran (with its review answers) instead of the draft's current one. 404 if it is not a run of `draft_id` (CR 2026-12-08)
+             */
+            run_id?: string | null;
         };
         /**
          * WorkflowDefinition
