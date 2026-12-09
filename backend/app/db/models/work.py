@@ -51,6 +51,7 @@ class Workflow(IdMixin, CreatedMixin, Base):
         Index("ix_workflows_created_by", "created_by"),
         Index("uq_workflows_ws_idem", "workspace_id", "idempotency_key", unique=True),
         Index("ix_workflows_draft_id", "draft_id"),
+        Index("ix_workflows_run_id", "run_id"),
     )
 
     workspace_id: Mapped[UUID] = _workspace()
@@ -62,6 +63,8 @@ class Workflow(IdMixin, CreatedMixin, Base):
     """The `Idempotency-Key` of the save, so a retried save answers the same workflow."""
     draft_id: Mapped[UUID | None] = mapped_column(ForeignKey("drafts.id", ondelete="SET NULL"))
     """The draft it was saved from; a retry with the same key must name it again."""
+    run_id: Mapped[UUID | None] = mapped_column(ForeignKey("runs.id", ondelete="SET NULL"))
+    """The run whose definition was saved, if any; a retry with the same key must name it again."""
 
 
 class WorkflowVersion(IdMixin, CreatedMixin, Base):

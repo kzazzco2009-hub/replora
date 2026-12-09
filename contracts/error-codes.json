@@ -302,6 +302,9 @@
     },
     "RUN_TIMEOUT": {
       "description": "The run was still RUNNING past its resource_policy.run_timeout_seconds (params.seconds) since it started, so it FAILED (S-13). A node that keeps outliving the serverless function ends here instead of being retried forever."
+    },
+    "RUN_CRASHED": {
+      "description": "A step of the run killed its worker 3 times (params.attempts), for example by running out of memory, so the 4th claim FAILED the run instead of retrying it forever (S-13, the memory guard). path is \"\"."
     }
   },
   "planner_codes": {
@@ -381,6 +384,9 @@
     },
     "FILE_INTEGRITY": {
       "description": "A stored file is missing or no longer matches its recorded SHA-256; upload it again and start a new run."
+    },
+    "NODE_TIMEOUT": {
+      "description": "A step ran longer than its node_timeout_seconds and was failed with no output kept (S-13; params.seconds)."
     }
   }
 }
