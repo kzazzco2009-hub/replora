@@ -28,7 +28,14 @@ export function SignUpForm() {
   const mutation = useMutation({
     mutationFn: () =>
       getApiClient().POST("/api/v1/auth/register", {
-        body: { email, password, display_name: displayName, locale },
+        body: {
+          email,
+          password,
+          display_name: displayName,
+          locale,
+          timezone:
+            Intl.DateTimeFormat().resolvedOptions().timeZone || undefined,
+        },
       }),
     onSuccess: () => setSubmitted(true),
   });
