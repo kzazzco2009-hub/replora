@@ -74,7 +74,7 @@ describe.each([
     expect(items[0].textContent).not.toContain(labels.latest);
     expect(items[2].textContent).toContain(labels.latest);
     expect(items[2].querySelector("svg")).not.toBeNull();
-    expect(items[2].querySelector("bdi")?.textContent).toBe("3".repeat(8));
+    expect(within(items[2]).getByText("3".repeat(8)).tagName).toBe("BDI");
   });
 
   it("says the workflow no longer exists on 404 and links back to the list", async () => {
