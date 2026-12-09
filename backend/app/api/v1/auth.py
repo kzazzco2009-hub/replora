@@ -71,7 +71,12 @@ def register(body: RegisterRequest, request: Request) -> Response:
         if (limited := limits.over(session, limits.REGISTER, [ip], now(request))) is None:
             limits.hit(session, limits.REGISTER, ip, now(request))
             user, created = accounts.register(
-                session, body.email, body.password, body.display_name, body.locale
+                session,
+                body.email,
+                body.password,
+                body.display_name,
+                body.locale,
+                body.timezone or "UTC",
             )
             audit.record(session, "auth.register", user.id, ip_hash=ip)
     if limited is not None:

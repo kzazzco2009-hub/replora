@@ -72,8 +72,9 @@ class _OneNode:
         return self.ledger[key]
 
     def __setitem__(self, key: NodeKey, done: Done) -> None:
-        self.ledger[key] = done
+        """The node and its event commit together, so a crash between them loses neither (T17.6)."""
         with self.sessions.begin() as session:
+            self.ledger.record(session, key, done)
             emit(session, key[0], "node_finished", self.clock(), node_id=key[1],
                  warnings=[w.model_dump(mode="json") for w in done.warnings])  # fmt: skip
         raise _Stepped
