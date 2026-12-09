@@ -73,6 +73,17 @@ describe.each(["ltr", "rtl"] as const)("FileRow (dir=%s)", (dir) => {
     expect(onRetry).toHaveBeenCalledWith(item);
   });
 
+  it("offers a re-upload when the request never got an answer", () => {
+    const item = baseItem({ status: "error" });
+    const { onRetry } = renderRow(item, dir);
+
+    expect(screen.getByText(messages.upload.failed)).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", { name: messages.upload.reupload }),
+    );
+    expect(onRetry).toHaveBeenCalledWith(item);
+  });
+
   it("shows the rejection_code message on rejected", () => {
     renderRow(baseItem({ status: "rejected", rejectionCode: "ZIP_ENCRYPTED" }));
 
@@ -101,6 +112,9 @@ describe.each(["ltr", "rtl"] as const)("FileRow (dir=%s)", (dir) => {
     );
 
     expect(screen.getByText(/workspace has run out of storage/)).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: messages.upload.reupload }),
+    ).toBeNull();
   });
 
   it("calls onRemove with the item id", () => {
