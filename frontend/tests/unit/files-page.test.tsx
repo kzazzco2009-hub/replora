@@ -67,8 +67,16 @@ describe.each([
       expect(row.getByText(type).querySelector("svg")).toBeTruthy();
       expect(row.getByText("1.5 KB").getAttribute("dir")).toBe("ltr");
       const date = format.format(new Date(file.created_at));
-      expect(row.getByText(date).closest('[dir="ltr"]')).toBeTruthy();
+      // A date is not forced to ltr: that scrambles the Arabic parts (P11 F-12).
+      const cell = row.getByText(date).closest("td");
+      expect(cell?.querySelector('[dir="ltr"]')).toBeNull();
     }
+    // At 390 px the table scrolls and the name stays in view (P11 N-02).
+    const nameCell = screen.getByText(listedFiles[0].display_name);
+    expect(nameCell.closest("th, td")?.className).toContain("sticky");
+    expect(
+      screen.getByRole("columnheader", { name: labels.name }).className,
+    ).toContain("sticky");
     const filter = screen.getByRole("combobox", { name: labels.filter });
     expect(within(filter).getAllByRole("option")).toHaveLength(
       FILE_TYPES.length + 1,
