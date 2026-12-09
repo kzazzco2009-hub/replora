@@ -194,39 +194,39 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 
 ## Phase 9 — Frontend foundation
 **Unit (Vitest)**
-- [ ] T9.1 Each UI kit component renders, handles keyboard input and has an accessible name. It is tested in both `dir=ltr` and `dir=rtl`.
-- [ ] T9.2 The theme toggle persists, the system preference is respected, and there is no flash (SSR snapshot has the correct class before hydration).
-- [ ] T9.3 i18n: every key exists in both `ar.json` and `en.json` (key parity test), plurals are handled for Arabic forms (zero, one, two, few, many, other), and number and date formatting is checked per locale.
+- [x] T9.1 Each UI kit component renders, handles keyboard input and has an accessible name. It is tested in both `dir=ltr` and `dir=rtl`. *(met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`; UI kit unit tests (#48, #49))*
+- [x] T9.2 The theme toggle persists, the system preference is respected, and there is no flash (SSR snapshot has the correct class before hydration). *(met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`; theme tests (#149))*
+- [x] T9.3 i18n: every key exists in both `ar.json` and `en.json` (key parity test), plurals are handled for Arabic forms (zero, one, two, few, many, other), and number and date formatting is checked per locale. *(met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`; key parity test (#149))*
 - [ ] T9.4 The error code mapper has a translation for every backend error code in the contract (parity test against `contracts/error-codes.json`).
 
 **E2E (Playwright, mocked API)**
 - [ ] T9.5 Auth screens: sign up, sign in, sign out, plus validation errors, on phone, tablet and laptop.
-- [ ] T9.6 A protected route redirects to sign-in and returns to the original URL after login (open-redirect safe).
-- [ ] T9.7 Responsive shell: sidebar at 1440, rail at 820, bottom nav at 390. There is no horizontal scroll at 320 px.
+- [x] T9.6 A protected route redirects to sign-in and returns to the original URL after login (open-redirect safe). *(#339: `safe-return-to.test.ts`, `proxy.test.ts`, `sign-in-form.test.tsx`, 39 passed; stricter `returnTo` in #341)*
+- [x] T9.7 Responsive shell: sidebar at 1440, rail at 820, bottom nav at 390. There is no horizontal scroll at 320 px. *(#345 `e2e/shell.spec.ts` (sidebar 1440, rail 820, bottom bar 390) and #361 `e2e/narrow.spec.ts` (every screen at 320 px, EN and AR, 49 passed twice))*
 - [ ] T9.8 Skeletons show while loading (artificial MSW delay) and the CLS measured by Playwright is < 0.05.
-- [ ] T9.9 The language switch keeps the current page, and `dir` flips. The layout is mirrored (icons with direction flip, numbers and code stay LTR).
+- [x] T9.9 The language switch keeps the current page, and `dir` flips. The layout is mirrored (icons with direction flip, numbers and code stay LTR). *(met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`; locale switch tests (#149))*
 
 ## Phase 10 — Frontend core flow
 **E2E (mocked, then real backend at P10.8)**
 - [ ] T10.1 Full wizard: upload ZIP, describe, review plan, approve, run, results. The acceptance data shows 4 colored statuses. Tested on phone, tablet and laptop × AR and EN × light and dark.
 - [ ] T10.2 Upload edge cases: wrong type, oversize, 11 files (over the limit), network drop mid-upload (retry), duplicate file.
-- [ ] T10.3 Validation errors are shown at the correct node in the pipeline rail.
-- [ ] T10.4 The approve button is disabled until review. A changed plan requires re-approval.
-- [ ] T10.5 Cancel during a run gives the CANCELLED UI. FAILED, PARTIAL and NEEDS_REVIEW have distinct explanations and next actions.
-- [ ] T10.6 Results table: a 100k-row result is server-paged (100 rows per page, a page in < 1 s) and the search finds a row in it in < 1 s, with sticky header and RTL column order. No client-side virtualization: the browser never holds more than one page (2026-12-08).
+- [x] T10.3 Validation errors are shown at the correct node in the pipeline rail. *(met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`)*
+- [x] T10.4 The approve button is disabled until review. A changed plan requires re-approval. *(met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`)*
+- [x] T10.5 Cancel during a run gives the CANCELLED UI. FAILED, PARTIAL and NEEDS_REVIEW have distinct explanations and next actions. *(met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`)*
+- [x] T10.6 Results table: a 100k-row result is server-paged (100 rows per page, a page in < 1 s) and the search finds a row in it in < 1 s, with sticky header and RTL column order. No client-side virtualization: the browser never holds more than one page (2026-12-08). *(server-paged, 100 rows a page, as worded in #362; met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`)*
 - [ ] T10.7 Empty states for no files, no runs and no workflows each have a primary action.
 - [ ] T10.8 Browser back and forward works through the wizard. A refresh mid-wizard keeps the draft.
-- [ ] T10.9 Integration against the real local backend: the full suite passes with MSW disabled.
+- [x] T10.9 Integration against the real local backend: the full suite passes with MSW disabled. *(P10.8: met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`, MSW off)*
 - [ ] T10.10 Times show in the user's timezone (test with `Africa/Cairo` and `Asia/Riyadh`). The DST transition displays correctly.
-- [ ] T10.11 Onboarding: a new user sees "Try it with sample files" and completes the sample run in AR and EN. After dismissal it stays hidden, and it can be reopened from Settings → Getting started (P10.9).
+- [x] T10.11 Onboarding: a new user sees "Try it with sample files" and completes the sample run in AR and EN. After dismissal it stays hidden, and it can be reopened from Settings → Getting started (P10.9). *(#346 `e2e/onboarding.spec.ts`, EN and AR: dismiss, reopen from Settings, the sample run to its results; wording per #362)*
 
 ## Phase 11 — UX iteration and accessibility
-- [ ] T11.1 axe has zero serious or critical violations on all screens × 2 languages × 2 themes.
-- [ ] T11.2 Keyboard-only run of the full wizard. The focus order is logical in both LTR and RTL.
+- [x] T11.1 axe has zero serious or critical violations on all screens × 2 languages × 2 themes. *(#354: every screen including workflow detail; `playwright test a11y keyboard reduced-motion` 250 passed, twice)*
+- [x] T11.2 Keyboard-only run of the full wizard. The focus order is logical in both LTR and RTL. *(#354 `keyboard.spec.ts` in the same 250-pass run, after the F-08 focus fix (#332))*
 - [x] T11.3 Contrast is AA for all token pairs (an automated token contrast test in both themes).
-- [ ] T11.4 With reduced motion, no non-essential animation runs (Playwright `reducedMotion: 'reduce'`).
+- [x] T11.4 With reduced motion, no non-essential animation runs (Playwright `reducedMotion: 'reduce'`). *(#354 `reduced-motion.spec.ts` in the same 250-pass run)*
 - [ ] T11.5 Screen-reader smoke test (NVDA on Windows, VoiceOver on iOS) for the wizard and results.
-- [ ] T11.6 Visual regression baselines (Playwright screenshots) are committed for the matrix in P11.1.
+- [x] T11.6 Visual regression baselines (Playwright screenshots) are committed for the matrix in P11.1. *(#355: `pnpm e2e:visual` 145 passed, twice, no diffs)*
 - [ ] T11.7 Usability sessions (≥ 3): task success ≥ 90 % for "reconcile two files" without help.
 
 ## Phase 12 — AI planner
@@ -241,7 +241,7 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 - [x] T13.1 Saving creates version 1. Editing creates version 2, and version 1 is immutable. *(`test_workflows_api.py`, `test_workflow_versions_api.py::test_a_mapping_makes_version_2_and_leaves_version_1_alone`. Editing a version means a mapping: no route changes one.)*
 - [x] T13.2 Replay on compatible files succeeds with the pinned versions. *(`test_replay_runs_api.py`: a replay on new files with the same columns ends SUCCEEDED with the same report sha256 as the first run; `test_replay_check_api.py` for reordered and extra columns.)*
 - [x] T13.3 Replay on drifted files gives NEEDS_REVIEW. Mapping then creates a new version and needs a new approval. *(`test_workflow_versions_api.py::test_drift_is_fixed_by_a_mapping_and_the_new_version_runs`: drift → NEEDS_REVIEW, the replay-check suggestions as the mapping → version 2, its own `plan_hash` approved → SUCCEEDED.)*
-- [ ] T13.4 E2E: replay dialog and mapping editor on phone, tablet and laptop.
+- [x] T13.4 E2E: replay dialog and mapping editor on phone, tablet and laptop. *(#337, merged `954c1c9`: `e2e/replay.spec.ts` at 390, 820 and 1440 px, a compatible replay with no mapping step and a drift replay by keyboard alone; `playwright test replay.spec.ts` 3 runs in a row, 15 passed each; `a11y keyboard golden-flow` 218 passed)*
 
 ## Phase 14 — Formats batch A (TXT, XLSX, XLS, XML)
 For each format: valid, malformed, empty, max-size and boundary fixtures, plus one end-to-end pipeline.
