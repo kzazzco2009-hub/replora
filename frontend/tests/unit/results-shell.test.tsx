@@ -83,6 +83,11 @@ describe.each([
         .getByText(messages.results.statuses.matched, { selector: "dt > span" })
         .querySelector("svg"),
     ).toBeTruthy();
+    // The count sits beside the pill, not in a box around it (P11 F-16).
+    const chip = screen.getByText(messages.results.statuses.matched, {
+      selector: "dt > span",
+    });
+    expect(chip.closest("dl > div")?.className).not.toContain("border");
     expect(request).not.toHaveBeenCalled();
     fireEvent.click(button);
     await waitFor(() =>
