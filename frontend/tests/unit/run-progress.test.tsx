@@ -161,6 +161,44 @@ describe.each([
     expect(screen.getByText(messages.errors.validation.MISSING)).toBeTruthy();
   });
 
+  it("names each station after its operation, and numbers one it does not know", async () => {
+    // The seeded reconciliation as the real API returns it, plus an operation newer than the app.
+    const nodes = [
+      ["left", "parse_csv"],
+      ["right", "parse_csv"],
+      ["compare", "compare"],
+      ["report", "report_csv"],
+      ["extra", "from_a_newer_server"],
+    ].map(([id, op]) => ({
+      id,
+      operation: { id: op, version: 1 },
+      params: {},
+    }));
+    server.use(
+      http.get(path, () =>
+        HttpResponse.json({
+          ...run,
+          definition: { ...run.definition, nodes },
+          nodes: [],
+        }),
+      ),
+    );
+    showProgress();
+    const stations = within(
+      await screen.findByRole("list", { name: messages.runReview.pipeline }),
+    ).getAllByRole("listitem");
+    const { operations } = messages;
+    expect(
+      stations.map((station) => station.querySelector("h3")?.textContent),
+    ).toEqual([
+      operations.parse_csv.title,
+      operations.parse_csv.title,
+      operations.compare.title,
+      operations.report_csv.title,
+      messages.runProgress.unknownStep.replace("{number}", "5"),
+    ]);
+  });
+
   it("shows a pending state and a mapped failure without the problem detail", async () => {
     server.use(
       http.get(path, () =>

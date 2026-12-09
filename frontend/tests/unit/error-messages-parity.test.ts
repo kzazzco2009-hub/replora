@@ -28,21 +28,10 @@ function problem(code: string): Problem {
 }
 
 /**
- * Codes we map here ahead of `contracts/error-codes.json` on `main`. A
- * backend PR (from #96 up, e.g. feat/p8.1-resolve) adds these to the
- * contract; each entry is removed once the contract on `main` contains it.
- */
-const AHEAD_OF_MAIN_PROBLEM_CODES = [] as const;
-
-const AHEAD_OF_MAIN_VALIDATION_CODES = [] as const;
-
-/**
- * Same as above, for `operation_codes`: FILE_INTEGRITY (backend #214,
- * S-16) isn't on `main` yet. Remove this entry once #214 lands. The
- * Phase 14 codes (CR #253) are removed once #253 lands.
+ * `operation_codes` we map ahead of `contracts/error-codes.json` on `main`:
+ * the Phase 14 codes (CR #253). Remove this once #253 lands.
  */
 const AHEAD_OF_MAIN_OPERATION_CODES = [
-  "FILE_INTEGRITY",
   "TXT_EMPTY",
   "SHEET_EMPTY",
   "SHEET_NOT_FOUND",
@@ -64,29 +53,20 @@ const AHEAD_OF_MAIN_OPERATION_CODES = [
   "XLSX_CHARACTERS_REMOVED",
 ] as const;
 
-/** `run_codes` with copy ahead of `main`: RUN_TIMEOUT (S-13) is on fix/run-timeout-watchdog. Remove it once that lands. */
-const AHEAD_OF_MAIN_RUN_CODES = ["RUN_TIMEOUT"] as const;
-
 function union(a: readonly string[], b: readonly string[]): string[] {
   return [...new Set([...a, ...b])];
 }
 
 describe("error-messages vs contracts/error-codes.json", () => {
-  it("maps exactly the contract's problem_codes, plus any not-yet-landed AHEAD_OF_MAIN_PROBLEM_CODES", () => {
+  it("maps exactly the contract's problem_codes, no more and no fewer", () => {
     expect([...PROBLEM_CODES].sort()).toEqual(
-      union(
-        Object.keys(errorCodes.problem_codes),
-        AHEAD_OF_MAIN_PROBLEM_CODES,
-      ).sort(),
+      Object.keys(errorCodes.problem_codes).sort(),
     );
   });
 
-  it("maps exactly the contract's validation_codes, plus any not-yet-landed AHEAD_OF_MAIN_VALIDATION_CODES", () => {
+  it("maps exactly the contract's validation_codes, no more and no fewer", () => {
     expect([...VALIDATION_CODES].sort()).toEqual(
-      union(
-        Object.keys(errorCodes.validation_codes),
-        AHEAD_OF_MAIN_VALIDATION_CODES,
-      ).sort(),
+      Object.keys(errorCodes.validation_codes).sort(),
     );
   });
 
@@ -107,13 +87,10 @@ describe("error-messages vs contracts/error-codes.json", () => {
 });
 
 describe("run_codes copy", () => {
-  it("has the same codes in both locales, each a contract run_code or ahead of main", () => {
+  it("has the same codes in both locales, each a contract run_code", () => {
     const codes = Object.keys(en.errors.run).sort();
     expect(Object.keys(ar.errors.run).sort()).toEqual(codes);
-    const known = union(
-      Object.keys(errorCodes.run_codes),
-      AHEAD_OF_MAIN_RUN_CODES,
-    );
+    const known = Object.keys(errorCodes.run_codes);
     expect(codes.filter((code) => !known.includes(code))).toEqual([]);
   });
 });
