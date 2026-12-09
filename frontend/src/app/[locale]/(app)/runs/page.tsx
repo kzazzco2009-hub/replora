@@ -12,7 +12,7 @@ import { Table, type TableColumn } from "@/components/ui/table";
 import { runErrorMessages, useRuns, type Run } from "@/lib/api/runs";
 import { useMe } from "@/lib/api/use-me";
 import RunsLoading from "./loading";
-import { useFormatters } from "@/lib/use-formatters";
+import { DateTime } from "@/components/ui/date-time";
 
 type RunState = Run["state"];
 const states = [
@@ -52,13 +52,8 @@ function RunsHistory({ workspaceId }: { workspaceId: string }) {
   const retry = query.isFetchNextPageError
     ? query.fetchNextPage
     : query.refetch;
-  const { formatDateTime } = useFormatters();
   function dateCell(value: string) {
-    return (
-      <bdi dir="ltr">
-        <time dateTime={value}>{formatDateTime(value)}</time>
-      </bdi>
-    );
+    return <DateTime value={value} />;
   }
 
   const columns = [

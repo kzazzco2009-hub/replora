@@ -44,7 +44,7 @@ import {
 import { isApiError } from "@/lib/api/problem";
 import { useMe } from "@/lib/api/use-me";
 import MembersLoading from "./loading";
-import { useFormatters } from "@/lib/use-formatters";
+import { DateTime } from "@/components/ui/date-time";
 
 type ManageRole = UpdateMemberRequest["role"];
 type InviteRole = InvitationRequest["role"];
@@ -329,8 +329,6 @@ function InvitationsSection({ workspaceId }: { workspaceId: string }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const cancelTriggerRef = useRef<HTMLButtonElement | null>(null);
 
-  const { formatDateTime } = useFormatters();
-
   const inviteApiError = isApiError(invite.error) ? invite.error : null;
   const inviteFieldErrors =
     inviteApiError?.problem.code === "VALIDATION_FAILED"
@@ -426,13 +424,7 @@ function InvitationsSection({ workspaceId }: { workspaceId: string }) {
           label={t(`invitations.statuses.${invitation.status}`)}
         />
       ),
-      expires: (
-        <bdi dir="ltr">
-          <time dateTime={invitation.expires_at}>
-            {formatDateTime(invitation.expires_at)}
-          </time>
-        </bdi>
-      ),
+      expires: <DateTime value={invitation.expires_at} />,
       actions:
         invitation.status === "pending" ? (
           <Button
