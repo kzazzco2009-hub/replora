@@ -153,5 +153,21 @@ describe.each([
         expect(screen.queryByText(labels.genericIssue)).toBeNull();
       },
     );
+
+    it("explains RUN_CRASHED without the number of attempts", async () => {
+      const result: Run = {
+        ...run,
+        state: "NEEDS_REVIEW",
+        review_issues: [
+          { code: "RUN_CRASHED", path: "", params: { attempts: 3 } },
+        ],
+      };
+      render(wrap(<RunPlan run={result} />));
+      const expected =
+        locale === "en"
+          ? "This run stopped because one step kept failing to finish, for example because a file was too large to process. Try again with smaller files."
+          : "توقّف هذا التشغيل لأن إحدى الخطوات ظلّت تفشل في الانتهاء، مثلًا لأن أحد الملفات كان أكبر من أن يُعالَج. جرّب مرة أخرى بملفات أصغر.";
+      expect(await screen.findByText(expected)).toBeTruthy();
+    });
   },
 );

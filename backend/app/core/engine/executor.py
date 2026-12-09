@@ -132,6 +132,7 @@ def execute(
     clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     cancelled: Callable[[], bool] = lambda: False,
     checkpoint: Callable[[Run], None] = lambda run: None,
+    timer: Callable[[], float] = time.monotonic,
 ) -> Execution:
     """Run an approved, queued run to its end state. `inputs` are the workflow's files by name.
 
@@ -140,6 +141,7 @@ def execute(
     `cancelled` is asked before every node; once it says yes, no other node starts.
     `checkpoint` gets the run when it starts and ends (P4.6). Nodes and artifacts are saved by
     the ledger and the store as each node finishes.
+    `timer` measures each node against `node_timeout_seconds` (S-13).
     """
     if run.state is RunState.CANCEL_REQUESTED:
         cancelled_run = transition(run, RunAction.CONFIRM_CANCEL, clock())
@@ -151,7 +153,7 @@ def execute(
         run = transition(run, RunAction.START, clock())
     checkpoint(run)
     runner = _Runner(run, registry, handlers, store, {} if ledger is None else ledger, sleep,
-                     clock, cancelled, checkpoint)  # fmt: skip
+                     clock, cancelled, checkpoint, timer)  # fmt: skip
     return runner.run(inputs)
 
 
@@ -166,6 +168,7 @@ class _Runner:
     clock: Callable[[], datetime]
     cancelled: Callable[[], bool]
     checkpoint: Callable[[Run], None]
+    timer: Callable[[], float]
     produced: dict[Slot, ArtifactRef] = field(default_factory=dict)
     issues: list[Issue] = field(default_factory=list)
 
@@ -219,23 +222,33 @@ class _Runner:
     def _call(self, node: Node, bound: dict[str, ArtifactRef], ports) -> Done:
         """Call the handler, retrying a transient error, and store what it gives."""
         handler = self.handlers[node.operation.id, node.operation.version]
-        began = time.monotonic()
+        began = self.timer()
         for attempt in itertools.count(1):
             try:
                 data = {port: self.store.read(ref) for port, ref in bound.items()}
                 result = handler(data, node.params)
                 break
             except TransientError as error:
+                self._in_time(began, attempt)
                 if attempt > MAX_RETRIES:
                     raise _Failed(error, attempt) from error
                 self.sleep(BACKOFF_SECONDS * 2 ** (attempt - 1))
             except OperationError as error:
                 raise _Failed(error, attempt) from error
+        self._in_time(began, attempt)
         lineage = ArtifactLineage(run_id=self.run_.id, node_id=node.id, operation=node.operation,
                                   parents=[ref.id for _, ref in sorted(bound.items())])  # fmt: skip
         outputs = {p.name: self.store.put(result.outputs[p.name], p.artifact_type, lineage)
                    for p in ports}  # fmt: skip
-        return Done(outputs, result.warnings, time.monotonic() - began)
+        return Done(outputs, result.warnings, self.timer() - began)
+
+    def _in_time(self, began: float, attempt: int) -> None:
+        """S-13: a node past `node_timeout_seconds` fails as NODE_TIMEOUT, with no output kept and
+        no retry. A handler can't be stopped while it runs: one that never returns is ended by
+        the function's `maxDuration`, then RUN_CRASHED or RUN_TIMEOUT (T17.6)."""
+        limit = self.run_.definition.resource_policy.node_timeout_seconds
+        if self.timer() - began > limit:
+            raise _Failed(OperationError("NODE_TIMEOUT", seconds=limit), attempt)
 
     def _outcome(self) -> RunAction:
         for index, out in enumerate(self.run_.definition.outputs):
