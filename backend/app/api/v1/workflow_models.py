@@ -18,6 +18,11 @@ class WorkflowCreate(ApiModel):
 
     name: Annotated[str, Field(min_length=1, max_length=100)]
     draft_id: UUID
+    run_id: UUID | None = Field(
+        default=None,
+        description="A run of this draft: save the definition it ran (with its review answers) "
+        "instead of the draft's current one. 404 if it is not a run of `draft_id` (CR 2026-12-08)",
+    )
 
 
 class Workflow(ApiModel):
