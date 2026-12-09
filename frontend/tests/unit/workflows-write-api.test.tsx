@@ -74,7 +74,11 @@ describe("save, delete and map", () => {
     const { result, client } = setup(() => useCreateWorkflow(ws));
     seed(client, listKey);
     await act(() =>
-      result.current.mutateAsync({ name: "Saved", draftId: "d1" }),
+      result.current.mutateAsync({
+        name: "Saved",
+        draftId: "d1",
+        idempotencyKey: "k1",
+      }),
     );
     expect((await lastRequest()).body).toEqual({
       name: "Saved",
@@ -90,7 +94,11 @@ describe("save, delete and map", () => {
       const { result, client } = setup(() => useCreateWorkflow(ws));
       seed(client, listKey);
       const error = await failure(() =>
-        result.current.mutateAsync({ name: "x", draftId: "d1" }),
+        result.current.mutateAsync({
+          name: "x",
+          draftId: "d1",
+          idempotencyKey: "k2",
+        }),
       );
       expect(workflowError(error).messageKey).toBe(`errors.problem.${code}`);
       expect(JSON.stringify(workflowError(error))).not.toContain(
@@ -99,6 +107,19 @@ describe("save, delete and map", () => {
       expect(invalidated(client, listKey)).toBe(false);
     },
   );
+
+  it("answers a retried key with the same workflow, and refuses it for another name", async () => {
+    const { result } = setup(() => useCreateWorkflow(ws));
+    const save = { name: "Saved", draftId: "d1", idempotencyKey: "k3" };
+    const first = await act(() => result.current.mutateAsync(save));
+    expect(await act(() => result.current.mutateAsync(save))).toEqual(first);
+    const error = await failure(() =>
+      result.current.mutateAsync({ ...save, name: "Other" }),
+    );
+    expect(workflowError(error).messageKey).toBe(
+      "errors.problem.IDEMPOTENCY_KEY_MISMATCH",
+    );
+  });
 
   it("deletes: drops the detail query and invalidates the list", async () => {
     const { result, client } = setup(() => useDeleteWorkflow(ws));

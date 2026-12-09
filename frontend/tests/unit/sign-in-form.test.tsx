@@ -197,6 +197,22 @@ describe("SignInForm behavior", () => {
     });
   });
 
+  it("focuses the alert even when a frame runs before it renders", async () => {
+    vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) =>
+      frame(0),
+    );
+    setScenario("auth_login", "invalid_credentials");
+    renderForm();
+    fillCredentials();
+    submit();
+
+    await waitFor(() => {
+      const alert = screen.getByRole("alert");
+      expect(document.activeElement).toBe(alert.parentElement);
+    });
+    vi.unstubAllGlobals();
+  });
+
   it("disables the submit button while pending, so a second click does nothing", async () => {
     let calls = 0;
     server.use(
