@@ -46,7 +46,12 @@ function NewRunEntry({ wsId }: { wsId: string }) {
   const files = useServerFiles(wsId, ids, saved !== null);
 
   if (ids.length > 0 && files.isPending) {
-    return <Skeleton variant="card" aria-label={t("heading")} />;
+    return (
+      <>
+        <h1 className="text-xl font-semibold text-ink">{t("heading")}</h1>
+        <Skeleton variant="card" aria-label={t("heading")} />
+      </>
+    );
   }
   return <NewRunWizard wsId={wsId} initialFiles={files.data} saved={saved} />;
 }
@@ -58,11 +63,13 @@ export default function NewRunPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-semibold text-ink">{t("heading")}</h1>
       {wsId ? (
         <NewRunEntry wsId={wsId} />
       ) : (
-        <Skeleton variant="card" aria-label={t("heading")} />
+        <>
+          <h1 className="text-xl font-semibold text-ink">{t("heading")}</h1>
+          <Skeleton variant="card" aria-label={t("heading")} />
+        </>
       )}
     </div>
   );
