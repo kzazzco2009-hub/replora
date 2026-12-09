@@ -71,6 +71,11 @@ class RegisterRequest(ApiModel):
     password: Password
     display_name: Annotated[str, Field(min_length=1, max_length=100)]
     locale: Locale
+    timezone: Annotated[str, AfterValidator(_known_timezone)] | None = Field(
+        default=None,
+        description="IANA name from the browser, e.g. Africa/Cairo; UTC when "
+        "omitted (CR 2026-12-08)",
+    )
 
 
 class LoginRequest(ApiModel):

@@ -3,7 +3,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { Readex_Pro } from "next/font/google";
 import { notFound } from "next/navigation";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import "../globals.css";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { ThemeCookieSync } from "@/components/theme/theme-cookie-sync";
@@ -42,6 +42,8 @@ export default async function LocaleLayout({
 
   const cookieStore = await cookies();
   const initialTheme = parseThemeCookie(cookieStore.get(THEME_COOKIE)?.value);
+  // S-61: next-themes writes an inline script, which needs the request's nonce.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   // `data-theme` is set here only for an explicit light/dark cookie. With no
   // cookie ("system", or never visited before), the attribute is omitted on
@@ -58,7 +60,7 @@ export default async function LocaleLayout({
       <body>
         <NextIntlClientProvider>
           <QueryProvider>
-            <ThemeProvider defaultTheme="system">
+            <ThemeProvider defaultTheme="system" nonce={nonce}>
               <ThemeCookieSync />
               {children}
             </ThemeProvider>
