@@ -83,6 +83,20 @@ describe("SignUpForm behavior", () => {
     ).toBeNull();
   });
 
+  it("focuses the invalid field even when a frame runs before the errors render", async () => {
+    vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) =>
+      frame(0),
+    );
+    setScenario("auth_register", "invalid_email");
+    renderForm();
+    fillAndSubmit();
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByLabelText("Email"));
+    });
+    vi.unstubAllGlobals();
+  });
+
   it("shows a 429 as a form alert instead of the success state", async () => {
     setScenario("auth_register", "rate_limited");
     renderForm();

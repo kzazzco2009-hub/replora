@@ -2,6 +2,7 @@
 
 import io
 import struct
+import tracemalloc
 import zipfile
 
 import pytest
@@ -84,6 +85,25 @@ def _with_types(types: bytes) -> bytes:
             content = types if item.filename == "[Content_Types].xml" else source.read(item)
             target.writestr(item, content)
     return out.getvalue()
+
+
+def test_a_content_types_bomb_is_refused_without_inflating_it():
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("xl/workbook.xml", b"<workbook/>")
+        with archive.open("[Content_Types].xml", "w") as part:
+            part.write(b"<Types>")
+            for _ in range(64):
+                part.write(b" " * 1_000_000)
+    bomb = out.getvalue()
+
+    tracemalloc.start()
+    verdict = detect(bomb)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+
+    assert verdict == "FILE_CORRUPT"
+    assert peak < 5_000_000
 
 
 def test_a_workbook_bomb_is_stopped_by_the_zip_limits():
