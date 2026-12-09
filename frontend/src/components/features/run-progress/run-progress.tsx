@@ -25,11 +25,11 @@ import { errorCodeMessageKey } from "@/lib/api/error-messages";
 import { runIsLive, useRunEvents, type RunEvent } from "@/lib/api/run-events";
 import {
   progressErrorKey,
-  useOperations,
   useRun,
   type Run,
   type RunIssue,
 } from "@/lib/api/runs";
+import { useFormatters } from "@/lib/use-formatters";
 import { FailureReasons } from "./failure-reasons";
 import { canCancelRun, RunActions, useCancelRun } from "./run-actions";
 
@@ -113,7 +113,7 @@ function Pipeline({
   running: boolean;
 }) {
   const t = useTranslations();
-  const operations = useOperations();
+  const { formatNumber } = useFormatters();
   const { nodes, done, failed, skipped, warnings, activeId } = runStations(
     run,
     events,
@@ -130,13 +130,8 @@ function Pipeline({
           aria-label={t("runReview.pipeline")}
           className="flex list-none flex-col gap-3 p-0 lg:flex-row lg:overflow-x-auto"
         >
-          {nodes.map((node) => {
-            const operation = operations.data?.find(
-              (item) =>
-                item.id === node.operation.id &&
-                item.version === node.operation.version,
-            );
-            const key = operation && operationTitleKey(operation.title_key);
+          {nodes.map((node, index) => {
+            const key = operationTitleKey(node.operation.id);
             const status = failed.has(node.id)
               ? "failed"
               : skipped.has(node.id)
@@ -161,9 +156,11 @@ function Pipeline({
                 </span>
                 <div className="min-w-0">
                   <h3 className="font-medium">
-                    {key && t.has(key)
+                    {key
                       ? t(key)
-                      : t("runReview.unknownOperation")}
+                      : t("runProgress.unknownStep", {
+                          number: formatNumber(index + 1),
+                        })}
                   </h3>
                   <bdi
                     dir="ltr"

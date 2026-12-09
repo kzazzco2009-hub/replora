@@ -7,6 +7,9 @@ import {
   backendEnv,
 } from "./e2e/support/run-dir";
 
+/** `E2E_PRODUCTION=1` tests a production build instead of `next dev`. */
+const production = Boolean(process.env.E2E_PRODUCTION);
+
 export default defineConfig({
   testDir: "e2e",
   workers: 1,
@@ -37,11 +40,13 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: "pnpm dev",
+      command: production
+        ? "pnpm build && node e2e/support/prod-server.ts"
+        : "pnpm dev",
       env: { BACKEND_ORIGIN: "http://localhost:8000" },
       url: "http://localhost:3000/en/sign-in",
       reuseExistingServer: false,
-      timeout: 120_000,
+      timeout: production ? 300_000 : 120_000,
     },
   ],
 });

@@ -77,7 +77,7 @@ export function Select({
             position="popper"
             align="start"
             sideOffset={4}
-            className="z-50 overflow-hidden rounded-control border border-line bg-surface-raised text-ink shadow-lg"
+            className="z-50 max-h-(--radix-select-content-available-height) overflow-hidden rounded-control border border-line bg-surface-raised text-ink shadow-lg"
           >
             <RadixSelect.ScrollUpButton className="flex items-center justify-center py-1">
               <ChevronDown
