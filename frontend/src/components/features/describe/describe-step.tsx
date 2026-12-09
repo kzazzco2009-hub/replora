@@ -5,6 +5,7 @@ import { CheckCircle2, Circle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { FocusHeading } from "@/components/ui/focus-heading";
 import { Select } from "@/components/ui/select";
 import { createDraft, useTemplates, type Draft } from "@/lib/api/drafts";
 import { mapProblem } from "@/lib/api/error-messages";
@@ -309,9 +310,9 @@ export function DraftCreated({ wsId, draft }: { wsId: string; draft: Draft }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold text-ink">
+      <FocusHeading autoFocus className="text-lg font-semibold text-ink">
         {t("describe.draftCreatedHeading")}
-      </h2>
+      </FocusHeading>
       <PlannerExplanation draft={draft} />
       <p className="text-xs text-ink-muted">
         {t("describe.draftId")}{" "}

@@ -35,6 +35,34 @@ describe.each(["ltr", "rtl"] as const)("Table (dir=%s)", (dir) => {
     ).toBe("col");
   });
 
+  it("keeps only the first column in view while the rest scrolls sideways (stickyColumn)", () => {
+    render(
+      <Table
+        caption="Invoices"
+        columns={COLUMNS}
+        rows={ROWS}
+        dir={dir}
+        stickyColumn
+      />,
+    );
+
+    const head = screen.getAllByRole("columnheader");
+    expect(head[0].className).toContain("sticky");
+    expect(head[0].className).toContain("start-0");
+    expect(head[0].className).toContain("bg-surface");
+    expect(head[1].className).not.toContain("sticky");
+    const cell = screen.getByRole("rowheader", { name: "Invoice 001" });
+    expect(cell.className).toContain("sticky");
+    expect(cell.className).toContain("start-0");
+    expect(screen.getByText("120.00").closest("td")?.className).not.toContain(
+      "sticky",
+    );
+    // The table keeps a width of its own, so a narrow screen scrolls it instead of squeezing the names.
+    expect(screen.getByRole("table").className).toContain("min-inline-size");
+    expect(screen.getByRole("region").className).toContain("overflow-x-auto");
+    expect(screen.getByRole("region").className).not.toContain("max-h-96");
+  });
+
   it("renders each row's cells, with a row-header column as scope=row", () => {
     render(
       <Table caption="Invoices" columns={COLUMNS} rows={ROWS} dir={dir} />,

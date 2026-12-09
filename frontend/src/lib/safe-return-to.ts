@@ -30,6 +30,11 @@ function isSafeShape(value: string): boolean {
   );
 }
 
+/** A "." or ".." segment is resolved by the URL parser: "/en/..//host" becomes "//host". */
+function hasDotSegment(path: string): boolean {
+  return path.split("/").some((segment) => /^(\.|%2e){1,2}$/i.test(segment));
+}
+
 function firstSegment(pathname: string): string {
   const rest = pathname.slice(1);
   const slash = rest.indexOf("/");
@@ -54,6 +59,9 @@ export function safeReturnTo(value: unknown, locale: string): string | null {
     return null;
   }
   if (!isSafeShape(decoded)) return null;
+
+  // Split before decoding: an encoded "?" does not end the path for the browser.
+  if (hasDotSegment(decodeURIComponent(value.split(/[?#]/, 1)[0]))) return null;
 
   const pathname = decoded.split(/[?#]/, 1)[0];
   if (firstSegment(pathname) !== locale) return null;

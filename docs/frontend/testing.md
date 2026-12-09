@@ -86,12 +86,12 @@ Each project runs in `ar` and `en` and in `light` and `dark`, through the test p
   - a 409 `PLAN_HASH_MISMATCH` asks the user to review again;
   - a PATCH returning 412 shows the reload message.
 - [ ] T10.5 Cancel during a run shows CANCELLED. FAILED, PARTIAL and NEEDS_REVIEW each show a distinct explanation and next action.
-- [ ] T10.6 Results table: 100k rows (server paginated) scroll smoothly (frames < 16 ms on laptop), with sticky header and first column, and RTL column order in Arabic.
+- [ ] T10.6 Results table: a 100k-row result is server-paged (100 rows per page, a page in < 1 s) and the search finds a row in it in < 1 s, with sticky header and first column, and RTL column order in Arabic (2026-12-08).
 - [ ] T10.7 Empty states (no files, no runs, no workflows) each have a primary action.
 - [ ] T10.8 Browser back and forward work through the wizard. A refresh mid-wizard keeps the draft.
 - [ ] T10.9 The full suite passes against the real local backend with MSW disabled.
 - [ ] T10.10 Dates display correctly for `Africa/Cairo` and `Asia/Riyadh` (Playwright `timezoneId`), including a DST transition.
-- [ ] T10.11 Onboarding: a new user completes the sample run in AR and EN. Once dismissed it stays hidden, and it can be reopened from Help.
+- [ ] T10.11 Onboarding: a new user completes the sample run in AR and EN. Once dismissed it stays hidden, and it can be reopened from Settings → Getting started (P10.9).
 - [ ] T10.U1 Settings:
   - MFA enroll shows the QR and recovery codes once;
   - invitations can be sent and revoked;
