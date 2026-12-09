@@ -44,6 +44,7 @@ from app.core.validation import ValidationReport
 from app.core.validator import validate
 from app.core.workflow import WorkflowDefinition
 from app.db import models as m
+from app.db.engine_state import load_run
 from app.db.repos import cursor_of, get, page_query, scoped
 from app.ops.registry import REGISTRY
 
@@ -87,7 +88,7 @@ def _saved(request: Request, ws_id: UUID, key: str, body: WorkflowCreate) -> Wor
     with database(request)() as session:
         query = scoped(m.Workflow, ws_id).where(m.Workflow.idempotency_key == key)
         row = session.scalars(query).first()
-    if row and (row.name, row.draft_id) != (body.name, body.draft_id):
+    if row and (row.name, row.draft_id, row.run_id) != (body.name, body.draft_id, body.run_id):
         raise MISMATCH
     return row and to_workflow(row)
 
@@ -98,20 +99,32 @@ def _save(request: Request, ws_id: UUID, body: WorkflowCreate, key: str | None) 
         draft = get(session, m.Draft, ws_id, body.draft_id)
         if draft is None:
             raise not_found()
-        drafted, report = checked(session, ws_id, draft)
-        if not report.valid:
-            raise refused(report)
+        saved = _ran(session, ws_id, body) if body.run_id else _drafted(session, ws_id, draft)
         flow = m.Workflow(id=uuid7(), workspace_id=ws_id, name=body.name, created_by=user.id,
                           latest_version=1, created_at=now(request), idempotency_key=key,
-                          draft_id=draft.id)  # fmt: skip
-        definition = drafted.definition.model_copy(
-            update={"workflow_id": flow.id, "workflow_version": 1}
-        )
+                          draft_id=draft.id, run_id=body.run_id)  # fmt: skip
+        definition = saved.model_copy(update={"workflow_id": flow.id, "workflow_version": 1})
         session.add(flow)
         add_version(session, flow, definition, flow.created_at)
         audit.record(session, "workflow.created", user.id, workspace_id=ws_id,
                      target_type="workflow", target_id=str(flow.id))  # fmt: skip
         return to_workflow(flow)
+
+
+def _drafted(session: Session, ws_id: UUID, draft: m.Draft) -> WorkflowDefinition:
+    """The draft's current definition; 422 with its issues if it is not valid."""
+    drafted, report = checked(session, ws_id, draft)
+    if not report.valid:
+        raise refused(report)
+    return drafted.definition
+
+
+def _ran(session: Session, ws_id: UUID, body: WorkflowCreate) -> WorkflowDefinition:
+    """The definition a run of the draft used; 404 if it is not a run of that draft."""
+    run = get(session, m.Run, ws_id, body.run_id)
+    if run is None or run.draft_id != body.draft_id:
+        raise not_found()
+    return load_run(session, ws_id, run.id).definition
 
 
 @router.get("", name="list")

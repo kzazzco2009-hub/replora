@@ -76,6 +76,14 @@ describe.each(["ltr", "rtl"] as const)("Tabs (dir=%s)", (dir) => {
     );
   });
 
+  it("never shrinks a tab below its label, so long labels scroll instead of overlapping", () => {
+    renderTabs();
+
+    for (const tab of screen.getAllByRole("tab")) {
+      expect(tab.className).toContain("shrink-0");
+    }
+  });
+
   it("marks the active tab with a border and heavier weight, not colour alone", () => {
     renderTabs();
 
