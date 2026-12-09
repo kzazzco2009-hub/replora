@@ -114,7 +114,7 @@
     "title": "Privacy policy",
     "draftNotice": "This page is a draft and has not yet been reviewed by legal counsel. [DRAFT - needs legal review]",
     "intro": {
-      "p1": "This policy describes what information Replora collects, how it is used, and the choices you have about it. [DRAFT - needs legal review]"
+      "p1": "This policy describes what information Replora, operated by {operatorName} ({operatorCountry}), collects, how it is used, and the choices you have about it. [DRAFT - needs legal review]"
     },
     "dataWeCollect": {
       "title": "Data we collect",
@@ -127,7 +127,18 @@
     },
     "aiProcessing": {
       "title": "AI processing",
-      "p1": "Replora does not send your data to any AI service today. AI-assisted planning will be introduced later; before it is, this policy will be updated to say what is sent and when your consent is asked. [DRAFT - needs legal review]"
+      "p1": "The AI planner is on. It turns your task description into a draft workflow, and it uses OpenRouter with free models. We set OpenRouter's data collection option to \"deny\". [DRAFT - needs legal review]",
+      "p2": "Always sent to the planner: your task description, the names and types of your files, the names and kinds of their columns, and their row counts. [DRAFT - needs legal review]",
+      "p3": "Sent only if you agree for that draft (\"share samples\"): up to 5 sample rows per file, with each cell cut to 200 characters. [DRAFT - needs legal review]",
+      "p4": "Never sent: the rest of your files, or any account data. [DRAFT - needs legal review]",
+      "p5": "Each draft shows you an AI disclosure that says what is sent for that draft. [DRAFT - needs legal review]",
+      "p6": "[OPEN ITEM: which free models and providers OpenRouter may use, and how long they may keep the data.] [DRAFT - needs legal review]"
+    },
+    "processors": {
+      "title": "Who processes your data",
+      "p1": "Supabase and Vercel host Replora and store its data, in Frankfurt (EU). [DRAFT - needs legal review]",
+      "p2": "OpenRouter runs the AI planner, in the United States. Data sent to the planner is therefore transferred outside Egypt and the EU. [OPEN ITEM: the legal basis and safeguards for this transfer.] [DRAFT - needs legal review]",
+      "p3": "Gmail SMTP is used to send email. [OPEN ITEM: where Gmail processes this email.] [DRAFT - needs legal review]"
     },
     "retentionAndDeletion": {
       "title": "Retention and deletion",
@@ -144,9 +155,14 @@
       "title": "Security",
       "p1": "Access to a workspace is limited by role, and the secrets of two-factor authentication are stored encrypted. Details about encryption in transit and at rest will be added once they are verified for production. [DRAFT - needs legal review]"
     },
+    "cookies": {
+      "title": "Cookies",
+      "p1": "Sign-in and security: replora_access (15 minutes), replora_refresh (30 days), replora_csrf (30 days) and replora_mfa_challenge (5 minutes). [DRAFT - needs legal review]",
+      "p2": "Preferences: NEXT_LOCALE remembers your language, and theme (1 year) remembers light or dark mode. [OPEN ITEM: how long NEXT_LOCALE lasts.] [DRAFT - needs legal review]"
+    },
     "contact": {
       "title": "Contact us",
-      "p1": "Questions about this policy can be sent to the contact address shown in your account settings. [DRAFT - needs legal review]"
+      "p1": "Questions about this policy can be sent to {contactEmail}. [DRAFT - needs legal review]"
     }
   },
   "terms": {
@@ -154,7 +170,7 @@
     "draftNotice": "This page is a draft and has not yet been reviewed by legal counsel. [DRAFT - needs legal review]",
     "acceptance": {
       "title": "Acceptance of these terms",
-      "p1": "By creating an account or using Replora, you agree to these terms. [DRAFT - needs legal review]"
+      "p1": "Replora is operated by {operatorName} ({operatorCountry}). By creating an account or using Replora, you agree to these terms. [DRAFT - needs legal review]"
     },
     "theService": {
       "title": "The service",
@@ -185,7 +201,7 @@
     },
     "contact": {
       "title": "Contact us",
-      "p1": "Questions about these terms can be sent to the contact address shown in your account settings. [DRAFT - needs legal review]"
+      "p1": "Questions about these terms can be sent to {contactEmail}. [DRAFT - needs legal review]"
     }
   },
   "auth": {

@@ -148,4 +148,7 @@ jobs:
       - run: pnpm -C frontend run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
+          LEGAL_OPERATOR_NAME: Example Operator
+          LEGAL_OPERATOR_COUNTRY: Exampleland
+          LEGAL_CONTACT_EMAIL: legal@example.invalid
       - run: pnpm audit --audit-level=high

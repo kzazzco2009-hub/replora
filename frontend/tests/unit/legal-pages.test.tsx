@@ -30,6 +30,14 @@ describe.each([
     expect(screen.getByRole("note").textContent).toContain(DRAFT_TAG);
   });
 
+  it("fills the operator facts and leaves no placeholder", () => {
+    renderPage(PrivacyPage, locale, messages);
+    const text = document.querySelector("article")?.textContent ?? "";
+    expect(text).toContain("Example Operator");
+    expect(text).toContain("legal@example.invalid");
+    expect(text).not.toMatch(/\{\w+\}/);
+  });
+
   it("marks every legal paragraph with the draft tag", () => {
     renderPage(PrivacyPage, locale, messages);
     const paragraphs = Array.from(document.querySelectorAll("article p"));
