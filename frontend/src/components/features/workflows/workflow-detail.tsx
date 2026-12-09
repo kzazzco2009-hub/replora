@@ -17,15 +17,14 @@ import {
   type WorkflowDetail as Detail,
 } from "@/lib/api/workflows";
 import { workflowsPath } from "@/lib/routes";
-import { useFormatters } from "@/lib/use-formatters";
 import { RunAgain } from "./run-again";
+import { DateTime } from "@/components/ui/date-time";
 
 const linkClass =
   "inline-flex min-h-11 min-w-11 items-center rounded-control border border-line px-4 text-sm font-medium hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 
 function VersionHistory({ workflow }: { workflow: Detail }) {
   const t = useTranslations("workflowDetail");
-  const { formatDateTime } = useFormatters();
   return (
     <section className="flex flex-col gap-3">
       <h2 className="font-semibold">{t("versions")}</h2>
@@ -49,9 +48,7 @@ function VersionHistory({ workflow }: { workflow: Detail }) {
                   {t("latest")}
                 </span>
               )}
-              <time dateTime={entry.created_at} className="text-sm">
-                {formatDateTime(entry.created_at)}
-              </time>
+              <DateTime value={entry.created_at} className="text-sm" />
               <span className="text-sm">
                 {t("planHash")}{" "}
                 <bdi className="font-mono">{entry.plan_hash.slice(0, 8)}</bdi>
@@ -138,7 +135,6 @@ export function WorkflowDetail({
   const locale = useLocale();
   const query = useWorkflow(wsId, workflowId);
   const [deleting, setDeleting] = useState(false);
-  const { formatDateTime } = useFormatters();
   const workflow = query.data;
 
   if (!workflow && query.isPending) {
@@ -182,9 +178,7 @@ export function WorkflowDetail({
           <div className="flex gap-1">
             <dt className="font-medium">{t("created")}</dt>
             <dd>
-              <time dateTime={workflow.created_at}>
-                {formatDateTime(workflow.created_at)}
-              </time>
+              <DateTime value={workflow.created_at} />
             </dd>
           </div>
         </dl>
