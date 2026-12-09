@@ -144,7 +144,8 @@
     "saving": "Saving…",
     "saved": "Saved as a workflow:",
     "openWorkflow": "Open workflow",
-    "close": "Close"
+    "close": "Close",
+    "keyMismatch": "That save didn't go through. Press Save again."
   },
   "runAgain": {
     "action": "Run again",
@@ -255,7 +256,8 @@
       "failed": "Failed",
       "skipped": "Skipped because an earlier step failed"
     },
-    "requestFailed": "Run progress could not be loaded."
+    "requestFailed": "Run progress could not be loaded.",
+    "unknownStep": "Step {number}"
   },
   "runReview": {
     "heading": "Review the plan",
@@ -281,6 +283,16 @@
     "inputs": "Inputs",
     "outputs": "Outputs",
     "noPorts": "None listed",
+    "ports": {
+      "archive": "Archive",
+      "file": "File",
+      "table": "Table",
+      "numbered": "Table {n}",
+      "left": "First file",
+      "right": "Second file",
+      "report": "Report",
+      "summary": "Summary"
+    },
     "warnings": "Warnings",
     "issues": "Review issues",
     "nodeIssues": "{count, plural, one {# issue} other {# issues}}",
@@ -392,6 +404,7 @@
       "KEY_DUPLICATED": "A key appears more than once on one side, so its rows weren't compared.",
       "SCHEMA_DRIFT": "A column this workflow expects isn't in the file. Choose how to continue.",
       "FILE_INTEGRITY": "This file is missing or no longer matches what was uploaded. Upload it again and start a new run.",
+      "NODE_TIMEOUT": "This step took longer than its time limit, so it was stopped. Try again with smaller files.",
       "TXT_EMPTY": "This text file has no content.",
       "SHEET_EMPTY": "The selected sheet has no data.",
       "SHEET_NOT_FOUND": "This workbook has no sheet with that name.",
@@ -413,7 +426,8 @@
       "XLSX_CHARACTERS_REMOVED": "Control characters that an XLSX file can't hold were removed from some cells."
     },
     "run": {
-      "RUN_TIMEOUT": "The run took longer than its time limit of {seconds, plural, one {{secondsText} second} other {{secondsText} seconds}}, so it was stopped."
+      "RUN_TIMEOUT": "The run took longer than its time limit of {seconds, plural, one {{secondsText} second} other {{secondsText} seconds}}, so it was stopped.",
+      "RUN_CRASHED": "This run stopped because one step kept failing to finish, for example because a file was too large to process. Try again with smaller files."
     },
     "rejection": {
       "FILE_EMPTY": "This file has no content. Check the export and upload it again.",
@@ -557,6 +571,7 @@
   },
   "settings": {
     "profile": "Profile",
+    "sections": "Settings sections",
     "loading": "Loading profile",
     "display_name": "Display name",
     "locale": "Language",

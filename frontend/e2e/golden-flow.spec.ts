@@ -59,6 +59,15 @@ async function reachResults(page: Page, locale: Locale) {
   await expect(page.getByText(t("runProgress.outcome.succeeded"))).toBeVisible({
     timeout: 60_000,
   });
+  await expect(
+    page
+      .getByRole("list", { name: t("runReview.pipeline") })
+      .getByRole("heading"),
+  ).toHaveText(
+    ["parse_csv", "parse_csv", "compare", "report_csv"].map((id) =>
+      t(`operations.${id}.title`),
+    ),
+  );
   await page.getByRole("link", { name: t("runProgress.viewResults") }).click();
   await expect(
     page.getByRole("heading", { name: t("results.heading") }),

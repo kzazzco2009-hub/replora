@@ -213,12 +213,12 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 - [ ] T10.3 Validation errors are shown at the correct node in the pipeline rail.
 - [ ] T10.4 The approve button is disabled until review. A changed plan requires re-approval.
 - [ ] T10.5 Cancel during a run gives the CANCELLED UI. FAILED, PARTIAL and NEEDS_REVIEW have distinct explanations and next actions.
-- [ ] T10.6 Results table: 100k rows scroll smoothly (virtualized, < 16 ms frames on laptop), with sticky header and RTL column order.
+- [ ] T10.6 Results table: a 100k-row result is server-paged (100 rows per page, a page in < 1 s) and the search finds a row in it in < 1 s, with sticky header and RTL column order. No client-side virtualization: the browser never holds more than one page (2026-12-08).
 - [ ] T10.7 Empty states for no files, no runs and no workflows each have a primary action.
 - [ ] T10.8 Browser back and forward works through the wizard. A refresh mid-wizard keeps the draft.
 - [ ] T10.9 Integration against the real local backend: the full suite passes with MSW disabled.
 - [ ] T10.10 Times show in the user's timezone (test with `Africa/Cairo` and `Asia/Riyadh`). The DST transition displays correctly.
-- [ ] T10.11 Onboarding: a new user sees "Try it with sample files" and completes the sample run in AR and EN. After dismissal it stays hidden, and it can be reopened from Help.
+- [ ] T10.11 Onboarding: a new user sees "Try it with sample files" and completes the sample run in AR and EN. After dismissal it stays hidden, and it can be reopened from Settings → Getting started (P10.9).
 
 ## Phase 11 — UX iteration and accessibility
 - [ ] T11.1 axe has zero serious or critical violations on all screens × 2 languages × 2 themes.
@@ -270,7 +270,7 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 - [ ] T17.3 Lighthouse CI meets NFR‑4, NFR‑5 and NFR‑8 on the 5 key screens.
 - [x] T17.4 `EXPLAIN` shows index use (no sequential scans on large tables) for the top 20 queries. *(2026-12-06, Postgres 17.12, migration 0013: 30 queries incl. the Phase 13 workflow queries, **0 sequential scans**; the approvals sweep uses `ix_runs_awaiting_since`. Results in `backend/scripts/query_review/README.md`. Repeat on staging at P18.3.)*
 - [ ] T17.5 The security suite (security.md) passes: ZAP baseline has no high findings, semgrep and bandit have no high findings, and dependency audit has no known critical CVEs.
-- [ ] T17.6 Chaos: kill the worker mid-run, DB restart and storage timeout. Runs recover or fail cleanly, and nothing is stuck in RUNNING longer than 15 min (watchdog test).
+- [x] T17.6 Chaos: kill the worker mid-run, DB restart and storage timeout. Runs recover or fail cleanly, and nothing is stuck in RUNNING longer than 15 min (watchdog test). *(`tests/integration/test_worker.py` on `main` `e27b525`, 11 passed: a dead worker's job is taken over after its lease (T8.6) and a step that kills its worker 3 times fails the run with `RUN_CRASHED` (#333); a DB failure between a node and its event leaves the job for the next worker, with each event once, since the node and its event commit together (#328); a storage timeout recovers on the next worker (#328); storage that stays down, and a node that outlives every function, fail the run at `run_timeout_seconds` (900 s) with `RUN_TIMEOUT` (#305, #328), so nothing stays RUNNING past 15 min. The reason reaches the user through `Run.failure_issues` (#363).)*
 - [ ] T17.7 The full Playwright suite is green on Chromium, WebKit and Firefox (NFR‑11).
 - [ ] T17.8 The privacy, terms and landing pages exist in AR and EN, are linked from the footer and sign-up, and pass axe.
 

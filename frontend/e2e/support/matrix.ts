@@ -39,12 +39,15 @@ export async function visit(
   screen: Screen,
   { viewport, theme, locale }: Combo,
   seed: Seed,
+  /** Runs on the new context before the screen loads (routes, clock). */
+  setUp?: (context: BrowserContext) => Promise<void>,
 ): Promise<Page> {
   const context = await browser.newContext({
     baseURL: "http://localhost:3000",
     viewport: viewports[viewport],
     locale: locale === "ar" ? "ar-EG" : "en-US",
     colorScheme: theme,
+    timezoneId: "UTC",
     reducedMotion: "reduce",
     storageState:
       screen.auth === "in" ? authStatePath() : { cookies: [], origins: [] },
@@ -57,6 +60,7 @@ export async function visit(
     theme,
   );
   opened.push(context);
+  await setUp?.(context);
   const page = await context.newPage();
   await page.goto(`/${locale}${screen.path(seed)}`);
   // The dev server's own "N" indicator is not part of the app.
