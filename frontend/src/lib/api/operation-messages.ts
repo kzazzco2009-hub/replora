@@ -38,6 +38,7 @@ export const OPERATION_CODES = [
   "SHEET_INVALID",
   "XML_ELEMENTS_IGNORED",
   "XLSX_CHARACTERS_REMOVED",
+  "NODE_TIMEOUT",
 ] as const;
 
 export type OperationCode = (typeof OPERATION_CODES)[number];

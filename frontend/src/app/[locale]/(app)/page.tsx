@@ -18,7 +18,7 @@ import { listRuns } from "@/lib/api/runs";
 import { useMe } from "@/lib/api/use-me";
 import { listWorkflows } from "@/lib/api/workflows";
 import { workflowPath } from "@/lib/routes";
-import { useFormatters } from "@/lib/use-formatters";
+import { DateTime } from "@/components/ui/date-time";
 
 const limit = 5;
 const workflowLimit = 3;
@@ -107,7 +107,6 @@ export default function Home() {
           listWorkflows({ workspaceId, limit: workflowLimit }, signal)
       : skipToken,
   });
-  const { formatDateTime } = useFormatters();
 
   return (
     <div className="grid gap-5">
@@ -156,11 +155,10 @@ export default function Home() {
                       {run.title}
                     </bdi>
                   </Link>
-                  <bdi dir="ltr" className="text-sm text-ink-muted">
-                    <time dateTime={run.created_at}>
-                      {formatDateTime(run.created_at)}
-                    </time>
-                  </bdi>
+                  <DateTime
+                    value={run.created_at}
+                    className="text-sm text-ink-muted"
+                  />
                 </div>
                 <StatusChip
                   status={run.state}
