@@ -48,6 +48,26 @@ export function steps(page: Page, locale: Locale) {
         page.getByRole("heading", { name: t("describe.draftCreatedHeading") }),
       ).toBeVisible();
     },
+    /** Saves the created draft as a workflow, closes the dialog and returns the workflow's id. */
+    saveWorkflow: async (name: string) => {
+      await page
+        .getByRole("button", { name: t("saveWorkflow.action") })
+        .click();
+      const dialog = page.getByRole("dialog", {
+        name: t("saveWorkflow.title"),
+      });
+      await dialog.getByLabel(t("saveWorkflow.name")).fill(name);
+      await dialog
+        .getByRole("button", { name: t("saveWorkflow.save"), exact: true })
+        .click();
+      const href = await dialog
+        .getByRole("link", { name: t("saveWorkflow.openWorkflow") })
+        .getAttribute("href");
+      await dialog
+        .getByRole("button", { name: t("saveWorkflow.close") })
+        .click();
+      return href!.split("/").pop()!;
+    },
     review: async () => {
       await page.getByRole("button", { name: t("describe.review") }).click();
       await expect(
@@ -81,17 +101,20 @@ export interface Seed {
   review: string;
   /** A finished run with results. */
   finished: string;
+  /** A saved workflow. */
+  workflow: string;
 }
 
 const runId = (page: Page) => /\/runs\/([^/?#]+)/.exec(page.url())?.[1] ?? "";
 
-/** Creates one run left at the approval step and one finished run (English, the shared user). */
+/** Creates a saved workflow, one run left at the approval step and one finished run (English, the shared user). */
 export async function seed(page: Page): Promise<Seed> {
   const go = steps(page, "en");
   await go.open();
   await go.upload();
   await go.describe();
   await go.draft();
+  const workflow = await go.saveWorkflow("Orders and payments");
   await go.review();
   const review = runId(page);
 
@@ -101,7 +124,7 @@ export async function seed(page: Page): Promise<Seed> {
   await go.draft();
   await go.review();
   await go.approve();
-  return { review, finished: runId(page) };
+  return { review, finished: runId(page), workflow };
 }
 
 /** One seed per `pnpm test:e2e` run, shared by the spec files (one worker, one DB). */
