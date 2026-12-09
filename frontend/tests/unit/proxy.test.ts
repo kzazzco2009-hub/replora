@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 import proxy, { config } from "../../src/proxy";
@@ -83,10 +84,12 @@ describe("proxy protected-route guard (S-64: UX only)", () => {
   });
 
   it("excludes api, _next and static files from the matcher", () => {
-    const matcher = new RegExp(`^${config.matcher}$`);
-    expect(matcher.test("/en/dashboard")).toBe(true);
-    expect(matcher.test("/api/v1/auth/me")).toBe(false);
-    expect(matcher.test("/_next/static/chunk.js")).toBe(false);
-    expect(matcher.test("/favicon.ico")).toBe(false);
+    const matches = (url: string) =>
+      unstable_doesMiddlewareMatch({ config, url });
+    expect(matches("/en/dashboard")).toBe(true);
+    expect(matches("/en/runs/a.b")).toBe(true);
+    expect(matches("/api/v1/auth/me")).toBe(false);
+    expect(matches("/_next/static/chunk.js")).toBe(false);
+    expect(matches("/favicon.ico")).toBe(false);
   });
 });

@@ -7,6 +7,7 @@ vi.mock("next/headers", () => ({
     get: (name: string) =>
       name === THEME_COOKIE ? { value: "dark" } : undefined,
   }),
+  headers: async () => ({ get: () => null }),
 }));
 
 // next-intl/server's `react-server` build isn't resolvable outside Next's

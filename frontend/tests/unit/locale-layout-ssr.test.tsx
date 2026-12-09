@@ -12,6 +12,9 @@ vi.mock("next/headers", () => ({
         ? { value: themeCookie }
         : undefined,
   }),
+  headers: async () => ({
+    get: (name: string) => (name === "x-nonce" ? "test-nonce" : null),
+  }),
 }));
 
 // next-intl/server's `react-server` build isn't resolvable outside Next's
@@ -38,17 +41,25 @@ describe.each([
   { locale: "en", dir: "ltr" },
   { locale: "ar", dir: "rtl" },
 ])("LocaleLayout server markup (dir=$dir)", ({ locale, dir }) => {
-  async function renderRoot(cookie: string | undefined) {
+  async function render(cookie: string | undefined) {
     themeCookie = cookie;
     const element = await LocaleLayout({
       children: null,
       params: Promise.resolve({ locale }),
     });
-    const html = renderToString(element);
+    return renderToString(element);
+  }
+
+  async function renderRoot(cookie: string | undefined) {
+    const html = await render(cookie);
     const root = html.match(/<html\b[^>]*>/)?.[0];
     if (!root) throw new Error("Expected a server-rendered <html> element");
     return root;
   }
+
+  it("puts the request's nonce on the theme script (S-61)", async () => {
+    expect(await render(undefined)).toMatch(/<script nonce="test-nonce"/);
+  });
 
   it("serves the locale and direction on the document root", async () => {
     const root = await renderRoot(undefined);
