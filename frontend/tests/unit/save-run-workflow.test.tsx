@@ -15,18 +15,20 @@ import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
 import ResultsPage from "../../src/app/[locale]/(app)/runs/[runId]/results/page";
 import type { Run } from "../../src/lib/api/runs";
+import { writeSavedRun } from "../../src/lib/saved-runs";
 import { RUN_ID, run } from "../msw/handlers/runs";
 import { listedWorkflows } from "../msw/handlers/workflows";
 import { setScenario } from "../msw/scenarios";
 import { server } from "../msw/server";
 
 const params = vi.hoisted(() => ({ runId: "" }));
+const me = vi.hoisted(() => ({ role: "owner" }));
 vi.mock("next/navigation", () => ({
   useParams: () => params,
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/lib/api/use-me", () => ({
-  useMe: () => ({ data: { memberships: [{ id: "ws-1" }] } }),
+  useMe: () => ({ data: { memberships: [{ id: "ws-1", role: me.role }] } }),
 }));
 
 const DRAFT_ID = "01937a5e-7f00-7000-8000-000000000501";
@@ -77,6 +79,7 @@ beforeEach(() => {
   document.cookie = "replora_csrf=test-token";
   localStorage.clear();
   params.runId = RUN_ID;
+  me.role = "owner";
   serveRun();
   server.use(
     http.get(`${workflows}/${created.id}`, () =>
@@ -150,6 +153,39 @@ describe.each([
     show();
     await heading();
     expect(action() !== null).toBe(offered);
+  });
+
+  it.each(["owner", "admin", "member"])("offers it to a %s", async (role) => {
+    me.role = role;
+    show();
+    await heading();
+    expect(action()).not.toBeNull();
+  });
+
+  it("does not offer it to a viewer", async () => {
+    me.role = "viewer";
+    show();
+    await heading();
+    expect(action()).toBeNull();
+    expect(
+      screen.queryByRole("link", { name: labels.openWorkflow }),
+    ).toBeNull();
+  });
+
+  it("shows a viewer the workflow already saved from the run, read-only", async () => {
+    me.role = "viewer";
+    writeSavedRun(RUN_ID, created.id);
+    show();
+    await heading();
+    expect((await link()).getAttribute("href")).toBe(
+      `/${locale}/workflows/${created.id}`,
+    );
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole("status").map((region) => region.textContent),
+      ).toContain(`${labels.saved} ${created.name}`),
+    );
+    expect(action()).toBeNull();
   });
 
   it("saves the run once, confirms with a link and stays saved on reload", async () => {

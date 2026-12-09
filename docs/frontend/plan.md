@@ -164,7 +164,7 @@ frontend/
 - [ ] Tests T12.U1–T12.U3
 
 ### F10 — Workflows and replay UI (P13.4) · Gate G13 (joint)
-- [ ] Workflows list on the workspace home (saved workflows, moved here from P10.7), version history, "Save as workflow", "Run again" dialog (`replay-check`), and a mapping editor for drifted columns. Saving a mapping creates a new version and needs a new approval.
+- [ ] Workflows list on the workspace home (saved workflows, moved here from P10.7), version history, "Save as workflow", "Run again" dialog (`replay-check`), and a mapping editor for drifted columns. Saving a mapping creates a new version and needs a new approval. A viewer is not offered "Save as workflow" (`workflows.save` is owner, admin and member; the API still enforces it, S‑64).
 - [ ] Tests T13.4
 
 ### F11 — Formats UI (Phases 14–16, UI parts)
