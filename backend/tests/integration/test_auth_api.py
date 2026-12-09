@@ -147,3 +147,30 @@ def test_an_access_token_of_a_revoked_session_is_refused_before_it_expires(clien
     client.cookies.set("replora_access", access)
     response = client.get("/api/v1/auth/me")
     assert (response.status_code, response.json()["code"]) == (401, "UNAUTHENTICATED")
+
+
+def test_register_keeps_the_browser_timezone(client):
+    """CR 2026-12-08: a new account shows times in the sign-up browser's zone, not UTC."""
+    client.post("/api/v1/auth/register", json=SALMA | {"timezone": "Asia/Riyadh"})
+
+    assert login(client).json()["timezone"] == "Asia/Riyadh"
+
+
+def test_register_without_a_timezone_stays_utc(client):
+    client.post("/api/v1/auth/register", json=SALMA)
+
+    assert login(client).json()["timezone"] == "UTC"
+
+
+def test_register_refuses_an_unknown_timezone(client):
+    response = client.post("/api/v1/auth/register", json=SALMA | {"timezone": "Mars/Base"})
+
+    assert response.status_code == 422
+    assert [e["path"] for e in response.json()["errors"]] == ["body.timezone"]
+
+
+def test_registering_again_leaves_the_account_timezone_alone(client):
+    client.post("/api/v1/auth/register", json=SALMA | {"timezone": "Africa/Cairo"})
+    client.post("/api/v1/auth/register", json=SALMA | {"timezone": "Asia/Tokyo"})
+
+    assert login(client).json()["timezone"] == "Africa/Cairo"

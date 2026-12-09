@@ -384,6 +384,9 @@
     },
     "FILE_INTEGRITY": {
       "description": "A stored file is missing or no longer matches its recorded SHA-256; upload it again and start a new run."
+    },
+    "NODE_TIMEOUT": {
+      "description": "A step ran longer than its node_timeout_seconds and was failed with no output kept (S-13; params.seconds)."
     }
   }
 }

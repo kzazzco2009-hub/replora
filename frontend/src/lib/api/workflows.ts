@@ -82,13 +82,20 @@ export function useWorkflowVersion(wsId: string, id: string, version: number) {
   });
 }
 
-/** Saves a draft as version 1. */
+/** Saves a draft as version 1. One key per save: a retry with it answers the same workflow. */
 export function useCreateWorkflow(wsId: string) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { name: string; draftId: string }) => {
+    mutationFn: async (input: {
+      name: string;
+      draftId: string;
+      idempotencyKey: string;
+    }) => {
       const { data } = await getApiClient().POST(base, {
-        params: { path: { ws_id: wsId } },
+        params: {
+          path: { ws_id: wsId },
+          header: { "Idempotency-Key": input.idempotencyKey },
+        },
         body: { name: input.name, draft_id: input.draftId },
       });
       if (!data) throw new Error("Missing created workflow response");

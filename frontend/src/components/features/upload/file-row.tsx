@@ -129,7 +129,8 @@ export function FileRow({ item, onRemove, onRetry }: FileRowProps) {
           {statusText}
         </p>
       </div>
-      {item.status === "expired" ? (
+      {item.status === "expired" ||
+      (item.status === "error" && !item.problem) ? (
         <button
           type="button"
           onClick={() => onRetry(item)}
