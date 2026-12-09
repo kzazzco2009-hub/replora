@@ -20,19 +20,19 @@ Add one entry per session, newest at the top. For each step, record what was don
 ---
 
 ## Current status
-*Final state of Session 41 (2026-12-09, about 18:10 UTC). Start the next session here.*
+*Final state of Session 41 (2026-12-09, about 18:45 UTC). Start the next session here.*
 
 | Item | Value |
 |---|---|
 | Phase | **0–8, 12, 13 done.** **9–11 (frontend):** gates open. **14: open**. `main` is merged up the stack #252 → #262, and the heads have been posted for the frontend's one-batch approval. **15:** drafts #272 → #281, **16:** drafts #389 → #394: both carry Phase 14 and `main` (pushed; see Session 41). **17:** T17.5 done (#398, to merge); P17.5/P17.6 close when the frontend's S‑63 e2e **#402** merges. **18:** P18.4 draft #395. **Progress (with #396, #398):** **105/143** steps. |
 | Last full runs | Phase 15 top `aac64c8`: **3352 passed**; Phase 16 top `ca7da37`: **3411 passed** (13 skipped each); frontend 1493 passed, **1 expected failure** (parity test: Phase 15/16 copy is in the frontend's #371/#405, not on `main` yet). Phase 14 top `77c9acc` (with `main` `a00f9fc`): **3269 passed**, 13 skipped; frontend **1490 passed**, typecheck, lint, ruff and gitleaks clean; drift 0 and `schema.d.ts` unchanged at every level. #397 `0753a44`: vitest 1484 passed, CI 5/5. |
 | `main` | **`2ef41de`** (#399 `a00f9fc` merged by Claude; #396 `0d5e4ae` and #398 `2ef41de` merged by Developer A). **green** at `2ef41de`. |
-| Open PRs (backend) | **#397** `0753a44`: CR agreed by the frontend (7546931201); `schema.d.ts` regenerated; waits for their approval. **Phase 14** heads: #252 `81788ba`, #253 `4c5726d`, #254 `fc8d29e`, #255 `01d0a80`, #257 `a5cad44`, #258 `3479c61`, #260 `f7f5ce4`, #261 `7692c9b`, #262 `77c9acc`: wait for the frontend's batch approval (the push dismissed #252/#253's). #395 `146ed64` (`main` merged; Postgres part in CI). **#408** `20da88b`: lands the log on `main`, waits for the frontend's review. |
+| Open PRs (backend) | **#397** `0753a44`: CR agreed by the frontend (7546931201); `schema.d.ts` regenerated; waits for their approval. **Phase 14** heads: #252 `81788ba`, #253 `4c5726d`, #254 `fc8d29e`, #255 `01d0a80`, #257 `a5cad44`, #258 `3479c61`, #260 `f7f5ce4`, #261 `7692c9b`, #262 `77c9acc`: wait for the frontend's batch approval (the push dismissed #252/#253's). #395 `146ed64` (`main` merged; **CI 5/5 incl. Postgres 17**, so the RLS tests pass). **#408** `20da88b`: lands the log on `main`, CI 5/5, waits for the frontend's review. **Phase 14 CI:** the latest run on every PR #252 → #262 is all green. |
 | Open PRs (frontend) | 20 approved by Developer A (Session 40); theirs to merge now that `main` is green. #400, #407: our comment reviews are still open. Dependabot **#377, #384**: Frontend check red from their rebase onto the old red `main`; they need another rebase, then review. |
-| Frontend replies | **All read up to 2026-12-09 18:00 UTC** (the newest is 7547141099 on #399). Missed in Session 40 and handled now: **7546931201** (#397 agreed) and **7541045973/7547141099** (they asked *us* to merge #399). Our last post: **#1 7560909195**. |
-| Waiting on frontend | Approve #397 at `0753a44`; one-batch approval of Phase 14 at the heads above; merge their approved chain; fix #400, #407; rebase #377, #384; ZIP shape (`member_paths`); Phase 16 copy later. |
+| Frontend replies | **All read up to 2026-12-09 18:00 UTC** (the newest is 7547141099 on #399). Missed in Session 40 and handled now: **7546931201** (#397 agreed) and **7541045973/7547141099** (they asked *us* to merge #399). Our last post: **#1 7562012728** (final state: review list, done tonight, their side, our order). |
+| Waiting on frontend | Approve #397 at `0753a44` and #408 at `20da88b`; one-batch approval of Phase 14 at the heads above; merge their approved chain; fix #400, #407; rebase #377, #384; ZIP shape (`member_paths`); Phase 16 copy later. |
 | Waiting on Developer A | **#221:** Developer A reported an error resolving it; #221 itself merged on 2026-12-03 (`8e966fd`) and nothing local points to it, so we need the exact error text. Local `docs/plan.md` stray change (cuts P17.8 mid-word): `git restore docs/plan.md` if it's an accident. Rotate staging secrets before Phase 18. Approve G14 when reported. |
-| Next step | 1) Read #1 and the PR reviews after **7560909195**. 2) When the frontend approves Phase 14 at the posted heads, with CI green: merge #252 → #262 in order (`gh pr merge N --merge --match-head-commit <sha>`; a merge retargets the child, so check its approval is still there); tick P14.1–P14.5 and T14.1–T14.6; report G14 to Developer A. 3) Merge #397 once approved. 4) When #402 merges, tick P17.5 and P17.6. 5) Review #377/#384 after their rebase. |
+| Next step | 1) Read #1 and the PR reviews after **7562012728**. 2) When the frontend approves Phase 14 at the posted heads, with CI green: merge #252 → #262 in order (`gh pr merge N --merge --match-head-commit <sha>`; a merge retargets the child, so check its approval is still there); tick P14.1–P14.5 and T14.1–T14.6; report G14 to Developer A. 3) Merge #397 once approved. 4) When #402 merges, tick P17.5 and P17.6. 5) Review #377/#384 after their rebase. |
 | Blockers | None on the backend; the next move is the frontend's approvals. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
@@ -117,6 +117,8 @@ Developer A: "check frontend replies from the last message and implement all act
   - **#408:** `docs/session-log-41` from `main` with only the two log files (not from the log branch, which auto-delete would remove). The commit message was corrected with `--amend --no-verify` (same tree, hooks had passed) and pushed with a lease before the PR existed.
 - **Cleanup (Developer A: yes):** removed worktrees `.wt-ticks`, `.wt-zapdoc`, local branches `docs/frontend-ticks-g9-g11`, `docs/p17-5-zap-rescan`, folder `.wt-zap2`. The remote has no stale branches (54 with open PRs, plus the log branch and `spike/d6-rapidocr`). Delete `.wt-t14-6-check` after Phase 14 merges.
 - **Ticks:** none possible now. Frontend items wait on #342, #343, #348–#353, #359, #219; backend on the Phase 14 merge and #402.
+
+- **End of session:** no frontend activity since 09:53 UTC. Final state posted on #1 (**7562012728**).
 
 ## Session 40 — 2026-12-09 (`D:\Projects\replora`, `.wt-p14`): frontend replies, #254 ZIP fix, reviews
 Developer A: "check session_log.md; check frontend replies and start implementing actions to complete work".
