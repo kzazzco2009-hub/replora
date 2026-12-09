@@ -59,6 +59,11 @@ export const screens: Screen[] = [
   { id: "run-results", auth: "in", path: (s) => `/runs/${s.finished}/results` },
   { id: "runs", auth: "in", path: () => "/runs" },
   { id: "workflows", auth: "in", path: () => "/workflows" },
+  {
+    id: "workflow-detail",
+    auth: "in",
+    path: (s) => `/workflows/${s.workflow}`,
+  },
   { id: "settings", auth: "in", path: () => "/settings" },
   { id: "settings-security", auth: "in", path: () => "/settings/security" },
   { id: "settings-members", auth: "in", path: () => "/settings/members" },

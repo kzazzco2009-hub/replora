@@ -10,6 +10,9 @@ import { Input } from "@/components/ui/input";
 import { useCreateWorkflow, workflowError } from "@/lib/api/workflows";
 import { workflowPath } from "@/lib/routes";
 
+/** The key was used for another save; the next press takes a new one. */
+const KEY_MISMATCH = "errors.problem.IDEMPOTENCY_KEY_MISMATCH";
+
 /** `WorkflowCreate.name` in the contract: 1 to 100 characters. */
 const NAME_MAX = 100;
 
@@ -20,6 +23,7 @@ function SaveForm({ wsId, draftId }: { wsId: string; draftId: string }) {
   const [name, setName] = useState("");
   const create = useCreateWorkflow(wsId);
   const sending = useRef(false);
+  const attempt = useRef<{ save: string; key: string } | null>(null);
   const trimmed = name.trim();
 
   if (create.isSuccess) {
@@ -45,9 +49,19 @@ function SaveForm({ wsId, draftId }: { wsId: string; draftId: string }) {
     event.preventDefault();
     if (!trimmed || sending.current) return;
     sending.current = true;
+    // Same name and draft: a retry of the same save, so it keeps its key.
+    const save = JSON.stringify([draftId, trimmed]);
+    if (attempt.current?.save !== save) {
+      attempt.current = { save, key: crypto.randomUUID() };
+    }
     create.mutate(
-      { name: trimmed, draftId },
+      { name: trimmed, draftId, idempotencyKey: attempt.current.key },
       {
+        onError: (error) => {
+          if (workflowError(error).messageKey === KEY_MISMATCH) {
+            attempt.current = null;
+          }
+        },
         onSettled: () => {
           sending.current = false;
         },
@@ -73,7 +87,15 @@ function SaveForm({ wsId, draftId }: { wsId: string; draftId: string }) {
         }
         onChange={(event) => setName(event.currentTarget.value)}
       />
-      {failure && <FormAlert title={message(failure.messageKey)} />}
+      {failure && (
+        <FormAlert
+          title={
+            failure.messageKey === KEY_MISMATCH
+              ? t("keyMismatch")
+              : message(failure.messageKey)
+          }
+        />
+      )}
       <Button
         type="submit"
         disabled={!trimmed || create.isPending}
@@ -86,7 +108,7 @@ function SaveForm({ wsId, draftId }: { wsId: string; draftId: string }) {
   );
 }
 
-/** "Save as workflow" for a draft that has not become a run yet (the run does not keep the draft id). */
+/** "Save as workflow" for the draft on the plan step, before it becomes a run. */
 export function SaveWorkflow({
   wsId,
   draftId,
