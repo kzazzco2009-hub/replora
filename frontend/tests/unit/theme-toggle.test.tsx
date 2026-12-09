@@ -96,6 +96,19 @@ describe.each([
     expect(document.documentElement.getAttribute("data-theme")).toBe(theme);
   }
 
+  it("draws only the chosen option filled and gives every option a 44px target", () => {
+    renderToggle();
+    fireEvent.click(screen.getByRole("button", { name: labels.dark }));
+    const buttons = screen.getAllByRole("button");
+    expect(buttons).toHaveLength(3);
+    for (const button of buttons) {
+      expect(button.className).toContain("min-h-11");
+      expect(button.className.includes("bg-petrol")).toBe(
+        button.getAttribute("aria-pressed") === "true",
+      );
+    }
+  });
+
   it.each([
     { theme: "dark", prefersDark: false },
     { theme: "light", prefersDark: true },

@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/routing";
+import { Segmented, SegmentedOption } from "@/components/ui/segmented";
 
 const LOCALES = ["ar", "en"] as const;
 
@@ -12,19 +13,17 @@ export function LocaleSwitch() {
   const router = useRouter();
 
   return (
-    <div role="group" aria-label={t("groupLabel")} className="flex gap-1">
+    <Segmented label={t("groupLabel")}>
       {LOCALES.map((target) => (
-        <button
+        <SegmentedOption
           key={target}
-          type="button"
           lang={target}
-          aria-pressed={locale === target}
+          selected={locale === target}
           onClick={() => router.replace(pathname, { locale: target })}
-          className="flex min-h-11 min-w-11 items-center justify-center rounded-control px-2 text-sm font-medium outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus-ring"
         >
           {t(target)}
-        </button>
+        </SegmentedOption>
       ))}
-    </div>
+    </Segmented>
   );
 }
