@@ -31,6 +31,13 @@ export interface TableProps<K extends string = string> {
   loading?: ReactNode;
   dir?: "ltr" | "rtl";
   sticky?: boolean;
+  /**
+   * Keeps the first column in view while the other columns scroll sideways.
+   * The table keeps a width of its own, so a narrow screen scrolls inside the
+   * container instead of squeezing (and breaking) the names. `start-0` is
+   * logical: the column sticks to the right in RTL.
+   */
+  stickyColumn?: boolean;
 }
 
 const ALIGN_CLASS: Record<"start" | "end", string> = {
@@ -61,8 +68,13 @@ export function Table<K extends string = string>({
   loading,
   dir,
   sticky = false,
+  stickyColumn = false,
 }: TableProps<K>) {
   const captionId = useId();
+  const pinned = (index: number) =>
+    stickyColumn && !sticky && index === 0
+      ? "sticky start-0 z-10 bg-surface [min-inline-size:11rem]"
+      : "";
 
   return (
     <div
@@ -74,7 +86,7 @@ export function Table<K extends string = string>({
     >
       <table
         aria-busy={loading ? true : undefined}
-        className="w-full border-collapse text-sm"
+        className={`w-full border-collapse text-sm ${stickyColumn ? "[min-inline-size:36rem]" : ""}`}
       >
         <caption
           id={captionId}
@@ -92,7 +104,7 @@ export function Table<K extends string = string>({
               <th
                 key={column.key}
                 scope="col"
-                className={`border-b border-line px-3 py-2 font-medium text-ink-muted ${ALIGN_CLASS[columnAlign(column)]} ${sticky ? `sticky top-0 bg-surface whitespace-nowrap ${index === 0 ? "start-0 z-20" : "z-10"}` : ""}`}
+                className={`border-b border-line px-3 py-2 font-medium text-ink-muted ${ALIGN_CLASS[columnAlign(column)]} ${sticky ? `sticky top-0 bg-surface whitespace-nowrap ${index === 0 ? "start-0 z-20" : "z-10"}` : ""} ${pinned(index)}`}
               >
                 {column.header}
               </th>
@@ -116,7 +128,7 @@ export function Table<K extends string = string>({
             rows.map((row) => (
               <tr key={row.id} onClick={row.onClick}>
                 {columns.map((column, index) => {
-                  const className = `border-b border-line px-3 py-2 ${ALIGN_CLASS[columnAlign(column)]} ${sticky && index === 0 ? "sticky start-0 z-10 bg-surface" : ""}`;
+                  const className = `border-b border-line px-3 py-2 ${ALIGN_CLASS[columnAlign(column)]} ${sticky && index === 0 ? "sticky start-0 z-10 bg-surface" : ""} ${pinned(index)}`;
                   const content = row.cells[column.key];
                   return column.rowHeader ? (
                     <th key={column.key} scope="row" className={className}>
