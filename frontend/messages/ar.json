@@ -47,6 +47,30 @@
     },
     "export_xlsx": {
       "title": "تصدير ملف Excel (XLSX)"
+    },
+    "parse_pdf": {
+      "title": "قراءة ملف PDF"
+    },
+    "parse_docx": {
+      "title": "قراءة ملف Word (DOCX)"
+    },
+    "document_table": {
+      "title": "استخراج جدول من المستند"
+    },
+    "parse_pptx": {
+      "title": "قراءة ملف PowerPoint (PPTX)"
+    },
+    "presentation_text": {
+      "title": "استخراج النص من الشرائح"
+    },
+    "presentation_table": {
+      "title": "استخراج جدول من إحدى الشرائح"
+    },
+    "text_lines": {
+      "title": "تحويل النص إلى صفوف"
+    },
+    "ocr": {
+      "title": "قراءة النص من صورة أو من مستند ممسوح ضوئيًا"
     }
   },
   "results": {
@@ -182,7 +206,13 @@
     "xlsx": "Excel (XLSX)",
     "xls": "Excel 97–2003 (XLS)",
     "xml": "XML",
-    "txt": "نص (TXT)"
+    "txt": "نص (TXT)",
+    "pdf": "PDF",
+    "docx": "Word (DOCX)",
+    "pptx": "PowerPoint (PPTX)",
+    "png": "صورة PNG",
+    "jpg": "صورة JPEG",
+    "webp": "صورة WebP"
   },
   "fileList": {
     "caption": "ملفات مساحة العمل",
