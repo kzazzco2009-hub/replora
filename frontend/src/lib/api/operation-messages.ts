@@ -53,6 +53,7 @@ export const OPERATION_CODES = [
   "TABLE_DUPLICATE_HEADER",
   "TABLE_MERGED_CELLS",
   "TABLES_IGNORED",
+  "NODE_TIMEOUT",
 ] as const;
 
 export type OperationCode = (typeof OPERATION_CODES)[number];

@@ -43,7 +43,6 @@ const AHEAD_OF_MAIN_VALIDATION_CODES = [] as const;
  * codes (PDF, DOCX, PPTX, tables; CR #273) once #273 lands.
  */
 const AHEAD_OF_MAIN_OPERATION_CODES = [
-  "FILE_INTEGRITY",
   "TXT_EMPTY",
   "SHEET_EMPTY",
   "SHEET_NOT_FOUND",
@@ -80,29 +79,20 @@ const AHEAD_OF_MAIN_OPERATION_CODES = [
   "TABLES_IGNORED",
 ] as const;
 
-/** `run_codes` with copy ahead of `main`: RUN_TIMEOUT (S-13) is on fix/run-timeout-watchdog. Remove it once that lands. */
-const AHEAD_OF_MAIN_RUN_CODES = ["RUN_TIMEOUT"] as const;
-
 function union(a: readonly string[], b: readonly string[]): string[] {
   return [...new Set([...a, ...b])];
 }
 
 describe("error-messages vs contracts/error-codes.json", () => {
-  it("maps exactly the contract's problem_codes, plus any not-yet-landed AHEAD_OF_MAIN_PROBLEM_CODES", () => {
+  it("maps exactly the contract's problem_codes, no more and no fewer", () => {
     expect([...PROBLEM_CODES].sort()).toEqual(
-      union(
-        Object.keys(errorCodes.problem_codes),
-        AHEAD_OF_MAIN_PROBLEM_CODES,
-      ).sort(),
+      Object.keys(errorCodes.problem_codes).sort(),
     );
   });
 
-  it("maps exactly the contract's validation_codes, plus any not-yet-landed AHEAD_OF_MAIN_VALIDATION_CODES", () => {
+  it("maps exactly the contract's validation_codes, no more and no fewer", () => {
     expect([...VALIDATION_CODES].sort()).toEqual(
-      union(
-        Object.keys(errorCodes.validation_codes),
-        AHEAD_OF_MAIN_VALIDATION_CODES,
-      ).sort(),
+      Object.keys(errorCodes.validation_codes).sort(),
     );
   });
 
@@ -123,13 +113,10 @@ describe("error-messages vs contracts/error-codes.json", () => {
 });
 
 describe("run_codes copy", () => {
-  it("has the same codes in both locales, each a contract run_code or ahead of main", () => {
+  it("has the same codes in both locales, each a contract run_code", () => {
     const codes = Object.keys(en.errors.run).sort();
     expect(Object.keys(ar.errors.run).sort()).toEqual(codes);
-    const known = union(
-      Object.keys(errorCodes.run_codes),
-      AHEAD_OF_MAIN_RUN_CODES,
-    );
+    const known = Object.keys(errorCodes.run_codes);
     expect(codes.filter((code) => !known.includes(code))).toEqual([]);
   });
 });
