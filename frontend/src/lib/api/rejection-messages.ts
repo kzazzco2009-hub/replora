@@ -12,6 +12,10 @@ export const REJECTION_CODES = [
   "ZIP_UNSAFE_PATH",
   "ZIP_SYMLINK",
   "ZIP_MEMBER_UNSUPPORTED",
+  "FILE_MACROS",
+  "FILE_ENCRYPTED",
+  "FILE_UNSAFE",
+  "FILE_LEGACY_OFFICE",
 ] as const;
 
 export type RejectionCode = (typeof REJECTION_CODES)[number];

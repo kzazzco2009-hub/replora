@@ -66,4 +66,29 @@ describe.each([
     expect(text).not.toContain("{types}");
     expect(text).not.toMatch(/CSV or ZIP|CSV أو ZIP/);
   });
+
+  it.each([
+    "FILE_MACROS",
+    "FILE_ENCRYPTED",
+    "FILE_UNSAFE",
+    "FILE_LEGACY_OFFICE",
+  ] as const)("says what to do next for %s", (rejectionCode) => {
+    render(
+      <div dir={dir}>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <QueryClientProvider client={new QueryClient()}>
+            <ul>
+              <FileRow
+                item={{ ...item, rejectionCode }}
+                onRemove={() => {}}
+                onRetry={() => {}}
+              />
+            </ul>
+          </QueryClientProvider>
+        </NextIntlClientProvider>
+      </div>,
+    );
+    const text = screen.getByText(/payload\.bin/).closest("li")?.textContent;
+    expect(text).toContain(messages.errors.rejection[rejectionCode]);
+  });
 });

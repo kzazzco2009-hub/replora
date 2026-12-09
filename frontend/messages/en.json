@@ -448,7 +448,11 @@
       "ZIP_NESTED": "This ZIP contains another ZIP inside it. Upload the inner files directly, not nested.",
       "ZIP_UNSAFE_PATH": "A file inside this ZIP has an unsafe path. Re-create the ZIP without folders outside it.",
       "ZIP_SYMLINK": "This ZIP contains a shortcut (symbolic link) instead of a real file. Replace it with the actual file and upload again.",
-      "ZIP_MEMBER_UNSUPPORTED": "A file inside this ZIP isn't a supported type. Remove it and upload the ZIP again."
+      "ZIP_MEMBER_UNSUPPORTED": "A file inside this ZIP isn't a supported type. Remove it and upload the ZIP again.",
+      "FILE_MACROS": "This file contains macros, which can run code, so it was refused. Save a copy without macros (as XLSX, DOCX or PPTX) and upload that.",
+      "FILE_ENCRYPTED": "This file is password-protected, so it can't be read. Remove the password and upload it again.",
+      "FILE_UNSAFE": "This XML file contains extra definitions (a DTD or entities), which are refused for safety. Export it again without them and upload the new copy.",
+      "FILE_LEGACY_OFFICE": "This is an old Word or PowerPoint format (DOC or PPT), which isn't supported. Open it, save it as DOCX or PPTX, and upload it again."
     }
   },
   "upload": {
