@@ -7009,6 +7009,8 @@ export interface operations {
                 limit?: number;
                 /** @description Search by name */
                 q?: string | null;
+                /** @description Only those saved from this run */
+                run_id?: string | null;
             };
             header?: never;
             path: {
