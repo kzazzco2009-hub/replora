@@ -29,7 +29,12 @@ def find_user(session: Session, email: str) -> m.User | None:
 
 
 def register(
-    session: Session, email: str, password: str, display_name: str, locale: str
+    session: Session,
+    email: str,
+    password: str,
+    display_name: str,
+    locale: str,
+    timezone: str = "UTC",
 ) -> tuple[m.User, bool]:
     """The user and whether it is new. A new user owns a new personal workspace."""
     hashed = hash_password(password)
@@ -37,7 +42,7 @@ def register(
     if existing is not None:
         return existing, False
     user = m.User(email=normal_email(email), password_hash=hashed, display_name=display_name,
-                  locale=locale)  # fmt: skip
+                  locale=locale, timezone=timezone)  # fmt: skip
     session.add(user)
     session.flush()
     space = m.Workspace(name=display_name, owner_id=user.id, personal=True)

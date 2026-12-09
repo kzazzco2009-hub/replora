@@ -19,8 +19,11 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       >
         {shellT("skipToContent")}
       </a>
-      <header className="flex items-center justify-between gap-2 p-4">
-        <Link href="/" className="text-lg font-semibold text-ink">
+      <header className="flex flex-wrap items-center justify-between gap-2 p-4">
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center text-lg font-semibold text-ink"
+        >
           {homeT("title")}
         </Link>
         <div className="flex items-center gap-2">

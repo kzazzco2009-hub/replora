@@ -72,7 +72,10 @@ describe.each([
         row.getByText(stateLabels[run.state]).querySelector("svg"),
       ).toBeTruthy();
       const date = format.format(new Date(run.finished_at ?? run.created_at));
-      expect(row.getByText(date).closest('bdi[dir="ltr"]')).toBeTruthy();
+      // Forcing ltr garbles the Arabic date (P11 F-12): the isolate must pick its own direction.
+      const isolate = row.getByText(date).closest("bdi");
+      expect(isolate).toBeTruthy();
+      expect(isolate?.hasAttribute("dir")).toBe(false);
     }
 
     const filter = screen.getByRole("combobox", { name: labels.filter });
