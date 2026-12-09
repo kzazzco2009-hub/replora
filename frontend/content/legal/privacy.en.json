@@ -5,7 +5,7 @@
     {
       "title": "",
       "paragraphs": [
-        "This policy describes what information Replora collects, how it is used, and the choices you have about it. [DRAFT - needs legal review]"
+        "This policy describes what information Replora, operated by {operatorName} ({operatorCountry}), collects, how it is used, and the choices you have about it. [DRAFT - needs legal review]"
       ]
     },
     {
@@ -24,7 +24,20 @@
     {
       "title": "AI processing",
       "paragraphs": [
-        "Replora does not send your data to any AI service today. AI-assisted planning will be introduced later; before it is, this policy will be updated to say what is sent and when your consent is asked. [DRAFT - needs legal review]"
+        "The AI planner is on. It turns your task description into a draft workflow, and it uses OpenRouter with free models. We set OpenRouter's data collection option to \"deny\". [DRAFT - needs legal review]",
+        "Always sent to the planner: your task description, the names and types of your files, the names and kinds of their columns, and their row counts. [DRAFT - needs legal review]",
+        "Sent only if you agree for that draft (\"share samples\"): up to 5 sample rows per file, with each cell cut to 200 characters. [DRAFT - needs legal review]",
+        "Never sent: the rest of your files, or any account data. [DRAFT - needs legal review]",
+        "Each draft shows you an AI disclosure that says what is sent for that draft. [DRAFT - needs legal review]",
+        "[OPEN ITEM: which free models and providers OpenRouter may use, and how long they may keep the data.] [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Who processes your data",
+      "paragraphs": [
+        "Supabase and Vercel host Replora and store its data, in Frankfurt (EU). [DRAFT - needs legal review]",
+        "OpenRouter runs the AI planner, in the United States. Data sent to the planner is therefore transferred outside Egypt and the EU. [OPEN ITEM: the legal basis and safeguards for this transfer.] [DRAFT - needs legal review]",
+        "Gmail SMTP is used to send email. [OPEN ITEM: where Gmail processes this email.] [DRAFT - needs legal review]"
       ]
     },
     {
@@ -60,7 +73,7 @@
     {
       "title": "Contact us",
       "paragraphs": [
-        "Questions about this policy can be sent to the contact address shown in your account settings. [DRAFT - needs legal review]"
+        "Questions about this policy can be sent to {contactEmail}. [DRAFT - needs legal review]"
       ]
     }
   ]

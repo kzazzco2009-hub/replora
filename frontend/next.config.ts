@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { operatorFacts } from "./src/lib/legal-operator";
 
 /**
  * Dev-only proxy so same-origin cookies/CSRF work without CORS.
@@ -15,6 +16,9 @@ export function apiRewrites(
   const origin = backendOrigin ?? "http://localhost:8000";
   return [{ source: "/api/:path*", destination: `${origin}/api/:path*` }];
 }
+
+// A production build stops here when an operator fact is missing.
+operatorFacts();
 
 const nextConfig: NextConfig = {
   async rewrites() {

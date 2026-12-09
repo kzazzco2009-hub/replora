@@ -5,7 +5,7 @@
     {
       "title": "الموافقة على هذه الشروط",
       "paragraphs": [
-        "بإنشائك حسابًا أو استخدامك Replora، فإنك توافق على هذه الشروط. [DRAFT - needs legal review]"
+        "تُشغَّل Replora بواسطة {operatorName} ({operatorCountry}). بإنشائك حسابًا أو استخدامك Replora، فإنك توافق على هذه الشروط. [DRAFT - needs legal review]"
       ]
     },
     {
@@ -50,7 +50,7 @@
     {
       "title": "تواصل معنا",
       "paragraphs": [
-        "يمكن إرسال الأسئلة حول هذه الشروط إلى عنوان التواصل الموضح في إعدادات حسابك. [DRAFT - needs legal review]"
+        "يمكن إرسال الأسئلة حول هذه الشروط إلى {contactEmail}. [DRAFT - needs legal review]"
       ]
     }
   ]

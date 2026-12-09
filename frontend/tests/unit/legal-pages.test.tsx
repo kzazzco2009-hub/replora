@@ -50,6 +50,14 @@ describe.each([
     expect(screen.getByRole("article").textContent).toContain(versionLine);
   });
 
+  it("fills the operator facts and leaves no placeholder", () => {
+    renderPage(PrivacyPage, locale, messages);
+    const text = screen.getByRole("article").textContent ?? "";
+    expect(text).toContain("Example Operator");
+    expect(text).toContain("legal@example.invalid");
+    expect(text).not.toMatch(/\{\w+\}/);
+  });
+
   it("marks every legal paragraph with the draft tag", () => {
     renderPage(PrivacyPage, locale, messages);
     const paragraphs = Array.from(

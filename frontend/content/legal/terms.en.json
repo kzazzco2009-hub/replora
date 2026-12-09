@@ -5,7 +5,7 @@
     {
       "title": "Acceptance of these terms",
       "paragraphs": [
-        "By creating an account or using Replora, you agree to these terms. [DRAFT - needs legal review]"
+        "Replora is operated by {operatorName} ({operatorCountry}). By creating an account or using Replora, you agree to these terms. [DRAFT - needs legal review]"
       ]
     },
     {
@@ -50,7 +50,7 @@
     {
       "title": "Contact us",
       "paragraphs": [
-        "Questions about these terms can be sent to the contact address shown in your account settings. [DRAFT - needs legal review]"
+        "Questions about these terms can be sent to {contactEmail}. [DRAFT - needs legal review]"
       ]
     }
   ]
