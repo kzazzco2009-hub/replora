@@ -68,7 +68,9 @@ describe.each([
       numberingSystem: "latn",
       timeZone: "Africa/Cairo",
     }).format(new Date(first.created_at));
-    expect(row.getByText(date).closest('[dir="ltr"]')).toBeTruthy();
+    // A date is not forced to ltr: that scrambles the Arabic parts (P11 F-12).
+    const cell = row.getByText(date).closest("td");
+    expect(cell?.querySelector('[dir="ltr"]')).toBeNull();
     expect(screen.queryByText(older.name)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: labels.more }));
     expect(await screen.findByText(older.name)).toBeTruthy();

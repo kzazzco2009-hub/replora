@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
+import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
@@ -10,7 +11,8 @@ import {
 } from "../../src/components/features/run-review/operation-labels";
 import { RunPlan } from "../../src/components/features/run-review/run-plan";
 import type { Run, RunIssue } from "../../src/lib/api/runs";
-import { run } from "../msw/handlers/runs";
+import { operation, run } from "../msw/handlers/runs";
+import { server } from "../msw/server";
 
 const ids = [
   "extract_member",
@@ -91,8 +93,19 @@ describe.each([
         name: messages.operations.parse_csv.title,
       }),
     ).toBeTruthy();
-    expect(within(cards[0]).getByText("file")).toBeTruthy();
-    expect(within(cards[0]).getByText("table")).toBeTruthy();
+    // Ports show their localized label, never the raw id (P11 F-11).
+    expect(within(cards[0]).queryByText("file")).toBeNull();
+    expect(within(cards[0]).queryByText("table")).toBeNull();
+    // A block <bdi> resolves to ltr and sits at the left edge under right-aligned Arabic labels (P11 F-11).
+    for (const port of [
+      messages.runReview.ports.file,
+      messages.runReview.ports.table,
+    ]) {
+      const isolate = within(cards[0]).getByText(port);
+      expect(isolate.tagName).toBe("BDI");
+      expect(isolate.className).not.toContain("block");
+      expect(isolate.parentElement?.tagName).toBe("DIV");
+    }
     expect(
       within(cards[0]).getByText(messages.errors.validation.MISSING),
     ).toBeTruthy();
@@ -102,6 +115,79 @@ describe.each([
       }),
     ).toBeTruthy();
     expect(rail.textContent).not.toContain("unknown-raw-id");
+  });
+
+  it("numbers the inputs of a multi-table operation from 1", async () => {
+    server.use(
+      http.get("/api/v1/operations", () =>
+        HttpResponse.json([
+          {
+            ...operation,
+            inputs: ["in_0", "in_9"].map((name) => ({
+              name,
+              artifact_type: "TabularArtifact",
+              required: false,
+            })),
+          },
+        ]),
+      ),
+    );
+    render(
+      <div dir={dir}>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <QueryClientProvider client={new QueryClient()}>
+            <RunPlan run={run} />
+          </QueryClientProvider>
+        </NextIntlClientProvider>
+      </div>,
+    );
+
+    const table = locale === "en" ? "Table" : "الجدول";
+    const card = await screen.findByRole("article");
+    for (const n of [1, 10]) {
+      expect(within(card).getByText(`${table} ${n}`).tagName).toBe("BDI");
+    }
+    expect(within(card).queryByText(/in_\d/)).toBeNull();
+  });
+
+  it("names the two compared files first and second, not left and right", () => {
+    const { left, right } = messages.runReview.ports;
+    expect([left, right]).toEqual(
+      locale === "en"
+        ? ["First file", "Second file"]
+        : ["الملف الأول", "الملف الثاني"],
+    );
+  });
+
+  it("falls back to the raw id for a port it has no label for", async () => {
+    server.use(
+      http.get("/api/v1/operations", () =>
+        HttpResponse.json([
+          {
+            ...operation,
+            outputs: [
+              {
+                name: "mystery_port",
+                artifact_type: "TabularArtifact",
+                required: true,
+              },
+            ],
+          },
+        ]),
+      ),
+    );
+    render(
+      <div dir={dir}>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <QueryClientProvider client={new QueryClient()}>
+            <RunPlan run={run} />
+          </QueryClientProvider>
+        </NextIntlClientProvider>
+      </div>,
+    );
+    const card = await screen.findByRole("article");
+    expect(within(card).getByText("mystery_port").tagName).toBe("BDI");
+    expect(within(card).getByText(messages.runReview.ports.file)).toBeTruthy();
   });
 
   function showPlan(reviewIssues: RunIssue[], state: Run["state"]) {

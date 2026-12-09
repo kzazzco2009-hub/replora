@@ -6,6 +6,7 @@ scripts. If a parser ever needs disk, this test fails and S-13's 500 MiB quota m
 """
 
 import ast
+import re
 
 import pytest
 
@@ -15,6 +16,8 @@ APP_DIR = REPO_ROOT / "backend" / "app"
 PROCESSING = ("core", "ops", "files")
 """The code that runs inside a node: the engine, the operations and the file readers."""
 WRITE_METHODS = {"write_bytes", "write_text", "mkdir", "touch"}
+MODE = re.compile(r"[rwxabt+]{1,3}")
+"""A file mode; anything else (`archive.open("[Content_Types].xml")`) is a name, not a mode."""
 
 
 def _write_mode(node: ast.Call) -> bool:
@@ -22,7 +25,7 @@ def _write_mode(node: ast.Call) -> bool:
     position = 0 if isinstance(node.func, ast.Attribute) else 1
     args = node.args[position : position + 1] + [k.value for k in node.keywords if k.arg == "mode"]
     modes = [a.value for a in args if isinstance(a, ast.Constant) and isinstance(a.value, str)]
-    return any(set(mode) & set("wax+") for mode in modes)
+    return any(MODE.fullmatch(mode) and set(mode) & set("wax+") for mode in modes)
 
 
 def violations(source: str, processing: bool) -> list[str]:
@@ -76,7 +79,10 @@ def test_the_scan_catches_each_form(source):
     assert violations(source, processing=True) != []
 
 
-@pytest.mark.parametrize("source", ["open(name)", "open(name, 'rb')", "path.read_bytes()"])
+@pytest.mark.parametrize("source", [
+    "open(name)", "open(name, 'rb')", "path.read_bytes()",
+    "archive.open('[Content_Types].xml')",
+])  # fmt: skip
 def test_reading_is_allowed(source):
     assert violations(source, processing=True) == []
 
