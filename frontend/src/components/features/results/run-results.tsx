@@ -113,10 +113,7 @@ function StatusSummary({ summary }: { summary: NonNullable<Run["summary"]> }) {
       <h2 className="text-lg font-semibold">{t("summary")}</h2>
       <dl className="flex flex-wrap gap-3">
         {runCountStatuses.map((status) => (
-          <div
-            key={status}
-            className="flex items-center gap-2 rounded-control border border-line p-2"
-          >
+          <div key={status} className="flex items-center gap-2">
             <dt>
               <StatusChip status={status} label={t(`statuses.${status}`)} />
             </dt>
