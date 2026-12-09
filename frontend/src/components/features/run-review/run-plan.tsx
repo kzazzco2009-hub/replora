@@ -92,7 +92,21 @@ export function IssueList({
 export function RunPlan({ run }: { run: Run }) {
   const t = useTranslations();
   const operations = useOperations();
+  const { formatNumber } = useFormatters();
   const nodes = orderedNodes(run.definition);
+  // `in_0`, `in_1`, ... (a multi-table operation) read "Table 1", "Table 2". A port
+  // without a label (a new operation) shows its id.
+  const portLabel = (name: string) => {
+    const index = /^in_(\d+)$/.exec(name)?.[1];
+    if (index !== undefined) {
+      return t("runReview.ports.numbered", {
+        n: formatNumber(Number(index) + 1),
+      });
+    }
+    return t.has(`runReview.ports.${name}`)
+      ? t(`runReview.ports.${name}`)
+      : name;
+  };
 
   if (nodes.length && operations.isPending) {
     return <Skeleton variant="card" aria-label={t("runReview.loadingPlan")} />;
@@ -131,6 +145,14 @@ export function RunPlan({ run }: { run: Run }) {
               titleKey && operation?.title_key === titleKey && t.has(titleKey)
                 ? t(titleKey)
                 : t("runReview.unknownOperation");
+            // The file a read step takes is the label of the input that targets it, on a draft's
+            // run only: a saved version keeps the labels of the files it was planned with.
+            const fileName =
+              run.definition.workflow_version == null
+                ? run.definition.inputs.find((input) =>
+                    input.targets.some((target) => target.node_id === node.id),
+                  )?.label
+                : undefined;
             const { warnings, review } = nodeIssues(run, node.id);
             const count = warnings.length + review.length;
             return (
@@ -148,6 +170,11 @@ export function RunPlan({ run }: { run: Run }) {
                       </span>
                     )}
                   </div>
+                  {fileName && (
+                    <p className="text-sm text-ink-muted wrap-anywhere">
+                      <bdi>{fileName}</bdi>
+                    </p>
+                  )}
                   <dl className="flex flex-col gap-2 text-sm">
                     {(["inputs", "outputs"] as const).map((kind) => (
                       <div key={kind}>
@@ -157,9 +184,9 @@ export function RunPlan({ run }: { run: Run }) {
                         <dd className="break-all">
                           {operation?.[kind].length
                             ? operation[kind].map((port) => (
-                                <bdi key={port.name} className="block">
-                                  {port.name}
-                                </bdi>
+                                <div key={port.name}>
+                                  <bdi>{portLabel(port.name)}</bdi>
+                                </div>
                               ))
                             : t("runReview.noPorts")}
                         </dd>

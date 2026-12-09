@@ -31,21 +31,10 @@ function problem(code: string): Problem {
 }
 
 /**
- * Codes we map here ahead of `contracts/error-codes.json` on `main`. A
- * backend PR (from #96 up, e.g. feat/p8.1-resolve) adds these to the
- * contract; each entry is removed once the contract on `main` contains it.
- */
-const AHEAD_OF_MAIN_PROBLEM_CODES = [] as const;
-
-const AHEAD_OF_MAIN_VALIDATION_CODES = [] as const;
-
-/**
- * Same as above, for `operation_codes`: FILE_INTEGRITY (backend #214,
- * S-16) isn't on `main` yet. Remove this entry once #214 lands. The
- * Phase 14 codes (CR #253) are removed once #253 lands.
+ * `operation_codes` we map ahead of `contracts/error-codes.json` on `main`:
+ * the Phase 14 codes (CR #253). Remove this once #253 lands.
  */
 const AHEAD_OF_MAIN_OPERATION_CODES = [
-  "FILE_INTEGRITY",
   "TXT_EMPTY",
   "SHEET_EMPTY",
   "SHEET_NOT_FOUND",
@@ -72,21 +61,15 @@ function union(a: readonly string[], b: readonly string[]): string[] {
 }
 
 describe("error-messages vs contracts/error-codes.json", () => {
-  it("maps exactly the contract's problem_codes, plus any not-yet-landed AHEAD_OF_MAIN_PROBLEM_CODES", () => {
+  it("maps exactly the contract's problem_codes, no more and no fewer", () => {
     expect([...PROBLEM_CODES].sort()).toEqual(
-      union(
-        Object.keys(errorCodes.problem_codes),
-        AHEAD_OF_MAIN_PROBLEM_CODES,
-      ).sort(),
+      Object.keys(errorCodes.problem_codes).sort(),
     );
   });
 
-  it("maps exactly the contract's validation_codes, plus any not-yet-landed AHEAD_OF_MAIN_VALIDATION_CODES", () => {
+  it("maps exactly the contract's validation_codes, no more and no fewer", () => {
     expect([...VALIDATION_CODES].sort()).toEqual(
-      union(
-        Object.keys(errorCodes.validation_codes),
-        AHEAD_OF_MAIN_VALIDATION_CODES,
-      ).sort(),
+      Object.keys(errorCodes.validation_codes).sort(),
     );
   });
 
