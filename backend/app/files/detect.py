@@ -38,6 +38,8 @@ BOMS = ((codecs.BOM_UTF32_LE, "utf-32"), (codecs.BOM_UTF32_BE, "utf-32"),
         (codecs.BOM_UTF8, "utf-8-sig"), (codecs.BOM_UTF16_LE, "utf-16"),
         (codecs.BOM_UTF16_BE, "utf-16"))  # fmt: skip
 NOT_DATA = {"html", "svg"}
+MAX_CONTENT_TYPES = 64 * 1024
+"""A real `[Content_Types].xml` is a few KB; read no more before the ZIP limits run (S-39)."""
 
 WINDOWS_RESERVED = {"con", "prn", "aux", "nul", *(f"{port}{n}" for port in ("com", "lpt")
                                                   for n in range(1, 10))}  # fmt: skip
@@ -88,7 +90,8 @@ def _zip(data: bytes) -> str:
             kinds = [kind for part, kind in PACKAGES.items() if part in names]
             if "[Content_Types].xml" not in names or not kinds:
                 return "zip"
-            types = archive.read("[Content_Types].xml")
+            with archive.open("[Content_Types].xml") as part:
+                types = part.read(MAX_CONTENT_TYPES + 1)
     except (
         zipfile.BadZipFile,
         zlib.error,
@@ -98,6 +101,8 @@ def _zip(data: bytes) -> str:
         OSError,
         RuntimeError,
     ):  # damaged headers, unknown methods, an encrypted member
+        return "FILE_CORRUPT"
+    if len(types) > MAX_CONTENT_TYPES:
         return "FILE_CORRUPT"
     if any(name.endswith("vbaProject.bin") for name in names) or b"macroEnabled" in types:
         return "FILE_MACROS"
