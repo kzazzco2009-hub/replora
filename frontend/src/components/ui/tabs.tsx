@@ -46,7 +46,7 @@ export function Tabs({
             key={tab.value}
             value={tab.value}
             disabled={tab.disabled}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap border-b-2 border-transparent px-4 text-sm font-medium text-ink-muted outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:border-petrol data-[state=active]:font-semibold data-[state=active]:text-ink"
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap border-b-2 border-transparent px-4 text-sm font-medium text-ink-muted outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:border-petrol data-[state=active]:font-semibold data-[state=active]:text-ink"
           >
             {tab.label}
           </RadixTabs.Trigger>

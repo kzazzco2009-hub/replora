@@ -100,7 +100,9 @@ describe.each([
         row.getByText(runProgress.states[run.state]).querySelector("svg"),
       ).toBeTruthy();
       expect(
-        row.getByText(dateFormat.format(new Date(run.created_at))).tagName,
+        row
+          .getByText(dateFormat.format(new Date(run.created_at)))
+          .closest("time")?.tagName,
       ).toBe("TIME");
     }
     for (const workflow of listedWorkflows) {

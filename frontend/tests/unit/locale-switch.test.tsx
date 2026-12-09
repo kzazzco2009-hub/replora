@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import { LocaleSwitch } from "../../src/components/locale/locale-switch";
 import messages from "../../messages/en.json";
+import ar from "../../messages/ar.json";
 
 const replace = vi.fn();
 
@@ -29,6 +30,26 @@ describe("LocaleSwitch", () => {
     expect(en.getAttribute("aria-pressed")).toBe("true");
     expect(ar.getAttribute("aria-pressed")).toBe("false");
   });
+
+  it.each([
+    { locale: "en", dir: "ltr", messages, current: "EN", other: "AR" },
+    { locale: "ar", dir: "rtl", messages: ar, current: "AR", other: "EN" },
+  ] as const)(
+    "draws only the current locale filled ($dir)",
+    ({ locale, dir, messages, current, other }) => {
+      render(
+        <div dir={dir}>
+          <NextIntlClientProvider locale={locale} messages={messages}>
+            <LocaleSwitch />
+          </NextIntlClientProvider>
+        </div>,
+      );
+      const filled = (name: string) =>
+        screen.getByRole("button", { name }).className.includes("bg-petrol");
+      expect(filled(current)).toBe(true);
+      expect(filled(other)).toBe(false);
+    },
+  );
 
   it("keeps the current path and switches locale on click", () => {
     renderSwitch();
