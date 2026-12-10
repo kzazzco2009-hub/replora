@@ -3,7 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { ErrorState } from "@/components/ui/error-state";
@@ -38,6 +38,11 @@ export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
       }
     },
   });
+  // Approving unmounts the Approve button. Safari would then tab on from the end of the page.
+  const openRun = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    if (approve.isSuccess) openRun.current?.focus();
+  }, [approve.isSuccess]);
 
   const run = approve.data ?? query.data;
   if (!run) {
@@ -121,6 +126,7 @@ export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
         </div>
         {approve.isSuccess && (
           <Link
+            ref={openRun}
             href={`/${locale}/runs/${encodeURIComponent(run.id)}`}
             className="inline-flex min-h-11 min-w-11 items-center rounded-control border border-line px-4 text-sm font-medium hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
