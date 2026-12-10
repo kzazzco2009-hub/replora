@@ -16,6 +16,7 @@ import { isApiError } from "@/lib/api/problem";
 import { plannerAlert } from "@/lib/api/planner-errors";
 import type { components } from "@/lib/api/schema";
 import { isAiPlannerEnabled } from "@/lib/features";
+import { clearWizardState, type WizardState } from "@/lib/wizard-state";
 import { FormAlert } from "@/components/features/auth/form-alert";
 import { SaveWorkflow } from "@/components/features/workflows/save-workflow";
 import { AiPrompt } from "./ai-prompt";
@@ -36,11 +37,7 @@ export interface DescribeStepProps {
   onChange?: (choices: Choices) => void;
 }
 
-export interface Choices {
-  templateId: string | null;
-  /** Template input index to file id. */
-  assignments: Record<number, string>;
-}
+export type Choices = Pick<WizardState, "templateId" | "assignments">;
 
 /** design.md/plan P10.2: a template picker, then assign the uploaded files to its inputs. */
 export function DescribeStep({
@@ -331,8 +328,11 @@ function ReviewDraft({ wsId, draftId }: { wsId: string; draftId: string }) {
   const review = useMutation({
     mutationFn: ({ draftId, key }: { draftId: string; key: string }) =>
       createRun(draftId, { wsId, idempotencyKey: key }),
-    onSuccess: (run) =>
-      router.push(`/runs/${encodeURIComponent(run.id)}/review`),
+    onSuccess: (run) => {
+      // The run exists, so the wizard is done with what it saved.
+      clearWizardState(wsId);
+      router.push(`/runs/${encodeURIComponent(run.id)}/review`);
+    },
   });
 
   return (
