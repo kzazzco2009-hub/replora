@@ -134,6 +134,7 @@ def list_workflows(
     cursor: Cursor = None,
     limit: Limit = 25,
     q: Annotated[str | None, Query(max_length=100, description="Search by name")] = None,
+    run_id: Annotated[UUID | None, Query(description="Only those saved from this run")] = None,
 ) -> WorkflowPage:
     """The workspace workflows, newest first."""
     with database(request)() as session:
@@ -141,6 +142,8 @@ def list_workflows(
         query = scoped(m.Workflow, ws_id).where(m.Workflow.deleted_at.is_(None))
         if q:
             query = query.where(m.Workflow.name.icontains(q, autoescape=True))
+        if run_id:
+            query = query.where(m.Workflow.run_id == run_id)
         rows = page_query(session, query, m.Workflow, limit + 1, after)
     more = len(rows) > limit
     rows = rows[:limit]

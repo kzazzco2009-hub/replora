@@ -67,3 +67,28 @@ def test_the_same_key_with_another_run_is_a_mismatch(web):
     again = save(web, body | {"run_id": second["id"]}, key)
 
     assert (again.status_code, again.json()["code"]) == (409, "IDEMPOTENCY_KEY_MISMATCH")
+
+
+def test_the_list_finds_the_workflows_saved_from_a_run(web):
+    """CR 2026-12-08: `GET /workflows?run_id=` says which workflows a run was saved as."""
+    draft = make_draft(web)
+    first, second = start(web, draft), start(web, draft)
+    saved = save(web, {"name": "From run", "draft_id": draft["id"], "run_id": first["id"]}).json()
+    save(web, {"name": "From draft", "draft_id": draft["id"]})
+    workflows = f"/api/v1/workspaces/{web.ws}/workflows"
+
+    found = web.get(workflows, params={"run_id": first["id"]}).json()["items"]
+    other = web.get(workflows, params={"run_id": second["id"]}).json()["items"]
+
+    assert [w["id"] for w in found] == [saved["id"]]
+    assert other == []
+
+
+def test_a_deleted_workflow_is_not_found_by_its_run(web):
+    draft = make_draft(web)
+    run = start(web, draft)
+    saved = save(web, {"name": "Gone", "draft_id": draft["id"], "run_id": run["id"]}).json()
+    workflows = f"/api/v1/workspaces/{web.ws}/workflows"
+    web.delete(f"{workflows}/{saved['id']}")
+
+    assert web.get(workflows, params={"run_id": run["id"]}).json()["items"] == []
