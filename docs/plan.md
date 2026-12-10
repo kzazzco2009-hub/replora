@@ -333,12 +333,12 @@ Goal: frozen domain models that both developers rely on.
 - [x] Tests T13.* pass · **Gate G13** *(approved by Developer A, 2026-12-08)*
 
 ### Phase 14 — Formats batch A: TXT, XLSX, XLS, XML (L)
-- [ ] P14.1 TXT adapter (encoding detection, line and delimited modes).
-- [ ] P14.2 XLSX adapter (`openpyxl` read-only mode, sheet selection, merged cells reported, formulas read as values with a warning).
-- [ ] P14.3 XLS adapter (`xlrd`, pure Python, Vercel-friendly).
-- [ ] P14.4 XML adapter (`defusedxml`, record path selection, produces TabularArtifact or StructuredObjectArtifact).
-- [ ] P14.5 XLSX output writer. At least one useful end-to-end pipeline per format with fixtures, including malformed and edge files. **Silent fidelity loss is forbidden**: every loss is surfaced as a warning.
-- [ ] Tests T14.* pass · Security S‑38, S‑39 verified · **Gate G14**
+- [x] P14.1 TXT adapter (encoding detection, line and delimited modes). *(#255 in #253, merged `b0fb9d4`: `test_txt_adapter.py`)*
+- [x] P14.2 XLSX adapter (`openpyxl` read-only mode, sheet selection, merged cells reported, formulas read as values with a warning). *(#257 in #253: `test_xlsx_adapter.py`; read-only `openpyxl` trusted the declared `<dimension>`, fixed with `reset_dimensions()`)*
+- [x] P14.3 XLS adapter (`xlrd`, pure Python, Vercel-friendly). *(#258 in #253: `test_xls_adapter.py`)*
+- [x] P14.4 XML adapter (`defusedxml`, record path selection, produces TabularArtifact or StructuredObjectArtifact). *(#260 in #253: `test_xml_adapter.py`; nested elements flatten to dotted names, see `formats_design.md`)*
+- [x] P14.5 XLSX output writer. At least one useful end-to-end pipeline per format with fixtures, including malformed and edge files. **Silent fidelity loss is forbidden**: every loss is surfaced as a warning. *(#261, #262 in #253: `test_xlsx_export.py`; `test_format_pipelines.py`, one pipeline per format through the API and the worker)*
+- [x] Tests T14.* pass · Security S‑38, S‑39 verified · **Gate G14** *(approved by Developer A, 2026-12-10)*
 
 ### Phase 15 — Formats batch B: PDF text, DOCX, PPTX (+ DOC decision) (L)
 - [ ] P15.1 PDF text extraction (`pypdf`, or `pdfplumber` for tables), ≤ 100 pages, encrypted PDFs rejected with a clear message.
