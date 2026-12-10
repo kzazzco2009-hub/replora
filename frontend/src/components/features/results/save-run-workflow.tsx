@@ -29,7 +29,7 @@ export function SaveRunWorkflow({
   draftId: string;
 }) {
   const t = useTranslations("saveWorkflow");
-  const role = useMe().data?.memberships[0]?.role;
+  const role = useMe().data?.memberships.find((m) => m.id === wsId)?.role;
   const canSave = role === "owner" || role === "admin" || role === "member";
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState(() => ({

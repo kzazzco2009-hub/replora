@@ -14,6 +14,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
 import ResultsPage from "../../src/app/[locale]/(app)/runs/[runId]/results/page";
+import { SaveRunWorkflow } from "../../src/components/features/results/save-run-workflow";
 import type { Run } from "../../src/lib/api/runs";
 import { writeSavedRun } from "../../src/lib/saved-runs";
 import { RUN_ID, run } from "../msw/handlers/runs";
@@ -22,13 +23,17 @@ import { setScenario } from "../msw/scenarios";
 import { server } from "../msw/server";
 
 const params = vi.hoisted(() => ({ runId: "" }));
-const me = vi.hoisted(() => ({ role: "owner" }));
+/** `role` is the one in ws-1; `otherRole` adds a membership listed before it. */
+const me = vi.hoisted(() => ({ role: "owner", otherRole: "" }));
 vi.mock("next/navigation", () => ({
   useParams: () => params,
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/lib/api/use-me", () => ({
-  useMe: () => ({ data: { memberships: [{ id: "ws-1", role: me.role }] } }),
+  useMe: () => {
+    const other = me.otherRole ? [{ id: "ws-2", role: me.otherRole }] : [];
+    return { data: { memberships: [...other, { id: "ws-1", role: me.role }] } };
+  },
 }));
 
 const DRAFT_ID = "01937a5e-7f00-7000-8000-000000000501";
@@ -80,6 +85,7 @@ beforeEach(() => {
   localStorage.clear();
   params.runId = RUN_ID;
   me.role = "owner";
+  me.otherRole = "";
   serveRun();
   server.use(
     http.get(`${workflows}/${created.id}`, () =>
@@ -96,7 +102,7 @@ describe.each([
   const action = () => screen.queryByRole("button", { name: labels.action });
   const link = () => screen.findByRole("link", { name: labels.openWorkflow });
 
-  function show() {
+  function show(page = <ResultsPage />) {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
@@ -104,9 +110,7 @@ describe.each([
       <StrictMode>
         <div dir={dir}>
           <NextIntlClientProvider locale={locale} messages={messages}>
-            <QueryClientProvider client={client}>
-              <ResultsPage />
-            </QueryClientProvider>
+            <QueryClientProvider client={client}>{page}</QueryClientProvider>
           </NextIntlClientProvider>
         </div>
       </StrictMode>,
@@ -171,6 +175,18 @@ describe.each([
       screen.queryByRole("link", { name: labels.openWorkflow }),
     ).toBeNull();
   });
+
+  it.each([
+    ["owner", "viewer", false],
+    ["viewer", "owner", true],
+  ])(
+    "reads the role of this workspace: %s elsewhere, %s here",
+    (otherRole, role, offered) => {
+      Object.assign(me, { otherRole, role });
+      show(<SaveRunWorkflow wsId="ws-1" runId={RUN_ID} draftId={DRAFT_ID} />);
+      expect(action() !== null).toBe(offered);
+    },
+  );
 
   it("shows a viewer the workflow already saved from the run, read-only", async () => {
     me.role = "viewer";
