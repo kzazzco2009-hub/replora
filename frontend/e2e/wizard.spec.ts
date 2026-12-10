@@ -67,48 +67,42 @@ for (const viewport of Object.keys(viewports) as (keyof typeof viewports)[]) {
   }
 }
 
-/**
- * A finding, pinned as it is today: a ZIP uploads and is detected, but no plan can be made from
- * it (the draft endpoint reads CSV and JSON only, and the wizard offers no way to pick a file
- * inside the archive). Supporting it turns this red.
- */
+/** A ZIP uploads, but nothing can read inside it yet, so Describe never offers it as an input. */
 for (const locale of ["en", "ar"] as const) {
-  test(`a ZIP uploads, but cannot be planned (${locale})`, async ({ page }) => {
+  test(`a ZIP is not offered as an input (${locale})`, async ({ page }) => {
     const t = translator(locale);
     const go = steps(page, locale);
     await go.open();
     await page
       .getByLabel(t("upload.browse"))
-      .setInputFiles([fixture("orders-payments.zip"), fixture("payments.csv")]);
-    for (const [name, type] of [
-      ["orders-payments.zip", "ZIP"],
-      ["payments.csv", "CSV"],
-    ]) {
-      await expect(
-        page.getByRole("listitem").filter({ hasText: name }),
-      ).toContainText(t("upload.ready", { type }));
-    }
+      .setInputFiles(
+        ["orders-payments.zip", "orders.csv", "payments.csv"].map(fixture),
+      );
+    await expect(
+      page.getByRole("listitem").filter({ hasText: "orders-payments.zip" }),
+    ).toContainText(t("upload.ready", { type: "ZIP" }));
+    await expect(
+      page
+        .getByRole("listitem")
+        .filter({ hasText: t("upload.ready", { type: "CSV" }) }),
+    ).toHaveCount(2);
     await page.getByRole("button", { name: t("newRunWizard.next") }).click();
+    await expect(page.getByText(t("describe.zipUnsupported"))).toBeVisible();
     await page
       .getByText(t("templates.reconcile.title"), { exact: true })
       .click();
-    const inputs = ["orders-payments.zip", "payments.csv"];
-    for (const [index, name] of inputs.entries()) {
-      await page
-        .getByRole("combobox", {
-          name: t(`templates.reconcile.inputs.${index}`),
-        })
-        .click();
-      await page.getByRole("option", { name }).click();
-    }
-    const response = page.waitForResponse(/\/drafts$/);
-    await page.getByRole("button", { name: t("describe.createDraft") }).click();
-    expect((await response).status()).toBe(422);
-    await expect(
-      page.getByRole("combobox", { name: t("templates.reconcile.inputs.0") }),
-    ).toHaveAccessibleDescription(t("errors.validation.INVALID"));
-    await expect(
-      page.getByRole("heading", { name: t("describe.draftCreatedHeading") }),
-    ).toHaveCount(0);
+    await page
+      .getByRole("combobox", { name: t("templates.reconcile.inputs.0") })
+      .click();
+    await expect(page.getByRole("option")).toHaveText([
+      "orders.csv",
+      "payments.csv",
+    ]);
+    await page.getByRole("option", { name: "orders.csv" }).click();
+    await page
+      .getByRole("combobox", { name: t("templates.reconcile.inputs.1") })
+      .click();
+    await page.getByRole("option", { name: "payments.csv" }).click();
+    await go.draft();
   });
 }
