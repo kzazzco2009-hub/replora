@@ -8,3 +8,5 @@ MAX_DEPTH = 10
 """Nodes on the longest path."""
 MAX_FAN_IN = 10
 MAX_FAN_OUT = 10
+MAX_OCR_NODES = 1
+"""With 20 pages per `ocr` node, at most 20 OCR pages per run (P16.2, ocr_design.md 3)."""

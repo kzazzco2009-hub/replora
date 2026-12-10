@@ -238,6 +238,9 @@
     },
     "FILE_LEGACY_OFFICE": {
       "description": "An old Word or PowerPoint file (.doc, .ppt); save it as .docx or .pptx (D5)."
+    },
+    "FILE_IMAGE_TOO_LARGE": {
+      "description": "The image has more pixels than allowed, checked before it is decoded (params.pixels, params.limit: 20,000,000; S-43)."
     }
   },
   "workflow_codes": {
@@ -276,6 +279,9 @@
     },
     "LIMIT_NODES": {
       "description": "The workflow has too many steps (params.limit, params.actual)."
+    },
+    "LIMIT_OCR_NODES": {
+      "description": "The workflow has more than one OCR step; one OCR step reads at most 20 pages, so a run reads at most 20 (params.limit: 1, params.actual)."
     },
     "LIMIT_DEPTH": {
       "description": "The longest chain of steps is too long (params.limit, params.actual: nodes on the longest path)."
@@ -498,6 +504,27 @@
     },
     "TABLES_IGNORED": {
       "description": "Warning: only one table was read; the others were not (params.count)."
+    },
+    "OCR_LOW_CONFIDENCE": {
+      "description": "Warning: some lines were read with low confidence (below 0.80); check the whole page (params.pages, params.count: lines)."
+    },
+    "OCR_PAGES_WITHOUT_TEXT": {
+      "description": "Warning: some pages gave no text (params.pages, params.count)."
+    },
+    "OCR_NO_TEXT": {
+      "description": "No text was read on any page of the image or scan (operation failure)."
+    },
+    "OCR_TOO_MANY_PAGES": {
+      "description": "The scan has more pages than one OCR step reads (params.pages, params.limit: 20)."
+    },
+    "OCR_TIMEOUT": {
+      "description": "Reading the scan took too long and was stopped (params.seconds: 100)."
+    },
+    "OCR_IMAGE_TOO_LARGE": {
+      "description": "A page image in the PDF has more pixels than allowed (params.page, params.pixels, params.limit: 20,000,000)."
+    },
+    "OCR_INVALID": {
+      "description": "A page image in the PDF can't be decoded (params.page)."
     },
     "NODE_TIMEOUT": {
       "description": "A step ran longer than its node_timeout_seconds and was failed with no output kept (S-13; params.seconds)."
