@@ -119,7 +119,7 @@ describe.each([
     setScenario("runs_list", "EMPTY");
     setScenario("workflows_list", "EMPTY");
     const { runs, workflows } = showHome();
-    expect(await runs.findByText(runHistory.empty)).toBeTruthy();
+    expect(await runs.findByText(messages.home.runsEmpty)).toBeTruthy();
     expect(await workflows.findByText(home.workflowsEmpty)).toBeTruthy();
   });
 

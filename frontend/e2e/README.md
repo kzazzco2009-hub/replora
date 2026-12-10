@@ -16,6 +16,12 @@ pnpm test:e2e        # or: pnpm test:e2e:ui
 
 `E2E_PRODUCTION=1 pnpm test:e2e` runs against `pnpm build` and `next start` instead of `next dev` (`support/prod-server.ts` adds the `/api` proxy). Use it for what differs in production, such as the CSP (`csp.spec.ts`).
 
+## Open the app from a forwarded port (Codespaces)
+
+Run `uv run python -m app.dev` in `backend/` (once it is up, `uv run python -m app.seed` adds the demo user) and `pnpm dev` in `frontend/`.
+Open port 3000's `https://<name>-3000.app.github.dev` link from the Ports tab, keep it private and click Continue once; port 8000 is not needed (`/api` is proxied).
+Sign in stays greyed out if the page's JavaScript did not start: look for `Blocked cross-origin request` in the `pnpm dev` terminal and errors in the browser console.
+
 ## How it works
 
 - `playwright.config.ts` creates a temp folder and starts `uv run python -m app.dev` (migrates a new DB there, then runs the worker and the API; log in `api.log`) and `pnpm dev`.

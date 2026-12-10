@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { NextIntlClientProvider } from "next-intl";
+import { createTranslator, NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
@@ -143,15 +143,13 @@ describe.each([
         [issue("NODE_FAILED", { error: "NODE_TIMEOUT", seconds: 120 }, "read")],
         "NODE_TIMEOUT",
       ),
-      { NODE_TIMEOUT: "This step was too slow." },
     );
     await heading();
-    expect(
-      screen.getByText(
-        (copy.operation as Record<string, string>).NODE_TIMEOUT ??
-          "This step was too slow.",
-      ),
-    ).toBeTruthy();
+    const message = createTranslator({ locale, messages })(
+      "errors.operation.NODE_TIMEOUT",
+      { seconds: 120, secondsText: "120" },
+    );
+    expect(screen.getByText(message)).toBeTruthy();
     expect(screen.queryByText(copy.generic)).toBeNull();
   });
 

@@ -47,6 +47,30 @@
     },
     "export_xlsx": {
       "title": "Export an Excel (XLSX) file"
+    },
+    "parse_pdf": {
+      "title": "Read a PDF file"
+    },
+    "parse_docx": {
+      "title": "Read a Word (DOCX) file"
+    },
+    "document_table": {
+      "title": "Take a table from a document"
+    },
+    "parse_pptx": {
+      "title": "Read a PowerPoint (PPTX) file"
+    },
+    "presentation_text": {
+      "title": "Take the text from the slides"
+    },
+    "presentation_table": {
+      "title": "Take a table from a slide"
+    },
+    "text_lines": {
+      "title": "Turn text into rows"
+    },
+    "ocr": {
+      "title": "Read text from an image or a scan"
     }
   },
   "results": {
@@ -108,9 +132,11 @@
     "version": "Latest version",
     "created": "Created",
     "more": "Load more",
-    "empty": "No saved workflows.",
+    "empty": "No saved workflows yet.",
     "noResults": "No workflows match your search.",
-    "noWorkspace": "No workspace is available."
+    "noWorkspace": "No workspace is available.",
+    "emptyHint": "Workflows come from a run: start one, then save its plan to reuse it on next month's files.",
+    "emptyAction": "Start a new run"
   },
   "workflowDetail": {
     "heading": "Workflow",
@@ -182,7 +208,13 @@
     "xlsx": "Excel (XLSX)",
     "xls": "Excel 97–2003 (XLS)",
     "xml": "XML",
-    "txt": "Text (TXT)"
+    "txt": "Text (TXT)",
+    "pdf": "PDF",
+    "docx": "Word (DOCX)",
+    "pptx": "PowerPoint (PPTX)",
+    "png": "PNG image",
+    "jpg": "JPEG image",
+    "webp": "WebP image"
   },
   "fileList": {
     "caption": "Workspace files",
@@ -195,8 +227,11 @@
     "created": "Created",
     "unknown": "Unknown type",
     "more": "Load more",
-    "empty": "No files found.",
-    "noWorkspace": "No workspace is available."
+    "empty": "No files yet.",
+    "noWorkspace": "No workspace is available.",
+    "emptyHint": "Files you upload appear here.",
+    "emptyAction": "Upload files",
+    "noResults": "No files of this type."
   },
   "runHistory": {
     "heading": "Run history",
@@ -209,8 +244,11 @@
     "finished": "Finished",
     "unfinished": "Not finished",
     "more": "Load more",
-    "empty": "No runs found.",
-    "noWorkspace": "No workspace is available."
+    "empty": "No runs yet.",
+    "noWorkspace": "No workspace is available.",
+    "emptyHint": "Every comparison or merge you start is listed here.",
+    "emptyAction": "Start a new run",
+    "noResults": "No runs with this status."
   },
   "runProgress": {
     "failure": {
@@ -400,7 +438,7 @@
       "KEY_DUPLICATED": "A key appears more than once on one side, so its rows weren't compared.",
       "SCHEMA_DRIFT": "A column this workflow expects isn't in the file. Choose how to continue.",
       "FILE_INTEGRITY": "This file is missing or no longer matches what was uploaded. Upload it again and start a new run.",
-      "NODE_TIMEOUT": "This step took longer than its time limit, so it was stopped. Try again with smaller files.",
+      "NODE_TIMEOUT": "This step took longer than the allowed time ({seconds, plural, one {{secondsText} second} other {{secondsText} seconds}}), so it was stopped and nothing was kept from it. Try a smaller file, or split the file into parts.",
       "TXT_EMPTY": "This text file has no content.",
       "SHEET_EMPTY": "The selected sheet has no data.",
       "SHEET_NOT_FOUND": "This workbook has no sheet with that name.",
@@ -474,6 +512,7 @@
   },
   "upload": {
     "tooManyFiles": "That's more files than this run allows. Remove some and try again.",
+    "alreadyAdded": "{name} is already added.",
     "remove": "Remove {name}",
     "uploading": "Uploading… {percent}%",
     "ready": "Ready — detected as {type}",
@@ -509,6 +548,7 @@
     }
   },
   "describe": {
+    "zipUnsupported": "Files inside a ZIP can't be used as input yet. Upload them on their own.",
     "chooseTemplate": "Choose a template",
     "selectFile": "Select a file",
     "back": "Back",
@@ -569,7 +609,8 @@
     "viewAllWorkflows": "View all workflows",
     "runsError": "Recent runs couldn’t be loaded.",
     "workflowsError": "Saved workflows couldn’t be loaded.",
-    "workflowsEmpty": "Save a reviewed plan as a workflow to run it again on new files. Saved workflows appear here."
+    "workflowsEmpty": "Save a reviewed plan as a workflow to run it again on new files. Saved workflows appear here.",
+    "runsEmpty": "No runs yet. Upload two files to compare them."
   },
   "onboarding": {
     "heading": "Try it with sample files",
