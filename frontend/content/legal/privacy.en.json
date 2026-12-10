@@ -11,8 +11,14 @@
     {
       "title": "Data we collect",
       "paragraphs": [
-        "Account information: your name, email address and password hash. [DRAFT - needs legal review]",
-        "The files you upload and the workflows you run, together with metadata such as file names, column names and row counts. [DRAFT - needs legal review]"
+        "Account information: your email address, display name, language, theme and time zone, and when you created your account and confirmed your email. We store your password only as a hash (a one-way code), not the password itself. [DRAFT - needs legal review]",
+        "If you turn on two-factor authentication, its secret is stored encrypted and your recovery codes are stored only as hashes. [DRAFT - needs legal review]",
+        "For each sign-in session: the browser description your browser sends, a hash of your IP address, and when the session started, expires and ended. The tokens that keep you signed in, and those in the links we email you, are stored only as hashes. [DRAFT - needs legal review]",
+        "A security log (audit log) of actions such as sign-ins, failed sign-ins, password resets, file uploads and downloads, run approvals and member changes: what was done, when, by which account and to what. Entries about signing in and account security also hold a hash of your IP address. [DRAFT - needs legal review]",
+        "A hash of your IP address is a one-way code made from it; our records hold the code, not the address. We use it for security: so that sessions and account actions from the same address can be matched, and to limit repeated attempts. To limit failed sign-ins we also count them under a hash of the email address used. [DRAFT - needs legal review]",
+        "Your workspaces: their names, your role, the email addresses of people invited to them, and how many AI planner tokens each workspace used per day. [DRAFT - needs legal review]",
+        "The files you upload, with each file's name, type, size and checksum (and, for a ZIP file, the names of the files inside it). Your task descriptions, drafts, saved workflows, run records and run outputs. [DRAFT - needs legal review]",
+        "Workflow and run records can contain column names, row numbers and some values from your files, for example a repeated key value found while comparing two files. [DRAFT - needs legal review]"
       ]
     },
     {
@@ -43,15 +49,19 @@
     {
       "title": "Retention and deletion",
       "paragraphs": [
-        "Uploaded files are kept for 30 days, then deleted. Run outputs and data exports are kept for 90 days, and the audit log for 1 year. [DRAFT - needs legal review]",
-        "When you delete your account, your sessions end and you can no longer sign in. Files, outputs and exports of your personal workspace are deleted after 30 days. Deleting a shared workspace deletes its files and outputs right away. You cannot delete your account while you own a shared workspace. [DRAFT - needs legal review]",
-        "If you delete a single file, copies of it inside your earlier runs stay until their own retention period ends. [DRAFT - needs legal review]"
+        "Uploaded files are kept for 30 days, then deleted, together with the copies your runs made of them. Run outputs and data exports are kept for 90 days. Each audit log entry is kept for 1 year from its date. [DRAFT - needs legal review]",
+        "Drafts (with your task descriptions), workflows and run records have no fixed period: they are kept until their workspace is deleted, or, for your personal workspace, until your account is removed. Deleting a workflow hides it, but its record stays. [DRAFT - needs legal review]",
+        "Sign-in session records are kept until your account is removed, and invitations until their workspace is deleted. The counters used to limit repeated attempts have no deletion period at present. [DRAFT - needs legal review]",
+        "When you delete your account, your sessions end and you can no longer sign in. 30 days later, your account and your personal workspace are removed, with its files, outputs, workflows, drafts and run records, and your data exports. You cannot delete your account while you own a shared workspace. Deleting a shared workspace deletes its files, outputs, workflows and run records right away. [DRAFT - needs legal review]",
+        "After your account is removed, audit log entries stay, without your name or email address, until each entry's 1 year ends. They can still hold the hash of your IP address, and entries about workspace membership can hold your internal account ID. What you added to a shared workspace owned by someone else stays there, no longer linked to your account, and an invitation sent to your email address stays with that workspace. [DRAFT - needs legal review]",
+        "If you delete a single file, the uploaded file is deleted right away. Copies of it made by your earlier runs can stay for up to 90 days after the run, which can be longer than the 30 days the file itself would have been kept. [DRAFT - needs legal review]",
+        "[OPEN ITEM: confirm that the scheduled cleanup, which applies these periods and removes deleted accounts, runs in production.] [DRAFT - needs legal review]"
       ]
     },
     {
       "title": "Your rights",
       "paragraphs": [
-        "You can export a copy of your data or delete your account at any time from Settings. The export contains your profile, your memberships and your personal workspace's workflows, drafts, run records and file records. It does not contain the contents of your files or your run outputs. [DRAFT - needs legal review]",
+        "You can export a copy of your data or delete your account at any time from Settings. The export contains your profile, your memberships and your personal workspace's workflows, drafts, run records and file records. It does not contain the contents of your files or your run outputs, your password hash, two-factor data, sign-in session records or audit log entries. [DRAFT - needs legal review]",
         "These rights follow Egypt's Personal Data Protection Law (151/2020). [DRAFT - needs legal review]"
       ]
     },

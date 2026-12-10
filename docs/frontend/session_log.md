@@ -293,3 +293,9 @@ Next step: wait for the backend developer to approve #119 and #183; once #119 me
 - Checks: `pnpm test` 588 passed; typecheck, lint, format:check clean; the four legal pages checked in Chromium at 320 and 1440 px (200, axe clean, no sideways scroll). This branch has no Playwright setup, so no e2e spec was added.
 - Waiting on the backend owner: contact address, operator name, operator country, processors and region.
 - Found: on `main` the AI planner exists, but the policy still says no data goes to an AI service. Fix before publishing.
+
+## 2026-12-10: privacy text checked against the backend on `main` (`2ef41de`)
+
+- Rewrote "Data we collect", "Retention and deletion" and one sentence of "Your rights", EN and AR. AI processing, processors, cookies, contact, terms, version and date unchanged.
+- Checks: legal unit tests 27 passed; lint, prettier, typecheck clean (stale `.next/dev` types from another branch set aside for the typecheck).
+- Open, backend: nothing on `main` runs `housekeep()` outside the local worker (P19.3), so retention and account purge do not run on Vercel. Marked as an OPEN ITEM in the text. Fix or confirm before publishing.
