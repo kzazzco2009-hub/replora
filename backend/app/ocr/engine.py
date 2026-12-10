@@ -16,12 +16,15 @@ from typing import Literal
 import numpy as np
 from PIL import Image
 from rapidocr import LangRec, RapidOCR
+from rapidocr.utils.process_img import ResizeImgError
 
 from app.ocr.models import FOLDER
 
 LOW_CONFIDENCE = 0.80
 """D6: a line below this goes to review."""
-NO_CLS = {"Global.use_cls": False}
+NO_CLS = {"Global.use_cls": False, "Rec.rec_batch_num": 1}
+"""No angle classifier (D6 finding 1), and one line per recognition batch (S-13): a batch is padded
+to its widest line, so thin page-wide lines took 2.1 GB in batches of 6 and 358 MB one by one."""
 DIGITS = re.compile(r"[0-9][0-9.\-/:,]*[0-9]|[0-9]")
 
 Language = Literal["ar", "en"]
@@ -61,6 +64,9 @@ def _with_digits(pixels: np.ndarray, boxes, texts: list[str], digits: RapidOCR) 
     out = []
     for box, text in zip(boxes, texts, strict=True):
         xs, ys = box[:, 0].astype(int), box[:, 1].astype(int)
-        latin = " ".join(digits(pixels[ys.min() : ys.max(), xs.min() : xs.max()]).txts or ())
+        try:
+            latin = " ".join(digits(pixels[ys.min() : ys.max(), xs.min() : xs.max()]).txts or ())
+        except ResizeImgError:  # too thin and wide to re-read: keep the Arabic text as it is
+            latin = ""
         out.append(" ".join([text, *(d for d in DIGITS.findall(latin) if d not in text)]))
     return out

@@ -7,9 +7,11 @@ page: one line below 0.80) and an English receipt, degraded like phone photos.
 import socket
 from pathlib import Path
 
+import numpy as np
 import pytest
 from PIL import Image
 
+from app.ocr import engine
 from app.ocr.engine import LOW_CONFIDENCE, read
 
 PAGES = Path(__file__).parents[1] / "fixtures" / "ocr"
@@ -63,3 +65,18 @@ def test_lines_come_top_to_bottom():
     lines = read(page("en_receipt.jpg"), "en")
 
     assert lines[0].text.startswith("Payment Receipt")
+
+
+@pytest.mark.parametrize("build", [engine._arabic, engine._english, lambda: engine._english(False)])
+def test_every_engine_recognizes_one_line_at_a_time(build):
+    """S-13: a batch pads every line to the widest one's 48 px-high width. Six thin page-wide
+    lines took 2.1 GB (measured on #393); one at a time, 358 MB, as fast on real scans."""
+    assert build().cfg.Rec.rec_batch_num == 1
+
+
+def test_a_line_too_thin_and_wide_for_the_digit_reread_keeps_its_arabic_text():
+    """RapidOCR shrinks a crop over 2000 px to 0 px high and raises; it was a worker crash."""
+    pixels = np.full((40, 2600, 3), 255, dtype=np.uint8)
+    box = np.array([[10, 10], [2590, 10], [2590, 14], [10, 14]])
+
+    assert engine._with_digits(pixels, [box], ["نص"], engine._english(detect=False)) == ["نص"]
