@@ -131,4 +131,4 @@ Each project runs in `ar` and `en` and in `light` and `dark`, through the test p
 - [ ] T19.F1 Smoke test on the production URL: sign up, upload, run, download.
 - [ ] T19.F2 The E2E suite passes on production for the phone, tablet and laptop projects × AR and EN.
 - [ ] T19.F3 Headers: the CSP has a nonce and `frame-ancestors 'none'`. HSTS, nosniff and Referrer-Policy are present (grade A).
-- [ ] T19.F4 Cache headers: `/_next/static/*` is `immutable`, HTML pages are not publicly cached, and fonts are self-hosted.
+- [ ] T19.F4 Cache headers: `/_next/static/*` is `immutable`, HTML pages are not publicly cached, and fonts are self-hosted. Local check on a production build: `E2E_PRODUCTION=1 pnpm test:e2e cache-headers` (`e2e/cache-headers.spec.ts`); the production domain still needs P19.1.
