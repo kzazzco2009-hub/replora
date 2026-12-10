@@ -184,6 +184,10 @@ Not a member gives 404 `NOT_FOUND`. A member without the permission gives 403 `P
 | S‑42 | Office macro safety | `.docm`, `.pptm` and `.xlsm` are rejected. Embedded OLE objects are ignored with a warning. | T15.2 |
 | S‑43 | Image bombs and metadata | `Image.MAX_IMAGE_PIXELS` is set to 20 MP and checked before decode. EXIF is stripped on output. | T16.1, T16.2 |
 
+**Phase 14 verified (G14, 2026-12-10, `main` `3e36ba0`):**
+- [x] **S‑38:** `defusedxml` at upload (`app/files/detect.py`) and in the parser (`app/ops/xml_adapter.py`), so a DTD, an entity or an external reference is refused twice: `FILE_UNSAFE` (`test_dtds_and_entities_are_unsafe`) and `XML_INVALID` (`test_unsafe_or_broken_xml_fails`), each over entity expansion, `file://` XXE, an external DTD and a parameter entity. Depth limit 100 (`test_nesting_up_to_the_limit_is_read_and_deeper_fails`); size: the 1,000,000-cell cap (#415).
+- [x] **S‑39:** `load_workbook(read_only=True, data_only=True)`: formulas are never evaluated, cached values are read with a warning (`test_formulas_are_read_as_cached_values_with_a_warning`); `.xlsm` and other macro workbooks are refused as `FILE_MACROS` (`test_a_macro_workbook_is_refused`); encrypted workbooks as `FILE_ENCRYPTED`. Output: formula text is always a text cell (S‑37, T14.6).
+
 ## Phase 17 — Hardening audit (P17.5, backend part, 2026-12-05, `main` `95d267c`)
 - [x] **Dependency audit:** `uv run pip-audit -r <uv export --frozen --no-hashes>` and `pnpm audit --prod`: no known vulnerabilities.
 - [x] **semgrep** (Docker `semgrep/semgrep`, `--metrics=off`): backend `p/python`, `p/fastapi`, `p/secrets` on 237 files, **0 findings**; frontend `p/typescript`, `p/react`, `p/nextjs`, `p/secrets` on 107 files, **0 findings**. Bandit rules (`p/bandit`, instead of installing bandit): 3 call sites of B310 (`urlopen` with a non-literal URL) in `api/internal.py`, `planner/openrouter.py`, `storage/supabase.py`. **Accepted:** each URL is built from configuration or a fixed `https://` host, never from a request, and each already carries a reviewed `noqa: S310`.
