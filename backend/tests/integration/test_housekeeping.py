@@ -57,3 +57,40 @@ def test_expired_files_and_deleted_accounts_are_purged(web):
     assert counts["purged_users"] == 0
     with web.app.state.sessions() as session:
         assert session.get(m.File, UUID(file_id)) is None
+
+
+def test_rate_limit_counters_go_a_day_after_their_window(web):
+    start = datetime.now(UTC)
+    with web.app.state.sessions.begin() as session:
+        session.add(m.RateLimit(key="login:old", window_start=start, count=3))
+
+    sweep(web, start + timedelta(days=1) - timedelta(minutes=1))
+    with web.app.state.sessions() as session:
+        assert session.get(m.RateLimit, ("login:old", start)) is not None
+    assert sweep(web, start + timedelta(days=1))["purged_rate_limits"] >= 1
+    with web.app.state.sessions() as session:
+        assert session.get(m.RateLimit, ("login:old", start)) is None
+
+
+def invitation(web, end: datetime, **ended) -> UUID:
+    with web.app.state.sessions.begin() as session:
+        row = m.Invitation(workspace_id=UUID(web.ws), email="x@example.com", role="member",
+                           token_hash=uuid4().hex, expires_at=end, **ended)  # fmt: skip
+        session.add(row)
+        session.flush()
+        return row.id
+
+
+def test_invitations_go_30_days_after_they_end(web):
+    end = datetime.now(UTC)
+    later = end + timedelta(days=60)
+    ended = [invitation(web, end), invitation(web, later, accepted_at=end),
+             invitation(web, later, revoked_at=end)]  # fmt: skip
+    pending = invitation(web, later)
+
+    assert sweep(web, end + timedelta(days=30) - timedelta(minutes=1))["purged_invitations"] == 0
+    assert sweep(web, end + timedelta(days=30))["purged_invitations"] == 3
+
+    with web.app.state.sessions() as session:
+        assert [session.get(m.Invitation, i) for i in ended] == [None] * 3
+        assert session.get(m.Invitation, pending) is not None
