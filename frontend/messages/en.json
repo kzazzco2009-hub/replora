@@ -251,6 +251,10 @@
     "noResults": "No runs with this status."
   },
   "runProgress": {
+    "failure": {
+      "title": "Why this run failed",
+      "timeoutNext": "Start a new run with fewer or smaller files."
+    },
     "cancel": "Cancel run",
     "confirmCancel": "Cancel this run?",
     "viewResults": "View results",
