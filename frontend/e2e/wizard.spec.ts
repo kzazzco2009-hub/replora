@@ -31,7 +31,7 @@ for (const viewport of Object.keys(viewports) as (keyof typeof viewports)[]) {
           browser,
           newRun,
           { viewport, locale, theme },
-          { review: "", finished: "" },
+          { review: "", finished: "", workflow: "" },
         );
         const go = steps(page, locale);
         await go.upload();
