@@ -16,7 +16,7 @@ stderr (P0.11), with a request ID; passwords, tokens, cookies, codes and emails 
 review, and the run carries on after a later approval).
 
 ## Alerts (T19.7)
-Proposed thresholds, to tune after the P18.8 load test on staging.
+Thresholds approved by Developer A (2026-12-10); retuned only if the P18.8 load test on staging shows they are too noisy or too quiet.
 
 | Alert | Query over the last 15 minutes | Fires when |
 |---|---|---|
@@ -27,7 +27,4 @@ Proposed thresholds, to tune after the P18.8 load test on staging.
 **Cost alerts (NFR‑12)** are set in each provider's dashboard, not in code: Vercel spend
 management, Supabase usage alerts, and the OpenRouter credit limit with its email.
 
-**To decide (owners):** the tool that runs the queries and the uptime check: Vercel
-Observability with a log drain, or an error tracker such as Sentry. Each needs an account, and its
-DSN or token goes in Vercel's env vars only. T19.7 drills the alerts on staging: a synthetic 5xx
-spike, and a batch of runs failed on purpose.
+**Tool (decided by Developer A, 2026-12-10): Vercel's own monitoring** (Vercel Observability, on the Pro plan D9 already needs), so no new account or vendor holds our logs. T19.7 confirms on staging which of the three alerts it runs natively; an uptime check from outside Vercel may still need a simple external pinger, decided then. T19.7 drills the alerts on staging: a synthetic 5xx spike, and a batch of runs failed on purpose.
