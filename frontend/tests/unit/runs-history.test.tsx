@@ -86,10 +86,26 @@ describe.each([
     expect(requestQuery).toHaveBeenLastCalledWith({ state: "SUCCEEDED" });
   });
 
-  it("shows the empty state", async () => {
+  it("shows the empty state with its purpose and one action", async () => {
     setScenario("runs_list", "EMPTY");
     showHistory();
     expect(await screen.findByText(labels.empty)).toBeTruthy();
+    expect(screen.getByText(labels.emptyHint)).toBeTruthy();
+    const action = screen.getByRole("link", { name: labels.emptyAction });
+    expect(action.getAttribute("href")).toBe(`/${locale}/new-run`);
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  it("keeps the filtered empty state free of the first-use action", async () => {
+    setScenario("runs_list", "EMPTY");
+    showHistory();
+    await screen.findByText(labels.empty);
+    fireEvent.change(screen.getByRole("combobox", { name: labels.filter }), {
+      target: { value: "SUCCEEDED" },
+    });
+    expect(await screen.findByText(labels.noResults)).toBeTruthy();
+    expect(screen.queryByRole("link", { name: labels.emptyAction })).toBeNull();
   });
 
   it("shows a localized error without problem detail and retries", async () => {

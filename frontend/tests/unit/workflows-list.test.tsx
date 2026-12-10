@@ -105,10 +105,15 @@ describe.each([
     expect(screen.queryByText(labels.empty)).toBeNull();
   });
 
-  it("shows the empty state before a search", async () => {
+  it("shows the empty state before a search with its purpose and one action", async () => {
     setScenario("workflows_list", "EMPTY");
     showWorkflows();
     expect(await screen.findByText(labels.empty)).toBeTruthy();
+    expect(screen.getByText(labels.emptyHint)).toBeTruthy();
+    const action = screen.getByRole("link", { name: labels.emptyAction });
+    expect(action.getAttribute("href")).toBe(`/${locale}/new-run`);
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(screen.queryByRole("table")).toBeNull();
   });
 
   it("shows a localized error without problem detail and retries", async () => {
