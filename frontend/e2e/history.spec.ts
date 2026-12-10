@@ -4,8 +4,8 @@ import { translator, type Locale } from "./support/messages";
 import { clearRateLimits } from "./support/rate-limits";
 
 /**
- * T10.8: browser back/forward and refresh in the new-run wizard. The step is in `?step=`, so
- * back and forward move inside the wizard; a refresh still loses it, as the findings below pin.
+ * T10.8: browser back/forward and refresh in the new-run wizard. The step is in `?step=` and
+ * the ids are saved for the tab; a created draft is not yet found again after a refresh.
  */
 test.describe.configure({ timeout: 120_000 });
 test.beforeEach(clearRateLimits);
@@ -84,18 +84,13 @@ for (const locale of ["en", "ar"] as const) {
       await expectChoices(page);
     });
 
-    test("a refresh on Describe loses the wizard, not the uploaded files", async ({
-      page,
-    }) => {
+    test("a refresh on Describe keeps the wizard", async ({ page }) => {
       const go = await fromHome(page, locale);
       await go.upload();
       await go.describe();
       await page.reload();
-      await expectEmptyUpload(page);
-      await page.goto(`/${locale}/files`);
-      await expect(
-        page.getByRole("rowheader", { name: "orders.csv" }).first(),
-      ).toBeVisible();
+      await expectChoices(page);
+      await go.draft();
     });
 
     test("a refresh after the draft is created loses the way to it", async ({
@@ -106,7 +101,7 @@ for (const locale of ["en", "ar"] as const) {
       await go.describe();
       await go.draft();
       await page.reload();
-      await expectEmptyUpload(page);
+      await expectChoices(page);
       await expect(
         page.getByRole("heading", { name: t("describe.draftCreatedHeading") }),
       ).toHaveCount(0);
