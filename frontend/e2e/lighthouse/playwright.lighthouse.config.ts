@@ -1,0 +1,31 @@
+import path from "node:path";
+import { defineConfig } from "@playwright/test";
+import base from "../../playwright.config";
+import { authStatePath } from "../support/run-dir";
+
+const [backend] = [base.webServer].flat();
+
+/** `pnpm lighthouse`: a production build audited against the e2e backend. Local only. */
+export default defineConfig({
+  ...base,
+  testDir: path.resolve(import.meta.dirname, ".."),
+  webServer: [
+    backend!,
+    {
+      command: "pnpm build && node e2e/lighthouse/serve.mjs",
+      cwd: path.resolve(import.meta.dirname, "../.."),
+      url: "http://localhost:3000/en/sign-in",
+      reuseExistingServer: false,
+      timeout: 600_000,
+    },
+  ],
+  projects: [
+    { name: "setup", testMatch: /auth\.setup\.ts/ },
+    {
+      name: "lighthouse",
+      testMatch: /.*\.lh\.ts/,
+      dependencies: ["setup"],
+      use: { browserName: "chromium", storageState: authStatePath() },
+    },
+  ],
+});

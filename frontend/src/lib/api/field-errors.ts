@@ -25,6 +25,27 @@ export const VALIDATION_CODES = [
   "INVALID",
 ] as const;
 
+/** `workflow_codes`: a plan's issues, listed in the `errors` of a DRAFT_INVALID problem. */
+export const WORKFLOW_CODES: readonly string[] = [
+  "OP_UNKNOWN",
+  "OP_VERSION_INVALID",
+  "NODE_ID_DUPLICATE",
+  "NODE_UNKNOWN",
+  "PORT_UNKNOWN",
+  "PORT_UNBOUND",
+  "PORT_BOUND_TWICE",
+  "EDGE_DUPLICATE",
+  "DAG_CYCLE",
+  "PORT_TYPE_MISMATCH",
+  "PARAM_INVALID",
+  "LIMIT_NODES",
+  "LIMIT_DEPTH",
+  "LIMIT_FAN_IN",
+  "LIMIT_FAN_OUT",
+  "LIMIT_FILES",
+  "LIMIT_FILE_SIZE",
+];
+
 export type ValidationCode = (typeof VALIDATION_CODES)[number];
 
 /** Used when a field error's `code` isn't one of `VALIDATION_CODES`. */
@@ -63,6 +84,9 @@ function toFieldError(
   code: string,
   params: Record<string, unknown>,
 ): FieldError {
+  if (WORKFLOW_CODES.includes(code)) {
+    return { messageKey: `errors.workflow.${code}`, params };
+  }
   return {
     messageKey: isValidationCode(code)
       ? VALIDATION_MESSAGE_KEYS[code]

@@ -104,7 +104,7 @@ for (const locale of ["en", "ar"] as const) {
       );
     });
 
-    test("an eleventh file blocks the batch; ten go through", async ({
+    test("an eleventh file blocks the batch until one is removed", async ({
       page,
     }) => {
       const { browse, next, row, intents } = await open(page);
@@ -116,20 +116,18 @@ for (const locale of ["en", "ar"] as const) {
       await expect(next).toBeDisabled();
       expect(intents).toEqual([]);
 
-      // A finding, as it is today: removing one does not release the other ten.
-      const remove = (name: string) =>
-        page
-          .getByRole("button", { name: t("upload.remove", { name }) })
-          .click();
-      await remove("part-11.csv");
-      await expect(blocked).toHaveCount(10);
-      for (let i = 1; i <= 10; i++) await remove(`part-${i}.csv`);
-      await browse.setInputFiles(csv(10));
+      // Back within the limit, the other ten go ahead on their own.
+      await page
+        .getByRole("button", {
+          name: t("upload.remove", { name: "part-11.csv" }),
+        })
+        .click();
       await expect(row(".csv").filter({ hasText: ready })).toHaveCount(10);
+      await expect(blocked).toHaveCount(0);
       await expect(next).toBeEnabled();
     });
 
-    test("the same file twice is accepted twice, with no warning", async ({
+    test("the same file twice is listed once, with a note", async ({
       page,
     }) => {
       const bodies = await recordIntentBodies(page);
@@ -137,11 +135,14 @@ for (const locale of ["en", "ar"] as const) {
       await browse.setInputFiles(orders);
       await expect(row("orders.csv")).toContainText(ready);
       await browse.setInputFiles(orders);
-      // A finding, as it is today: nothing compares the `sha256` of the completed files.
-      await expect(row("orders.csv").filter({ hasText: ready })).toHaveCount(2);
-      await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
+      await expect(
+        page.getByText(
+          t("upload.alreadyAdded", { name: "\u2068orders.csv\u2069" }),
+        ),
+      ).toBeVisible();
+      await expect(row("orders.csv")).toHaveCount(1);
       const keys = ["content_type", "display_name", "size"]; // no sha256
-      expect(await bodies()).toEqual([keys, keys]);
+      expect(await bodies()).toEqual([keys]);
     });
 
     test("a dropped upload offers a retry that succeeds", async ({ page }) => {
