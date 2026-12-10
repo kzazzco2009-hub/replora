@@ -34,6 +34,7 @@ async function open(page: Page, path: string) {
     /script-src 'self' 'nonce-[A-Za-z0-9+/=]+' 'strict-dynamic'/,
   );
   expect(policy).toContain("frame-ancestors 'none'");
+  expect(policy).toContain("worker-src 'self'");
   expect(policy.includes("'unsafe-eval'")).toBe(!production);
   expect(headers["x-content-type-options"]).toBe("nosniff");
   expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
@@ -100,12 +101,22 @@ test("an inline event handler is blocked and reported", async ({ page }) => {
   expect(await page.evaluate(() => "inlineRan" in window)).toBe(false);
 });
 
-for (const path of ["/robots.txt", "/en/no.such.page"]) {
+for (const path of ["/robots.txt", "/sitemap.xml", "/en/no.such.page"]) {
   test(`${path} cannot be framed or sniffed`, async ({ request }) => {
     const headers = (await request.get(path)).headers();
     expect(headers["content-security-policy"]).toContain(
       "frame-ancestors 'none'",
     );
     expect(headers["x-content-type-options"]).toBe("nosniff");
+  });
+}
+
+// Outside the proxy's matcher the static header applies: nothing may load, nothing may frame.
+for (const path of ["/robots.txt", "/sitemap.xml"]) {
+  test(`${path} gets the static fallback policy`, async ({ request }) => {
+    const policy = (await request.get(path)).headers()[
+      "content-security-policy"
+    ];
+    expect(policy).toBe("default-src 'none'; frame-ancestors 'none'");
   });
 }
