@@ -31,6 +31,14 @@ const ids = [
   "parse_xls",
   "parse_xml",
   "export_xlsx",
+  "parse_pdf",
+  "parse_docx",
+  "document_table",
+  "parse_pptx",
+  "presentation_text",
+  "presentation_table",
+  "text_lines",
+  "ocr",
 ] as const;
 
 it("has exactly the canonical operation labels in both locales", () => {
