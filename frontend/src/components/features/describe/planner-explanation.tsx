@@ -4,6 +4,7 @@ import { Info, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import type { Draft } from "@/lib/api/drafts";
+import { DraftIssues } from "./draft-issues";
 
 const knownFields = new Set([
   "request",
@@ -67,6 +68,7 @@ export function PlannerExplanation({ draft }: { draft: Draft }) {
         </p>
       ) : null}
       <p className="text-sm text-ink-muted">{text}</p>
+      <DraftIssues draft={draft} />
       {fields.length > 0 ? (
         <section className="flex flex-col gap-1 rounded-panel border border-line p-3 text-sm text-ink">
           <h3 className="font-semibold">{t("describe.ai.sentHeading")}</h3>

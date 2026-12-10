@@ -589,6 +589,11 @@
       "budgetExceeded": "Today’s AI limit for this workspace is used. Use a template, or try again later.",
       "budgetExceededWait": "Today’s AI limit for this workspace is used. Use a template, or try again in about {wait}.",
       "unavailable": "The AI planner isn’t available right now. Use a template or try again later."
+    },
+    "issues": {
+      "errors": "This plan can't run yet",
+      "warnings": "Check before you continue",
+      "atStep": "{step}: {message}"
     }
   },
   "newRunWizard": {
