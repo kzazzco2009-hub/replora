@@ -252,6 +252,10 @@ Not a member gives 404 `NOT_FOUND`. A member without the permission gives 403 `P
 
 ---
 
+**Built ahead of Phase 19 (2026-12-10), verified again on the production address at T19.4:**
+- [x] **S‑80, S‑82 (API part):** `SecurityHeadersMiddleware` (was `NoSniffMiddleware`) puts on every API response: `nosniff`, HSTS `max-age=63072000; includeSubDomains; preload`, `Referrer-Policy: no-referrer`, a `Permissions-Policy` that turns off camera, microphone, geolocation, payment and USB, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin` (the P17.5 ZAP warning deferred here: the frontend loads no API URL as an image, frame or script, and downloads are navigations), `X-Frame-Options: DENY` and `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` (the API serves no page). The development-only `/docs` page has no CSP so Swagger UI loads. `test_security_headers.py`, red first (7 failed). Browser check in Chromium against this backend: golden flow, uploads, save-run, smoke, CSP and cache-header specs, 28 passed (2 unrelated failures, also on `main`: the upload e2e still expects the pre-Phase 14 type list). The frontend's own headers are S‑61/S‑66 (#403). TLS 1.2 and Secure cookies come with T19.4.
+- [x] **S‑84:** in production `/docs` and `/openapi.json` answer 404 (`test_config.py::test_api_docs_are_disabled_in_production`); `debug` defaults off.
+
 ## Per-phase security exit checklist (copy into session_log for each phase)
 - [ ] All S‑items for this phase are implemented and verified (test IDs pass).
 - [ ] semgrep, bandit, pip-audit and pnpm audit have no new high or critical findings.
