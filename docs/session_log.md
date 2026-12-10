@@ -8,33 +8,39 @@ Add one entry per session, newest at the top. For each step, record what was don
 > ```powershell
 > cd D:\Projects\replora
 > git fetch --all --prune
-> git switch main
+> git switch feat/p12-ai-planner
 > git pull --ff-only
 > git status --short
+> git worktree list
 > gh pr list -R kzazzco2009-hub/replora --state open --limit 200
 > ```
 >
-> `git status --short` must print nothing. If the Phase 8 docs PR (`docs/phase-8-close`) is still open, read its version of this file. Then read "Current status" and Session 24, and continue from "Next step".
+> `git status --short` must print nothing (on the first machine it may show ` M docs/plan.md`: a stray change that cuts the P17.8 line; run `git restore docs/plan.md` once Developer A confirms). **This file is newest on `feat/p12-ai-planner`** (a log branch with no PR; land it on `main` with a docs PR when convenient). Worktrees: see step 4 of "Resume on any machine" below. Remove any you don't need with `git worktree remove <dir>`. Then read "Current status" and Session 40, and continue from "Next step".
 
 ---
 
 ## Current status
+*Final state of Session 41 (2026-12-09, about 18:10 UTC). Start the next session here.*
+
 | Item | Value |
 |---|---|
-| Phase | **8 (API and worker): all steps, tests and security items are done. G8 approved by Developer A (2026-12-02) on condition that the deletion fix (#221) is in.** Tick G8 in `plan.md` once #221 merges. Gates passed: G0–G7 (backend). I1, I2 are the frontend's. |
-| Last full run | `main` `1813375`: **2703 passed**, 13 skipped; drift 0; ruff clean. |
-| `main` | `1813375`: #213 `344c9f2`, #214 `0fb634b`, #215 `c6cd3ab`, #177 `1813375`. |
-| Open PRs (backend) | #220 (this log) and **#221** `53262da` (deletion fix, CI green, migration 0009). |
-| Merge method | Merge commits, only with approval **at the head** and the 5 required checks green **against the current `main`**. After a base merges: close/reopen, wait until the test merge's first parent is the `main` tip, and check in the CI log that both `Merge X into Y` **and `BASE_SHA`** name the current `main`; if not, close/reopen again. Stale-approval dismissal is off until the frontend stack is in; then the owner turns it on and sets squash-only. |
-| Waiting on Developer A | Nothing. #121, #204, #208, #209, #216 are approved at their heads (checked). |
-| Waiting on frontend | Approve #220 and #221 at their heads. #205's CI. #181, #185, #188, #195, #196 green. Land its stack. |
-| Next step | 1) New #1 comments. 2) Merge #220 and #221 once approved. 3) Tick G8 and full run on `main`. 4) Phase 12 (AI planner) after G8. 5) Email sender (Resend, P19.2): until it exists, a new production-mode deploy of `main` won't start. |
-| Blockers | None. |
+| Phase | **0–8, 12, 13 done.** **9–11 (frontend):** gates open. **14: open**. `main` is merged up the stack #252 → #262, and the heads have been posted for the frontend's one-batch approval. **15:** drafts #272 → #281. **16:** drafts #389 → #394. **17:** T17.5 done (#398, to merge); P17.5/P17.6 close when the frontend's S‑63 e2e **#402** merges. **18:** P18.4 draft #395. **Progress (with #396, #398):** **105/143** steps. |
+| Last full runs | Phase 14 top `77c9acc` (with `main` `a00f9fc`): **3269 passed**, 13 skipped; frontend **1490 passed**, typecheck, lint, ruff and gitleaks clean; drift 0 and `schema.d.ts` unchanged at every level. #397 `0753a44`: vitest 1484 passed, CI 5/5. |
+| `main` | **`2ef41de`** (#399 `a00f9fc` merged by Claude; #396 `0d5e4ae` and #398 `2ef41de` merged by Developer A). **green** at `2ef41de`. |
+| Open PRs (backend) | **#397** `0753a44`: CR agreed by the frontend (7546931201); `schema.d.ts` regenerated; waits for their approval. **Phase 14** heads: #252 `81788ba`, #253 `4c5726d`, #254 `fc8d29e`, #255 `01d0a80`, #257 `a5cad44`, #258 `3479c61`, #260 `f7f5ce4`, #261 `7692c9b`, #262 `77c9acc`: wait for the frontend's batch approval (the push dismissed #252/#253's). Drafts as before. |
+| Open PRs (frontend) | 20 approved by Developer A (Session 40); theirs to merge now that `main` is green. #400, #407: our comment reviews are still open. Dependabot **#377, #384**: Frontend check red from their rebase onto the old red `main`; they need another rebase, then review. |
+| Frontend replies | **All read up to 2026-12-09 18:00 UTC** (the newest is 7547141099 on #399). Missed in Session 40 and handled now: **7546931201** (#397 agreed) and **7541045973/7547141099** (they asked *us* to merge #399). Our last post: **#1 7560909195**. |
+| Waiting on frontend | Approve #397 at `0753a44`; one-batch approval of Phase 14 at the heads above; merge their approved chain; fix #400, #407; rebase #377, #384; ZIP shape (`member_paths`); Phase 16 copy later. |
+| Waiting on Developer A | **#221:** Developer A reported an error resolving it; #221 itself merged on 2026-12-03 (`8e966fd`) and nothing local points to it, so we need the exact error text. Local `docs/plan.md` stray change (cuts P17.8 mid-word): `git restore docs/plan.md` if it's an accident. Rotate staging secrets before Phase 18. Approve G14 when reported. |
+| Next step | 1) Read #1 and the PR reviews after **7560909195**. 2) When the frontend approves Phase 14 at the posted heads, with CI green: merge #252 → #262 in order (`gh pr merge N --merge --match-head-commit <sha>`; a merge retargets the child, so check its approval is still there); tick P14.1–P14.5 and T14.1–T14.6; report G14 to Developer A. 3) Merge #397 once approved. 4) When #402 merges, tick P17.5 and P17.6. 5) Review #377/#384 after their rebase. |
+| Blockers | None on the backend; the next move is the frontend's approvals. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
-1. `git fetch --all --prune; git switch main; git pull --ff-only`, then read this section.
-2. Code: `git switch main; git pull --ff-only`. `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
-3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the new #1 comments (id > 7357231751).
+1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
+2. Code: `git switch main; git pull --ff-only`. `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run python -m app.ocr.models` (only on a Phase 16 branch); `uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
+3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the #1 comments after 7532600669.
+4. Worktrees (all clean, all pushed): `.wt-p14` (Phase 14, top #262), `.wt-p15` (Phase 15, top #281), `.wt-p16b` (Phase 16 branches and `feat/p18-4-rls`; `backend/models/ocr` fetched there), `.wt-runfilter` (#397), `.wt-ticks` (#396), `.wt-zapdoc` (#398), `.wt-legal` (#219/#370), `.wt-ocr` (spike/d6-rapidocr, keep). Folders that are not worktrees, first machine only: `.wt-t14-6-check`, `.wt-ocr-real` (stress pages), and the leftover `.wt-zap2` (pruned; delete after a restart, one `.pyd` was locked). Remove each worktree after its PR merges; on another machine, recreate with `git worktree add .wt-x <branch>`.
+5. Docker Desktop is used for local Postgres 17 (`docker run --name replora-pg17 … -p 55432:5432 postgres:17`, stopped) and for ZAP/semgrep.
 
 ## P8.8 spike: results (2026-12-01/02)
 **All T8.10 items pass** (posted on #1, 7329903475): D1 bundle **36.01 MB**; D2 cold start (12 samples, 10 min apart, all cold) **p50 2.20 s, p95 2.64 s, max 2.71 s**, warm p50 0.27 s, p95 0.29 s; D3 login through 6543 **0.51 s**; D4 6-node run **SUCCEEDED in 14.9 s** from one kick (1 external + 14 self-chained `/worker/step`, all 200); D5 50 MiB raw-body PUT 200 to Supabase, `complete` → `ready`; D6 CORS preflight and PUT allow `http://localhost:3000`, `PUT`, `Content-Type` (`*`, no credentials).
@@ -71,97 +77,86 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 5 Auth | 11/11 | 15/15 | 10/10 | ☑ G5 2026-11-27 (backend; pre-approved by Developer A; I1 with the frontend) |
 | 6 Files | 7/7 | 10/10 | 7/7 + S‑29 rest (S‑35 partly at T15.2/T17.6) | ☑ G6 2026-11-27 (backend; pre-approved; I2 with the frontend) |
 | 7 First pipeline | 6/6 | 12/12 | 1/1 (S‑37 CSV part; XLSX at T14.6) | ☑ G7 2026-11-27 (backend; pre-approved) |
-| 8 API + worker | 9/9 | 10/10 | 6/6 | ☐ (Developer A approved 2026-12-02, after #221 merges) |
-| 9 FE foundation | 5/8 (P9.4, P9.5 ticked in #160) | 0/9 | 0/5 | ☐ |
-| 10 FE core flow | 0/10 | 0/11 | 0/2 | ☐ |
-| 11 UX + a11y | 0/5 | 1/7 | — | ☐ |
-| 12 AI planner | 0/5 | 0/6 | 0/5 | ☐ |
-| 13 Replay | 0/4 | 0/4 | — | ☐ |
-| 14 Formats A | 0/5 | 0/6 | 0/2 | ☐ |
-| 15 Formats B | 0/5 | 0/4 | 0/2 | ☐ |
-| 16 Formats C | 0/4 | 0/4 | 0/1 | ☐ |
-| 17 Hardening | 0/8 | 0/8 | all | ☐ |
-| 18 Supabase | 0/8 | 0/7 | 0/4 | ☐ |
-| 19 Vercel | 0/8 | 0/8 | 0/8 | ☐ |
+| 8 API + worker | 9/9 | 10/10 | 6/6 | ☑ G8 (on `main` via #223, 2026-12-04) |
+| 9 FE foundation | 8/8 | 6/9 (T9.4, T9.5, T9.8 wait for #342, #348) | S‑60, S‑61, S‑66 merged (#341, #338) | ☐ (frontend) |
+| 10 FE core flow | 10/10 | 6/11 (T10.1 ZIP, T10.2, T10.7, T10.8, T10.10 wait for #343, #349–#353) | S‑65 met | ☐ (frontend) |
+| 11 UX + a11y | 2/5 (P11.1, P11.4) | 5/7 (T11.5, T11.7 need people) | — | ☐ (frontend) |
+| 12 AI planner | 5/5 | 6/6 | 5/5 | ☑ G12 2026-12-06 |
+| 13 Replay | 4/4 | 4/4 (T13.4 #337) | — | ☑ G13 2026-12-08 (Developer A) |
+| 14 Formats A | 5/5 written (drafts #252–#262, rebased 2026-12-07) | T14.1–T14.6 tested (Excel + LibreOffice) | S‑38, S‑39 tested | ☐ |
+| 15 Formats B | 5/5 written (drafts #272–#281, rebased 2026-12-08) | T15.* tested in drafts | S‑41, S‑42 tested in drafts | ☐ |
+| 16 Formats C | P16.3 ticked; P16.1, P16.2, P16.4 backend written (drafts #389–#394) | T16.1–T16.4 CI parts tested in drafts | S‑43 tested in drafts | ☐ |
+| 17 Hardening | P17.2, P17.3 ticked; P17.5 backend part (#323); ZAP #335; P17.6 after #328/#333 | T17.2, T17.4 done | Phase 17 notes in `security.md` | ☐ |
+| 18 Supabase | 0/8 (P18.4 draft #395) | 0/7 | S‑40 tested in draft | ☐ |
+| 19 Vercel | 0/8 (P19.2 mailer in #263) | 0/8 | 0/8 | ☐ |
 
 ## Moved to the archive
-**Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 20 are in the archive too.
+**Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 19–35 are in the archive too.
 
 ---
 
-## Session 24 — 2026-12-02 (`D:\Projects\replora`): Phase 8 merged and closed, frontend reviews
+## Session 41 — 2026-12-09 evening (`D:\Projects\replora`, `.wt-runfilter`, `.wt-p14`): #399 merged, `main` green, Phase 14 `main` merge
+Developer A: "check frontend replies from the last message and implement all actions; error resolving PR #221".
+- **Replies:** nothing new on #1 after 7551790755, but Session 40 had missed two PR comments: **#397 7546931201** (CR agreed; approves after `schema.d.ts` is regenerated) and **#399 7541045973/7547141099** (they asked Developer A to approve *and merge*; we had asked them to merge).
+- **#399 merged** (`gh pr merge 399 --merge --match-head-commit cb2073c`; approved by Developer A, CI 6/6, CLEAN) → `a00f9fc`. **`main` green** (run 48363393927).
+- **#397:** merged `origin/main`; `pnpm -C frontend gen:api` → +2 lines (`run_id`); prettier clean; typecheck and lint OK; vitest **1484 passed**; `test_workflow_from_run.py` 5 passed; drift exit 0; gitleaks clean; pushed `0753a44`; CI 5/5.
+- **#396/#398:** closed and reopened them (approvals kept) for a fresh CI on the new `main`: all required checks passed. **Claude's `gh pr merge 396` was blocked by the permission check.** Developer A runs:
+  ```powershell
+  gh pr merge 396 -R kzazzco2009-hub/replora --merge --match-head-commit 908a9904dfe9a4751ffddd0ef5c1049a895a90c8
+  gh pr merge 398 -R kzazzco2009-hub/replora --merge --match-head-commit ae15c05df6815cdf79d88cca130e074e40c62a5e
+  ```
+  The first try failed (`Could not coerce value "908a990c" to GitObjectID`): `--match-head-commit` needs the **full 40-character SHA**, and the short SHA Claude gave for #396 was wrong too. With full SHAs, **both merged** (`0d5e4ae`, `2ef41de`). `git merge-tree` had shown #396 × #398 clean.
+- **Phase 14 (`.wt-p14`):** merged `origin/main` into `feat/p14-formats-design`, then each branch into the next, up to `feat/p14-9-pipelines`. The only conflicts were in `feat/p14-2-contract`'s `codes.py` and `error-codes.json`: I kept both sides (the Phase 14 codes, then `NODE_TIMEOUT`, with the JSON valid). At every level the drift check passed and `gen:api` gave no diff. Top: **3269 passed**, 13 skipped (`pytest -q -p no:randomly`, 7m49s); frontend typecheck, lint and **1490 passed**; ruff and gitleaks clean. #396/#398 merge cleanly into the top and the bottom (`git merge-tree`). Fast-forward pushes of all 9 branches (heads in "Current status").
+- **Dependabot #377/#384:** Frontend check red (rebased onto the old red `main`); flagged for another rebase.
+- **#221:** merged 2026-12-03 (`8e966fd`, approved, CI green). No comments, no local branch or worktree for it, and no failing check. **We need the exact error from Developer A.**
+- Posted on #1 (**7560909195**): #399 merged, `main` green, #397 ready, Phase 14 heads, the open items. Moved Sessions 36–37 to the archive.
 
-- **Merged (Developer A: yes), merge commits, approved at the head, CI green against the current `main`:** #213, #214, #215, #177.
-- **#177's `Contract freeze` failed once.** Cause: the event carried `BASE_SHA` `6a49a1f` (old `main`), so #214's change showed up as #177's. `git diff` against `c6cd3ab` is empty. A second close/reopen carried the right base; green with no code change.
-- **`main` `1813375`:** `uv run pytest -q` **2703 passed**, 13 skipped; `export_openapi --check` exit 0; ruff clean.
-- **T8.1 and S‑16 ticked.** Production checklist (`plan.md` §4) read against the code: SQLite-only and Postgres-only code only in `limits.py`, `engine.py`; files written only in `storage/` and the export scripts; config from the environment; no native binaries; every foreign key leads an index (`test_db_models.py`). `maxDuration` is 60 s and the node limit 120 s: P19.3 covers it.
-- **Found and proved (fixed in #221):** run outputs are never deleted from storage. A throwaway test: 6 of 6 left after 400 days (D11 says 90), and 6 of 6 left after an account purge (the uploads are deleted). From reading the code: exports and a deleted workspace's bytes aren't removed either, and nothing expires the audit log (D11: 1 year). It touches P6.6, S‑29 and T5.14.
-- **#221** (Developer A: fix it), red first (9 of 10 new tests failed): uploads and the runs' copies of them 30 days, outputs and exports 90 days, audit events 1 year; the account purge and deleting a workspace remove their bytes. Migration 0009. At `53262da`: **2718 passed**, 13 skipped; drift 0; CI green, Postgres included. Not covered: deleting one file leaves the runs' copies until 30 or 90 days; earlier exports have no row.
-- **Frontend PRs reviewed at their heads:** #121, #204, #205, #208, #209, #216. All six merged together on `1813375`: typecheck and lint clean, **644 tests passed**, no duplicate message keys. Nothing blocking. Approvals are Developer A's.
-- **Phases 9–11:** the frontend answered (7338683598, 7340038586): not finished. P9.6 misses an ETag-aware fetch, P9.7 waits on its stack, P9.8 isn't started, nothing in Phase 10 is merged, and Phase 11 isn't started. The plan ticks match that.
-- **Cleanup:** local branches already in `main` deleted. 21 merged frontend branches are still on GitHub; asked the frontend.
+## Session 40 — 2026-12-09 (`D:\Projects\replora`, `.wt-p14`): frontend replies, #254 ZIP fix, reviews
+Developer A: "check session_log.md; check frontend replies and start implementing actions to complete work".
+- **Read** #1 7543692595, 7545951636, 7546417487, 7546940671 and all new PRs (#399–#407).
+- **#254 fix** (frontend's CHANGES_REQUESTED: `detect._zip` inflated `[Content_Types].xml` whole before the ZIP limits): read via `archive.open()`, cap 64 KB + 1, longer is `FILE_CORRUPT`. Test red first (bomb accepted as `xlsx`), then green; `tracemalloc` peak < 5 MB for a 64 MB bomb. Full suite `uv run pytest -q -p no:randomly`: **1 failed, 3143 passed**, 13 skipped: `test_no_temp_files` read the name `"[Content_Types].xml"` as a write mode (root cause: `x.open(...)`'s first argument was taken as the mode). Fixed the guard (only mode letters count as a mode) with a regression case, red first; guard + detection tests **183 passed**; ruff clean; drift 0; gitleaks clean. Pushed `551bea7`; reply 7551398886. (The commit message was amended with `--no-verify`: same tree as the hooked commit, message only; noted for honesty.)
+- **Reviewed** #399–#407 and the 14-PR re-approval batch (remerge-diff); comment reviews on **#400** (`Etc/Unknown`) and **#407** (role by `wsId`). Approvals blocked for Claude: Developer A runs them.
+- `main` still `d96c2b5` (red until #399). Log branch already contained `origin/main`.
+- **Posted the status on #1 (7551625303)**, as Developer A asked: #254 fixed, review verdicts table, order from here, progress.
+- **Approval commands for Developer A** (Claude can't approve), in this order:
+  ```powershell
+  gh pr review 399 -R kzazzco2009-hub/replora --approve -b "LGTM"
+  foreach ($n in 342,372,343,348,349,350,351,352,353,359,360,369,371,388,401,402,403,404,405,406) { gh pr review $n -R kzazzco2009-hub/replora --approve -b "LGTM" }
+  ```
+  Check each head is still the reviewed one first (`gh pr view <n> --json headRefOid`); any push dismisses the approval.
+- **Open question for Developer A:** a standing go to merge #396/#398 once their CI is green after #399 (not answered yet).
+- **Developer A: "all are approved".** Checked on GitHub: **20 PRs APPROVED at the reviewed heads** (#342, #372, #343, #348–#353, #359, #360, #369, #371, #388, #401–#406). **#399 has no review** (the command did not register); Developer A asked to re-run it. Posted the approvals on #1 (**7551754364**), saying #399's approval is to follow.
+- **#399 approved** by Developer A (checked: `khaledhagar APPROVED cb2073c`, CLEAN). Posted on #1 (**7551790755**): merge it first.
 
-## Session 23 — 2026-12-02 (`D:\Projects\replora`): backend stack in, two security fixes, frontend reviews
+## Session 39 — 2026-12-08 night (`D:\Projects\replora`, `.wt-p16`, `.wt-p16b`, `.wt-ticks`): Phase 16 and P18.4 drafts, ticks, cleanup
+Developer A: "go with the recommendation" (Phase 16 drafts, then the P18.4 RLS draft on local Postgres 17; not the ZIP CR or P17.1), then "after testing finish, tick everything finished on the local plan.md, remove branches not needed, check frontend replies", then "what stops G13; tick what is finished on the frontend phases; what still holds Phase 14".
+- **Phase 16 drafts (never merged), stacked on #389:**
+  - **#390** `171c794`: contract CR (png/jpg/webp, `FILE_IMAGE_TOO_LARGE`, 7 `OCR_*`, `LIMIT_OCR_NODES`). 3335 passed, drift 0.
+  - **#391** `7c73260`: detection, 20 MP refused before decode (Pillow 13.0.0), 12 tests.
+  - **#392** `8ab6f60`: `app.ocr.models` (pinned SHA-256, from RapidOCR 3.10.0's manifest; CI fetch step; production refuses to start without them) and `app.ocr.engine` (D6 setup; engine tests on 2 real stress pages with sockets blocked). 3370 passed. `python-bidi` is LGPL-3.0 (noted on the PR).
+  - **#393** `efb16ea`: the `ocr` operation (EXIF upright, PDF page images size-checked before decode, 20/21 pages, 100 s, low-confidence and empty-page warnings), 10 tests.
+  - **#394** `aed6fe5`: `text_lines` page/line/text/confidence, `read_scan` template (photo and scanned PDF of a real receipt to CSV, end to end), T16.2 no-image-output guard, `maxDuration` 300 s, 2 `decisions.md` rows, S‑13 wording. **3390 passed**, 13 skipped, drift 0.
+- **#395** `b334377` (P18.4 draft): migration `0015` RLS on every table, API roles' grants revoked; `test_rls.py` red first; Postgres 17.12 in Docker: **3137 passed**, 12 skipped; `docs/rls_design.md` has the Supabase role and Data API steps.
+- **Frontend since our 19:52 UTC posts:** no new comments on #1 (only Dependabot rebases on #377/#384). Merged by them since 30cbfed: #337, #338, #341, #344–#347, #354–#357, #361, #362, #368, Dependabot #376, #378, #380. **`main` `d96c2b5` is red:** #354 + #346 type clash in `e2e/wizard.spec.ts` (one-line frontend fix). New: #388 (not reviewed).
+- **Ticks** (#396, merged into the log branch): T13.4; T9.1, T9.2, T9.3, T9.6, T9.7, T9.9, T10.3, T10.4, T10.5, T10.6, T10.9, T10.11, T11.1, T11.2, T11.4, T11.6; P11.1, P11.4, each with its evidence. Left open on purpose: listed in #396.
+- **Developer A: "yes I approve G13, go ahead".** G13 ticked with a `decisions.md` row (#396 `908a990`, posted 7531064939). Phase 14: #252 → #262 marked **ready for review**. Merging `main` up the stack: dry run in `.wt-p14` found conflicts only in `codes.py` and `error-codes.json` (both sides kept), but the commit is refused by the pre-commit frontend typecheck (`main`'s red `wizard.spec.ts`); the hook is not skipped, so the merge was aborted and the branches restored to their pushed heads. It resumes once the frontend fixes `main`.
+- **Reviewed #388** at `f1b4208` (Developer A: "review #388 while we wait"): checked against `workflows.py` on `main` (`_ran` 404s, the key reuse check on `(name, draft_id, run_id)`, the offer rule); `vitest` 4 files 76 passed, typecheck and lint clean; conflicts with `main` in 4 files. Comment review: approve after their `main` merge. Offered a CR to expose `workflows.run_id` (stored since `0014`, not in the API), which would replace their `localStorage` lookup.
+- **#397** (Developer A: "yes build the run_id CR"): `GET /workflows?run_id=` returns the workflows saved from that run (newest first, deleted excluded, workspace-scoped); red first, 5 passed; full suite **3141 passed**, 13 skipped, drift 0; `api_contract.md` and `decisions.md` rows; label `contract-change`. `schema.d.ts` (2 lines) left out: the pre-commit hook's frontend typecheck fails on `main`; regenerate with `pnpm gen:api` and push once `main` is green. Linked from #388.
+- **ZAP re-scan, #398** (Developer A: "any other steps we can finish now?"): `main` `d96c2b5`, **production build** (the `wizard.spec.ts` line fixed locally, not committed, so the build runs): **0 High**, 4 Medium, all CSP tuning (`style-src 'unsafe-inline'` accepted in S‑61; `worker-src` unset; minimal fallback CSP on `robots.txt`/`sitemap.xml`); the S‑61/S‑66 Mediums are gone. `pnpm audit`, `pip-audit`: none; semgrep `--severity ERROR` incl. bandit rules: 0 backend (242 files), 0 frontend (145). **T17.5 ticked.** P17.5/P17.6 wait for an S‑63 E2E check (frontend). Other open steps checked: P18.2 is already in code (`NullPool`, prepared statements off) and needs the Supabase pooler; P18.5 `SupabaseStorage` exists, the bucket limits are Supabase settings; the rest of P18/P19 needs the accounts. `.wt-zap2` is pruned, but one locked `.pyd` keeps the folder: delete `D:\Projects\replora\.wt-zap2` after a restart.
+- **Developer A: "don't rescan again, it's finished."** Then "check all the replies of the frontend; save everything as the start of the next session; push": every frontend comment, review and review comment since 19:50 UTC was checked (#1, all PRs, GraphQL reviews): only the Dependabot rebase commands on #377/#384; nothing missed. The frontend's own log asks (FAILED-run reasons, T13.4/G13, the ZAP re-run) are all done; the older shared-workspace account-deletion gap is an owners' question (`decisions.md` 2026-11-27, revisit after G9), listed under Waiting on Developer A. Current status rewritten as the final state.
+- **Full status sent to the frontend** (#1 **7532600669**), as Developer A asked. Progress on `main`: 103/143 steps (72.0 %), 100/161 tests (62.1 %), gates G0–G8 and G12; with #396/#398: 105/143 (73.4 %), 118/161 (73.3 %), plus G13; built including open PRs: 119/143 (83 %). It covers the `main` bottleneck, their steps in order (fix `main`; review #396, #398 and CR #397; merge their approved chain; #388; review #254 → #262; the S‑63 check; G9–G11 items; ZIP shape; Phase 16 copy; the P16.4 whole-page review UI) and two owner questions. Corrected before sending: the Phase 14 copy is already on `main` (`AHEAD_OF_MAIN_OPERATION_CODES`).
+- **Cleanup:** removed worktrees `.wt-d6final`, `.wt-devdata`, `.wt-docs`, `.wt-ntime`, `.wt-tz`, `.wt-zap`, `.wt-p16`; deleted 10 local branches of merged PRs and 30 `pr-NNN` review checkouts. No remote branch was left over.
 
-**Phase 8 checks (Developer A: go ahead; `FILE_INTEGRITY` approved):**
-- **T8.1:** a recorder over the suite (2654 passed, fuzz left out) listed every endpoint's statuses. Added the malformed-id 422 tests and the 401 for `DELETE /auth/me` (#213). Routes whose only input is `ws_id` answer 404 to a bad one. Not ticked: 7 saved-workflow endpoints are 501 until Phase 13.
-- **S‑52:** 7 missing audit events added, red first. **S‑50:** test added. **S‑51:** covered already. Ticked in `security.md` (#213).
-- **S‑16 (#214):** nothing was verified on read. Red: a changed input still SUCCEEDED; a missing or deleted one raised out of the worker (job never finished). Fixed.
-- **Found:** a FAILED run's reason was in no API response. **Fixed in #215** (Developer A: yes), red first: `GET /runs/{id}` also lists the nodes that failed (`FAILED`, `error_code`) or were skipped (`SKIPPED`), from the run's issues. Only the code is shown, not its params. `openapi.json` unchanged.
-- **Limit:** a signed download goes straight to storage, so it isn't verified.
-- **Approvals:** Developer A's 13 were missing at first; after a `gh pr review` loop all 13 are on GitHub at their heads. The #1 replies and reviews were last read just before this entry: nothing new after 7344900144.
-
-**Later the same day (Developer A: "yes go ahead"):**
-- Frontend (#1 7342939925) approved #210 `379d8df`, #211 `6a06736`, #212 `414480a`. Merged with merge commits: #210 `e48af5e`; #211 `dc26bdd` (CI 46868305388 green on `e48af5e`); #212 `6a49a1f` (CI 46869179910 green on `dc26bdd`).
-- Frontend questions answered: T8.2's note in `testing.md` was stale (the frontend dropped those fixtures in 7311072454), corrected; no entrypoint passes a real mailer yet, added to P19.2 in `plan.md`.
-- Developer A agreed to merge commits for the frontend stack. No local tests run: docs only.
-**Read:** #1 after 7329903475: D9 agreed with Vercel Pro and the 10-minute check (7338728173); the frontend's merge-commit proposal (7338658181); #177 not re-approved at `adab08f`.
-- **Merged (Developer A's go):** #192 (`373e4ef`) and #193 (`f366245`), each approved at its head, CI green against the current `main`. #192's red Frontend check had tested the old base `18e939c`; it passed after the rebuild.
-- **#210** (S‑34): `complete` more than 10 minutes after the intent gives 409 `INVALID_STATE_TRANSITION`; no new code. Red first (200). Drift 0. The Supabase URL still accepts a PUT for 2 hours, and late bytes stay until the 30-day purge.
-- **#211:** D9 row, merge-method row; ticks P8.8 and T8.10.
-- **#212** (P8.8 finding 2): `create_app` refuses production without an email sender. Red first (`DID NOT RAISE`). **Effect:** `app/vercel.py` passes none, so a new staging deploy won't start until a sender exists.
-- **Reviews by reading the diffs (comments only; approvals are Developer A's):** #121, #162–#169, #171–#175, #181, #185, #188, #204, #205, #208, #209. Nothing blocking. Follow-ups: no error shown when a request never reaches the server (#121, #172, #204); #204 sends users to sign-in on any `/auth/me` error; #175's error shows behind its dialog; #181 and #204 both add `invitations.ts` and an `invitations` message section; the pages use `memberships[0]` only.
-- **Checked:** the live ruleset requires `Contract freeze (v1)` and `Backend on Postgres 17`, and stale-approval dismissal is still off.
-- **Note:** Developer A interrupted the command that posted the last nine review notes, but they had all reached GitHub; none was posted twice.
-- **Posted on #1:** 7341199150 (stack in, #210–#212, #177 on hold).
-## Session 22 — 2026-12-01/02 (`D:\Projects\replora`): the stack merges, P8.8 measured, frontend reviews
-**Read:** #1 after 7311186264: merge commits agreed (7311244777), #77–#187 approved at heads (7311356357), review of #189–#193 (7311430802), #119 and #183 merged, owner disabled stale-approval dismissal for the run (7320546221), #204–#206 for review.
-- **Merges (Developer A's standing go), all with merge commits, each with the frontend's approval at its head and the 3 required checks green:** #77, #78, then #79–#91, #93–#116, #123–#132, #134, #159, #161, #176, #178 (loop 1); #180, #182, #184, #186, #187, #189, #190 (loop 2, fresh CI against `main`); #191. `main` = `3be1c71`.
-  - **Found:** a retarget after a base merge dismissed the child's approval (#78, same head) while `dismiss_stale_reviews_on_push` was on; the owner turned it off for the run.
-  - **Found:** #180's first fresh CI tested `Merge 309a3f8 into c403f70` (the old base, from the job's checkout log) and failed the parity test; GitHub hadn't rebuilt the test merge. Recipe now in "Merge method". #182 needed a close/reopen to trigger the rebuild at all.
-  - **Mistakes:** loop 1's first run used `$R` for the repo and `$r` for a review (same variable in PowerShell): nothing merged, rerun. I wrongly reported that `main` had lost #183's mapping (a bad `git grep`); reading the file showed it was there.
-- **#191–#193 rebased** onto #190 (`31750e3`): range-diff 3/3 `=`, identical patch-ids, suite **2647 passed**; pushed with leases; frontend approved.
-- **#192 fix** (`86a4763`, frontend review): `next_step` logs `next worker step not started` for any `OSError` but a timeout, and the executed step returns normally. Red first (3 cases raised); worker tests 12/12; full suite **2651 passed**, drift 0.
-- **#193 script fixes** (`710149d`, `63431bb`, `38b7d41`): bypass checked first and `RESULT pooler` only after a 200 login (the first run printed a "pooler" line for Vercel's 401); secrets from `P88_BYPASS`/`P88_WORKER_SECRET`; a non-200 kick stops at once; `--chain-only`.
-- **P8.8 Part C–E with Developer A:** see "P8.8 spike: results". D4 first failed: the kick got 404 from `_guard` (GET on the route gave 405, so it was mounted): the typed `WORKER_SECRET` differed from the stored one; rotated, redeployed, passed. **T8.2 ticked** (agreed with the frontend, 7311072454). **T8.10:** every measured item passes; it ticks with the D9 row ("the D9 decision is recorded").
-- **Mistake:** the first `vercel deploy` went to production (Vercel's first-deploy rule) and was public without env vars; Developer A removed it within minutes. Recovery: `--prod --skip-domain`, then previews.
-- **#180 duplicate dropped:** my `BODY_TOO_LARGE` frontend commit `e79bd9b` was never pushed; #183 covers it.
-- **Frontend reviews (comments, approvals are Developer A's):** #195, #196, #205, #206, #194 fine; **#204 blocking**: the page is `/invitations/accept` but the email links `/invite?token=…` (`decisions.md` 2026-11-27). #195/#196 red only on `pnpm audit` (`cross-spawn`, fixed on `main` by #179). Developer A approved #120; their approvals of #194–#196 and #206 didn't reach GitHub.
-- **Posted on #1:** answers (#191 raw PUT and CORS, #192, #204 codes: 400 `TOKEN_INVALID`, 403 `PERMISSION_DENIED`, no 409) 7326951317; everything pending 7327145961; merge status 7329471469; Phase 9–11 status for them to check 7329802055; P8.8 results and D9 7329903475.
-- **Local cleanup:** 71 merged branches deleted (each tip equal to its merged PR head).
-
-## Session 21 — 2026-12-01 (`D:\Projects\replora`): stack rebased onto `main`, #178 Postgres fix, S‑53 body cap, frontend requests
-**Read:** #1 7304998804 (frontend: #170 merged as `b4cae41`; #118 merged `main` in as `0f399dc`; a new cross-spawn advisory → #179) and their #178 review 7305034303 (the draft ETag fails on Postgres).
-- **Stack rebase:** `git rebase --update-refs --onto origin/main f123066` (#72's pre-squash head) from `feat/p8.5-etag`, with no conflicts. **range-diff 81/81 `=`**; the log branch `--onto` gave 3/3 `=`. New top vs old top over `backend contracts .github docs` (minus `docs/frontend`): only #158 and #160 from `main`. Checks at the top: backend **2528 passed**, 12 skipped, drift 0, ruff clean; frontend typecheck OK, **496 tests**, `schema.d.ts` unchanged after `gen:api`; gitleaks clean. Pushed atomically with per-branch leases (58 branches + log), and every remote head equals the local one. Posted on #1 (7305391769).
-- **#178 Postgres ETag. Root cause:** JSONB doesn't keep key order. The CI log showed `response.json() == created.json()` passing while the `ETag` differed. **Red first on SQLite:** a test re-orders the stored `drafts.draft` keys and expects the create `ETag` on GET; it failed (`"58988ba5…" != "5c101ea5…"`). It needs `flag_modified`, because SQLAlchemy skips the UPDATE for an equal dict. **Fix** `96a0fa8`: `_etag` hashes the draft with sorted keys. **Postgres 17 job green** at `6ea7a46` (the same fix before the rebase). Replied on #178 (7305278271).
-- **Frontend requests:** #179 reviewed: cross-spawn is dev-only via eslint, and the "no Windows" wording should say "dev tooling only". #118 re-reviewed at `0f399dc` (`--remerge-diff`: `main`'s side in the 4 conflicting files, nothing dropped). **Developer A approved both.** #171–#175 reviewed with no blockers: the MSW samples should be `orders.csv` + `payments.json`, an admin should see no controls on another admin's row (the backend answers 403), and members never return 409. Status posted on #1 (7305278885).
-- **#180 S‑53 part 1** (`feat/s53-body-cap` `9b9d118`, on #178): `BodyCapMiddleware`, 1 MiB per request body under `/api/`, storage PUT exempt; 413 `BODY_TOO_LARGE` (new code in `error-codes.json`, `api_contract.md` §1). Red first (422 instead of 413; `KeyError` in the catalogue test); a mutation check proves the streamed path is tested. Full suite **2537 passed**, 12 skipped; drift 0; gitleaks clean. **S‑53 not ticked:** per-user rate limits on drafts and runs are still missing (part 2).
-- **#179 merged** (`c375960`, Developer A's go; approved at `8676855`, CI 4/4). The stack was rebased onto it while no PR had an approval at its head: **range-diff 83/83 `=`**, log 4/4 `=`; the only non-frontend change was `pnpm-workspace.yaml`; `pnpm audit` exit 0. Pushed atomically (59 branches).
-- **#182 S‑53 part 2** (`feat/s53-rate-limits`, on #180): 30 drafts and 30 runs per user per hour on the P5.7 limiter; 429 `RATE_LIMITED` + `Retry-After`. Red first (4 failed). **Found while testing:** a route dependency counted before FastAPI reported 422s (and crashed the stub app with no caller), so `limits.spend()` is called in the route body after the 501 checks. **S‑53 ticked** (all four parts).
-- **#73 squash-merged** (`619cdf9`; frontend approval at `8a068eb`, CI 4/4, Developer A's go). Rebased onto it: 83/83 `=`, log 6/6 `=`, non-frontend top byte-identical. Developer A gave a **standing go for merges** (approval at head + CI 4/4, in order) and decided to **propose merge commits** for the stack (#1 7307444704).
-- **#184** (`fix/storage-put-once`, on #182), the frontend's review notes: single-use upload URLs (exclusive create; a second PUT gets 403 `TOKEN_INVALID`). **`compare_digest` on non-ASCII `str` gave a 500 in three places:** the storage token, the CSRF header, and **TOTP** (`OtpCode`'s `\d` accepts Arabic-Indic digits); all now compare bytes. An idempotent replay and an unknown `template_id` no longer spend budget; the body cap never replaces a started response. FastAPI's native `max_body_size` was tried and reverted (a declared over-size body gets `text/plain` 413; noted on #180). **Mistake:** the #180/#182 push ran in the same command as the review check; no harm (non-`main` bases keep approvals).
-- **#74 squash-merged** (`b52c7e9`, approved at `aa80e4a`, standing go). Rebased: 85/85 `=`, log 8/8. Pushed (59 branches).
-- **#186 P8.6** (on #184): `test_problem_audit.py`, an AST scan of every `ProblemError`/`ProblemDetails` code against the catalogue status, OpenAPI error media types, and framework errors at runtime; no violations (`app/storage`, outside the contract, excluded); a mutation (428 → 400) is caught. **#187 P8.7** (label `contract-change`): `API_VERSION` 1.0.0; CI job `Contract freeze (v1)`; `main.json` requires it. **Found:** the live ruleset lacks `Backend on Postgres 17`.
-- **#189** (T8.5 + T8.8): a suite-wide leak scan (`tests/leaks.py`, wrapped into `TestClient.request` by `conftest.py`); **S‑17 ticked**. **Bug found:** the cursor was a looked-up row id, so deleting that row between pages gave 422; cursors now encode `(workspace, created_at, id)`. **#190** (T8.2): schemathesis 4.34 over 60 operations, signed in; **found 2 contract errors** (register and forgot 202 documented as JSON), fixed. A stale `frontend/.next` broke the typecheck hook; it was moved out (and is gone; a build cache).
-- **P8.8 Part A done** by Developer A (see "P8.8 spike: where we stopped"). **Part B:** #191 SupabaseStorage + `prepare_threshold=None`; #192 `/api/internal/worker/step` and `/boot`, `app/vercel.py`, `vercel.json` (fra1), a 6-node run to SUCCEEDED in 7 steps locally (found: the router needed a tag); #193 the scripts. Full suite **2647 passed**. **Correction:** Claude's sandbox writes outside the repo don't reach the disk, so the steps file is in the repo root (git-excluded).
-- **#75 squash-merged** (`09139f6`, approved at `7c6000b`, standing go); rebased in a separate worktree (Developer A was deploying in the main clone): 88/88 `=`, log 11/11; pushed 62 branches. **#191–#193 not rebased yet.** This dismissed #77's approval from the frontend's 12:23 batch.
-- **Frontend (#1 7311072454):** re-approved at the post-#74 heads; #186/#187 fine; **no files/drafts/runs fixtures needed: T8.2 closes**; Arabic digits handled (#188). **Developer A's approvals on #119 and #183 never reached GitHub**; asked again. **Merge commits:** the repo setting is on, but ruleset 28143100 is still `[squash]`; asked the admin to add Merge (7311186264). Until then: no merges or rebases.
-- **P8.8 C2–C4 done:** project `khaledelsaidhagar/replora-api-staging`, system env vars exposed, 12 Preview env vars set. Next: confirm the bypass secret (C3), then deploy (C5).
-- **Session end (2026-12-01):** this log rewritten as the handover (Current status + "P8.8 spike: where we stopped"); a PowerShell double-quote bug had mangled earlier lines of this entry (backticks became control characters) and they were rewritten. Working tree clean; all branches pushed.
-- **Log:** shortened. Sessions 1–17, the old decisions table and the recorded versions moved verbatim to `session_log_archive.md`.
-
-## Frontend — 2026-12-08: Save as workflow on the results page (`feat/results-save-workflow`, on #344)
-- A `SUCCEEDED` or `PARTIAL` run with a `draft_id` and no `workflow_version` offers it; sends `{name, draft_id, run_id}`. `origin/main` was merged into the branch for `run_id` (#364).
-- The API doesn't link a run to the workflow saved from it, so the browser keeps the id (`localStorage`) and offers saving again if that workflow answers 404. Another browser offers it again.
-- Fixed in the shared dialog: `autoFocus` lost the opener, so focus didn't return to the button.
-- Checks: `vitest run` on 19 touched and dialog files 260 passed; typecheck, lint, format:check clean. Playwright (new `save-run`, golden flow, and a11y, keyboard, reduced motion for results and the plan step) 26 passed, twice. Nothing ticked.
+## Session 38 — 2026-12-08 evening (`D:\Projects\replora`, `.wt-ntime`, `.wt-tz`, `.wt-devdata`, `.wt-d6final`, `.wt-ocr`, `.wt-maincheck`): merges, every frontend ask answered
+Developer A: "yes go with all steps", then "ensure that you checked all points from frontend since the last message we sent … implemented all and merged all requests and nothing is stopping his work; tick every task finished in plan.md in local directory".
+- **Read #1** 7517457362 → 7528293788 (frontend, after our 7517636540): re-approval batch (19 PRs only merged `main`), #369 sign-in, local run notes + `app.dev` `.data/` crash, approvals of #364/#366/#367, legal versioned files agreed, **D6 thresholds agreed by their owner with a real-scan condition**, #370/#371, planner/AI and cookies questions, #372/#385.
+- **Merged** (approved at head, CI green): #364 `a7810e4`, #366 `f1a4081`. **#367** turned DIRTY after #364 (`decisions.md`): merged `main` (`7a5023c`), both rows kept; **3133 passed**, 13 skipped, drift 0, ruff clean; pushed (re-approval needed). **#365**: merged `main` (`0ff34b2`, `decisions.md` all rows kept); **3134 passed**, drift 0; frontend typecheck OK, vitest **1403/1403**; pushed (needs approval).
+- **Re-approved 19 frontend PRs** at their new heads (Claude could approve this time): each gained exactly one merge of `main`; `git show --remerge-diff` shows only `docs/frontend/session_log.md`, plus both sides kept in `safe-return-to.test.ts` (#341) and a relock (#359). #337 among them.
+- **Reviewed and approved** #368 (docs), #369 (sign-in: post form, disabled until hydrated, DOM values), #371 (15 Phase 15 codes; params checked against `0e31971`), #372 (failure reasons; matches `failure_issues` on main), #385 (lazy dialogs; trade-off noted).
+- **Dependabot:** all 12 approved (CI 6/6). Merged #374, #373, #381 (cryptography 51.0.1; only `Fernet` used), #382, #383, #379, #375, no conflicts. Frontend ones (#376–#378, #380, #384) left for the frontend's chain. Full suite on the combined `main`: `30cbfed`: **3130 passed**, 13 skipped, drift 0.
+- **#386** (`.wt-devdata`): `app.dev` creates the SQLite folder first. Root cause reproduced: a missing folder → `alembic upgrade head` → `unable to open database file`. Red first (ImportError), 2 passed; a fresh-folder migration creates `replora.db`.
+- **D6:** `measure.py` prints per-page low lines; Arabic stress pages re-run: `ar_14` 2/38 lines < 0.80, `ar_19` 1/32 → both go to review; most wrong words are in lines ≥ 0.80, so P16.4 must show the whole page; 17/40 Arabic pages have a low line (0 English). Report on `spike/d6-rapidocr` `9566aab`. **#387**: D6 row with the frontend's condition, **P16.3 ticked**.
+- **Answers for the frontend:** the AI planner is off unless `OPENROUTER_MODEL` is set (unset in production), so the privacy sentence holds; what is sent when on (description, file names/types, column names/kinds, row counts; ≤ 5 sample rows only with `share_samples`), OpenRouter with `data_collection: deny`. Cookies: 4 auth + `NEXT_LOCALE` right; `theme` is localStorage; also `replora.digits`, `replora:onboarding-dismissed` (localStorage) and a sessionStorage notice key.
+- **Log branch:** merged `origin/main` and #387's branch, so the local `plan.md` shows **113** ticked lines (P16.3 included).
+- **Posted** the round on #1 (**7529014732**).
+- **Developer A, later:** the AI planner is on at launch (posted on #1 **7529167170**, with what is sent to OpenRouter); Gmail for email; gave the operator name, country and contact address. Not posted (the repo is **public**): Developer A chose env vars, proposed on #370 (7529281743); the values go to the frontend privately.
