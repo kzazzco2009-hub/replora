@@ -252,6 +252,9 @@ Not a member gives 404 `NOT_FOUND`. A member without the permission gives 403 `P
 
 ---
 
+**Built ahead of Phase 19 (2026-12-10):**
+- [x] **S‑86 (SBOM):** `.github/workflows/sbom.yml` builds a CycloneDX SBOM of the production dependencies for the backend (`uv export --format cyclonedx1.5 --no-dev`, from `uv.lock`) and the frontend (`pnpm sbom --sbom-format cyclonedx --prod`, from `pnpm-lock.yaml`) on every push to `main` (artifact, 90 days) and attaches both to each published GitHub release. Locally: backend 41 components, frontend 135.
+
 ## Per-phase security exit checklist (copy into session_log for each phase)
 - [ ] All S‑items for this phase are implemented and verified (test IDs pass).
 - [ ] semgrep, bandit, pip-audit and pnpm audit have no new high or critical findings.
