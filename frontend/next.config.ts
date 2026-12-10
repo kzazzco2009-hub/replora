@@ -29,7 +29,10 @@ export function securityHeaders(nodeEnv: string | undefined) {
       value: "camera=(), microphone=(), geolocation=()",
     },
     { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-    { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+    {
+      key: "Content-Security-Policy",
+      value: "default-src 'none'; frame-ancestors 'none'",
+    },
   ];
   if (nodeEnv === "production") {
     headers.push({

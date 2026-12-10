@@ -310,10 +310,10 @@ Goal: frozen domain models that both developers rely on.
 - [ ] Tests T10.* pass · Security S‑65, S‑66 verified · **Gate G10 (end-to-end MVP on localhost)**
 
 ### Phase 11 — UI/UX iteration and accessibility (S–M)
-- [ ] P11.1 Screenshot matrix: 3 viewports (390, 820, 1440) × 2 themes × 2 languages for every screen (agent-browser or Playwright).
+- [x] P11.1 Screenshot matrix: 3 viewports (390, 820, 1440) × 2 themes × 2 languages for every screen (agent-browser or Playwright). *(#354 (workflow detail added to `screens.ts`; `pnpm e2e:shots` 26 passed, 300 shots), on #308)*
 - [ ] P11.2 Critique each screen against the design.md checklist. Record findings in session_log.
 - [ ] P11.3 Iterate: fix, re-shoot, re-critique. At least 2 rounds, and continue until no high or medium findings remain.
-- [ ] P11.4 Accessibility: axe has zero serious or critical violations, the whole flow works by keyboard, focus is visible, contrast is AA, `prefers-reduced-motion` is respected, and screen-reader labels exist in both languages.
+- [x] P11.4 Accessibility: axe has zero serious or critical violations, the whole flow works by keyboard, focus is visible, contrast is AA, `prefers-reduced-motion` is respected, and screen-reader labels exist in both languages. *(#354 (axe on every screen × 2 languages × 2 themes, keyboard, reduced motion: 250 passed, twice) after #332 (F-08); contrast: T11.3)*
 - [ ] P11.5 Usability test of the MVP flow with 3 or more people (AR and EN users). Record the issues and fix them.
 - [ ] Tests T11.* pass · **Gate G11 (MVP ready for internal demo)**
 
@@ -330,7 +330,7 @@ Goal: frozen domain models that both developers rely on.
 - [x] P13.2 Replay on new files with the input contract check. On drift (missing or renamed columns) the run becomes NEEDS_REVIEW with a mapping UI. *(Backend: #248 `replay-check` with rename suggestions, #249 `POST /runs {workflow_id, version, file_ids}`; a drift run can be cancelled, not approved or resolved. The mapping UI is P13.4.)*
 - [x] P13.3 A mapping update creates a new workflow version and needs a new approval. *(#251: `map_columns` inserted after the input's parser, `BASE_VERSION_STALE` on a stale base or a lost race, validator, new `plan_hash`.)*
 - [x] P13.4 Frontend: workflows list (also saved workflows on the workspace home, moved here from P10.7), version history, replay dialog, mapping editor. *(#290, #294–#299, merged `ac11680`: list, detail and version history, delete, save as workflow, run again with the replay check, mapping editor; home shows the 3 latest workflows.)*
-- [ ] Tests T13.* pass · **Gate G13**
+- [x] Tests T13.* pass · **Gate G13** *(approved by Developer A, 2026-12-08)*
 
 ### Phase 14 — Formats batch A: TXT, XLSX, XLS, XML (L)
 - [ ] P14.1 TXT adapter (encoding detection, line and delimited modes).

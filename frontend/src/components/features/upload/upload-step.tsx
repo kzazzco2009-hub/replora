@@ -12,8 +12,10 @@ import type { UploadItem } from "./use-upload-queue";
 
 export interface UploadStepProps {
   items: UploadItem[];
+  /** Names the last pick left out as already listed. */
+  duplicates: string[];
   addFiles: (files: File[], limits: Limits | undefined) => void;
-  removeItem: (id: string) => void;
+  removeItem: (id: string, limits?: Limits) => void;
   retryItem: (item: UploadItem) => void;
 }
 
@@ -25,6 +27,7 @@ export interface UploadStepProps {
  */
 export function UploadStep({
   items,
+  duplicates,
   addFiles,
   removeItem,
   retryItem,
@@ -120,13 +123,23 @@ export function UploadStep({
         {announcement}
       </div>
 
+      {/* Always there, so it is announced; the margin cancels the gap while it is empty. */}
+      <div aria-live="polite" className="text-sm text-ink-muted empty:-mt-4">
+        {duplicates.map((name) => (
+          // Isolated, so an Arabic sentence keeps its order around the file name.
+          <p key={name}>
+            {t("upload.alreadyAdded", { name: `\u2068${name}\u2069` })}
+          </p>
+        ))}
+      </div>
+
       {items.length > 0 ? (
         <ul className="flex flex-col gap-2">
           {items.map((item) => (
             <FileRow
               key={item.id}
               item={item}
-              onRemove={removeItem}
+              onRemove={(id) => removeItem(id, limits)}
               onRetry={retryItem}
             />
           ))}
