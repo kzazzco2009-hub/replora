@@ -368,7 +368,7 @@ Goal: frozen domain models that both developers rely on.
 
 ### Phase 18 — Production I: Supabase (M)
 - [ ] P18.1 Create the Supabase project (region near users). Separate staging and production projects.
-- [ ] P18.2 Connect via the **transaction pooler** (port 6543) for serverless with `NullPool` and prepared statements disabled. Use a direct connection for migrations.
+- [x] P18.2 Connect via the **transaction pooler** (port 6543) for serverless with `NullPool` and prepared statements disabled. Use a direct connection for migrations. *(2026-12-10: `app/db/engine.py`, `NullPool` and `prepare_threshold=None` (#191), `test_db_engine.py`; run live in the P8.8 spike on staging: login through 6543 in 0.51 s, a 6-node run through the pooler, migrations over 5432 to `0008`. Concurrency under load is T18.3.)*
 - [ ] P18.3 Run Alembic migrations on staging. Verify the schema and indexes.
 - [ ] P18.4 RLS enabled on every table, no anon or authenticated policies, a dedicated DB role for the backend, and the app schema not exposed through the Data API.
 - [ ] P18.5 `SupabaseStorage` implementation: private bucket, signed upload and download URLs (short TTL), a size limit on the bucket, and an allowed MIME list.
