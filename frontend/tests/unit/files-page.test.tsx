@@ -21,6 +21,11 @@ describe.each([
   { dir: "rtl", locale: "ar", messages: ar },
 ] as const)("files page ($dir)", ({ dir, locale, messages }) => {
   const labels = messages.fileList;
+  // jsdom applies no CSS, so the cards are there too: these look in the table.
+  const inTable = () => within(screen.getByRole("table"));
+  const findInTable = (name: string) =>
+    screen.findByRole("rowheader", { name });
+
   function showFiles() {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
@@ -44,11 +49,11 @@ describe.each([
       }),
     );
     showFiles();
-    await screen.findByText(listedFiles[0].display_name);
+    await findInTable(listedFiles[0].display_name);
     expect(requestQuery).toHaveBeenLastCalledWith({});
     expect(screen.queryByText(listedFiles[2].display_name)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: labels.more }));
-    await screen.findByText(listedFiles[3].display_name);
+    await findInTable(listedFiles[3].display_name);
     expect(requestQuery).toHaveBeenLastCalledWith({ cursor: filesCursor });
     expect(screen.queryByRole("button", { name: labels.more })).toBeNull();
 
@@ -59,7 +64,7 @@ describe.each([
       timeZone: "Africa/Cairo",
     });
     for (const file of listedFiles) {
-      const name = screen.getByText(file.display_name);
+      const name = inTable().getByText(file.display_name);
       const row = within(name.closest("tr")!);
       const type = file.detected_type?.toUpperCase() ?? labels.unknown;
       expect(name.tagName).toBe("BDI");
@@ -70,8 +75,8 @@ describe.each([
       const cell = row.getByText(date).closest("td");
       expect(cell?.querySelector('[dir="ltr"]')).toBeNull();
     }
-    // At 390 px the table scrolls and the name stays in view (P11 N-02).
-    const nameCell = screen.getByText(listedFiles[0].display_name);
+    // A narrow table scrolls and the name stays in view (P11 N-02).
+    const nameCell = inTable().getByText(listedFiles[0].display_name);
     expect(nameCell.closest("th, td")?.className).toContain("sticky");
     expect(
       screen.getByRole("columnheader", { name: labels.name }).className,
@@ -79,7 +84,7 @@ describe.each([
     const filter = screen.getByRole("combobox", { name: labels.filter });
     expect(within(filter).getAllByRole("option")).toHaveLength(4);
     fireEvent.change(filter, { target: { value: "json" } });
-    expect(await screen.findByText(listedFiles[2].display_name)).toBeTruthy();
+    expect(await findInTable(listedFiles[2].display_name)).toBeTruthy();
     expect(screen.queryByText(listedFiles[0].display_name)).toBeNull();
     expect(requestQuery).toHaveBeenLastCalledWith({ type: "json" });
   });
@@ -118,6 +123,6 @@ describe.each([
     fireEvent.click(
       within(alert).getByRole("button", { name: messages.runReview.retry }),
     );
-    expect(await screen.findByText(listedFiles[0].display_name)).toBeTruthy();
+    expect(await findInTable(listedFiles[0].display_name)).toBeTruthy();
   });
 });

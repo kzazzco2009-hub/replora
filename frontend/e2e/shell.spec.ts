@@ -82,7 +82,10 @@ function target(page: Page, locale: Locale, name: Name) {
     },
     files: {
       path: "/files",
-      ready: [page.getByRole("rowheader", { name: "orders.csv" })],
+      // A card below `md`, a row header from there up.
+      ready: [
+        page.getByText("orders.csv", { exact: true }).filter({ visible: true }),
+      ],
     },
     runs: { path: "/runs", ready: [row.getByRole("link")] },
     workflows: {
@@ -160,6 +163,26 @@ for (const locale of locales) {
         expect(scroll).toBeLessThanOrEqual(client);
       });
     }
+
+    test("a long file name wraps inside its card", async ({ page }) => {
+      const long = `orders_${"reconciled".repeat(8)}.csv`;
+      await page.route(/\/files(\?|$)/, async (route) => {
+        if (route.request().resourceType() === "document")
+          return route.fallback();
+        const response = await route.fetch();
+        const body = (await response.json()) as {
+          items: { display_name: string }[];
+        };
+        body.items[0].display_name = long;
+        await route.fulfill({ response, json: body });
+      });
+      await page.goto(`/${locale}/files`);
+      await expect(page.getByRole("listitem", { name: long })).toBeVisible();
+      const scroll = await page.evaluate(
+        () => document.documentElement.scrollWidth,
+      );
+      expect(scroll).toBeLessThanOrEqual(320);
+    });
   });
 }
 
