@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { NextIntlClientProvider } from "next-intl";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { UploadStep } from "../../src/components/features/upload/upload-step";
 import { useUploadQueue } from "../../src/components/features/upload/use-upload-queue";
 import messages from "../../messages/en.json";
@@ -19,10 +19,12 @@ function file(name: string, size: number, type = "text/csv"): File {
 
 /** `UploadStep` is prop-driven; this is the one real `useUploadQueue` caller the queue tests run against. */
 function Harness() {
-  const { items, addFiles, removeItem, retryItem } = useUploadQueue("ws-1");
+  const { items, duplicates, addFiles, removeItem, retryItem } =
+    useUploadQueue("ws-1");
   return (
     <UploadStep
       items={items}
+      duplicates={duplicates}
       addFiles={addFiles}
       removeItem={removeItem}
       retryItem={retryItem}
@@ -143,6 +145,62 @@ describe("UploadStep behavior", () => {
     fireEvent.click(screen.getByRole("button", { name: "Remove orders.csv" }));
 
     expect(screen.queryByText("orders.csv")).toBeNull();
+  });
+});
+
+describe("UploadStep duplicates and the file limit", () => {
+  const note = (name: string) => `\u2068${name}\u2069 is already added.`;
+
+  async function readyStep() {
+    setScenario("files_complete", "ready");
+    const intents = vi.fn();
+    server.use(
+      http.post(
+        "/api/v1/workspaces/:ws_id/files/upload-intent",
+        () => void intents(),
+      ),
+    );
+    renderStep();
+    await waitFor(() => screen.getByText(/Up to 10 files/));
+    return intents;
+  }
+
+  it("skips a file with the same name and size, and says so", async () => {
+    const intents = await readyStep();
+    pickFiles([file("orders.csv", 10)]);
+    pickFiles([file("orders.csv", 10), file("payments.csv", 10)]);
+
+    expect(await screen.findByText(note("orders.csv"))).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: /^Remove / })).toHaveLength(2);
+    await waitFor(() => expect(intents).toHaveBeenCalledTimes(2));
+    // Once the first one is gone the note is no longer true.
+    fireEvent.click(screen.getByRole("button", { name: "Remove orders.csv" }));
+    expect(screen.queryByText(note("orders.csv"))).toBeNull();
+  });
+
+  it("takes the same name with another size", async () => {
+    const intents = await readyStep();
+    pickFiles([file("orders.csv", 10)]);
+    pickFiles([file("orders.csv", 11)]);
+    await waitFor(() => expect(intents).toHaveBeenCalledTimes(2));
+
+    expect(screen.getAllByRole("button", { name: /^Remove / })).toHaveLength(2);
+    expect(screen.queryByText(note("orders.csv"))).toBeNull();
+  });
+
+  it("releases a blocked batch once the list fits the limit", async () => {
+    const intents = await readyStep();
+    pickFiles(Array.from({ length: 12 }, (_, i) => file(`f${i}.csv`, 10)));
+    const blocked = () => screen.queryAllByText(/more files than this run/);
+    expect(blocked()).toHaveLength(12);
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove f0.csv" }));
+    expect(blocked()).toHaveLength(11);
+    expect(intents).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove f1.csv" }));
+    expect(blocked()).toHaveLength(0);
+    await waitFor(() => expect(intents).toHaveBeenCalledTimes(10));
   });
 });
 

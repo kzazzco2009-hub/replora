@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
 import FilesPage from "../../src/app/[locale]/(app)/files/page";
+import { FILE_TYPES } from "../../src/lib/files/types";
 import { filesCursor, listedFiles } from "../msw/handlers/files";
 import { setScenario } from "../msw/scenarios";
 import { server } from "../msw/server";
@@ -77,17 +78,35 @@ describe.each([
       screen.getByRole("columnheader", { name: labels.name }).className,
     ).toContain("sticky");
     const filter = screen.getByRole("combobox", { name: labels.filter });
-    expect(within(filter).getAllByRole("option")).toHaveLength(4);
+    expect(within(filter).getAllByRole("option")).toHaveLength(
+      FILE_TYPES.length + 1,
+    );
     fireEvent.change(filter, { target: { value: "json" } });
     expect(await screen.findByText(listedFiles[2].display_name)).toBeTruthy();
     expect(screen.queryByText(listedFiles[0].display_name)).toBeNull();
     expect(requestQuery).toHaveBeenLastCalledWith({ type: "json" });
   });
 
-  it("shows the empty state", async () => {
+  it("shows the empty state with its purpose and one action", async () => {
     setScenario("files_list", "EMPTY");
     showFiles();
     expect(await screen.findByText(labels.empty)).toBeTruthy();
+    expect(screen.getByText(labels.emptyHint)).toBeTruthy();
+    const action = screen.getByRole("link", { name: labels.emptyAction });
+    expect(action.getAttribute("href")).toBe(`/${locale}/new-run`);
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  it("keeps the filtered empty state free of the first-use action", async () => {
+    setScenario("files_list", "EMPTY");
+    showFiles();
+    await screen.findByText(labels.empty);
+    fireEvent.change(screen.getByRole("combobox", { name: labels.filter }), {
+      target: { value: "json" },
+    });
+    expect(await screen.findByText(labels.noResults)).toBeTruthy();
+    expect(screen.queryByRole("link", { name: labels.emptyAction })).toBeNull();
   });
 
   it("shows a localized error without problem detail and retries", async () => {
