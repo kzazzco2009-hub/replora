@@ -8,7 +8,10 @@ import {
   PROBLEM_CODES,
   PROBLEM_MESSAGE_KEYS,
 } from "../../src/lib/api/error-messages";
-import { VALIDATION_CODES } from "../../src/lib/api/field-errors";
+import {
+  VALIDATION_CODES,
+  WORKFLOW_CODES,
+} from "../../src/lib/api/field-errors";
 import {
   GENERIC_OPERATION_MESSAGE_KEY,
   OPERATION_CODES,
@@ -28,8 +31,19 @@ function problem(code: string): Problem {
 }
 
 /**
- * `operation_codes` we map ahead of `contracts/error-codes.json` on `main`:
- * the Phase 14 codes (CR #253). Remove this once #253 lands.
+ * Codes we map here ahead of `contracts/error-codes.json` on `main`. A
+ * backend PR (from #96 up, e.g. feat/p8.1-resolve) adds these to the
+ * contract; each entry is removed once the contract on `main` contains it.
+ */
+const AHEAD_OF_MAIN_PROBLEM_CODES = [] as const;
+
+const AHEAD_OF_MAIN_VALIDATION_CODES = [] as const;
+
+/**
+ * Same as above, for `operation_codes`: FILE_INTEGRITY (backend #214,
+ * S-16) isn't on `main` yet. Remove this entry once #214 lands. The
+ * Phase 14 codes (CR #253) are removed once #253 lands, and the Phase 15
+ * codes (PDF, DOCX, PPTX, tables; CR #273) once #273 lands.
  */
 const AHEAD_OF_MAIN_OPERATION_CODES = [
   "TXT_EMPTY",
@@ -51,6 +65,21 @@ const AHEAD_OF_MAIN_OPERATION_CODES = [
   "SHEET_INVALID",
   "XML_ELEMENTS_IGNORED",
   "XLSX_CHARACTERS_REMOVED",
+  "PDF_INVALID",
+  "PDF_NEEDS_OCR",
+  "PDF_TOO_MANY_PAGES",
+  "PDF_TIMEOUT",
+  "PDF_PAGES_WITHOUT_TEXT",
+  "PDF_TEXT_ORDER_UNCERTAIN",
+  "DOCUMENT_EMPTY",
+  "DOCUMENT_INVALID",
+  "DOCX_OBJECTS_IGNORED",
+  "DOCX_PARTS_IGNORED",
+  "PPTX_OBJECTS_IGNORED",
+  "TABLE_NOT_FOUND",
+  "TABLE_DUPLICATE_HEADER",
+  "TABLE_MERGED_CELLS",
+  "TABLES_IGNORED",
 ] as const;
 
 function union(a: readonly string[], b: readonly string[]): string[] {
@@ -86,12 +115,70 @@ describe("error-messages vs contracts/error-codes.json", () => {
   });
 });
 
-describe("run_codes copy", () => {
-  it("has the same codes in both locales, each a contract run_code", () => {
-    const codes = Object.keys(en.errors.run).sort();
-    expect(Object.keys(ar.errors.run).sort()).toEqual(codes);
-    const known = Object.keys(errorCodes.run_codes);
-    expect(codes.filter((code) => !known.includes(code))).toEqual([]);
+/** Where each contract group's copy lives. A new group fails the test below. */
+const COPY_NAMESPACES: Record<string, string> = {
+  problem_codes: "errors.problem",
+  validation_codes: "errors.validation",
+  rejection_codes: "errors.rejection",
+  operation_codes: "errors.operation",
+  run_codes: "errors.run",
+  workflow_codes: "errors.workflow",
+  planner_codes: "errors.planner",
+};
+
+/** The one code whose copy is not under its group's namespace: the planner step shows it. */
+const COPY_ELSEWHERE: Record<string, string> = {
+  "errors.planner.AI_FALLBACK": "describe.ai.fallback",
+};
+
+const groups = Object.entries(errorCodes).filter(([group]) =>
+  group.endsWith("_codes"),
+);
+
+function copyAt(messages: object, path: string): unknown {
+  return path
+    .split(".")
+    .reduce<unknown>(
+      (node, key) => (node as Record<string, unknown> | undefined)?.[key],
+      messages,
+    );
+}
+
+describe("every contract code has copy (T9.4)", () => {
+  it("knows every code group in the contract", () => {
+    expect(groups.map(([group]) => group).sort()).toEqual(
+      Object.keys(COPY_NAMESPACES).sort(),
+    );
+  });
+
+  it.each([
+    ["en", en],
+    ["ar", ar],
+  ])("%s.json has a message for each code", (_locale, messages) => {
+    const missing = groups.flatMap(([group, codes]) =>
+      Object.keys(codes)
+        .map((code) => `${COPY_NAMESPACES[group]}.${code}`)
+        .filter((path) => !copyAt(messages, COPY_ELSEWHERE[path] ?? path)),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it("maps exactly the contract's workflow_codes", () => {
+    expect([...WORKFLOW_CODES].sort()).toEqual(
+      Object.keys(errorCodes.workflow_codes).sort(),
+    );
+  });
+
+  it.each([
+    ["run", errorCodes.run_codes],
+    ["workflow", errorCodes.workflow_codes],
+    ["planner", errorCodes.planner_codes],
+  ] as const)("has no errors.%s copy for an unknown code", (ns, codes) => {
+    for (const messages of [en, ar]) {
+      expect(
+        Object.keys(messages.errors[ns]).filter((code) => !(code in codes)),
+      ).toEqual([]);
+    }
   });
 });
 

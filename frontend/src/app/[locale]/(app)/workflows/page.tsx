@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { NewRunLink } from "@/components/features/new-run-link";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -92,23 +93,31 @@ function WorkflowsList({ workspaceId }: { workspaceId: string }) {
           onChange={(event) => setSearch(event.currentTarget.value)}
         />
       </label>
-      {(query.data || query.isPending) && (
-        <Table
-          caption={t("caption")}
-          hideCaption
-          columns={columns}
-          rows={rows}
-          loading={
-            query.isPending && (
-              <Skeleton
-                variant="table-rows"
-                columns={3}
-                aria-label={t("loading")}
-              />
-            )
-          }
-          emptyState={<EmptyState title={t(q ? "noResults" : "empty")} />}
+      {query.data && !q && rows.length === 0 ? (
+        <EmptyState
+          title={t("empty")}
+          description={t("emptyHint")}
+          action={<NewRunLink label={t("emptyAction")} />}
         />
+      ) : (
+        (query.data || query.isPending) && (
+          <Table
+            caption={t("caption")}
+            hideCaption
+            columns={columns}
+            rows={rows}
+            loading={
+              query.isPending && (
+                <Skeleton
+                  variant="table-rows"
+                  columns={3}
+                  aria-label={t("loading")}
+                />
+              )
+            }
+            emptyState={<EmptyState title={t("noResults")} />}
+          />
+        )
       )}
       {query.isError && (
         <WorkflowListError error={query.error} retry={() => void retry()} />

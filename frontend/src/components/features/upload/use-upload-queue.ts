@@ -30,6 +30,9 @@ export interface UploadItem {
   serverFile?: UploadedFile;
 }
 
+/** Two picks are the same file when both the name and the size match. */
+const sameFileKey = (file: UploadItem["file"]) => `${file.size}/${file.name}`;
+
 /** A file already on the server (a sample, or one from before a refresh), listed as ready. */
 function serverItem(file: UploadedFile): UploadItem {
   return {
@@ -48,6 +51,8 @@ export function useUploadQueue(wsId: string, existing: UploadedFile[] = []) {
     existing.map(serverItem),
   );
   const [controllers] = useState(() => new Map<string, AbortController>());
+  /** Names left out of the last pick because they are in the list already. */
+  const [duplicates, setDuplicates] = useState<string[]>([]);
 
   const patchItem = useCallback((id: string, patch: Partial<UploadItem>) => {
     setItems((current) =>
@@ -102,8 +107,19 @@ export function useUploadQueue(wsId: string, existing: UploadedFile[] = []) {
 
   const addFiles = useCallback(
     (files: File[], limits: Limits | undefined) => {
-      const selectedCount = items.length + files.length;
-      const newItems = files.map((file): UploadItem & { file: File } => ({
+      const listed = new Set(items.map(({ file }) => sameFileKey(file)));
+      const fresh: File[] = [];
+      const skipped = new Set<string>();
+      for (const file of files) {
+        const key = sameFileKey(file);
+        if (listed.has(key)) skipped.add(file.name);
+        else fresh.push(file);
+        listed.add(key);
+      }
+      setDuplicates([...skipped]);
+
+      const selectedCount = items.length + fresh.length;
+      const newItems = fresh.map((file): UploadItem & { file: File } => ({
         id: crypto.randomUUID(),
         file,
         status: "uploading",
@@ -123,16 +139,7 @@ export function useUploadQueue(wsId: string, existing: UploadedFile[] = []) {
         startUpload(item);
       }
     },
-    [items.length, patchItem, startUpload],
-  );
-
-  const removeItem = useCallback(
-    (id: string) => {
-      controllers.get(id)?.abort();
-      controllers.delete(id);
-      setItems((current) => current.filter((item) => item.id !== id));
-    },
-    [controllers],
+    [items, patchItem, startUpload],
   );
 
   const retryItem = useCallback(
@@ -143,5 +150,25 @@ export function useUploadQueue(wsId: string, existing: UploadedFile[] = []) {
     [patchItem, startUpload],
   );
 
-  return { items, addFiles, removeItem, retryItem };
+  const removeItem = useCallback(
+    (id: string, limits?: Limits) => {
+      controllers.get(id)?.abort();
+      controllers.delete(id);
+      const rest = items.filter((item) => item.id !== id);
+      setItems((current) => current.filter((item) => item.id !== id));
+      setDuplicates((names) =>
+        names.filter((name) => rest.some((item) => item.file.name === name)),
+      );
+      // The rest of an over-the-limit pick goes ahead once the list fits.
+      if (limits && rest.length <= limits.max_files_per_run) {
+        rest
+          .filter((item) => item.blockedIssue === "too_many_files")
+          .filter((item) => item.status === "blocked")
+          .forEach(retryItem);
+      }
+    },
+    [controllers, items, retryItem],
+  );
+
+  return { items, duplicates, addFiles, removeItem, retryItem };
 }

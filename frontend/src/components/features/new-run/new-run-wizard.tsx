@@ -56,7 +56,7 @@ export function NewRunWizard({ wsId, initialFiles, saved }: NewRunWizardProps) {
   const t = useTranslations("newRunWizard");
   const tUpload = useTranslations("upload");
   const queryClient = useQueryClient();
-  const { items, addFiles, removeItem, retryItem } = useUploadQueue(
+  const { items, duplicates, addFiles, removeItem, retryItem } = useUploadQueue(
     wsId,
     initialFiles,
   );
@@ -78,6 +78,7 @@ export function NewRunWizard({ wsId, initialFiles, saved }: NewRunWizardProps) {
     .map((item) => ({
       id: item.serverFile!.id,
       displayName: item.serverFile!.display_name,
+      detectedType: item.serverFile!.detected_type,
     }));
   const hasFiles = readyFiles.length > 0;
 
@@ -164,6 +165,7 @@ export function NewRunWizard({ wsId, initialFiles, saved }: NewRunWizardProps) {
         <>
           <UploadStep
             items={items}
+            duplicates={duplicates}
             addFiles={addFiles}
             removeItem={remove}
             retryItem={retryItem}
