@@ -12,6 +12,7 @@ export function createCsp(dev: boolean, storageOrigin: string) {
     "img-src 'self' data: blob:",
     "font-src 'self'",
     ["connect-src 'self'", storageOrigin].filter(Boolean).join(" "),
+    "worker-src 'self'",
     "object-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",

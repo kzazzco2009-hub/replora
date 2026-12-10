@@ -139,7 +139,7 @@ export default function Home() {
               viewAll={t("home.viewAllRuns")}
               loading={t("runHistory.loading")}
               empty={t(
-                workspaceId ? "runHistory.empty" : "runHistory.noWorkspace",
+                workspaceId ? "home.runsEmpty" : "runHistory.noWorkspace",
               )}
               error={t("home.runsError")}
               source={workspaceId ? runs : me}
