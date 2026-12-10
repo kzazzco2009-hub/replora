@@ -131,7 +131,7 @@ export default function Home() {
           title={t("home.recentRuns")}
           viewAll={t("home.viewAllRuns")}
           loading={t("runHistory.loading")}
-          empty={t(workspaceId ? "runHistory.empty" : "runHistory.noWorkspace")}
+          empty={t(workspaceId ? "home.runsEmpty" : "runHistory.noWorkspace")}
           error={t("home.runsError")}
           source={workspaceId ? runs : me}
           items={runs.data?.items.map((run) => {
