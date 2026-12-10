@@ -156,5 +156,10 @@ describe("SignUpForm behavior", () => {
       stubZone("");
       expect(await sentBody()).not.toHaveProperty("timezone");
     });
+
+    it("omits the field when the browser zone is Etc/Unknown", async () => {
+      stubZone("Etc/Unknown");
+      expect(await sentBody()).not.toHaveProperty("timezone");
+    });
   });
 });

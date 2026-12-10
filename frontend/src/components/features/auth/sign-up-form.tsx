@@ -26,17 +26,19 @@ export function SignUpForm() {
   const [submitted, setSubmitted] = useState(false);
 
   const mutation = useMutation({
-    mutationFn: () =>
-      getApiClient().POST("/api/v1/auth/register", {
+    mutationFn: () => {
+      // ICU says Etc/Unknown when it cannot tell; the backend rejects it.
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      return getApiClient().POST("/api/v1/auth/register", {
         body: {
           email,
           password,
           display_name: displayName,
           locale,
-          timezone:
-            Intl.DateTimeFormat().resolvedOptions().timeZone || undefined,
+          timezone: zone && zone !== "Etc/Unknown" ? zone : undefined,
         },
-      }),
+      });
+    },
     onSuccess: () => setSubmitted(true),
   });
 
