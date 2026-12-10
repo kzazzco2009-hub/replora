@@ -31,8 +31,8 @@ Add one entry per session, newest at the top. For each step, record what was don
 | Open PRs (frontend) | **All 19 re-approved and holding** (checked: APPROVED at unchanged heads, `base.sha` = `4d19fe5`): #342, #343, #348–#350, #353, #359, #360, #369, #371, #372, #388, #400–#405, #407; plus #351, #352, #406. Theirs to merge. **#388 DIRTY:** it edits an old copy of `docs/session_log.md` (replaced by #408); they keep `main`'s and move their lines to `docs/frontend/session_log.md`, then need one re-approval. Dependabot #377/#384: review only after **2026-12-11 21:52 UTC** / **2026-12-12 06:12 UTC**. #370 (privacy draft): answered. |
 | Frontend replies | **All read up to 2026-12-10 08:40 UTC** (7578468893, 7578699560, 7579896731 on #1; 7580258316 on #370; Dependabot rebases). Our posts: **#370 7595493178**, **#1 7595499124**, **#1 7596036934** (approvals hold, root cause, #388). |
 | Waiting on frontend | Re-approve #253 at `9b6fd26`; review #409; merge their chain after Developer A's batch; later re-approve #397; ZIP shape (`member_paths`); Phase 16 copy. |
-| Waiting on Developer A | Re-approve #388 after the frontend's fix. **#221:** the exact error text. Rotate staging secrets before Phase 18. Approve G14 when reported. |
-| Next step | 1) Read #1, #253 and the PR reviews after **7597445477**. 2) When #253 is approved at `9fac6e8` with CI green: `gh pr merge 253 --merge --match-head-commit <full sha>`; tick P14.1–P14.5 and T14.1–T14.6 with evidence; report G14 to Developer A. 3) Ticks PR: P17.5, P17.6 (#402 merged). 4) Merge #397 when re-approved. 5) Phase 15 drafts: after G14, merge `main` up #272 → #281 → #389 → #394 (their parity failure should clear: #405 is merged; #371 still open). 6) Review #377/#384 after their dates. |
+| Waiting on Developer A | **#221:** the exact error text. Rotate staging secrets before Phase 18. Approve G14 when reported. |
+| Next step | 1) Read #1, #253 and the PR reviews after **7597496951**. 2) When #253 is approved at `9fac6e8` with CI green: `gh pr merge 253 --merge --match-head-commit <full sha>`; tick P14.1–P14.5 and T14.1–T14.6 with evidence; report G14 to Developer A. 3) Ticks PR: P17.5, P17.6 (#402 merged). 4) Merge #397 when re-approved. 5) Phase 15 drafts: after G14, merge `main` up #272 → #281 → #389 → #394 (their parity failure should clear: #405 is merged; #371 still open). 6) Review #377/#384 after their dates. |
 | Blockers | None on the backend; the next move is the frontend's re-approval of #253 and Developer A's approval batch. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
@@ -119,6 +119,7 @@ Developer A: "check all replies from frontend since the last message we sent, im
   $h = @{372='ca4ae99f86ade908aecb1f7789c04e7c5a27a04e';348='553c1d74fa16b6ec2bcb2cf63530f24d12cb6cd9';350='5e253a0ac861005c41dc7168dd2ebdd07f9d171f';360='8700a8c2119925b9846273ed81ac23cc0f6c65e9';371='b0160873d7f6b0221c7543f00b7d0bc6911e0c78';388='6a4b53e042a3e169fe0c89a8819dd0242bb0422c'}
   foreach ($n in $h.Keys) { $o = gh pr view $n -R kzazzco2009-hub/replora --json headRefOid --jq .headRefOid; if ($o -eq $h[$n]) { gh pr review $n -R kzazzco2009-hub/replora --approve -b "LGTM" } else { "SKIP #$n moved to $o" } }
   ```
+- **Developer A: "all are approved".** Checked: #372, #348, #350, #360, #371, #388 all APPROVED and CLEAN at the checked heads. Posted on #1 (**7597496951**): theirs to merge; #253 (`9fac6e8`, 5/6 checks passed, Postgres running) and #397 (`099f18a`) wait for their approval.
 
 ## Session 41 — 2026-12-09 evening (`D:\Projects\replora`, `.wt-runfilter`, `.wt-p14`): #399 merged, `main` green, Phase 14 `main` merge
 Developer A: "check frontend replies from the last message and implement all actions; error resolving PR #221".
