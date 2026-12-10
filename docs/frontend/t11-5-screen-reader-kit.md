@@ -34,7 +34,6 @@ With these small files a run can finish before the page opens, so row 8 has noth
 
 Known on `main` on 2026-12-08; note them if they block a row:
 - Focus drops when the wizard changes step (F-08, fix open in #332).
-- Run progress names every step "Workflow step" (described in #355).
 
 ## Record
 One block per run. T11.5 needs both screen readers; both languages are expected.
