@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertTriangle } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -45,20 +45,36 @@ function nodeIssues(run: Run, nodeId: string) {
   return { warnings, review };
 }
 
+/** An issue's params, plus `<name>Text` for each number and list, ready to read. */
+export function useIssueParams() {
+  const locale = useLocale();
+  const { formatNumber } = useFormatters();
+  const asText = (value: unknown) =>
+    typeof value === "number" ? formatNumber(value) : String(value);
+  return (params?: RunIssue["params"]) => {
+    const texts = Object.entries(params ?? {}).flatMap(([name, value]) => {
+      if (typeof value === "number") return [[`${name}Text`, asText(value)]];
+      if (!Array.isArray(value)) return [];
+      // Each listed value is isolated, so it keeps its direction in Arabic text.
+      const items = value.map((item) => `\u2068${asText(item)}\u2069`);
+      return [[`${name}Text`, new Intl.ListFormat(locale).format(items)]];
+    });
+    return { ...params, ...Object.fromEntries(texts) } as Record<
+      string,
+      string | number
+    >;
+  };
+}
+
 export function IssueMessage({ issue }: { issue: RunIssue }) {
   const t = useTranslations();
-  const { formatNumber } = useFormatters();
+  const issueParams = useIssueParams();
   const key = [
     `errors.validation.${issue.code}`,
     `errors.operation.${issue.code}`,
     `errors.run.${issue.code}`,
   ].find((candidate) => t.has(candidate));
-  const seconds = issue.params?.seconds;
-  const params = {
-    ...issue.params,
-    ...(typeof seconds === "number" && { secondsText: formatNumber(seconds) }),
-  } as Record<string, string | number>;
-  return key ? t(key, params) : t("runReview.genericIssue");
+  return key ? t(key, issueParams(issue.params)) : t("runReview.genericIssue");
 }
 
 export function IssueList({
