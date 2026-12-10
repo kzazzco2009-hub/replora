@@ -3,48 +3,68 @@
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { NewRunWizard } from "@/components/features/new-run/new-run-wizard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getFile, parseSampleFileIds } from "@/lib/api/files";
 import { useMe } from "@/lib/api/use-me";
+import { readWizardState } from "@/lib/wizard-state";
 
 /**
- * Resolves the onboarding sample ids from the URL through `getFile`, never
- * trusting any name from the URL itself. Any failure (one id missing,
- * revoked, …) rejects the whole batch, so the caller falls back to the
- * normal upload step rather than showing a partial file list.
+ * Reads each file again through `getFile`, never trusting a name from the URL or storage.
+ * With `dropMissing` the ids that no longer resolve are left out; otherwise any failure
+ * rejects the whole batch, so the sample bundle is never shown in part.
  */
-function useResolvedSampleFiles(wsId: string | undefined, ids: string[]) {
+function useServerFiles(wsId: string, ids: string[], dropMissing: boolean) {
   return useQuery({
     queryKey: ["files", "resolve", wsId, ids],
     queryFn: async ({ signal }) => {
-      const files = await Promise.all(
-        ids.map((id) => getFile(wsId!, id, signal)),
+      const reads = ids.map((id) => getFile(wsId, id, signal));
+      if (!dropMissing) return Promise.all(reads);
+      const results = await Promise.allSettled(reads);
+      return results.flatMap((result) =>
+        result.status === "fulfilled" ? [result.value] : [],
       );
-      return files.map((file) => ({
-        id: file.id,
-        displayName: file.display_name,
-      }));
     },
-    enabled: Boolean(wsId) && ids.length > 0,
+    enabled: ids.length > 0,
     retry: false,
+    gcTime: 0,
   });
+}
+
+/** Picks up what the wizard starts with: the saved run, the sample files, or nothing. */
+function NewRunEntry({ wsId }: { wsId: string }) {
+  const t = useTranslations("upload");
+  const params = useSearchParams();
+  // Decided once: `step` in the URL means a wizard was under way; the bare page starts over.
+  const [{ saved, ids }] = useState(() => {
+    const saved = params.has("step") ? readWizardState(wsId) : null;
+    const ids =
+      saved?.fileIds ?? parseSampleFileIds(params.get("sampleFileIds"));
+    return { saved, ids };
+  });
+  const files = useServerFiles(wsId, ids, saved !== null);
+
+  if (ids.length > 0 && files.isPending) {
+    return (
+      <>
+        <h1 className="text-xl font-semibold text-ink">{t("heading")}</h1>
+        <Skeleton variant="card" aria-label={t("heading")} />
+      </>
+    );
+  }
+  return <NewRunWizard wsId={wsId} initialFiles={files.data} saved={saved} />;
 }
 
 export default function NewRunPage() {
   const t = useTranslations("upload");
   const { data: me } = useMe();
   const wsId = me?.memberships[0]?.id;
-  const sampleFileIds = parseSampleFileIds(
-    useSearchParams().get("sampleFileIds"),
-  );
-  const resolved = useResolvedSampleFiles(wsId, sampleFileIds);
-  const stillResolving = sampleFileIds.length > 0 && resolved.isPending;
 
   return (
     <div className="flex flex-col gap-6">
-      {wsId && !stillResolving ? (
-        <NewRunWizard wsId={wsId} initialFiles={resolved.data} />
+      {wsId ? (
+        <NewRunEntry wsId={wsId} />
       ) : (
         <>
           <h1 className="text-xl font-semibold text-ink">{t("heading")}</h1>

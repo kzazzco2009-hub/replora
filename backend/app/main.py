@@ -8,7 +8,7 @@ from fastapi.routing import APIRoute
 from app.api import internal, problem, v1
 from app.api.body_cap import BodyCapMiddleware
 from app.api.caching import ConditionalGetMiddleware
-from app.api.nosniff import NoSniffMiddleware
+from app.api.security_headers import SecurityHeadersMiddleware
 from app.auth.access import check_table
 from app.auth.mail import ConsoleMailer, Mailer
 from app.auth.tokens import new_secret
@@ -65,7 +65,7 @@ def create_app(settings: Settings | None = None, mailer: Mailer | None = None) -
     app.add_middleware(ConditionalGetMiddleware)
     app.add_middleware(BodyCapMiddleware)
     app.add_middleware(RequestIdMiddleware)
-    app.add_middleware(NoSniffMiddleware)
+    app.add_middleware(SecurityHeadersMiddleware)
     configure_logging()
     return app
 
