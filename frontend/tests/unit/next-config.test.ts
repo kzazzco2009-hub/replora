@@ -10,7 +10,10 @@ describe("securityHeaders (S-66, S-80)", () => {
       value: "camera=(), microphone=(), geolocation=()",
     },
     { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-    { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+    {
+      key: "Content-Security-Policy",
+      value: "default-src 'none'; frame-ancestors 'none'",
+    },
   ];
 
   it("sets the static headers outside production, with no HSTS", () => {

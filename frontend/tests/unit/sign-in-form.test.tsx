@@ -2,7 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { NextIntlClientProvider } from "next-intl";
-import type { ComponentProps } from "react";
+import { Suspense, use, useState, type ComponentProps } from "react";
+import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SignInForm } from "../../src/components/features/auth/sign-in-form";
 import messages from "../../messages/en.json";
@@ -22,20 +23,22 @@ vi.mock("@/i18n/routing", () => ({
   ),
 }));
 
-function renderForm(dir: "ltr" | "rtl" = "ltr") {
+function formTree(dir: "ltr" | "rtl" = "ltr") {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  return render(
+  return (
     <div dir={dir}>
       <NextIntlClientProvider locale="en" messages={messages}>
         <QueryClientProvider client={client}>
           <SignInForm />
         </QueryClientProvider>
       </NextIntlClientProvider>
-    </div>,
+    </div>
   );
 }
+
+const renderForm = (dir?: "ltr" | "rtl") => render(formTree(dir));
 
 function fillCredentials() {
   fireEvent.change(screen.getByLabelText("Email"), {
@@ -232,5 +235,68 @@ describe("SignInForm behavior", () => {
     fireEvent.click(button);
 
     await waitFor(() => expect(calls).toBe(1));
+  });
+});
+
+describe("SignInForm before React loads", () => {
+  it("cannot be submitted, and could never put values in the URL", () => {
+    const page = new DOMParser().parseFromString(
+      renderToString(formTree()),
+      "text/html",
+    );
+
+    expect(page.querySelector("button")?.disabled).toBe(true);
+    expect(page.querySelector("form")?.method).toBe("post");
+  });
+
+  it("sends what is in the fields, even text React never saw typed", async () => {
+    let sent: unknown;
+    server.use(
+      http.post("/api/v1/auth/login", async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json({ mfa_required: true });
+      }),
+    );
+    renderForm();
+    screen.getByLabelText<HTMLInputElement>("Email").value = "a@example.com";
+    screen.getByLabelText<HTMLInputElement>("Password").value = "typed early";
+    submit();
+
+    await waitFor(() =>
+      expect(sent).toEqual({
+        email: "a@example.com",
+        password: "typed early",
+      }),
+    );
+  });
+});
+
+describe("SignInForm after success", () => {
+  it("stays pending while the next page loads", async () => {
+    const never = new Promise<never>(() => {});
+    let navigate = () => {};
+    function NextPage() {
+      const [loading, setLoading] = useState(false);
+      navigate = () => setLoading(true);
+      if (loading) use(never);
+      return null;
+    }
+    replace.mockImplementationOnce(() => navigate());
+    render(
+      <>
+        {formTree()}
+        <Suspense>
+          <NextPage />
+        </Suspense>
+      </>,
+    );
+    fillCredentials();
+    submit();
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+
+    const button = screen.getByRole<HTMLButtonElement>("button", {
+      name: messages.auth.signIn.submitPending,
+    });
+    expect(button.disabled).toBe(true);
   });
 });

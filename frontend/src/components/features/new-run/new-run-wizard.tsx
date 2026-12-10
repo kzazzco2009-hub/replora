@@ -46,7 +46,8 @@ function goTo(step: WizardStep) {
 export function NewRunWizard({ wsId, initialFiles }: NewRunWizardProps) {
   const t = useTranslations("newRunWizard");
   const tUpload = useTranslations("upload");
-  const { items, addFiles, removeItem, retryItem } = useUploadQueue(wsId);
+  const { items, duplicates, addFiles, removeItem, retryItem } =
+    useUploadQueue(wsId);
   const [choices, setChoices] = useState<Choices>({
     templateId: null,
     assignments: {},
@@ -64,6 +65,7 @@ export function NewRunWizard({ wsId, initialFiles }: NewRunWizardProps) {
     .map((item) => ({
       id: item.serverFile!.id,
       displayName: item.serverFile!.display_name,
+      detectedType: item.serverFile!.detected_type,
     }));
   const readyFiles = [...(initialFiles ?? []), ...uploadedFiles];
   const hasFiles = readyFiles.length > 0;
@@ -127,6 +129,7 @@ export function NewRunWizard({ wsId, initialFiles }: NewRunWizardProps) {
         <>
           <UploadStep
             items={items}
+            duplicates={duplicates}
             addFiles={addFiles}
             removeItem={removeItem}
             retryItem={retryItem}
