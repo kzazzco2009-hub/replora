@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
+import { DraftIssues } from "../../src/components/features/describe/draft-issues";
 import { PlannerExplanation } from "../../src/components/features/describe/planner-explanation";
 import type { Draft } from "../../src/lib/api/drafts";
 
@@ -12,9 +13,7 @@ const draft: Draft = {
   planner: "template",
   definition: {
     schema_version: 1,
-    nodes: [
-      { id: "compare", operation: { id: "compare", version: 1 }, params: {} },
-    ],
+    nodes: [],
     edges: [],
     inputs: [],
     outputs: [],
@@ -33,6 +32,14 @@ const draft: Draft = {
   created_at: "2026-12-10T10:00:00Z",
 };
 
+/** One step, for the tests that name it (rendered without the explanation). */
+const withStep: Draft["definition"] = {
+  ...draft.definition,
+  nodes: [
+    { id: "compare", operation: { id: "compare", version: 1 }, params: {} },
+  ],
+};
+
 const issue = (code: string, node_id?: string) => ({
   code,
   node_id,
@@ -47,7 +54,10 @@ describe.each([
   const { issues } = messages.describe;
   const { workflow, planner } = messages.errors;
 
-  function show(validation: Draft["validation"]) {
+  function show(
+    validation: Draft["validation"],
+    definition?: Draft["definition"],
+  ) {
     render(
       <div dir={dir}>
         <NextIntlClientProvider
@@ -57,7 +67,11 @@ describe.each([
             throw error;
           }}
         >
-          <PlannerExplanation draft={{ ...draft, validation }} />
+          {definition ? (
+            <DraftIssues draft={{ ...draft, definition, validation }} />
+          ) : (
+            <PlannerExplanation draft={{ ...draft, validation }} />
+          )}
         </NextIntlClientProvider>
       </div>,
     );
@@ -67,11 +81,14 @@ describe.each([
     within(screen.getByRole("region", { name }));
 
   it("lists errors and warnings apart, naming the step", () => {
-    show({
-      valid: false,
-      errors: [issue("PARAM_INVALID", "compare")],
-      warnings: [issue("KEY_AMBIGUOUS"), issue("VALUE_NOT_FOUND")],
-    });
+    show(
+      {
+        valid: false,
+        errors: [issue("PARAM_INVALID", "compare")],
+        warnings: [issue("KEY_AMBIGUOUS"), issue("VALUE_NOT_FOUND")],
+      },
+      withStep,
+    );
     const step = messages.operations.compare.title;
     expect(section(issues.errors).getByRole("listitem").textContent).toBe(
       `${step}: ${workflow.PARAM_INVALID}`,
