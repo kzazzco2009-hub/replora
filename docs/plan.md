@@ -360,7 +360,7 @@ Goal: frozen domain models that both developers rely on.
 - [x] P17.2 Load test (Locust via `uv run locust`) against the agreed targets (testing.md NFR table).
 - [x] P17.3 Query review: `EXPLAIN` on the top 20 queries in Postgres to confirm index usage. Add missing indexes.
 - [ ] P17.4 Frontend performance: Lighthouse CI budgets, bundle analysis, image and font optimization, immutable caching for static assets.
-- [ ] P17.5 Security audit: run the full security.md checklist, OWASP ZAP baseline scan, semgrep, dependency audit, and a manual IDOR sweep.
+- [x] P17.5 Security audit: run the full security.md checklist, OWASP ZAP baseline scan, semgrep, dependency audit, and a manual IDOR sweep. *(2026-12-10: checklist run and IDOR sweep 2026-12-06; ZAP re-scan, semgrep and audits clean 2026-12-08 (T17.5); S‑63 e2e #402 merged `eb67354`; evidence in `security.md`, Phase 17 notes)*
 - [ ] P17.6 Fix all critical and high findings. Document any accepted residual risks.
 - [ ] P17.7 Cross-browser: the Playwright suite passes on Chromium, WebKit (Safari/iOS) and Firefox (NFR‑11).
 - [ ] P17.8 Legal and public pages, bilingual: privacy policy, terms of use, and a minimal landing page (what Replora does, sign up). Content is reviewed against D14.
