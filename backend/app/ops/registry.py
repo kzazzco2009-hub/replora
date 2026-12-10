@@ -23,6 +23,7 @@ from app.ops.table import Table
 from app.ops.txt_adapter import parse_txt
 from app.ops.xls_adapter import parse_xls
 from app.ops.xlsx_adapter import parse_xlsx
+from app.ops.xlsx_writer import removed_params, write_xlsx
 from app.ops.xml_adapter import parse_xml
 from app.ops.zip_adapter import extract_member
 
@@ -68,6 +69,7 @@ CONTRACTS = [
               [("table", T.TABULAR)]),
     _contract("export_csv", [("table", T.TABULAR, True)], [("file", T.OUTPUT_FILE)],
               encoding={"type": "string", "enum": ["utf-8-sig", "utf-8"]}),
+    _contract("export_xlsx", [("table", T.TABULAR, True)], [("file", T.OUTPUT_FILE)]),
 ]  # fmt: skip
 REGISTRY = OperationRegistry(CONTRACTS)
 
@@ -155,6 +157,12 @@ def _export(inputs, params) -> Result:
     return Result({"file": Data(text.encode(params.get("encoding", "utf-8-sig")), "csv")})
 
 
+def _export_xlsx(inputs, params) -> Result:
+    content, cleaned = write_xlsx(Table.from_data(inputs["table"]))
+    warnings = [Issue(code="XLSX_CHARACTERS_REMOVED", path="table", params=removed_params(cleaned))]
+    return Result({"file": Data(content, "xlsx")}, warnings if cleaned else [])
+
+
 def _quote(cell: str) -> str:
     if any(ch in cell for ch in ',"\r\n'):
         return '"' + cell.replace('"', '""') + '"'
@@ -191,4 +199,5 @@ HANDLERS: dict[tuple[str, int], Handler] = {
     ("bundle_zip", 1): _bundle,
     ("append_rows", 1): _append,
     ("export_csv", 1): _export,
+    ("export_xlsx", 1): _export_xlsx,
 }  # fmt: skip
