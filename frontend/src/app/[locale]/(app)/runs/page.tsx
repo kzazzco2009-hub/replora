@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { NewRunLink } from "@/components/features/new-run-link";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -118,22 +119,30 @@ function RunsHistory({ workspaceId }: { workspaceId: string }) {
           ))}
         </select>
       </label>
-      {(query.data || query.isPending) && (
-        <Table
-          caption={t("runHistory.heading")}
-          hideCaption
-          columns={columns}
-          rows={rows}
-          loading={
-            query.isPending && (
-              <Skeleton
-                variant="table-rows"
-                aria-label={t("runHistory.loading")}
-              />
-            )
-          }
-          emptyState={<EmptyState title={t("runHistory.empty")} />}
+      {query.data && !state && rows.length === 0 ? (
+        <EmptyState
+          title={t("runHistory.empty")}
+          description={t("runHistory.emptyHint")}
+          action={<NewRunLink label={t("runHistory.emptyAction")} />}
         />
+      ) : (
+        (query.data || query.isPending) && (
+          <Table
+            caption={t("runHistory.heading")}
+            hideCaption
+            columns={columns}
+            rows={rows}
+            loading={
+              query.isPending && (
+                <Skeleton
+                  variant="table-rows"
+                  aria-label={t("runHistory.loading")}
+                />
+              )
+            }
+            emptyState={<EmptyState title={t("runHistory.noResults")} />}
+          />
+        )
       )}
       {query.isError && (
         <HistoryError error={query.error} retry={() => void retry()} />
