@@ -2,9 +2,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ReadyFile } from "../../src/components/features/describe/describe-step";
 import { NewRunWizard } from "../../src/components/features/new-run/new-run-wizard";
 import messages from "../../messages/en.json";
+import type { UploadedFile } from "../../src/lib/api/upload";
+import { sampleFiles } from "../msw/handlers/files";
 import { setScenario } from "../msw/scenarios";
 import { installSelectJsdomPolyfills } from "./select-jsdom-polyfills";
 
@@ -23,7 +24,7 @@ afterEach(() => {
   restorePolyfills();
 });
 
-function renderWizard(initialFiles?: ReadyFile[]) {
+function renderWizard(initialFiles?: UploadedFile[]) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
@@ -141,7 +142,7 @@ describe("NewRunWizard", () => {
 
   it("drops an assignment whose file was removed", async () => {
     window.history.replaceState(null, "", "?step=upload");
-    renderWizard([{ id: "sample", displayName: "payments.csv" }]);
+    renderWizard([sampleFiles[1]]);
     await chooseOrders();
     fireEvent.click(button("Back"));
 
@@ -165,7 +166,7 @@ describe("NewRunWizard", () => {
 
   it("keeps the other parameters when it sets the step", async () => {
     window.history.replaceState(null, "", "?sampleFileIds=a");
-    renderWizard([{ id: "a", displayName: "orders.csv" }]);
+    renderWizard([sampleFiles[0]]);
 
     await waitFor(() =>
       expect(window.location.search).toBe("?sampleFileIds=a&step=describe"),
