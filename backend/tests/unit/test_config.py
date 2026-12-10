@@ -135,3 +135,24 @@ def test_api_docs_are_served_in_development():
     client = TestClient(create_app(make_settings(app_env="development")))
 
     assert client.get("/docs").status_code == 200
+
+
+def test_production_refuses_to_start_without_the_ocr_models(monkeypatch):
+    """P16.2, S-35: the models are fetched at build; a missing or changed one stops start-up."""
+    monkeypatch.setattr("app.main.model_problems", lambda: ["arabic.onnx is missing"])
+    settings = make_settings(
+        app_env="production",
+        openrouter_api_key=FAKE_KEY,
+        jwt_secret=FAKE_JWT,
+        mfa_key=FAKE_JWT,
+        resend_api_key=FAKE_JWT,
+    )
+
+    with pytest.raises(ValueError, match="arabic.onnx is missing"):
+        create_app(settings, Outbox())
+
+
+def test_development_starts_without_the_ocr_models(monkeypatch):
+    monkeypatch.setattr("app.main.model_problems", lambda: ["arabic.onnx is missing"])
+
+    assert create_app(make_settings(app_env="development"))

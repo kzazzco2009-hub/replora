@@ -83,6 +83,8 @@ jobs:
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
       - run: uv sync --locked
+      - name: OCR models (pinned SHA-256, ocr_design.md)
+        run: uv run python -m app.ocr.models
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest
@@ -122,6 +124,8 @@ jobs:
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
       - run: uv sync --locked
+      - name: OCR models (pinned SHA-256, ocr_design.md)
+        run: uv run python -m app.ocr.models
       - run: uv run pytest
 
   frontend:
