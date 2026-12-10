@@ -148,4 +148,6 @@ jobs:
       - run: pnpm -C frontend run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
+      - name: Build output check (S-01, S-74, S-84)
+        run: pnpm -C frontend run check:build
       - run: pnpm audit --audit-level=high
