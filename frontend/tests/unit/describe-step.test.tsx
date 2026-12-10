@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DescribeStep } from "../../src/components/features/describe/describe-step";
 import messages from "../../messages/en.json";
@@ -28,7 +29,10 @@ afterEach(() => {
   restorePolyfills();
 });
 
-function renderStep(dir: "ltr" | "rtl" = "ltr") {
+function renderStep(
+  dir: "ltr" | "rtl" = "ltr",
+  files: ComponentProps<typeof DescribeStep>["files"] = FILES,
+) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
@@ -37,7 +41,7 @@ function renderStep(dir: "ltr" | "rtl" = "ltr") {
     <div dir={dir}>
       <NextIntlClientProvider locale="en" messages={messages}>
         <QueryClientProvider client={client}>
-          <DescribeStep wsId="ws-1" files={FILES} onBack={onBack} />
+          <DescribeStep wsId="ws-1" files={files} onBack={onBack} />
         </QueryClientProvider>
       </NextIntlClientProvider>
     </div>,
@@ -155,5 +159,31 @@ describe("DescribeStep behavior", () => {
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
 
     expect(onBack).toHaveBeenCalled();
+  });
+});
+
+describe("DescribeStep with a ZIP", () => {
+  const zip = {
+    id: "file-zip",
+    displayName: "bundle.zip",
+    detectedType: "zip" as const,
+  };
+
+  it("does not offer the ZIP as an input, and says why", async () => {
+    renderStep("ltr", [...FILES, zip]);
+    await chooseTemplate("Match orders with payments");
+
+    expect(screen.getByText(messages.describe.zipUnsupported)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Orders"));
+    expect(
+      screen.getAllByRole("option").map((option) => option.textContent),
+    ).toEqual(["orders.csv", "payments.csv"]);
+  });
+
+  it("says nothing without a ZIP", async () => {
+    renderStep();
+    await chooseTemplate("Match orders with payments");
+
+    expect(screen.queryByText(messages.describe.zipUnsupported)).toBeNull();
   });
 });
