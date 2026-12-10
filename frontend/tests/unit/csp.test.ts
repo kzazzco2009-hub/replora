@@ -26,6 +26,7 @@ describe("createCsp (S-61)", () => {
         "img-src 'self' data: blob:",
         "font-src 'self'",
         "connect-src 'self'",
+        "worker-src 'self'",
         "object-src 'none'",
         "frame-ancestors 'none'",
         "base-uri 'self'",
@@ -86,6 +87,7 @@ describe("proxy CSP", () => {
     const policy = headers.get("content-security-policy");
     const nonce = headers.get("x-middleware-request-x-nonce");
     expect(policy).toContain(`'nonce-${nonce}'`);
+    expect(policy).toContain("worker-src 'self'");
     expect(headers.get("x-middleware-request-content-security-policy")).toBe(
       policy,
     );

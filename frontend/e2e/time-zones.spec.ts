@@ -64,6 +64,16 @@ async function pinTimes(page: Page, first: string, second: string) {
   });
 }
 
+/** The run page's own read, so its two times are known instants too. */
+async function pinRun(page: Page, created: string, finished: string) {
+  await page.route(/\/workspaces\/[^/]+\/runs\/[^/?]+$/, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as Row;
+    const json = { ...body, created_at: created, finished_at: finished };
+    await route.fulfill({ response, json });
+  });
+}
+
 async function expectLists(
   page: Page,
   locale: "en" | "ar",
@@ -75,7 +85,8 @@ async function expectLists(
   }
 }
 
-// Runs first: the profile is still as sign-up left it.
+// Runs first: the profile is still as sign-up left it. A finding, as it is today: register
+// takes no timezone, and `/auth/me` does not say whether one was ever chosen.
 test.describe("a new account in a Cairo browser", () => {
   test.use({ timezoneId: "Africa/Cairo" });
 
@@ -179,17 +190,26 @@ for (const zone of ["Africa/Cairo", "Asia/Riyadh"] as const) {
           await expectLists(page, locale, texts);
         }
       });
-    }
 
-    // A finding, as it is today: the run page shows no time at all, in any zone.
-    test("the run page has no timestamp", async ({ page }) => {
-      const t = translator("en");
-      await page.goto("/en/runs");
-      await page.locator("tbody").getByRole("link").first().click();
-      await expect(
-        page.getByText(t("runProgress.outcome.succeeded")),
-      ).toBeVisible();
-      await expect(page.getByRole("main").locator("time")).toHaveCount(0);
-    });
+      test(`the run page shows its times in the zone (${locale})`, async ({
+        page,
+      }) => {
+        // An hour after `winter`, so the two times cannot be mixed up.
+        const later = "2026-01-15T23:30:00Z";
+        await pinTimes(page, winter, later);
+        await pinRun(page, winter, later);
+        await page.goto(`/${locale}/runs`);
+        await page.locator("tbody").getByRole("link").first().click();
+        await expect(page.getByRole("main").locator("time")).toHaveText([
+          shown[zone][locale],
+          await wallClock(
+            page,
+            locale,
+            Date.parse(later),
+            zone === "Africa/Cairo" ? 120 : 180,
+          ),
+        ]);
+      });
+    }
   });
 }
