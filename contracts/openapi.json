@@ -3293,7 +3293,11 @@
                   "enum": [
                     "csv",
                     "json",
-                    "zip"
+                    "zip",
+                    "xlsx",
+                    "xls",
+                    "xml",
+                    "txt"
                   ],
                   "type": "string"
                 },
@@ -7140,7 +7144,11 @@
                 "enum": [
                   "csv",
                   "json",
-                  "zip"
+                  "zip",
+                  "xlsx",
+                  "xls",
+                  "xml",
+                  "txt"
                 ]
               },
               {
@@ -7191,7 +7199,10 @@
                   "ZIP_NESTED",
                   "ZIP_UNSAFE_PATH",
                   "ZIP_SYMLINK",
-                  "ZIP_MEMBER_UNSUPPORTED"
+                  "ZIP_MEMBER_UNSUPPORTED",
+                  "FILE_MACROS",
+                  "FILE_ENCRYPTED",
+                  "FILE_UNSAFE"
                 ]
               },
               {
@@ -7256,7 +7267,11 @@
             "enum": [
               "csv",
               "json",
-              "zip"
+              "zip",
+              "xlsx",
+              "xls",
+              "xml",
+              "txt"
             ],
             "title": "Detected Type"
           },
