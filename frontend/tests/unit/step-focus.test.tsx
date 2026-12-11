@@ -9,12 +9,14 @@ import en from "../../messages/en.json";
 import { setScenario } from "../msw/scenarios";
 import { installSelectJsdomPolyfills } from "./select-jsdom-polyfills";
 
+vi.mock("next/navigation", () => import("./live-search-params"));
 vi.mock("@/i18n/routing", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 let restorePolyfills: () => void;
 beforeEach(() => {
   document.cookie = "replora_csrf=test-token";
   restorePolyfills = installSelectJsdomPolyfills();
+  window.history.replaceState(null, "", "/en/new-run");
 });
 afterEach(() => restorePolyfills());
 

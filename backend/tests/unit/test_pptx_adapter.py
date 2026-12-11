@@ -1,5 +1,8 @@
 """P15.3 `parse_pptx`, `presentation_text`, `presentation_table` (T15.3; formats_b_design 3–5)."""
 
+import io
+import zipfile
+
 import pytest
 from test_detect_formats import zipped
 
@@ -186,3 +189,66 @@ def test_parse_pptx_is_an_operation():
     presentation = Presentation.from_data(result.outputs["slides"])
     assert result.outputs["slides"].format == "presentation"
     assert presentation.source == {**SOURCE, "ops": ["parse_pptx@1"]}
+
+
+def repacked(data: bytes, method: int = zipfile.ZIP_DEFLATED, **changes: str) -> bytes:
+    """The deck with some parts replaced; stored when deflating would pass the ZIP ratio."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as source, zipfile.ZipFile(out, "w", method) as target:
+        for name in source.namelist():
+            target.writestr(name, changes.get(name, source.read(name)))
+    return out.getvalue()
+
+
+def test_a_slide_listed_twice_is_invalid_not_read_again():
+    """`presentation.xml` may list one slide millions of times: a small file, a huge output."""
+    with pytest.raises(OperationError, match="DOCUMENT_INVALID"):
+        parse_pptx(pptx(shape("a"), order=[1, 1]), SOURCE)
+
+
+def test_slides_sharing_one_notes_page_are_invalid():
+    deck = pptx(shape("a"), shape("b"), notes={1: "x", 2: "y"})
+    shared = (f'<Relationships><Relationship Id="rId9" Type="{REL}/notesSlide" '
+              'Target="../notesSlides/notesSlide1.xml"/></Relationships>')  # fmt: skip
+
+    with pytest.raises(OperationError, match="DOCUMENT_INVALID"):
+        parse_pptx(repacked(deck, **{"ppt/slides/_rels/slide2.xml.rels": shared}), SOURCE)
+
+
+def test_a_deck_over_the_slide_cap_fails_before_any_slide_is_read(monkeypatch):
+    monkeypatch.setattr("app.ops.pptx_adapter.MAX_SLIDES", 2)
+
+    parse_pptx(pptx(shape("a"), shape("b")), SOURCE)
+    with pytest.raises(OperationError) as error:
+        parse_pptx(pptx(shape("a"), shape("b"), "<broken"), SOURCE)
+
+    assert (error.value.code, error.value.params) == ("PPTX_TOO_MANY_SLIDES",
+                                                      {"slides": 3, "limit": 2})  # fmt: skip
+
+
+def test_a_part_over_the_size_cap_is_too_large(monkeypatch):
+    monkeypatch.setattr("app.ops.document.MAX_PART_BYTES", 1000)
+
+    with pytest.raises(OperationError, match="DOCUMENT_TOO_LARGE"):
+        parse_pptx(pptx(shape("x" * 2000)), SOURCE)
+
+
+def test_a_table_over_the_cell_cap_is_too_large(monkeypatch):
+    monkeypatch.setattr("app.ops.table.MAX_CELLS", 4)
+
+    parse_pptx(pptx(table(["a", "b"], ["c", "d"])), SOURCE)
+    with pytest.raises(OperationError, match="TABLE_TOO_LARGE"):
+        parse_pptx(pptx(table(["a", "b"], ["c", "d"], ["e", "f"])), SOURCE)
+
+
+def test_deeply_nested_groups_are_read_without_recursion():
+    depth = 5000
+    deck = pptx(shape("top"))
+    slide = (f"<p:sld {NS}><p:cSld><p:spTree>" + "<p:grpSp>" * depth + shape("deep")
+             + "</p:grpSp>" * depth + "</p:spTree></p:cSld></p:sld>")  # fmt: skip
+
+    presentation, _ = parse_pptx(
+        repacked(deck, zipfile.ZIP_STORED, **{"ppt/slides/slide1.xml": slide}), SOURCE
+    )
+
+    assert presentation.slides[0]["texts"] == ["deep"]

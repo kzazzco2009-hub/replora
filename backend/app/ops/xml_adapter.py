@@ -17,18 +17,21 @@ from defusedxml.ElementTree import ParseError, fromstring
 from app.core.engine.executor import OperationError
 from app.core.validation import Issue
 from app.ops.csv_adapter import decode
-from app.ops.table import Table
+from app.ops.table import Table, within_cap
 
 MAX_DEPTH = 100
 
 
 def parse_xml(data: bytes, source: dict[str, Any],
               record_path: str | None = None) -> tuple[Table, list[Issue]]:  # fmt: skip
+    within_cap(data.count(b"<") // 4, 1)  # a cell has at most 4 tags; the tree would cost GiBs
     root = _root(data)
     records, ignored = _records(root, record_path)
     skipped: list[str] = []
+    within_cap(len(records), 1)
     rows = [_fields(record, "", {}, skipped) for record in records]
     columns = list(dict.fromkeys(name for row in rows for name in row))
+    within_cap(len(rows), len(columns))
     mixed = [name for name in columns if any(name not in row for row in rows)]
     table = Table(columns, [[row.get(name, "") for name in columns] for row in rows],
                   [{**source, "record": n} for n in range(1, len(rows) + 1)])  # fmt: skip

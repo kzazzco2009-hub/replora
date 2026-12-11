@@ -113,6 +113,32 @@ def test_reading_stops_after_the_time_limit():
     assert (error.value.code, error.value.params) == ("PDF_TIMEOUT", {"seconds": 60})
 
 
+@pytest.mark.parametrize(("elapsed", "times_out"), [(60, False), (61, True)])
+def test_the_time_limit_allows_60_seconds_and_stops_at_61(elapsed, times_out):
+    ticks = iter([0, 0, elapsed])  # start, before page 1, before page 2
+
+    if times_out:
+        with pytest.raises(OperationError, match="PDF_TIMEOUT"):
+            parse_pdf(text_pdf(["a", "b"]), SOURCE, clock=lambda: next(ticks))
+    else:
+        document, _ = parse_pdf(text_pdf(["a", "b"]), SOURCE, clock=lambda: next(ticks))
+        assert len(document.blocks) == 2
+
+
+@pytest.mark.parametrize("error", [ValueError, RecursionError, KeyError, TypeError])
+def test_any_pypdf_failure_while_reading_is_invalid_not_a_crash(monkeypatch, error):
+    """Outside `PyPdfError` the worker would retry 3 times and end with RUN_CRASHED."""
+
+    def broken(self, **kw):
+        raise error("damaged")
+
+    monkeypatch.setattr(PageObject, "extract_text", broken)
+    with pytest.raises(OperationError) as raised:
+        parse_pdf(text_pdf(["a"]), SOURCE)
+
+    assert raised.value.code == "PDF_INVALID"
+
+
 def test_arabic_text_is_flagged_for_review(monkeypatch):
     monkeypatch.setattr(PageObject, "extract_text", lambda self, **kw: "فاتورة رقم 1001")
 
