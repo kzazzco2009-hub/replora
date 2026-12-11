@@ -276,7 +276,7 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 
 ## Phase 18 — Supabase
 - [ ] T18.1 Migrations apply cleanly to staging Supabase. Autogenerate diff is empty.
-- [ ] T18.2 **RLS test:** using the anon key, the PostgREST endpoint returns no rows or a permission error for every table.
+- [x] T18.2 **RLS test:** using the anon key, the PostgREST endpoint returns no rows or a permission error for every table. *(2026-12-11, `rls_check.py` on staging with the Data API still on: 401 `42501 permission denied` for all 22 tables, rows readable: []; then the Data API was switched off.)*
 - [ ] T18.3 The pooler connection works under 50 concurrent function invocations (no "prepared statement" errors, no connection exhaustion).
 - [x] T18.4 Storage: the bucket is private (an unsigned GET is denied), a signed URL expires, the size limit is enforced by the bucket, and the MIME restriction is enforced. *(2026-12-11, `storage_check.py` on staging, all PASS: public URL 400, unsigned GET 400; a 2 s signed URL 200, then 400 `InvalidJWT` "exp"; 52,428,801 bytes 413 "Payload too large"; `text/html` 415 `invalid_mime_type`; `octet-stream` 200.)*
 - [ ] T18.5 The full integration and E2E suite passes against staging.
