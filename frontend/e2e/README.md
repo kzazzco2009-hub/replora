@@ -16,6 +16,8 @@ pnpm test:e2e        # or: pnpm test:e2e:ui
 
 `E2E_PRODUCTION=1 pnpm test:e2e` runs against `pnpm build` and `next start` instead of `next dev` (`support/prod-server.ts` adds the `/api` proxy). Use it for what differs in production, such as the CSP (`csp.spec.ts`).
 
+`E2E_DATABASE_URL` points the backend at another database (for example PostgreSQL) instead of the temporary SQLite one. Unset, nothing changes.
+
 ## Firefox and WebKit (P17.7)
 
 ```
