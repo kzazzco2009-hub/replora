@@ -10,7 +10,7 @@ from typing import Any
 from app.core.engine.executor import OperationError
 from app.core.validation import Issue
 from app.ops.csv_adapter import decode, parse_csv
-from app.ops.table import Table
+from app.ops.table import Table, within_cap
 
 
 def parse_txt(data: bytes, source: dict[str, Any], mode: str = "lines",
@@ -20,6 +20,8 @@ def parse_txt(data: bytes, source: dict[str, Any], mode: str = "lines",
         raise OperationError("TXT_EMPTY")
     if mode == "delimited":
         return parse_csv(data, source, delimiter)
+    within_cap(max(text.count("\n"), text.count("\r")), 1)  # before a list of millions of lines
     lines = text.splitlines()
+    within_cap(len(lines), 1)
     lineage = [{**source, "line": number} for number in range(1, len(lines) + 1)]
     return Table(["line"], [[line] for line in lines], lineage), []

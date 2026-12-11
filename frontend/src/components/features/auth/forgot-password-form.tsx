@@ -3,7 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/routing";
@@ -13,11 +13,10 @@ import { mapFieldErrors } from "@/lib/api/field-errors";
 import { isApiError } from "@/lib/api/problem";
 import { AuthCard } from "./auth-card";
 import { FormAlert } from "./form-alert";
+import { useFormErrors } from "./use-form-errors";
 
 export function ForgotPasswordForm() {
   const t = useTranslations();
-  const formRef = useRef<HTMLFormElement>(null);
-  const alertRef = useRef<HTMLDivElement>(null);
 
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -28,15 +27,10 @@ export function ForgotPasswordForm() {
         body: { email },
       }),
     onSuccess: () => setSubmitted(true),
-    onError: () => {
-      requestAnimationFrame(() => {
-        const invalid = formRef.current?.querySelector<HTMLElement>(
-          '[aria-invalid="true"]',
-        );
-        (invalid ?? alertRef.current)?.focus();
-      });
-    },
   });
+  const { formRef, alertRef, fieldChecks, check } = useFormErrors(
+    mutation.error,
+  );
 
   // S-26: the backend always answers 202, used address or not — one neutral
   // success screen either way.
@@ -68,6 +62,7 @@ export function ForgotPasswordForm() {
       : (fieldErrors?.form[0] ?? null);
 
   function fieldMessage(name: string) {
+    if (fieldChecks[name]) return t(fieldChecks[name]);
     const field = fieldErrors?.fields[name];
     return field
       ? t(field.messageKey, field.params as Record<string, string | number>)
@@ -78,10 +73,13 @@ export function ForgotPasswordForm() {
     <AuthCard heading={t("auth.forgotPassword.heading")}>
       <form
         ref={formRef}
+        noValidate
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!mutation.isPending) mutation.mutate();
+          if (mutation.isPending) return;
+          if (check()) mutation.mutate();
+          else mutation.reset();
         }}
       >
         {formAlert ? (
@@ -98,6 +96,7 @@ export function ForgotPasswordForm() {
         ) : null}
         <Input
           label={t("auth.forgotPassword.emailLabel")}
+          name="email"
           type="email"
           autoComplete="email"
           required
