@@ -406,6 +406,9 @@
     "SHEET_DUPLICATE_HEADER": {
       "description": "Two sheet columns have the same name, so they can't be told apart (params.columns)."
     },
+    "TABLE_TOO_LARGE": {
+      "description": "The CSV, TXT, JSON or XML table has more cells (rows × columns) than allowed (params.limit: 1,000,000)."
+    },
     "SHEET_TOO_LARGE": {
       "description": "The sheet has more cells than allowed (params.limit: 1,000,000)."
     },

@@ -9,6 +9,7 @@ import {
   type WizardState,
 } from "../../src/lib/wizard-state";
 import en from "../../messages/en.json";
+import { DRAFT_OK } from "../msw/handlers/drafts";
 import { sampleFiles } from "../msw/handlers/files";
 import { setScenario } from "../msw/scenarios";
 import { installSelectJsdomPolyfills } from "./select-jsdom-polyfills";
@@ -25,6 +26,7 @@ const saved: WizardState = {
   fileIds: [orders.id, payments.id],
   templateId: "reconcile",
   assignments: { 0: orders.id, 1: payments.id },
+  draftId: null,
 };
 
 let restorePolyfills: () => void;
@@ -107,11 +109,16 @@ describe("new-run wizard state", () => {
   });
 
   it("leaves out a saved id the API no longer has", async () => {
-    writeWizardState("ws-1", { ...saved, fileIds: [orders.id, "gone"] });
-    load("?step=describe");
+    writeWizardState("ws-1", {
+      ...saved,
+      fileIds: [orders.id, "gone"],
+      draftId: DRAFT_OK.id,
+    });
+    load("?step=draft");
 
     await template();
     expect(readWizardState("ws-1")?.fileIds).toEqual([orders.id]);
+    expect(readWizardState("ws-1")?.draftId).toBeNull();
   });
 
   it("starts at Upload when no saved file is left", async () => {
@@ -123,11 +130,33 @@ describe("new-run wizard state", () => {
     await waitFor(() => expect(window.location.search).toBe("?step=upload"));
   });
 
-  it("forgets the wizard once the run is created", async () => {
+  it("leads back to the created draft after a refresh", async () => {
     writeWizardState("ws-1", saved);
-    load("?step=describe");
+    const first = load("?step=describe");
     await template();
     fireEvent.click(button(en.describe.createDraft));
+    await createdHeading();
+    await waitFor(() => expect(window.location.search).toBe("?step=draft"));
+    first.unmount();
+
+    load("?step=draft");
+
+    expect(await createdHeading()).toBeTruthy();
+    expect(screen.getByText(DRAFT_OK.id)).toBeTruthy();
+  });
+
+  it("falls back to Describe when the draft is gone", async () => {
+    setScenario("drafts_get", "NOT_FOUND");
+    writeWizardState("ws-1", { ...saved, draftId: DRAFT_OK.id });
+    load("?step=draft");
+
+    expect((await template()).checked).toBe(true);
+    await waitFor(() => expect(window.location.search).toBe("?step=describe"));
+  });
+
+  it("forgets the wizard once the run is created", async () => {
+    writeWizardState("ws-1", { ...saved, draftId: DRAFT_OK.id });
+    load("?step=draft");
     await createdHeading();
 
     fireEvent.click(button(en.describe.review));
