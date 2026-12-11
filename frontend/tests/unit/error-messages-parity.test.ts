@@ -37,6 +37,18 @@ function problem(code: string): Problem {
  */
 const AHEAD_OF_MAIN_PROBLEM_CODES = [] as const;
 
+/**
+ * Same as above, for `rejection_codes`: FILE_MACROS, FILE_ENCRYPTED and FILE_UNSAFE (CR #253,
+ * Phase 14) and FILE_LEGACY_OFFICE (CR #273, Phase 15). Remove each once the contract on `main`
+ * has it. `FILE_IMAGE_TOO_LARGE` (CR #390, Phase 16) is not mapped yet.
+ */
+const AHEAD_OF_MAIN_REJECTION_CODES = [
+  "FILE_MACROS",
+  "FILE_ENCRYPTED",
+  "FILE_UNSAFE",
+  "FILE_LEGACY_OFFICE",
+] as const;
+
 const AHEAD_OF_MAIN_VALIDATION_CODES = [] as const;
 
 /**
@@ -108,9 +120,12 @@ describe("error-messages vs contracts/error-codes.json", () => {
     );
   });
 
-  it("maps exactly the contract's rejection_codes, no more and no fewer", () => {
+  it("maps exactly the contract's rejection_codes, plus any not-yet-landed AHEAD_OF_MAIN_REJECTION_CODES", () => {
     expect([...REJECTION_CODES].sort()).toEqual(
-      Object.keys(errorCodes.rejection_codes).sort(),
+      union(
+        Object.keys(errorCodes.rejection_codes),
+        AHEAD_OF_MAIN_REJECTION_CODES,
+      ).sort(),
     );
   });
 });
