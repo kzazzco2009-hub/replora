@@ -35,30 +35,7 @@ function posts(page: Page, endpoint: "register" | "login") {
   return sent;
 }
 
-const validity = (field: Locator) =>
-  field.evaluate((input: HTMLInputElement) => ({
-    missing: input.validity.valueMissing,
-    mismatch: input.validity.typeMismatch,
-    message: input.validationMessage,
-  }));
-
-/**
- * Empty fields and a malformed address are stopped by the browser (`required`, `type="email"`):
- * focus moves to the first invalid field and the text is the browser's own bubble, not app copy.
- */
-async function blockedByBrowser(
-  submit: Locator,
-  field: Locator,
-  reason: "missing" | "mismatch",
-) {
-  await submit.click();
-  await expect(field).toBeFocused();
-  const state = await validity(field);
-  expect(state[reason]).toBe(true);
-  expect(state.message).not.toBe("");
-}
-
-/** A server field error: the field is marked, described by the text, and the text sits under it. */
+/** A field error: the field is marked, described by the text, and the text sits under it. */
 async function expectFieldError(field: Locator, text: string) {
   await expect(field).toHaveAttribute("aria-invalid", "true");
   await expect(field).toHaveAccessibleDescription(text);
@@ -70,8 +47,17 @@ async function expectFieldError(field: Locator, text: string) {
   expect(below.y - (input.y + input.height)).toBeLessThan(16);
 }
 
+/** An empty or malformed field is named by the app, under the first one, which takes focus. */
+async function caughtByApp(submit: Locator, field: Locator, text: string) {
+  await submit.click();
+  await expectFieldError(field, text);
+  await expect(field).toBeFocused();
+}
+
 async function signUpErrors(page: Page, locale: Locale) {
   const t = translator(locale);
+  const missing = t("errors.validation.MISSING");
+  const malformed = t("errors.validation.INVALID_EMAIL");
   const sent = posts(page, "register");
   await page.goto(`/${locale}/sign-up`);
   const email = page.getByLabel(t("auth.signUp.emailLabel"));
@@ -82,17 +68,19 @@ async function signUpErrors(page: Page, locale: Locale) {
   const submit = page.getByRole("button", { name: t("auth.signUp.submit") });
   await page.waitForLoadState("networkidle"); // a submit before hydration is a plain GET
 
-  await blockedByBrowser(submit, email, "missing");
+  await caughtByApp(submit, email, missing);
+  await expectFieldError(name, missing);
+  await expectFieldError(secret, missing);
   await email.fill("not-an-email");
   await name.fill("Size User");
   await secret.fill(password);
-  await blockedByBrowser(submit, email, "mismatch");
+  await caughtByApp(submit, email, malformed);
   await email.fill(newEmail());
   await name.fill("");
-  await blockedByBrowser(submit, name, "missing");
+  await caughtByApp(submit, name, missing);
   await name.fill("Size User");
   await secret.fill("");
-  await blockedByBrowser(submit, secret, "missing");
+  await caughtByApp(submit, secret, missing);
   expect(sent).toEqual([]);
 
   // An address the browser accepts and the server refuses, with a short password.
@@ -120,11 +108,11 @@ async function signInErrors(page: Page, locale: Locale, address: string) {
   const submit = page.getByRole("button", { name: t("auth.signIn.submit") });
   await page.waitForLoadState("networkidle");
 
-  await blockedByBrowser(submit, email, "missing");
+  await caughtByApp(submit, email, t("errors.validation.MISSING"));
   await email.fill("not-an-email");
-  await blockedByBrowser(submit, email, "mismatch");
+  await caughtByApp(submit, email, t("errors.validation.INVALID_EMAIL"));
   await email.fill(address);
-  await blockedByBrowser(submit, secret, "missing");
+  await caughtByApp(submit, secret, t("errors.validation.MISSING"));
   expect(sent).toEqual([]);
 
   // A wrong password names no field (S-26): the form alert takes the focus.
@@ -138,6 +126,30 @@ async function signInErrors(page: Page, locale: Locale, address: string) {
   await expect(email).not.toHaveAttribute("aria-invalid", "true");
 }
 
+async function recoveryErrors(page: Page, locale: Locale) {
+  const t = translator(locale);
+  await page.goto(`/${locale}/forgot-password`);
+  const email = page.getByLabel(t("auth.forgotPassword.emailLabel"));
+  const send = page.getByRole("button", {
+    name: t("auth.forgotPassword.submit"),
+  });
+  await page.waitForLoadState("networkidle");
+  await caughtByApp(send, email, t("errors.validation.MISSING"));
+  await email.fill("not-an-email");
+  await caughtByApp(send, email, t("errors.validation.INVALID_EMAIL"));
+
+  await page.goto(`/${locale}/reset-password?token=not-a-real-token`);
+  const secret = page.getByLabel(t("auth.resetPassword.passwordLabel"), {
+    exact: true,
+  });
+  await page.waitForLoadState("networkidle");
+  await caughtByApp(
+    page.getByRole("button", { name: t("auth.resetPassword.submit") }),
+    secret,
+    t("errors.validation.MISSING"),
+  );
+}
+
 for (const [size, viewport] of Object.entries(sizes)) {
   for (const locale of ["en", "ar"] as const) {
     test.describe(`${size} ${locale}`, () => {
@@ -146,6 +158,7 @@ for (const [size, viewport] of Object.entries(sizes)) {
       test("sign up, sign in and sign out, with their errors", async ({
         page,
       }) => {
+        await recoveryErrors(page, locale);
         await signUpErrors(page, locale);
         const email = newEmail();
         clearRateLimits();

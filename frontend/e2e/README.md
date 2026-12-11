@@ -16,6 +16,15 @@ pnpm test:e2e        # or: pnpm test:e2e:ui
 
 `E2E_PRODUCTION=1 pnpm test:e2e` runs against `pnpm build` and `next start` instead of `next dev` (`support/prod-server.ts` adds the `/api` proxy). Use it for what differs in production, such as the CSP (`csp.spec.ts`).
 
+## Firefox and WebKit (P17.7)
+
+```
+pnpm exec playwright install --with-deps firefox webkit   # once
+pnpm e2e:browsers                                          # not part of pnpm test:e2e
+```
+
+Runs the golden flow (`en`, `ar`), all of `keyboard.spec.ts` and `a11y.spec.ts` on the six key screens in each engine (`cross-browser/playwright.cross-browser.config.ts`). The rest of the suite runs in Chromium only, so this is not yet the "full suite" of T17.7. Playwright's WebKit on Linux is close to Safari but is not Safari or iOS.
+
 ## Open the app from a forwarded port (Codespaces)
 
 Run `uv run python -m app.dev` in `backend/` (once it is up, `uv run python -m app.seed` adds the demo user) and `pnpm dev` in `frontend/`.

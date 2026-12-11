@@ -8,6 +8,7 @@ as JSON, format `document`.
 """
 
 import json
+import zipfile
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -18,6 +19,17 @@ from app.ops.table import Table
 
 VERSION = 1
 LISTED = 20
+MAX_PART_BYTES = 20 * 2**20
+"""S-13: the ZIP limits allow 200 MiB of XML; as a tree it can cost about 19 times its size."""
+
+
+def read_part(archive: zipfile.ZipFile, name: str) -> bytes:
+    """One XML part of a DOCX or PPTX, refused as `DOCUMENT_TOO_LARGE` over `MAX_PART_BYTES`."""
+    with archive.open(name) as part:
+        content = part.read(MAX_PART_BYTES + 1)
+    if len(content) > MAX_PART_BYTES:
+        raise OperationError("DOCUMENT_TOO_LARGE", limit=MAX_PART_BYTES // 2**20)
+    return content
 
 
 @dataclass
