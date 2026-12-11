@@ -9,12 +9,15 @@ import {
   Clock,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useEffect } from "react";
 import {
   IssueList,
   orderedNodes,
+  useIssueParams,
 } from "@/components/features/run-review/run-plan";
 import { operationTitleKey } from "@/components/features/run-review/operation-labels";
 import { Button } from "@/components/ui/button";
+import { DateTime } from "@/components/ui/date-time";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -28,6 +31,7 @@ import {
   type RunIssue,
 } from "@/lib/api/runs";
 import { useFormatters } from "@/lib/use-formatters";
+import { FailureReasons } from "./failure-reasons";
 import { canCancelRun, RunActions, useCancelRun } from "./run-actions";
 
 const stationIcons = {
@@ -77,6 +81,27 @@ function runStations(run: Run, events: RunEvent[]) {
     warnings,
     activeId: nodes[lastFinished + 1]?.id,
   };
+}
+
+/** A failed step's own message; the generic text when its code is unknown. */
+function StepFailure({
+  code,
+  params,
+}: {
+  code?: string | null;
+  params?: RunIssue["params"];
+}) {
+  const t = useTranslations();
+  const issueParams = useIssueParams();
+  const key = `errors.operation.${code}`;
+  // Only a FAILED run sends params: without them, skip copy that needs them.
+  const specific =
+    t.has(key) && (params !== undefined || !String(t.raw(key)).includes("{"));
+  return (
+    <p className="text-sm wrap-anywhere">
+      {specific ? t(key, issueParams(params)) : t(errorCodeMessageKey(code))}
+    </p>
+  );
 }
 
 function Pipeline({
@@ -148,9 +173,16 @@ function Pipeline({
                     {t(`runProgress.station.${status}`)}
                   </p>
                   {status === "failed" && (
-                    <p className="text-sm">
-                      {t(errorCodeMessageKey(failed.get(node.id)))}
-                    </p>
+                    <StepFailure
+                      code={failed.get(node.id)}
+                      params={
+                        run.failure_issues.find(
+                          (issue) =>
+                            issue.code === "NODE_FAILED" &&
+                            issue.node_id === node.id,
+                        )?.params
+                      }
+                    />
                   )}
                 </div>
               </li>
@@ -168,6 +200,25 @@ function Pipeline({
   );
 }
 
+/** When the run was created and finished, as the runs list shows them. */
+function RunTimes({ run }: { run: Run }) {
+  const t = useTranslations("runHistory");
+  const times = [
+    ["created", run.created_at],
+    ["finished", run.finished_at],
+  ] as const;
+  return (
+    <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+      {times.map(([name, value]) => (
+        <div key={name} className="flex flex-wrap gap-x-2">
+          <dt className="text-ink-muted">{t(name)}</dt>
+          <dd>{value ? <DateTime value={value} /> : t("unfinished")}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export function RunProgress({ wsId, runId }: { wsId: string; runId: string }) {
   const t = useTranslations();
   const query = useRun(wsId, runId, { pollApproval: true });
@@ -178,6 +229,15 @@ export function RunProgress({ wsId, runId }: { wsId: string; runId: string }) {
     runId,
     async () => (await query.refetch({ throwOnError: true })).data,
   );
+  // Events carry only the new state: read the ended run for its time, failed steps and reasons.
+  const ended =
+    runIsLive(run?.state) &&
+    events.data?.state !== undefined &&
+    !runIsLive(events.data.state);
+  const { refetch } = query;
+  useEffect(() => {
+    if (ended) void refetch();
+  }, [ended, refetch]);
   if (!run && query.isPending) {
     return <Skeleton variant="card" aria-label={t("runProgress.loading")} />;
   }
@@ -212,9 +272,11 @@ export function RunProgress({ wsId, runId }: { wsId: string; runId: string }) {
           <StatusChip status={shown} label={t(`runProgress.states.${shown}`)} />
         </div>
       </header>
+      <RunTimes run={run} />
       {events.isError && (
         <ErrorState title={t(progressErrorKey(events.error))} />
       )}
+      {run.state === "FAILED" && <FailureReasons issues={run.failure_issues} />}
       <Pipeline
         run={run}
         events={events.data?.events ?? []}

@@ -47,6 +47,30 @@
     },
     "export_xlsx": {
       "title": "Export an Excel (XLSX) file"
+    },
+    "parse_pdf": {
+      "title": "Read a PDF file"
+    },
+    "parse_docx": {
+      "title": "Read a Word (DOCX) file"
+    },
+    "document_table": {
+      "title": "Take a table from a document"
+    },
+    "parse_pptx": {
+      "title": "Read a PowerPoint (PPTX) file"
+    },
+    "presentation_text": {
+      "title": "Take the text from the slides"
+    },
+    "presentation_table": {
+      "title": "Take a table from a slide"
+    },
+    "text_lines": {
+      "title": "Turn text into rows"
+    },
+    "ocr": {
+      "title": "Read text from an image or a scan"
     }
   },
   "results": {
@@ -108,9 +132,11 @@
     "version": "Latest version",
     "created": "Created",
     "more": "Load more",
-    "empty": "No saved workflows.",
+    "empty": "No saved workflows yet.",
     "noResults": "No workflows match your search.",
-    "noWorkspace": "No workspace is available."
+    "noWorkspace": "No workspace is available.",
+    "emptyHint": "Workflows come from a run: start one, then save its plan to reuse it on next month's files.",
+    "emptyAction": "Start a new run"
   },
   "workflowDetail": {
     "heading": "Workflow",
@@ -143,7 +169,8 @@
     "saved": "Saved as a workflow:",
     "openWorkflow": "Open workflow",
     "close": "Close",
-    "keyMismatch": "That save didn't go through. Press Save again."
+    "keyMismatch": "That save didn't go through. Press Save again.",
+    "runGone": "This run or its plan is no longer available, so it can't be saved."
   },
   "runAgain": {
     "action": "Run again",
@@ -182,7 +209,13 @@
     "xlsx": "Excel (XLSX)",
     "xls": "Excel 97–2003 (XLS)",
     "xml": "XML",
-    "txt": "Text (TXT)"
+    "txt": "Text (TXT)",
+    "pdf": "PDF",
+    "docx": "Word (DOCX)",
+    "pptx": "PowerPoint (PPTX)",
+    "png": "PNG image",
+    "jpg": "JPEG image",
+    "webp": "WebP image"
   },
   "fileList": {
     "caption": "Workspace files",
@@ -195,8 +228,11 @@
     "created": "Created",
     "unknown": "Unknown type",
     "more": "Load more",
-    "empty": "No files found.",
-    "noWorkspace": "No workspace is available."
+    "empty": "No files yet.",
+    "noWorkspace": "No workspace is available.",
+    "emptyHint": "Files you upload appear here.",
+    "emptyAction": "Upload files",
+    "noResults": "No files of this type."
   },
   "runHistory": {
     "heading": "Run history",
@@ -209,10 +245,17 @@
     "finished": "Finished",
     "unfinished": "Not finished",
     "more": "Load more",
-    "empty": "No runs found.",
-    "noWorkspace": "No workspace is available."
+    "empty": "No runs yet.",
+    "noWorkspace": "No workspace is available.",
+    "emptyHint": "Every comparison or merge you start is listed here.",
+    "emptyAction": "Start a new run",
+    "noResults": "No runs with this status."
   },
   "runProgress": {
+    "failure": {
+      "title": "Why this run failed",
+      "timeoutNext": "Start a new run with fewer or smaller files."
+    },
     "cancel": "Cancel run",
     "confirmCancel": "Cancel this run?",
     "viewResults": "View results",
@@ -396,12 +439,13 @@
       "KEY_DUPLICATED": "A key appears more than once on one side, so its rows weren't compared.",
       "SCHEMA_DRIFT": "A column this workflow expects isn't in the file. Choose how to continue.",
       "FILE_INTEGRITY": "This file is missing or no longer matches what was uploaded. Upload it again and start a new run.",
-      "NODE_TIMEOUT": "This step took longer than its time limit, so it was stopped. Try again with smaller files.",
+      "NODE_TIMEOUT": "This step took longer than the allowed time ({seconds, plural, one {{secondsText} second} other {{secondsText} seconds}}), so it was stopped and nothing was kept from it. Try a smaller file, or split the file into parts.",
       "TXT_EMPTY": "This text file has no content.",
       "SHEET_EMPTY": "The selected sheet has no data.",
       "SHEET_NOT_FOUND": "This workbook has no sheet with that name.",
       "SHEET_DUPLICATE_HEADER": "Two columns in this sheet have the same name.",
       "SHEET_TOO_LARGE": "This sheet has more cells than allowed.",
+      "TABLE_TOO_LARGE": "This file has more cells (rows × columns) than one table may hold. Split it into smaller files and upload them again.",
       "SHEET_FORMULAS": "Formulas were read as their last saved values; formulas that were never calculated are empty.",
       "SHEET_MERGED": "Merged cells keep their value only in the top-left cell.",
       "SHEETS_IGNORED": "Only one sheet was read. The other sheets, including hidden ones, were not.",
@@ -415,11 +459,32 @@
       "XML_FIELDS_MIXED": "Some records have different fields than others; missing values were left empty.",
       "SHEET_INVALID": "This workbook can't be read. It may be damaged or contain unsafe content.",
       "XML_ELEMENTS_IGNORED": "Elements beside the records were not read.",
-      "XLSX_CHARACTERS_REMOVED": "Control characters that an XLSX file can't hold were removed from some cells."
+      "XLSX_CHARACTERS_REMOVED": "Control characters that an XLSX file can't hold were removed from some cells.",
+      "PDF_INVALID": "This PDF can't be read. It may be damaged. Save a new copy and upload it.",
+      "PDF_NEEDS_OCR": "This PDF has no text to read; it is probably scanned. Scanned pages aren't supported yet, so upload a PDF with selectable text.",
+      "PDF_TOO_MANY_PAGES": "This PDF has {pagesText} pages and the limit is {limitText}. Split it into smaller files and upload them.",
+      "PDF_TIMEOUT": "Reading this PDF took longer than {seconds, plural, one {{secondsText} second} other {{secondsText} seconds}}, so it was stopped. Try a smaller or simpler file.",
+      "PDF_PAGES_WITHOUT_TEXT": "{count, plural, one {One page gave no text, probably because it is scanned.} other {{countText} pages gave no text, probably because they are scanned.}} Page numbers include {pagesText}. Check that nothing you need is missing.",
+      "PDF_TEXT_ORDER_UNCERTAIN": "Arabic words in this PDF may have been read in the wrong order. Check the text. Page numbers to check include {pagesText}.",
+      "DOCUMENT_EMPTY": "This document has no text. Check that you uploaded the right file.",
+      "DOCUMENT_INVALID": "This document can't be read. It may be damaged or contain unsafe content. Save a new copy and upload it.",
+      "DOCX_OBJECTS_IGNORED": "{count, plural, one {One image, chart or embedded object was skipped.} other {{countText} images, charts or embedded objects were skipped.}} Check that nothing you need was only there.",
+      "DOCX_PARTS_IGNORED": "Headers, footers, footnotes, endnotes or comments were not read. If you need something from them, move it into the main text and upload the file again.",
+      "PPTX_OBJECTS_IGNORED": "{count, plural, one {One image, chart, SmartArt or embedded object in the slides was skipped.} other {{countText} images, charts, SmartArt or embedded objects in the slides were skipped.}} Check that nothing you need was only there.",
+      "TABLE_NOT_FOUND": "There is no table {tableText} here. Tables in this document or slide: {tablesText}. Check the table number, or upload the right file.",
+      "TABLE_DUPLICATE_HEADER": "Some table columns have the same name: {columnsText}. Give each column its own name, then upload the file again.",
+      "TABLE_MERGED_CELLS": "Merged table cells keep their value only in the first cell. Cells to check (R is the row, C the column) include {cellsText}.",
+      "TABLES_IGNORED": "Only one table was read. {count, plural, one {One other table was not.} other {{countText} other tables were not.}} Check that it is the table you need."
     },
     "run": {
       "RUN_TIMEOUT": "The run took longer than its time limit of {seconds, plural, one {{secondsText} second} other {{secondsText} seconds}}, so it was stopped.",
-      "RUN_CRASHED": "This run stopped because one step kept failing to finish, for example because a file was too large to process. Try again with smaller files."
+      "RUN_CRASHED": "This run stopped because one step kept failing to finish, for example because a file was too large to process. Try again with smaller files.",
+      "NODE_FAILED": "A step failed, so it produced no result. Check the files it reads, then start a new run.",
+      "NODE_SKIPPED": "A step didn't run because an earlier step it depends on gave no result. Fix the earlier step first.",
+      "OUTPUT_MISSING": "A result file wasn't produced, so the run failed. Check the failed steps, then start a new run.",
+      "LOW_CONFIDENCE": "A step isn't sure about its result, for example a guessed key column. Check it before you continue.",
+      "INPUT_TYPE_MISMATCH": "A new file is a different type from the one this workflow expects. Run it again with a file of the same type.",
+      "INPUT_COLUMNS_MISSING": "A new file is missing columns this workflow needs: {missingText}. Add them to the file, or run the workflow again and match your columns to them."
     },
     "rejection": {
       "FILE_EMPTY": "This file has no content. Check the export and upload it again.",
@@ -433,11 +498,42 @@
       "ZIP_NESTED": "This ZIP contains another ZIP inside it. Upload the inner files directly, not nested.",
       "ZIP_UNSAFE_PATH": "A file inside this ZIP has an unsafe path. Re-create the ZIP without folders outside it.",
       "ZIP_SYMLINK": "This ZIP contains a shortcut (symbolic link) instead of a real file. Replace it with the actual file and upload again.",
-      "ZIP_MEMBER_UNSUPPORTED": "A file inside this ZIP isn't a supported type. Remove it and upload the ZIP again."
+      "ZIP_MEMBER_UNSUPPORTED": "A file inside this ZIP isn't a supported type. Remove it and upload the ZIP again.",
+      "FILE_MACROS": "This file contains macros, which can run code, so it was refused. Save a copy without macros (as XLSX, DOCX or PPTX) and upload that.",
+      "FILE_ENCRYPTED": "This file is password-protected, so it can't be read. Remove the password and upload it again.",
+      "FILE_UNSAFE": "This XML file contains extra definitions (a DTD or entities), which are refused for safety. Export it again without them and upload the new copy.",
+      "FILE_LEGACY_OFFICE": "This is an old Word or PowerPoint format (DOC or PPT), which isn't supported. Open it, save it as DOCX or PPTX, and upload it again."
+    },
+    "workflow": {
+      "OP_UNKNOWN": "The plan uses a step that no longer exists. Create the plan again.",
+      "OP_VERSION_INVALID": "The plan uses a version of a step that isn't available. Create the plan again.",
+      "NODE_ID_DUPLICATE": "Two steps in the plan have the same ID. Create the plan again.",
+      "NODE_UNKNOWN": "The plan points to a step that isn't in it. Create the plan again.",
+      "PORT_UNKNOWN": "The plan connects to an input or output that a step doesn't have. Create the plan again.",
+      "PORT_UNBOUND": "A step is missing one of its inputs. Check that you chose every file, then create the plan again.",
+      "PORT_BOUND_TWICE": "A step input is connected twice. Create the plan again.",
+      "EDGE_DUPLICATE": "The plan repeats a connection between two steps. Create the plan again.",
+      "DAG_CYCLE": "The steps form a loop, so the plan could never finish. Create the plan again.",
+      "PORT_TYPE_MISMATCH": "A step receives a kind of data it can't read. Choose files of the right type, then create the plan again.",
+      "PARAM_INVALID": "A step has a setting that is missing or not allowed, such as a column that wasn't picked. Check the column names in your files, then create the plan again.",
+      "LIMIT_NODES": "The plan has too many steps. Make the task smaller.",
+      "LIMIT_DEPTH": "The plan has too long a chain of steps. Make the task smaller.",
+      "LIMIT_FAN_IN": "Too many inputs go into one step. Use fewer files.",
+      "LIMIT_FAN_OUT": "One step feeds too many other steps. Make the task smaller.",
+      "LIMIT_FILES": "There are more files than one run allows. Use fewer files.",
+      "LIMIT_FILE_SIZE": "A file is larger than a run allows. Use a smaller file."
+    },
+    "planner": {
+      "KEY_NOT_FOUND": "No key column was picked: no column is in both files with a different value on every row. Add an ID column to both files.",
+      "KEY_AMBIGUOUS": "No key column was picked because more than one could be it. Keep one ID column with the same name in both files.",
+      "VALUE_NOT_FOUND": "No value column was picked: no number column is in both files. Give the amount column the same name in both.",
+      "VALUE_AMBIGUOUS": "No value column was picked because more than one could be compared. Keep one with the same name in both files.",
+      "COLUMNS_DIFFER": "A file's columns don't match the first file's, so merging may leave empty cells. Check the column names."
     }
   },
   "upload": {
     "tooManyFiles": "That's more files than this run allows. Remove some and try again.",
+    "alreadyAdded": "{name} is already added.",
     "remove": "Remove {name}",
     "uploading": "Uploading… {percent}%",
     "ready": "Ready — detected as {type}",
@@ -473,6 +569,7 @@
     }
   },
   "describe": {
+    "zipUnsupported": "Files inside a ZIP can't be used as input yet. Upload them on their own.",
     "chooseTemplate": "Choose a template",
     "selectFile": "Select a file",
     "back": "Back",
@@ -533,7 +630,8 @@
     "viewAllWorkflows": "View all workflows",
     "runsError": "Recent runs couldn’t be loaded.",
     "workflowsError": "Saved workflows couldn’t be loaded.",
-    "workflowsEmpty": "Save a reviewed plan as a workflow to run it again on new files. Saved workflows appear here."
+    "workflowsEmpty": "Save a reviewed plan as a workflow to run it again on new files. Saved workflows appear here.",
+    "runsEmpty": "No runs yet. Upload two files to compare them."
   },
   "onboarding": {
     "heading": "Try it with sample files",

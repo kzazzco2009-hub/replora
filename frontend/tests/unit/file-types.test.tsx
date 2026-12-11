@@ -26,6 +26,18 @@ describe("file types from the schema", () => {
     expect(Object.keys(ar.fileTypes)).toEqual(Object.keys(en.fileTypes));
   });
 
+  it("is ready, with names in both locales, for the types the contract drafts add", () => {
+    // #253 (Phase 14), #273 (Phase 15) and #390 (Phase 16): remove this once they are on main
+    // and `FILE_TYPES` lists them with icons.
+    const ahead = ["xlsx", "xls", "xml", "txt", "pdf", "docx", "pptx"];
+    for (const type of [...ahead, "png", "jpg", "webp"]) {
+      for (const messages of [en, ar]) {
+        const names: Record<string, string> = messages.fileTypes;
+        expect(names[type]?.trim(), type).toBeTruthy();
+      }
+    }
+  });
+
   it("knows only schema types", () => {
     expect(isFileType("csv")).toBe(true);
     expect(isFileType("exe")).toBe(false);
@@ -65,5 +77,30 @@ describe.each([
     }
     expect(text).not.toContain("{types}");
     expect(text).not.toMatch(/CSV or ZIP|CSV أو ZIP/);
+  });
+
+  it.each([
+    "FILE_MACROS",
+    "FILE_ENCRYPTED",
+    "FILE_UNSAFE",
+    "FILE_LEGACY_OFFICE",
+  ] as const)("says what to do next for %s", (rejectionCode) => {
+    render(
+      <div dir={dir}>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <QueryClientProvider client={new QueryClient()}>
+            <ul>
+              <FileRow
+                item={{ ...item, rejectionCode }}
+                onRemove={() => {}}
+                onRetry={() => {}}
+              />
+            </ul>
+          </QueryClientProvider>
+        </NextIntlClientProvider>
+      </div>,
+    );
+    const text = screen.getByText(/payload\.bin/).closest("li")?.textContent;
+    expect(text).toContain(messages.errors.rejection[rejectionCode]);
   });
 });

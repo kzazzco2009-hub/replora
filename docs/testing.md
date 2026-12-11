@@ -245,12 +245,12 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 
 ## Phase 14 — Formats batch A (TXT, XLSX, XLS, XML)
 For each format: valid, malformed, empty, max-size and boundary fixtures, plus one end-to-end pipeline.
-- [ ] T14.1 TXT: encodings, mixed line endings, a huge single line.
-- [ ] T14.2 XLSX: multiple sheets, merged cells (warning), formulas (warning), dates (1900 vs 1904 epoch), hidden sheets, 1,000,000 cells limit (OK) and 1,000,001 (fail).
-- [ ] T14.3 XLS: legacy file, a corrupted file gives a clean error, password-protected is rejected.
-- [ ] T14.4 XML: **XXE and billion-laughs payloads are rejected** (defusedxml), namespaces, deep nesting limit, record-path selection.
-- [ ] T14.5 Fidelity: every lossy conversion emits a warning (a test asserts warnings exist for lossy fixtures).
-- [ ] T14.6 XLSX output opens in Excel and LibreOffice (manual check, logged), and formula injection is escaped.
+- [x] T14.1 TXT: encodings, mixed line endings, a huge single line. *(2026-12-10, `main` `3e36ba0`: `test_txt_adapter.py`; with T14.2–T14.5, `test_detect_formats.py` and `test_format_pipelines.py`: **105 passed**)*
+- [x] T14.2 XLSX: multiple sheets, merged cells (warning), formulas (warning), dates (1900 vs 1904 epoch), hidden sheets, 1,000,000 cells limit (OK) and 1,000,001 (fail). *(`test_xlsx_adapter.py`: sheets incl. hidden, merged and formula warnings, 1900/1904 dates, 1,000,000 cells pass and 1,000,001 fail as `SHEET_TOO_LARGE`)*
+- [x] T14.3 XLS: legacy file, a corrupted file gives a clean error, password-protected is rejected. *(`test_xls_adapter.py`; a password-protected XLS and an encrypted XLSX are `FILE_ENCRYPTED` at upload: `test_detect_formats.py::test_a_password_protected_xls_is_encrypted`)*
+- [x] T14.4 XML: **XXE and billion-laughs payloads are rejected** (defusedxml), namespaces, deep nesting limit, record-path selection. *(two layers: at upload `test_detect_formats.py::test_dtds_and_entities_are_unsafe` (`FILE_UNSAFE`), in the parser `test_xml_adapter.py::test_unsafe_or_broken_xml_fails` (`XML_INVALID`): entity expansion, `file://` XXE, an external DTD, a parameter entity; plus namespaces, `test_nesting_up_to_the_limit_is_read_and_deeper_fails`, `test_a_record_path_selects_deeper_records`)*
+- [x] T14.5 Fidelity: every lossy conversion emits a warning (a test asserts warnings exist for lossy fixtures). *(each lossy case asserts its warning: XLSX/XLS formulas, merged cells, cell errors, ignored sheets; XML ignored elements, skipped nested fields, mixed fields; JSON mixed keys; `test_format_pipelines.py` end to end)*
+- [x] T14.6 XLSX output opens in Excel and LibreOffice (manual check, logged), and formula injection is escaped. *(`test_xlsx_export.py::test_formula_text_is_never_a_formula`; manual check 2026-12-08, logged in Session 37 (`session_log_archive.md`): `t14-6-check.xlsx`, 14 cases, **Excel 16.0** and **LibreOffice 26.8.3.1** each opened, re-saved and reopened 14/14 with no formula, DDE or OLE link; accepted by Developer A)*
 
 ## Phase 15 — Formats batch B (PDF, DOCX, PPTX, DOC)
 - [ ] T15.1 PDF: text PDF, scanned-only PDF (shows the "needs OCR" message), encrypted (rejected), 100 pages OK and 101 fail, malformed xref.

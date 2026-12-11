@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/routing";
@@ -14,12 +14,11 @@ import { mapFieldErrors } from "@/lib/api/field-errors";
 import { isApiError } from "@/lib/api/problem";
 import { AuthCard } from "./auth-card";
 import { FormAlert } from "./form-alert";
+import { useFormErrors } from "./use-form-errors";
 
 export function ResetPasswordForm() {
   const t = useTranslations();
   const token = useSearchParams().get("token");
-  const formRef = useRef<HTMLFormElement>(null);
-  const alertRef = useRef<HTMLDivElement>(null);
 
   const [password, setPassword] = useState("");
 
@@ -28,15 +27,10 @@ export function ResetPasswordForm() {
       getApiClient().POST("/api/v1/auth/password/reset", {
         body: { token: token ?? "", password },
       }),
-    onError: () => {
-      requestAnimationFrame(() => {
-        const invalid = formRef.current?.querySelector<HTMLElement>(
-          '[aria-invalid="true"]',
-        );
-        (invalid ?? alertRef.current)?.focus();
-      });
-    },
   });
+  const { formRef, alertRef, fieldChecks, check } = useFormErrors(
+    mutation.error,
+  );
 
   if (!token) {
     return (
@@ -80,6 +74,7 @@ export function ResetPasswordForm() {
       : (fieldErrors?.form[0] ?? null);
 
   function fieldMessage(name: string) {
+    if (fieldChecks[name]) return t(fieldChecks[name]);
     const field = fieldErrors?.fields[name];
     return field
       ? t(field.messageKey, field.params as Record<string, string | number>)
@@ -92,10 +87,13 @@ export function ResetPasswordForm() {
     <AuthCard heading={t("auth.resetPassword.heading")}>
       <form
         ref={formRef}
+        noValidate
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!mutation.isPending) mutation.mutate();
+          if (mutation.isPending) return;
+          if (check()) mutation.mutate();
+          else mutation.reset();
         }}
       >
         {formAlert ? (
@@ -112,6 +110,7 @@ export function ResetPasswordForm() {
         ) : null}
         <Input
           label={t("auth.resetPassword.passwordLabel")}
+          name="password"
           type="password"
           autoComplete="new-password"
           required

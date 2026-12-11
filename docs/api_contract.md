@@ -199,7 +199,7 @@ Both endpoints are **public**: no session is needed, and the answer is the same 
 | Method | Path | Body | Response |
 |---|---|---|---|
 | POST | `/workspaces/{ws}/workflows` | `{name, draft_id, run_id?}`; optional `Idempotency-Key` (CR 2026-12-06) | 201 `Workflow` (version 1); a retry with the same key answers the same workflow; 409 `IDEMPOTENCY_KEY_MISMATCH` for another name, draft or run. With `run_id` (a run of that draft, else 404) it saves the definition the run used, with its review answers, instead of the draft's current one (CR 2026-12-08) |
-| GET | `/workspaces/{ws}/workflows` | `?cursor&limit&q` | page of `Workflow` |
+| GET | `/workspaces/{ws}/workflows` | `?cursor&limit&q&run_id`; `run_id` keeps only the workflows saved from that run (CR 2026-12-08) | page of `Workflow` |
 | GET | `/workspaces/{ws}/workflows/{id}` | — | `Workflow` + `versions[]` |
 | GET | `/workspaces/{ws}/workflows/{id}/versions/{v}` | — | `WorkflowVersion` |
 | POST | `/workspaces/{ws}/workflows/{id}/replay-check` | `{file_ids[]}` | `{compatible: bool, drift: [{input, expected_columns, found_columns, suggestions}]}` |
