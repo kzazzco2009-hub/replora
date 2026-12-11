@@ -313,6 +313,7 @@
     "loadingPlan": "Loading plan",
     "retry": "Try again",
     "pipeline": "Plan steps",
+    "stepOf": "Step {position} of {total}",
     "emptyPlan": "This plan has no steps.",
     "unknownOperation": "Workflow step",
     "inputs": "Inputs",

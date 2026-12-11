@@ -187,3 +187,16 @@
     transform: translateX(var(--sheet-offset-closed));
   }
 }
+
+/* The same panel as a bottom sheet on a phone. */
+@keyframes sheet-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-sink {
+  to {
+    transform: translateY(100%);
+  }
+}
