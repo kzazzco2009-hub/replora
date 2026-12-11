@@ -55,6 +55,7 @@ export const OPERATION_CODES = [
   "TABLE_MERGED_CELLS",
   "TABLES_IGNORED",
   "NODE_TIMEOUT",
+  "OUTPUT_TOO_LARGE",
 ] as const;
 
 export type OperationCode = (typeof OPERATION_CODES)[number];
