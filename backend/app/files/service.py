@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.api.problem import ProblemError
 from app.db import models as m
 from app.files.detect import detect, safe_display_name
-from app.files.zip_safety import inspect
+from app.files.zip_safety import check_workbook, inspect
 
 MAX_FILE_SIZE = 50 * 1024 * 1024
 INPUT_RETENTION = timedelta(days=30)
@@ -41,6 +41,8 @@ def complete(row: m.File, storage) -> None:
     else:
         verdict = detect(data)
     members = inspect(data) if verdict == "zip" else None
+    if verdict == "xlsx":
+        verdict = check_workbook(data) or verdict
     if isinstance(members, str):
         verdict = members
     if verdict.isupper():
