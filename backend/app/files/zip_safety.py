@@ -34,17 +34,32 @@ def _symlink(info: zipfile.ZipInfo) -> bool:
     return stat.S_ISLNK(info.external_attr >> 16)
 
 
+WORKBOOK = ZipLimits(max_members=1000)
+"""A workbook is a ZIP of many small XML parts; the byte limits are the same (formats_design.md)."""
+MEMBER_TYPES = {"csv", "json", "txt", "xml", "xlsx", "xls"}
+
+
 def inspect(data: bytes, limits: ZipLimits = ZipLimits()) -> list[dict] | str:
     """The members `[{path, detected_type, size}]`, or the rejection code."""
+    return _open(data, limits, typed=True)
+
+
+def check_workbook(data: bytes, limits: ZipLimits = WORKBOOK) -> str | None:
+    """None if an XLSX stays within the ZIP limits while it streams, else the rejection code."""
+    verdict = _open(data, limits, typed=False)
+    return verdict if isinstance(verdict, str) else None
+
+
+def _open(data: bytes, limits: ZipLimits, typed: bool) -> list[dict] | str:
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
-            return _members(archive, limits)
+            return _members(archive, limits, typed)
     except zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, ValueError, OSError:
         # A damaged directory gives a negative seek or a name that is not UTF-8 (ValueError).
         return "FILE_CORRUPT"
 
 
-def _members(archive: zipfile.ZipFile, limits: ZipLimits) -> list[dict] | str:
+def _members(archive: zipfile.ZipFile, limits: ZipLimits, typed: bool) -> list[dict] | str:
     infos = archive.infolist()
     for info in infos:
         if _unsafe(info.filename):
@@ -58,19 +73,23 @@ def _members(archive: zipfile.ZipFile, limits: ZipLimits) -> list[dict] | str:
         return "ZIP_TOO_MANY_MEMBERS"
     members, total = [], 0
     for info in files:
-        content, budget = bytearray(), max(info.compress_size, 1) * limits.max_ratio
+        content, size, budget = bytearray(), 0, max(info.compress_size, 1) * limits.max_ratio
         with archive.open(info) as stream:
             while chunk := stream.read(CHUNK):
-                content += chunk
+                if typed:  # kept only to detect the member's type; the office check just counts
+                    content += chunk
+                size += len(chunk)
                 total += len(chunk)
-                if len(content) > budget:
+                if size > budget:
                     return "ZIP_RATIO_EXCEEDED"
                 if total > limits.max_total:
                     return "ZIP_TOO_LARGE"
+        if not typed:
+            continue
         kind = detect(bytes(content))
         if kind == "zip":
             return "ZIP_NESTED"
-        if kind not in {"csv", "json"}:
+        if kind not in MEMBER_TYPES:
             return "ZIP_MEMBER_UNSUPPORTED"
-        members.append({"path": info.filename, "detected_type": kind, "size": len(content)})
+        members.append({"path": info.filename, "detected_type": kind, "size": size})
     return members

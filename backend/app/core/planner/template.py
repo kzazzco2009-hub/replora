@@ -32,7 +32,16 @@ from app.core.workflow import (
 KEY_HINTS = frozenset({"id", "code", "no", "number", "ref", "رقم", "كود", "معرف", "الرقم"})
 VALUE_HINTS = frozenset({"amount", "total", "value", "price", "sum", "مبلغ", "المبلغ", "قيمة",
                          "القيمة", "الإجمالي", "اجمالي", "المجموع"})  # fmt: skip
-PARSERS = {"csv": "parse_csv", "json": "parse_json"}
+FileFormat = Literal["csv", "json", "txt", "xlsx", "xls", "xml"]
+PARSERS = {
+    "csv": "parse_csv",
+    "json": "parse_json",
+    "txt": "parse_txt",
+    "xlsx": "parse_xlsx",
+    "xls": "parse_xls",
+    "xml": "parse_xml",
+}
+"""Each format's parser, with its default params (first visible sheet, auto record path, lines)."""
 
 
 class Column(ContractModel):
@@ -46,7 +55,7 @@ class FileFacts(ContractModel):
     """What the planner knows about one file: its name, format and columns. Never its rows."""
 
     label: Label
-    format: Literal["csv", "json"]
+    format: FileFormat
     columns: list[Column]
 
 

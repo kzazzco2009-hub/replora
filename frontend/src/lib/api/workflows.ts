@@ -31,11 +31,14 @@ export const workflowKey = (wsId: string, id: string) =>
   [...workflowsKey(wsId), "detail", id] as const;
 
 export async function listWorkflows(
-  { workspaceId, cursor, limit, q }: ListWorkflowsParams,
+  { workspaceId, cursor, limit, q, run_id }: ListWorkflowsParams,
   signal?: AbortSignal,
 ) {
   const { data } = await getApiClient().GET(base, {
-    params: { path: { ws_id: workspaceId }, query: { cursor, limit, q } },
+    params: {
+      path: { ws_id: workspaceId },
+      query: { cursor, limit, q, run_id },
+    },
     signal,
   });
   if (!data) throw new Error("Missing workflows list response");
@@ -49,6 +52,20 @@ export function useWorkflows(workspaceId: string, q?: string) {
     queryFn: ({ pageParam: cursor, signal }) =>
       listWorkflows({ workspaceId, cursor, q }, signal),
     getNextPageParam: (page) => page.next_cursor ?? undefined,
+  });
+}
+
+/** The newest workflow saved from this run and not deleted since, or `null`. */
+export function useRunWorkflow(wsId: string, runId: string) {
+  return useQuery({
+    queryKey: [...workflowsKey(wsId), "run", runId],
+    queryFn: async ({ signal }) => {
+      const { items } = await listWorkflows(
+        { workspaceId: wsId, run_id: runId, limit: 1 },
+        signal,
+      );
+      return items[0] ?? null;
+    },
   });
 }
 
@@ -82,13 +99,20 @@ export function useWorkflowVersion(wsId: string, id: string, version: number) {
   });
 }
 
-/** Saves a draft as version 1. One key per save: a retry with it answers the same workflow. */
-export function useCreateWorkflow(wsId: string) {
+/**
+ * Saves a draft, or what one of its runs used, as version 1. One key per save: a retry with it
+ * answers the same workflow. `onSaved` runs even if the caller's form has closed.
+ */
+export function useCreateWorkflow(
+  wsId: string,
+  onSaved?: (workflow: Workflow) => void,
+) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (input: {
       name: string;
       draftId: string;
+      runId?: string;
       idempotencyKey: string;
     }) => {
       const { data } = await getApiClient().POST(base, {
@@ -96,12 +120,19 @@ export function useCreateWorkflow(wsId: string) {
           path: { ws_id: wsId },
           header: { "Idempotency-Key": input.idempotencyKey },
         },
-        body: { name: input.name, draft_id: input.draftId },
+        body: {
+          name: input.name,
+          draft_id: input.draftId,
+          run_id: input.runId,
+        },
       });
       if (!data) throw new Error("Missing created workflow response");
       return data;
     },
-    onSuccess: () => client.invalidateQueries({ queryKey: workflowsKey(wsId) }),
+    onSuccess: (workflow) => {
+      onSaved?.(workflow);
+      return client.invalidateQueries({ queryKey: workflowsKey(wsId) });
+    },
   });
 }
 

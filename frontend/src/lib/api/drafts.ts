@@ -23,6 +23,31 @@ export function useTemplates(): UseQueryResult<Template[]> {
   });
 }
 
+export const draftQueryKey = (wsId: string, draftId: string | null) =>
+  ["draft", wsId, draftId] as const;
+
+/** `GET /workspaces/{ws_id}/drafts/{draft_id}`: the draft the wizard comes back to. */
+export function useDraft(
+  wsId: string,
+  draftId: string | null,
+): UseQueryResult<Draft> {
+  return useQuery({
+    queryKey: draftQueryKey(wsId, draftId),
+    queryFn: async ({ signal }) => {
+      const { data } = await getApiClient().GET(
+        "/api/v1/workspaces/{ws_id}/drafts/{draft_id}",
+        { params: { path: { ws_id: wsId, draft_id: draftId! } }, signal },
+      );
+      if (data === undefined) {
+        throw new Error("drafts_get resolved with no data and no error");
+      }
+      return data;
+    },
+    enabled: draftId !== null,
+    retry: false,
+  });
+}
+
 export interface CreateDraftResult {
   draft: Draft;
   /** Send back as `If-Match` on `drafts_update` (PATCH). `null` if the response didn't set it. */
