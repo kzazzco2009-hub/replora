@@ -13,6 +13,7 @@ import {
   outputsPastRetention,
   resultsErrorKey,
   runCountStatuses,
+  useEarlyOutputs,
   useOutputs,
 } from "@/lib/api/results";
 import { useRun, type Run } from "@/lib/api/runs";
@@ -132,6 +133,9 @@ function StatusSummary({ summary }: { summary: NonNullable<Run["summary"]> }) {
 export function RunResults({ wsId, runId }: { wsId: string; runId: string }) {
   const t = useTranslations();
   const run = useRun(wsId, runId);
+  const ready =
+    run.data?.state === "SUCCEEDED" || run.data?.state === "PARTIAL";
+  useEarlyOutputs({ wsId, runId }, run.data !== undefined && !ready);
   if (run.isPending)
     return <Skeleton variant="card" aria-label={t("results.loading")} />;
   if (run.isError)
@@ -145,7 +149,6 @@ export function RunResults({ wsId, runId }: { wsId: string; runId: string }) {
         }
       />
     );
-  const ready = run.data.state === "SUCCEEDED" || run.data.state === "PARTIAL";
   // A run of a saved version is already a workflow; a replay has no draft either.
   const draftId =
     ready && run.data.definition.workflow_version == null

@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { getApiClient } from "./client";
 import { mapProblem } from "./error-messages";
 import { isApiError } from "./problem";
@@ -63,9 +64,12 @@ export function outputPath(location: OutputLocation) {
   return { ...runPath(location), artifact_id: location.artifactId };
 }
 
-export function useOutputs(location: RunLocation) {
+const outputsKey = (location: RunLocation) => ["outputs", location] as const;
+
+export function useOutputs(location: RunLocation, enabled = true) {
   return useQuery({
-    queryKey: ["outputs", location],
+    queryKey: outputsKey(location),
+    enabled,
     queryFn: async ({ signal }) => {
       const { data } = await getApiClient().GET(outputs, {
         params: { path: runPath(location) },
@@ -75,6 +79,22 @@ export function useOutputs(location: RunLocation) {
       return data;
     },
   });
+}
+
+/**
+ * Asks for the outputs beside the run, not after it. The API lists whatever a run has made so
+ * far, so the list of an unfinished run is dropped instead of being kept for a later visit.
+ */
+export function useEarlyOutputs(
+  { wsId, runId }: RunLocation,
+  unfinished: boolean,
+) {
+  const client = useQueryClient();
+  useOutputs({ wsId, runId }, !unfinished);
+  useEffect(() => {
+    if (unfinished)
+      client.removeQueries({ queryKey: outputsKey({ wsId, runId }) });
+  }, [client, unfinished, wsId, runId]);
 }
 
 function record(value: unknown): value is Record<string, unknown> {
