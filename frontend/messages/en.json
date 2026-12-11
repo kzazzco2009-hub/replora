@@ -449,6 +449,7 @@
       "SCHEMA_DRIFT": "A column this workflow expects isn't in the file. Choose how to continue.",
       "FILE_INTEGRITY": "This file is missing or no longer matches what was uploaded. Upload it again and start a new run.",
       "NODE_TIMEOUT": "This step took longer than the allowed time ({seconds, plural, one {{secondsText} second} other {{secondsText} seconds}}), so it was stopped and nothing was kept from it. Try a smaller file, or split the file into parts.",
+      "OUTPUT_TOO_LARGE": "The result of this step is larger than the file size limit, so it couldn't be saved. Filter or split the data to make a smaller result, then run it again.",
       "TXT_EMPTY": "This text file has no content.",
       "SHEET_EMPTY": "The selected sheet has no data.",
       "SHEET_NOT_FOUND": "This workbook has no sheet with that name.",
