@@ -19,6 +19,7 @@ from sqlalchemy import Connection, text
 
 from app.db.engine import make_engine
 
+OWNER = "replora_app"
 API_ROLES = ("anon", "authenticated")
 ANY_PRIVILEGE = "SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER"
 
@@ -59,8 +60,11 @@ def main() -> None:
     with make_engine(os.environ["DATABASE_URL"]).connect() as connection:
         user = connection.scalar(text("SELECT current_user"))
         head = connection.scalar(text("SELECT version_num FROM alembic_version"))
-        found = db_findings(connection, user)
-    print(f"RESULT db: as {user}, migration {head}, {len(found['tables'])} tables")
+        found = db_findings(connection, OWNER)
+    print(
+        f"RESULT db: as {user} (owner should be {OWNER}), migration {head}, "
+        f"{len(found['tables'])} tables"
+    )
     for problem in ("without_rls", "other_owner", "api_grants"):
         print(f"RESULT {problem}: {found[problem] or 'none'}")
     base, key = sys.argv[1].rstrip("/"), os.environ["SUPABASE_ANON_KEY"]
