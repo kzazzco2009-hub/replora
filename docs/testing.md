@@ -34,7 +34,7 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 | NFR‑7 | Error rate < 0.5 % under load. No data leaks between workspaces under concurrency |
 | NFR‑8 | Initial JS for an authenticated page < 200 KB gzip |
 | NFR‑9 | Availability ≥ 99.5 % per month (uptime check on health plus a synthetic login) |
-| NFR‑10 | Recovery: RPO ≤ 24 h (daily backup), or ≤ 5 min with PITR; RTO ≤ 4 h (restore drill) |
+| NFR‑10 | Recovery (D12, Supabase Free plan): RPO ≤ 7 days from our own `pg_dump` backups (weekly, and before every migration); RTO ≤ 4 h (restore drill). On Pro: RPO ≤ 24 h (daily backup), or ≤ 5 min with PITR |
 | NFR‑11 | Browsers: last 2 versions of Chrome, Edge, Firefox and Safari; iOS Safari 17+; Android Chrome. Playwright runs Chromium, WebKit and Firefox |
 | NFR‑12 | Monthly infrastructure plus AI cost within the owner-approved budget. Alert at 80 %. AI cost per planned run is measured |
 | NFR‑13 | Backend function bundle < 250 MB unzipped. Cold start p95 < 3 s |
@@ -281,7 +281,7 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 - [ ] T18.4 Storage: the bucket is private (an unsigned GET is denied), a signed URL expires, the size limit is enforced by the bucket, and the MIME restriction is enforced.
 - [ ] T18.5 The full integration and E2E suite passes against staging.
 - [ ] T18.6 The staging load test meets NFR‑1, NFR‑2, NFR‑7 and NFR‑13 (cold starts included). The report is in `docs/reports/`.
-- [ ] T18.7 Restore drill: restore the staging backup into a new project within the RTO (NFR‑10).
+- [ ] T18.7 Restore drill: restore the latest staging `pg_dump` backup (D12) into a new project within the RTO (NFR‑10), then run the API against it.
 
 ## Phase 19 — Vercel production
 - [ ] T19.1 Smoke: health, sign up, upload, run and download on the production URL.

@@ -372,7 +372,7 @@ Goal: frozen domain models that both developers rely on.
 - [ ] P18.3 Run Alembic migrations on staging. Verify the schema and indexes.
 - [ ] P18.4 RLS enabled on every table, no anon or authenticated policies, a dedicated DB role for the backend, and the app schema not exposed through the Data API.
 - [ ] P18.5 `SupabaseStorage` implementation: private bucket, signed upload and download URLs (short TTL), a size limit on the bucket, and an allowed MIME list.
-- [ ] P18.6 Backups and point-in-time recovery reviewed. A data retention job is scheduled.
+- [ ] P18.6 Backups and point-in-time recovery reviewed (D12: Free plan, our own `pg_dump` backups). A data retention job is scheduled.
 - [ ] P18.7 Full test suite against staging Supabase (integration and E2E).
 - [ ] P18.8 Load test against **staging** (Vercel + Supabase, real cold starts and pooler) for NFR‑1, NFR‑2 and NFR‑7. Compare with the localhost results, then tune or escalate D9.
 - [ ] Tests T18.* pass · Security S‑40, S‑44…S‑46 verified · **Gate G18**
