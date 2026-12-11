@@ -1,5 +1,8 @@
 """P15.2 `parse_docx` and `document_table` (T15.2, S-38, S-42; formats_b_design.md 3–5)."""
 
+import io
+import zipfile
+
 import pytest
 from test_detect_formats import zipped
 
@@ -174,3 +177,74 @@ def test_parse_docx_is_an_operation():
     document = Document.from_data(result.outputs["text"])
     assert document.blocks == [{"paragraph": 1, "text": "Hello"}]
     assert document.source == {**SOURCE, "ops": ["parse_docx@1"]}
+
+
+MC = 'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"'
+
+
+def test_a_text_box_stored_twice_by_word_is_read_once():
+    """Word writes a text box as `mc:AlternateContent`: a Choice and a Fallback, same text."""
+    box = "<w:txbxContent><w:p><w:r><w:t> boxed</w:t></w:r></w:p></w:txbxContent>"
+    body = (f"<w:p {MC}><w:r><w:t>a</w:t></w:r><w:r><mc:AlternateContent>"
+            f"<mc:Choice><w:drawing>{box}</w:drawing></mc:Choice>"
+            f"<mc:Fallback><w:pict>{box}</w:pict></mc:Fallback>"
+            "</mc:AlternateContent></w:r></w:p>")  # fmt: skip
+
+    document, warnings = parse_docx(docx(body), SOURCE)
+
+    assert document.blocks[0]["text"] == "a boxed"
+    assert warnings == []
+
+
+def test_a_huge_grid_span_in_a_tiny_file_is_too_large_before_any_cell_is_made():
+    span = "<w:tbl><w:tr>" + tc("x", '<w:gridSpan w:val="2000000000"/>') + "</w:tr></w:tbl>"
+
+    with pytest.raises(OperationError) as error:
+        parse_docx(docx(p("Intro") + span), SOURCE)
+
+    assert (error.value.code, error.value.params) == ("TABLE_TOO_LARGE", {"limit": 1_000_000})
+
+
+def test_a_grid_span_that_is_not_a_number_is_invalid():
+    span = "<w:tbl><w:tr>" + tc("x", '<w:gridSpan w:val="x"/>') + "</w:tr></w:tbl>"
+
+    with pytest.raises(OperationError, match="DOCUMENT_INVALID"):
+        parse_docx(docx(p("Intro") + span), SOURCE)
+
+
+def test_a_table_over_the_cell_cap_is_too_large(monkeypatch):
+    monkeypatch.setattr("app.ops.table.MAX_CELLS", 100)  # spans: many cells from a few tags
+    row = "<w:tr>" + tc("x", '<w:gridSpan w:val="50"/>') + "</w:tr>"
+
+    parse_docx(docx(p("Intro") + f"<w:tbl>{row * 2}</w:tbl>"), SOURCE)  # 2 x 50 cells
+    with pytest.raises(OperationError, match="TABLE_TOO_LARGE"):
+        parse_docx(docx(p("Intro") + f"<w:tbl>{row * 3}</w:tbl>"), SOURCE)
+
+
+@pytest.mark.parametrize("part", ["word/document.xml", "word/header1.xml"])
+@pytest.mark.parametrize("filler", [b"<w:p>" * 400, b"1" * 2000])  # many tags, or one long text
+def test_a_part_over_the_size_cap_is_refused_before_its_tree_is_built(monkeypatch, part, filler):
+    """S-13: the ZIP limits allow 200 MiB of XML; 195 MiB of text in one paragraph took 2.8 GiB."""
+    monkeypatch.setattr("app.ops.document.MAX_PART_BYTES", 1000)
+    unclosed = f"<w:document {W}><w:body>".encode() + filler  # never parsed
+    parts = {"word/document.xml": f"<w:document {W}><w:body>{p('Intro')}</w:body></w:document>",
+             "word/header1.xml": f"<w:hdr {W}>{p('h')}</w:hdr>"}  # fmt: skip
+    parts = {name: xml.encode() for name, xml in parts.items()} | {part: unclosed}
+    data = zipped(**{"[Content_Types].xml": b"<Types/>"}, **parts)
+
+    with pytest.raises(OperationError, match="DOCUMENT_TOO_LARGE"):
+        parse_docx(data, SOURCE)
+
+
+def test_deeply_nested_content_controls_are_read_without_recursion():
+    depth = 5000
+    body = "<w:sdt><w:sdtContent>" * depth + p("deep") + "</w:sdtContent></w:sdt>" * depth
+
+    document = f"<w:document {W}><w:body>{body}</w:body></w:document>".encode()
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_STORED) as archive:  # deflated is over the ratio
+        archive.writestr("word/document.xml", document)
+
+    parsed, _ = parse_docx(out.getvalue(), SOURCE)
+
+    assert parsed.blocks == [{"paragraph": 1, "text": "deep"}]

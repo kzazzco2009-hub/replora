@@ -481,6 +481,9 @@
     "DOCUMENT_INVALID": {
       "description": "The document can't be read: it is damaged, or one of its parts is unsafe XML (operation failure)."
     },
+    "DOCUMENT_TOO_LARGE": {
+      "description": "A part of the DOCX or PPTX (its body, a header, a slide or its notes) is larger than allowed (params.limit: 20, in MiB; operation failure)."
+    },
     "DOCX_OBJECTS_IGNORED": {
       "description": "Warning: embedded objects, images or charts in the document were skipped (params.count)."
     },
