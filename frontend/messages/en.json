@@ -598,6 +598,7 @@
       "invalid": "This value isn't allowed.",
       "default": "Default",
       "pickColumn": "Pick a column",
+      "pickColumns": "Tick every column that applies.",
       "onePerLine": "One per line.",
       "fields": {
         "key": "Key column",
