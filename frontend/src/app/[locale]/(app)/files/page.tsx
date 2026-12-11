@@ -1,8 +1,12 @@
 "use client";
 
-import { FileQuestionMark } from "lucide-react";
+import { FileQuestionMark, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+  DeleteFileDialog,
+  type FileToDelete,
+} from "@/components/features/files/delete-file-dialog";
 import { NewRunLink } from "@/components/features/new-run-link";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -41,8 +45,21 @@ function FilesError({ error, retry }: { error: unknown; retry: () => void }) {
   );
 }
 
-function FilesList({ workspaceId }: { workspaceId: string }) {
+function FilesList({
+  workspaceId,
+  canDelete,
+}: {
+  workspaceId: string;
+  canDelete: boolean;
+}) {
   const t = useTranslations("fileList");
+  const [asking, setAsking] = useState<FileToDelete | null>(null);
+  const [deleted, setDeleted] = useState<FileToDelete | null>(null);
+  const deletedRef = useRef<HTMLParagraphElement>(null);
+  // The row and its button are gone, so focus goes to what happened.
+  useEffect(() => {
+    if (deleted) deletedRef.current?.focus();
+  }, [deleted]);
   const label = useFileTypeLabel();
   const [type, setType] = useState<FileType | "">("");
   const query = useFiles(workspaceId, type || undefined);
@@ -56,6 +73,15 @@ function FilesList({ workspaceId }: { workspaceId: string }) {
     { key: "type", header: t("type") },
     { key: "size", header: t("size"), numeric: true },
     { key: "created", header: t("created"), align: "end" },
+    ...(canDelete
+      ? [
+          {
+            key: "actions",
+            header: <span className="sr-only">{t("actions")}</span>,
+            align: "end" as const,
+          },
+        ]
+      : []),
   ] satisfies TableColumn[];
 
   const rows = (query.data?.pages ?? []).flatMap(({ items }) =>
@@ -79,6 +105,18 @@ function FilesList({ workspaceId }: { workspaceId: string }) {
           ),
           size: formatBytes(file.size),
           created: <DateTime value={file.created_at} />,
+          actions: (
+            <Button
+              variant="secondary"
+              aria-label={t("deleteNamed", { name: file.display_name })}
+              onClick={() =>
+                setAsking({ id: file.id, name: file.display_name })
+              }
+            >
+              <Trash2 aria-hidden="true" size={16} />
+              {t("delete")}
+            </Button>
+          ),
         },
       };
     }),
@@ -103,6 +141,24 @@ function FilesList({ workspaceId }: { workspaceId: string }) {
           ))}
         </select>
       </label>
+      {deleted && (
+        <p ref={deletedRef} role="status" tabIndex={-1} className="text-sm">
+          {t.rich("deleted", {
+            name: () => <bdi className="wrap-anywhere">{deleted.name}</bdi>,
+          })}
+        </p>
+      )}
+      {asking && (
+        <DeleteFileDialog
+          workspaceId={workspaceId}
+          file={asking}
+          onClose={() => setAsking(null)}
+          onDeleted={(file) => {
+            setAsking(null);
+            setDeleted(file);
+          }}
+        />
+      )}
       {query.data && !type && rows.length === 0 ? (
         <EmptyState
           title={t("empty")}
@@ -146,13 +202,18 @@ function FilesList({ workspaceId }: { workspaceId: string }) {
 export default function FilesPage() {
   const t = useTranslations();
   const me = useMe();
-  const workspaceId = me.data?.memberships[0]?.id;
+  const membership = me.data?.memberships[0];
+  const workspaceId = membership?.id;
+  // The roles with `files.delete`; the API is still the authority.
+  const canDelete = ["owner", "admin", "member"].includes(
+    membership?.role ?? "",
+  );
   if (me.isPending) return <FilesLoading />;
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">{t("nav.files")}</h1>
       {workspaceId ? (
-        <FilesList workspaceId={workspaceId} />
+        <FilesList workspaceId={workspaceId} canDelete={canDelete} />
       ) : me.isError ? (
         <FilesError error={me.error} retry={() => void me.refetch()} />
       ) : (
