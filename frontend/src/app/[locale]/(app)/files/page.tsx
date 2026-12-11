@@ -24,6 +24,7 @@ import {
   type FileType,
 } from "@/lib/files/types";
 import { useMe } from "@/lib/api/use-me";
+import { useCan } from "@/lib/use-can";
 import FilesLoading from "./loading";
 import { useFormatters } from "@/lib/use-formatters";
 import { DateTime } from "@/components/ui/date-time";
@@ -202,12 +203,8 @@ function FilesList({
 export default function FilesPage() {
   const t = useTranslations();
   const me = useMe();
-  const membership = me.data?.memberships[0];
-  const workspaceId = membership?.id;
-  // The roles with `files.delete`; the API is still the authority.
-  const canDelete = ["owner", "admin", "member"].includes(
-    membership?.role ?? "",
-  );
+  const workspaceId = me.data?.memberships[0]?.id;
+  const canDelete = useCan("files.delete", workspaceId);
   if (me.isPending) return <FilesLoading />;
   return (
     <div className="flex flex-col gap-4">
