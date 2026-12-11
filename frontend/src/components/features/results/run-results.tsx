@@ -2,7 +2,7 @@
 
 import { Clock } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -17,8 +17,13 @@ import {
 } from "@/lib/api/results";
 import { useRun, type Run } from "@/lib/api/runs";
 import { DownloadOutput } from "./download-output";
-import { ResultsBrowser } from "./results-browser";
 import { SaveRunWorkflow } from "./save-run-workflow";
+
+/** The preview table is its own chunk: the page can start before its code has arrived. */
+const loadBrowser = () => import("./results-browser");
+const ResultsBrowser = lazy(() =>
+  loadBrowser().then((module) => ({ default: module.ResultsBrowser })),
+);
 
 /** Outputs are kept for 90 days; an older run still opens but has none. */
 function ExpiredOutputs() {
@@ -132,6 +137,8 @@ function StatusSummary({ summary }: { summary: NonNullable<Run["summary"]> }) {
 export function RunResults({ wsId, runId }: { wsId: string; runId: string }) {
   const t = useTranslations();
   const run = useRun(wsId, runId);
+  // Fetched beside the data, so the table is not one more round trip after it.
+  useEffect(() => void loadBrowser(), []);
   if (run.isPending)
     return <Skeleton variant="card" aria-label={t("results.loading")} />;
   if (run.isError)
