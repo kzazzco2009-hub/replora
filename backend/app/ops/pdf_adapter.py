@@ -13,7 +13,6 @@ from collections.abc import Callable
 from typing import Any
 
 from pypdf import PdfReader
-from pypdf.errors import PyPdfError
 
 from app.core.engine.executor import OperationError
 from app.core.validation import Issue
@@ -48,7 +47,9 @@ def parse_pdf(
                 blocks.append({"page": number, "text": text})
             else:
                 empty.append(number)
-    except PyPdfError as error:
+    except OperationError:
+        raise
+    except Exception as error:  # pypdf raises more than PyPdfError on damaged input
         raise OperationError("PDF_INVALID") from error
     if not blocks:
         raise OperationError("PDF_NEEDS_OCR")
