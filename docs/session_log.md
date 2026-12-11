@@ -20,20 +20,20 @@ Add one entry per session, newest at the top. For each step, record what was don
 ---
 
 ## Current status
-*Final state of Session 43 (2026-12-11, about 17:00 UTC). Start the next session here.*
+*Final state of Session 43 (2026-12-11, about 21:10 UTC). Start the next session here.*
 
 | Item | Value |
 |---|---|
-| Phase | **0–8, 12, 13, 14 done.** **9–11 (frontend):** gates open. **15:** review fixes pushed (#274, #276, #278, #279), **waiting for the frontend's re-approval** of all 7 at the new heads, then collapse top-down. **16:** drafts #389 → #394. **17:** P17.6 ticked in #436 (merged into this branch, so local `plan.md` shows it). **18:** secrets rotated, verified, old keys revoked; staging at `0014 (head)`, `alembic check` clean; **P18.3 tick in #439** (merged into this branch); #440 fixes the FK-cycle warning. **19:** #419 waits re-approval; #410 draft. |
-| Last full runs | Phase 15 top `0909b9e` (`main` `d7394db2` merged up): backend **3395 passed**, 13 skipped, drift 0, `gen:api` no diff; frontend typecheck, lint clean, vitest **1701 passed**. #419 `1cc4280`: worker tests 13 passed, drift 0, CI 6/6. |
-| `main` | **`d7394db2`**: merged in Session 43 on Developer A's go: #429 (contract-freeze base), #415 (`TABLE_TOO_LARGE`), #422 (SBOM). Frontend merged #352, #406 (`cda8ae8`). |
-| Open PRs (backend) | **New, for review:** #443 (D12 backups, needs the frontend's confirmation), #410 (retention cron, now ready; proven on staging), #441 (P18.5 storage, ticked), **#442** `b6382266` (`OUTPUT_TOO_LARGE`, label contract-change; 3289 passed, parity 265), #395 `1c0fa7a6` (P18.4 RLS + `replora_app`, applied on staging; CI 6/6 at `57d0255b`), #439 (P18.3 tick, docs), #440 `698a084b` (FK cycle `use_alter`; 3288 passed), #436 (P17.6 tick + nested-XML note, docs), #437 `d48596c` (`column` hints; 3290 passed), #438 `19a1dfa` (`check_workbook` memory; 3288 passed). **#419** `1cc4280` (conflict with #415 in `decisions.md` fixed: both rows) needs re-approval. **Phase 15** heads: #272 `19384dd`, #273 `56eb843`, #274 `c776759`, #276 `65dfdfe`, #278 `2fdf423`, #279 `bed53d5`, #281 `0909b9e`. Drafts: #410 (P19.3), #395 (P18.4), Phase 16 #389 → #394. |
-| Open PRs (frontend) | **Approved by Developer A at the reviewed heads, theirs to merge:** #428 `355948f`, #413 `e1f93e7`, #411 `a8d4664`, #412 `d1983b1`, #414 `9f53977` (CLEAN, CI 6/6; posted 7621224955). Their merge order: #413, #411, #412, #414. Drafts: #370, #418, #421, #424–#427, #430–#434. Dependabot: #384 clean; #377 pulls a second copy of 16 Radix primitives (asked on #377, 7621395711). |
-| Frontend replies | **All read up to 7614691318** (2026-12-11 08:31 UTC); none newer at 15:10 UTC. Our last posts: #1 **7621224955** (approvals), **7621043762**; #274 7621030451, #276 7621031084, #278 7621031788, #279 7621032503. |
-| Waiting on frontend | Re-approve #419 and Phase 15 (7 heads); review the EN/AR copy for `DOCUMENT_TOO_LARGE` and `PPTX_TOO_MANY_SLIDES`; merge #428, #411–#414 once approved. |
-| Waiting on Developer A | Go to merge #395 and #436–#440 once the frontend approves them. |
-| Next step | 1) Read #1 and reviews after 7621586488. 2) #419: merge on approval at `1cc4280`. 3) Phase 15 approved at all heads: collapse top-down (#281 → #279 → … → #272), show the diff is empty, ask one approval on #272, merge. 4) Merge #436, #437, #438 on approval (Developer A's go). 5) Follow-up: PDF empty-password `decrypt("")` (#274), after Phase 15 lands. 6) `maxDuration`: #394 already sets 300 s for OCR; nothing before Phase 16. 7) Dependabot: frontend decides #377; #384 clean. 8) Phase 18: #439 (P18.3) and #440 on approval. P18.4 (#395) applied on staging (`replora_app` owns 22 tables, `0015`, RLS, no API grants, app on `replora_app`): #395 ready for review (P18.4, T18.2 ticked); merge after #439 needs a `plan.md` merge (adjacent ticks); P18.5 storage checks, P18.7 suite (incl. OpenRouter key), P18.8 load test. |
-| Blockers | Frontend re-approvals (#419, Phase 15). Phase 18 unblocked (rotation done 2026-12-11). |
+| Phase | **0–8, 12, 13, 14 done.** **9–11 (frontend):** gates open. **15:** stack **collapsed into #272** (`ab287354`, `main` merged in), **waits one re-approval**. **16:** drafts #389 → #394. **17:** P17.6 ticked (#436 merged). **18:** P18.2–P18.5 done (P18.3 #439 and P18.5 #441 wait re-approval after `main` merges); P18.1 needs the production project; P18.6 waits #443 + #410; P18.7, P18.8 and S‑44 prepared (#444, #445, #446), staging runs by Developer A from `D:\Projects\18.7.md`. **19:** #410 ready. |
+| Last full runs | #272 `ab287354` (Phase 15 + `main`): backend **3405 passed**, 24 skipped, drift 0; frontend gen:api no diff, typecheck, lint, vitest **1752 passed**. #445 `adc6a6c8` on local Postgres 17: **3317 passed**, 12 skipped. #444 `1695c35c`: 3308 passed (SQLite). |
+| `main` | **`9fb85037`**: merged on Developer A's go: #419, #436, #437, #438, #440, #395, #442. |
+| Open PRs (backend) | **Re-approval needed** (`main` merged in): #272 `ab287354` (Phase 15), #439 `86e4f6d6` (P18.3 + T18.1 ticks), #441 `ff47ec82` (P18.5). **New:** #444 (test-DB guard, production `sslmode` check S‑46), #445 (S‑44 two roles, `0016`), #446 (load scripts on staging, `run_checks --rows`). **Waiting:** #443 (D12 + `docs/backups.md`, frontend to confirm), #410 (retention cron). Drafts: Phase 16 #389 → #394. |
+| Open PRs (frontend) | Theirs: #428, #411–#414 (approved by Developer A); drafts #370, #418, #421, #424–#427, #430–#434; Dependabot #377 (their call), #384. |
+| Frontend replies | Read up to #1 **7632431373** (19:40 UTC: approved Phase 15, #419, #436–#442, #395; S‑44 before G18). |
+| Waiting on frontend | Re-approve #272, #439, #441; review #444, #445, #446; confirm #443; review #410; E2E against staging (P18.7, `playwright.config.ts` / `run-dir.ts` need a `DATABASE_URL` override: theirs). |
+| Waiting on Developer A | `D:\Projects\18.7.md`: A (S‑44 on staging, with a backup first), B (P18.7 suite on `replora_test`), C (check `sslmode=require` in Vercel before #444 merges), D (T18.7 drill), E (P18.8 load test). `D:\Projects\18.1.md`: production project (after the drill). |
+| Next step | 1) Read #1 after this session's post. 2) Merge #272, #439, #441 when re-approved (Developer A's go). 3) Record Developer A's staging results; write `docs/reports/p18-8-load.md`; tick P18.7/T18.5 (backend part), P18.8/T18.3/T18.6, T18.7, S‑44, S‑46 as their evidence arrives. 4) P18.6 when #443 + #410 merge. 5) P18.1 after the production project. 6) Follow-up: PDF empty-password `decrypt("")` now that Phase 15 is collapsed. |
+| Blockers | Frontend re-approvals; Developer A's staging runs. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
@@ -87,13 +87,25 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 15 Formats B | 5/5 written (drafts #272–#281, rebased 2026-12-08) | T15.* tested in drafts | S‑41, S‑42 tested in drafts | ☐ |
 | 16 Formats C | P16.3 ticked; P16.1, P16.2, P16.4 backend written (drafts #389–#394) | T16.1–T16.4 CI parts tested in drafts | S‑43 tested in drafts | ☐ |
 | 17 Hardening | P17.2, P17.3 ticked; P17.5 backend part (#323); ZAP #335; P17.6 after #328/#333 | T17.2, T17.4 done | Phase 17 notes in `security.md` | ☐ |
-| 18 Supabase | 4/8 (P18.2; P18.3 #439; P18.4 #395; P18.5 #441) | 2/7 (T18.2 #395, T18.4 #441) | S‑40 (#395), S‑45 (#441) verified on staging; S‑44 needs a split role before G18 | ☐ |
+| 18 Supabase | 4/8 (P18.2; P18.3 #439; P18.4 #395; P18.5 #441) | 3/7 (T18.1 #439, T18.2 #395, T18.4 #441) | S‑40 (#395), S‑45 (#441) verified on staging; S‑44 #445 (staging run pending); S‑46 sslmode #444 | ☐ |
 | 19 Vercel | 0/8 (P19.2 mailer in #263) | 0/8 | 0/8 | ☐ |
 
 ## Moved to the archive
 **Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 19–40 are in the archive too.
 
 ---
+
+## Session 43, part 2 — 2026-12-11 evening (`.wt-p15`, `.wt-p183`, `.wt-p185`, `.wt-p187`, `.wt-s44`, `.wt-p188`, `.wt-d12`): 7 merges, Phase 15 collapsed, Phase 18 prepared
+- **Merged** on Developer A's "Yes, merge all 7" (each approved at head, CI pass, CLEAN): #419 `d2f9e91a`, #436 `8d8312ed`, #437 `4df976df`, #438 `a5d82d08`, #440 `3773e5be`, #395 `a0ab9c93`, #442 `9fb85037`.
+- **#439, #441:** `main` merged (one-line `plan.md` tick conflicts, kept every tick), pushed `a7689be0` / `ff47ec82`. #439 also ticks **T18.1** (`86e4f6d6`).
+- **Phase 15 collapse** (Developer A: "go ahead"): #278/#279 got `contract-change` (freeze check green); merged #281 → #279 → #278 → #276 → #274 → #273 at the approved heads; `git diff 0909b9e origin/feat/p15-formats-design` **empty**. `main` into #272: `registry.py` conflict → Phase 15 contracts + `normalize key=COLUMN` (#437). **3405 passed**, 24 skipped; drift 0; frontend vitest **1752 passed**, typecheck, lint, gen:api clean. Pushed `ab287354`, comment 7633410508.
+- **P18.1** not ticked: production project missing → `D:\Projects\18.1.md` (steps; Free plan, Frankfurt, Data API off, bucket private).
+- **#444** (P18.7, S‑46): `TEST_DATABASE_URL` must end in `_test` (red first; `postgres` URL → `UsageError`); production refuses Postgres without `sslmode=require|verify-ca|verify-full` (red first 3 failed, then 19 passed). Full 3308 passed.
+- **#445** (S‑44): `replora_owner` owns + migrates; `replora_app` DML only; `0016` grants DML + `backend` policy `TO replora_app` + default privileges; `db_role.py` makes both; `rls_check.py` adds `app_missing`/`app_extra`; role tests skip on a non-local server. Local Postgres 17 (`replora-pg17`, port 55432): new tests red first (8 failed), 25 passed; job claim `FOR UPDATE SKIP LOCKED` as `replora_app` passes. Full suite: first run 1 failed + 1 error, **caused by my own overlapping test runs on the same DB** (both pass alone); clean rerun **3317 passed**, 12 skipped. **Bundle grep:** frontend `pnpm build`, `.next` has 0 files with `sb_secret_|service_role|SUPABASE_SECRET`.
+- **S‑45:** keys are `{workspace_id}/{id}` (`files/service.py:30`, `engine_state.py:91`); exports per user.
+- **Backups (D12) and restore drill:** `pg_dump`/`pg_restore` 17.12 from the `postgres:17` image and 7‑Zip AES‑256 (no install). Rehearsed on a throwaway container: DB at `0016` with 3 users → dump → encrypt → restore into an empty DB in **5 s**; first try failed at `schema "public" already exists` → restore with a `--use-list` that skips that entry; after: `0016 (head)`, `alembic check` clean, `rls_check` all `none`, `replora_app` read/updated 3 rows. Written to `docs/backups.md` on #443 (`c03b1c8c`). Container and files removed.
+- **#446** (P18.8): `setup_users.py` sends Supabase signed uploads over HTTPS (urllib); `locustfile.py` sends `VERCEL_PROTECTION_BYPASS`; `run_checks.py --rows N` (NFR‑2). Local: 3 users ready; locust 20 s 55 requests 0 failures.
+- **Developer A's steps:** `D:\Projects\18.7.md` parts A–E (all values at `Read-Host` prompts).
 
 ## Session 43 — 2026-12-11 (`D:\Projects\replora`, `.wt-ticks`, `.wt-p15`): 3 merges, Phase 15 review fixes, frontend PRs reviewed
 Developer A: "check frontend replies and implement the required actions".
