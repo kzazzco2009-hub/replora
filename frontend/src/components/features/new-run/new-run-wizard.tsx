@@ -1,20 +1,23 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FocusHeading } from "@/components/ui/focus-heading";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   DescribeStep,
-  type Choices,
+  DraftCreated,
 } from "@/components/features/describe/describe-step";
 import { UploadStep } from "@/components/features/upload/upload-step";
 import { useUploadQueue } from "@/components/features/upload/use-upload-queue";
+import { draftQueryKey, useDraft, type Draft } from "@/lib/api/drafts";
 import type { UploadedFile } from "@/lib/api/upload";
 import { writeWizardState, type WizardState } from "@/lib/wizard-state";
 
-type WizardStep = "upload" | "describe";
+type WizardStep = "upload" | "describe" | "draft";
 
 export interface NewRunWizardProps {
   wsId: string;
@@ -24,8 +27,13 @@ export interface NewRunWizardProps {
 }
 
 /** The step to show for the one the URL asks for, given what there is to show. */
-function stepFor(asked: string, hasFiles: boolean): WizardStep {
-  return hasFiles && asked === "describe" ? "describe" : "upload";
+function stepFor(
+  asked: string,
+  hasFiles: boolean,
+  hasDraft: boolean,
+): WizardStep {
+  if (!hasFiles || (asked !== "describe" && asked !== "draft")) return "upload";
+  return asked === "draft" && hasDraft ? "draft" : "describe";
 }
 
 /** This page's query with `step` set; other parameters (the sample ids) stay. */
@@ -41,19 +49,21 @@ function goTo(step: WizardStep) {
 }
 
 /**
- * Upload and Describe on one page: the step is in `?step=`, and the ids needed to come
- * back after a refresh are saved for this tab. Review opens a route keyed by the run ID.
+ * Upload, Describe and the created draft on one page: the step is in `?step=`, and the ids
+ * needed to come back are saved for this tab. Review opens a route keyed by the run ID.
  */
 export function NewRunWizard({ wsId, initialFiles, saved }: NewRunWizardProps) {
   const t = useTranslations("newRunWizard");
   const tUpload = useTranslations("upload");
+  const queryClient = useQueryClient();
   const { items, duplicates, addFiles, removeItem, retryItem } = useUploadQueue(
     wsId,
     initialFiles,
   );
-  const [choices, setChoices] = useState<Choices>(() => ({
+  const [plan, setPlan] = useState(() => ({
     templateId: saved?.templateId ?? null,
     assignments: saved?.assignments ?? {},
+    draftId: saved?.draftId ?? null,
   }));
   const [firstStep] = useState(initialFiles?.length ? "describe" : "upload");
   // Focus the title only after the user moved: the first load keeps its natural focus.
@@ -72,10 +82,15 @@ export function NewRunWizard({ wsId, initialFiles, saved }: NewRunWizardProps) {
     }));
   const hasFiles = readyFiles.length > 0;
 
+  const draft = useDraft(wsId, plan.draftId);
   const asked = useSearchParams().get("step");
-  const step = stepFor(asked ?? firstStep, hasFiles);
+  const step = stepFor(
+    asked ?? firstStep,
+    hasFiles,
+    plan.draftId !== null && !draft.isError,
+  );
 
-  // Keeps `?step=` true to what is shown.
+  // Keeps `?step=` true to what is shown, so a refresh or Back returns to it.
   useEffect(() => {
     // The live URL can be ahead of this render (a click's `pushState`): leave that one alone.
     const live = new URLSearchParams(window.location.search).get("step");
@@ -89,12 +104,24 @@ export function NewRunWizard({ wsId, initialFiles, saved }: NewRunWizardProps) {
     const fileIds = items.flatMap((item) =>
       item.status === "ready" && item.serverFile ? [item.serverFile.id] : [],
     );
-    writeWizardState(wsId, { ...choices, fileIds });
-  }, [wsId, items, choices]);
+    writeWizardState(wsId, { ...plan, fileIds });
+  }, [wsId, items, plan]);
+
+  /** A draft may have read the removed file, so it is not offered again. */
+  function remove(...args: Parameters<typeof removeItem>) {
+    removeItem(...args);
+    setPlan((current) => ({ ...current, draftId: null }));
+  }
+
+  function showDraft(created: Draft) {
+    queryClient.setQueryData(draftQueryKey(wsId, created.id), created);
+    setPlan((current) => ({ ...current, draftId: created.id }));
+    goTo("draft");
+  }
 
   /** A choice can point at a file that has since been removed. */
   const assignments = Object.fromEntries(
-    Object.entries(choices.assignments).filter(([, id]) =>
+    Object.entries(plan.assignments).filter(([, id]) =>
       readyFiles.some((file) => file.id === id),
     ),
   );
@@ -125,9 +152,9 @@ export function NewRunWizard({ wsId, initialFiles, saved }: NewRunWizardProps) {
           ──
         </li>
         <li
-          aria-current={step === "describe" ? "step" : undefined}
+          aria-current={step !== "upload" ? "step" : undefined}
           className={
-            step === "describe" ? "font-semibold text-ink" : "text-ink-muted"
+            step !== "upload" ? "font-semibold text-ink" : "text-ink-muted"
           }
         >
           <bdi dir="ltr">2.</bdi> {t("stepDescribe")}
@@ -140,7 +167,7 @@ export function NewRunWizard({ wsId, initialFiles, saved }: NewRunWizardProps) {
             items={items}
             duplicates={duplicates}
             addFiles={addFiles}
-            removeItem={removeItem}
+            removeItem={remove}
             retryItem={retryItem}
           />
           <Button
@@ -151,14 +178,19 @@ export function NewRunWizard({ wsId, initialFiles, saved }: NewRunWizardProps) {
             {t("next")}
           </Button>
         </>
-      ) : (
+      ) : step === "describe" ? (
         <DescribeStep
           wsId={wsId}
           files={readyFiles}
-          saved={{ ...choices, assignments }}
-          onChange={setChoices}
+          saved={{ templateId: plan.templateId, assignments }}
+          onChange={(choices) => setPlan({ ...choices, draftId: null })}
+          onDraft={showDraft}
           onBack={() => go("upload")}
         />
+      ) : draft.data ? (
+        <DraftCreated wsId={wsId} draft={draft.data} />
+      ) : (
+        <Skeleton variant="card" aria-label={t("stepDescribe")} />
       )}
     </div>
   );

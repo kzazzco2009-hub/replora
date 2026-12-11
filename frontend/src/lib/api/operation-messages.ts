@@ -24,6 +24,7 @@ export const OPERATION_CODES = [
   "SHEET_NOT_FOUND",
   "SHEET_DUPLICATE_HEADER",
   "SHEET_TOO_LARGE",
+  "TABLE_TOO_LARGE",
   "SHEET_FORMULAS",
   "SHEET_MERGED",
   "SHEETS_IGNORED",
@@ -54,6 +55,7 @@ export const OPERATION_CODES = [
   "TABLE_MERGED_CELLS",
   "TABLES_IGNORED",
   "NODE_TIMEOUT",
+  "OUTPUT_TOO_LARGE",
 ] as const;
 
 export type OperationCode = (typeof OPERATION_CODES)[number];

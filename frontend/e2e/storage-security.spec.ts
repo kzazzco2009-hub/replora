@@ -17,8 +17,7 @@ import { demo } from "./support/seed";
  * non-sensitive UI state in `localStorage` and `sessionStorage`.
  *
  * The allowlist is every storage key the code writes (grep `localStorage|sessionStorage` in
- * src). Any other key fails the test, so a new one is a conscious decision. PR #388 (save as
- * workflow) adds a `localStorage` key for "already saved as a workflow": extend `allowed` there.
+ * src). Any other key fails the test, so a new one is a conscious decision.
  */
 const allowed = {
   local: ["replora.digits", "replora:onboarding-dismissed"],

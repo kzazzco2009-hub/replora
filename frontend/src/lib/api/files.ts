@@ -52,6 +52,21 @@ export async function getFile(
   return data;
 }
 
+/** `DELETE /files/{id}`; the lists are re-read before the caller hears of it. */
+export function useDeleteFile(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (fileId: string) => {
+      await getApiClient().DELETE(
+        "/api/v1/workspaces/{ws_id}/files/{file_id}",
+        { params: { path: { ws_id: workspaceId, file_id: fileId } } },
+      );
+    },
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: ["files", workspaceId] }),
+  });
+}
+
 /** The onboarding bundle (P10.9) is exactly orders + payments. */
 export const SAMPLE_FILE_COUNT = 2;
 
