@@ -530,3 +530,11 @@ Evidence: `pnpm e2e:browsers` twice, 147 passed each; Chromium `keyboard golden-
 `e2e/narrow.spec.ts`: every screen in `screens.ts` at 320 px, en and ar: no sideways page scroll, no clipped primary button, controls at least 44×44 px (links inside running text excepted). Fixed: the signed-out header overflowed (342 px); the "Replora" link and the standalone auth links were 20–40 px tall. Known: settings is 381 px wide, fixed by open #345. Only each screen's first state is measured (no open menus or dialogs).
 
 Evidence: `playwright test narrow` twice, 49 passed each, against a warm `pnpm dev` with longer timeouts: the disk was too slow for the committed 5 s wait in `auth.setup.ts`. `vitest run` on the auth tests 195 passed; lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## Frontend — 2026-12-08: Save as workflow on the results page (`feat/results-save-workflow`, on #344)
+- A `SUCCEEDED` or `PARTIAL` run with a `draft_id` and no `workflow_version` offers it; sends `{name, draft_id, run_id}`. `origin/main` was merged into the branch for `run_id` (#364).
+- The API doesn't link a run to the workflow saved from it, so the browser keeps the id (`localStorage`) and offers saving again if that workflow answers 404. Another browser offers it again.
+- Fixed in the shared dialog: `autoFocus` lost the opener, so focus didn't return to the button.
+- Checks: `vitest run` on 19 touched and dialog files 260 passed; typecheck, lint, format:check clean. Playwright (new `save-run`, golden flow, and a11y, keyboard, reduced motion for results and the plan step) 26 passed, twice. Nothing ticked.

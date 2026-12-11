@@ -53,8 +53,9 @@ export function useWorkflows(workspaceId: string, q?: string) {
 }
 
 /** One workflow with its version history (oldest first). */
-export function useWorkflow(wsId: string, id: string) {
+export function useWorkflow(wsId: string, id: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: workflowKey(wsId, id),
     queryFn: async ({ signal }) => {
       const { data } = await getApiClient().GET(`${base}/{workflow_id}`, {
@@ -82,13 +83,20 @@ export function useWorkflowVersion(wsId: string, id: string, version: number) {
   });
 }
 
-/** Saves a draft as version 1. One key per save: a retry with it answers the same workflow. */
-export function useCreateWorkflow(wsId: string) {
+/**
+ * Saves a draft, or what one of its runs used, as version 1. One key per save: a retry with it
+ * answers the same workflow. `onSaved` runs even if the caller's form has closed.
+ */
+export function useCreateWorkflow(
+  wsId: string,
+  onSaved?: (workflow: Workflow) => void,
+) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (input: {
       name: string;
       draftId: string;
+      runId?: string;
       idempotencyKey: string;
     }) => {
       const { data } = await getApiClient().POST(base, {
@@ -96,12 +104,19 @@ export function useCreateWorkflow(wsId: string) {
           path: { ws_id: wsId },
           header: { "Idempotency-Key": input.idempotencyKey },
         },
-        body: { name: input.name, draft_id: input.draftId },
+        body: {
+          name: input.name,
+          draft_id: input.draftId,
+          run_id: input.runId,
+        },
       });
       if (!data) throw new Error("Missing created workflow response");
       return data;
     },
-    onSuccess: () => client.invalidateQueries({ queryKey: workflowsKey(wsId) }),
+    onSuccess: (workflow) => {
+      onSaved?.(workflow);
+      return client.invalidateQueries({ queryKey: workflowsKey(wsId) });
+    },
   });
 }
 
