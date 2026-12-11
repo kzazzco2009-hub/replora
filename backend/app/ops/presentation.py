@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from app.core.engine.store import Data
+from app.ops.document import Document
 
 VERSION = 1
 
@@ -27,3 +28,11 @@ class Presentation:
     def from_data(cls, data: Data) -> Presentation:
         body = json.loads(data.content)
         return cls(body["slides"], body["source"])
+
+
+def text_document(deck: Presentation) -> Document:
+    """One block per slide with text: its title, texts and notes, in that order."""
+    texts = [(s["slide"], "\n".join(filter(None, [s["title"], *s["texts"], s["notes"]])))
+             for s in deck.slides]  # fmt: skip
+    blocks = [{"slide": number, "text": text} for number, text in texts if text]
+    return Document(blocks, source=deck.source)

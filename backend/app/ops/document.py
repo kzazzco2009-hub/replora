@@ -73,3 +73,15 @@ def table_of(
     merged = entry["merged"]
     warnings = [Issue(code="TABLE_MERGED_CELLS", path="table", params={"cells": merged[:LISTED]})]
     return Table(columns, padded, lineage), warnings if merged else []
+
+
+def lines_of(document: Document) -> Table:
+    """One row per block: where it came from (`page`, `paragraph` or `slide`) and its text."""
+    if not document.blocks:
+        raise OperationError("DOCUMENT_EMPTY")
+    where = next(key for key in ("page", "paragraph", "slide") if key in document.blocks[0])
+    base = {k: v for k, v in document.source.items() if k != "ops"}
+    ops = list(document.source.get("ops", []))
+    lineage = [{**base, where: block[where], "ops": ops} for block in document.blocks]
+    rows = [[str(block[where]), block["text"]] for block in document.blocks]
+    return Table([where, "text"], rows, lineage)

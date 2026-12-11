@@ -568,6 +568,20 @@
         "0": "First file",
         "1": "Second file"
       }
+    },
+    "extract_text": {
+      "title": "Extract text to CSV",
+      "description": "Turn a PDF, Word or PowerPoint file into one row per page, paragraph or slide.",
+      "inputs": {
+        "0": "Document"
+      }
+    },
+    "extract_table": {
+      "title": "Extract a table to CSV",
+      "description": "Save the first table of a file as a CSV.",
+      "inputs": {
+        "0": "File with a table"
+      }
     }
   },
   "describe": {
