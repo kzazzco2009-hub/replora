@@ -8,10 +8,8 @@ import {
   useSaveKey,
 } from "@/components/features/workflows/save-workflow";
 import { Button } from "@/components/ui/button";
-import { isApiError } from "@/lib/api/problem";
 import { useMe } from "@/lib/api/use-me";
-import { useWorkflow, type Workflow } from "@/lib/api/workflows";
-import { readSavedRun, writeSavedRun } from "@/lib/saved-runs";
+import { useRunWorkflow, type Workflow } from "@/lib/api/workflows";
 
 /**
  * "Save as workflow" for a finished run of a draft; once saved, a link to that workflow.
@@ -32,51 +30,48 @@ export function SaveRunWorkflow({
   const role = useMe().data?.memberships.find((m) => m.id === wsId)?.role;
   const canSave = role === "owner" || role === "admin" || role === "member";
   const [open, setOpen] = useState(false);
-  const [saved, setSaved] = useState(() => ({
-    id: readSavedRun(runId),
-    name: undefined as string | undefined,
-  }));
+  const [created, setCreated] = useState<Workflow>();
   const saveKey = useSaveKey();
   const link = useRef<HTMLAnchorElement>(null);
-  const workflow = useWorkflow(wsId, saved.id ?? "", saved.id !== null);
-  // A saved workflow that was deleted since can be saved again.
-  const gone =
-    isApiError(workflow.error) && workflow.error.problem.status === 404;
-  const savedId = gone ? null : saved.id;
+  const lookup = useRunWorkflow(wsId, runId);
+  const saved = created ?? lookup.data;
 
-  // The button that opened the dialog is gone after a save: move to the link.
+  // The button that opened the dialog is gone after a save: move to the link, from
+  // nowhere or from the closing dialog, but not from where the user has moved on to.
   useEffect(() => {
-    if (saved.name && document.activeElement === document.body) {
+    const at = document.activeElement;
+    if (created && (at === document.body || at?.closest('[role="dialog"]'))) {
       link.current?.focus();
     }
-  }, [saved.name]);
+  }, [created]);
 
-  function onSaved(created: Workflow) {
+  function onSaved(workflow: Workflow) {
     saveKey.forget();
-    writeSavedRun(runId, created.id);
-    setSaved({ id: created.id, name: created.name });
+    setCreated(workflow);
     setOpen(false);
   }
 
-  if (!canSave && !savedId) return null;
+  if (!canSave && !saved) return null;
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-3">
       {/* Always there so the confirmation is announced; takes no room while empty. */}
-      <p
-        role="status"
-        className={savedId ? "min-w-0 wrap-anywhere" : "sr-only"}
-      >
-        {savedId && (
+      <p role="status" className={saved ? "min-w-0 wrap-anywhere" : "sr-only"}>
+        {saved && (
           <>
-            {t("saved")} <bdi>{saved.name ?? workflow.data?.name}</bdi>
+            {t("saved")} <bdi>{saved.name}</bdi>
           </>
         )}
       </p>
-      {savedId ? (
-        <WorkflowLink id={savedId} ref={link} />
+      {saved ? (
+        <WorkflowLink id={saved.id} ref={link} />
       ) : (
-        <Button variant="secondary" onClick={() => setOpen(true)}>
+        // Held until the lookup answers, so a saved run is not saved twice.
+        <Button
+          variant="secondary"
+          disabled={lookup.isPending}
+          onClick={() => setOpen(true)}
+        >
           {t("action")}
         </Button>
       )}
