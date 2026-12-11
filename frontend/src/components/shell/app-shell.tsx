@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, type ReactNode } from "react";
 import { LocaleSwitch } from "@/components/locale/locale-switch";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { useCan } from "@/lib/use-can";
 import { BottomTabBar } from "./bottom-tab-bar";
 import { NAV_ITEMS } from "./nav-items";
 import { IconRail, Sidebar, type ShellNavItem } from "./side-nav";
@@ -17,6 +18,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const shellT = useTranslations("shell");
   const navLabel = shellT("primaryNav");
   const main = useRef<HTMLElement>(null);
+  const canStart = useCan("runs.create");
   const shownPath = useRef(pathname);
   // A client navigation unmounts the clicked link or button: move focus to the
   // new page instead of <body>. The first render keeps its natural focus.
@@ -26,7 +28,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     main.current?.focus();
   }, [pathname]);
 
-  const items: ShellNavItem[] = NAV_ITEMS.map((item) => {
+  const items: ShellNavItem[] = NAV_ITEMS.filter(
+    (item) => canStart || item.id !== "newRun",
+  ).map((item) => {
     const href = `/${locale}${item.path}`;
     return {
       id: item.id,

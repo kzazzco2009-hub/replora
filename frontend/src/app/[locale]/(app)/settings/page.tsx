@@ -15,6 +15,7 @@ import { isApiError } from "@/lib/api/problem";
 import { writeDigits, type Digits } from "@/lib/format";
 import { useDigits } from "@/lib/use-formatters";
 import { useMe, useUpdateMe, type Me } from "@/lib/api/use-me";
+import { useCan } from "@/lib/use-can";
 import SettingsLoading from "./loading";
 
 const fields = ["display_name", "locale", "theme", "timezone"] as const;
@@ -45,6 +46,7 @@ export default function SettingsPage() {
   const client = useQueryClient();
   const me = useMe();
   const digits = useDigits();
+  const canStart = useCan("runs.create");
   const mutation = useUpdateMe();
   const [edits, setEdits] = useState<Partial<Profile>>({});
   const [saved, setSaved] = useState(() => localeNotice(locale, "read"));
@@ -261,7 +263,7 @@ export default function SettingsPage() {
         </div>
         <p className="text-sm text-ink-muted">{t("settings.digitsHelp")}</p>
       </fieldset>
-      <GettingStarted />
+      {canStart && <GettingStarted />}
       <Link
         href={`/${locale}/settings/delete-account`}
         className="mt-4 inline-flex items-center justify-self-start rounded-control border-t border-line text-missing underline [min-block-size:44px] [min-inline-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
