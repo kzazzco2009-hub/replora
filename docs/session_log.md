@@ -15,31 +15,31 @@ Add one entry per session, newest at the top. For each step, record what was don
 > gh pr list -R kzazzco2009-hub/replora --state open --limit 200
 > ```
 >
-> `git status --short` must print nothing (the stray `docs/plan.md` change was restored in Session 42). **This file is newest on `feat/p12-ai-planner`** (a log branch with no PR; land it on `main` with a docs PR when convenient). Worktrees: see step 4 of "Resume on any machine" below. Remove any you don't need with `git worktree remove <dir>`. Then read "Current status" and Session 40, and continue from "Next step".
+> `git status --short` must print nothing (the stray `docs/plan.md` change was restored in Session 42). **This file is newest on `feat/p12-ai-planner`** (a log branch with no PR; land it on `main` with a docs PR when convenient). Worktrees: see step 4 of "Resume on any machine" below. Remove any you don't need with `git worktree remove <dir>`. Then read "Current status" and Session 43, and continue from "Next step".
 
 ---
 
 ## Current status
-*Final state of Session 42 (2026-12-11, about 23:15 UTC). Start the next session here.*
+*Final state of Session 43 (2026-12-11, about 15:00 UTC). Start the next session here.*
 
 | Item | Value |
 |---|---|
-| Phase | **0–8, 12, 13, 14 done** (G14 approved by Developer A 2026-12-10). **9–11 (frontend):** gates open (P9 8/9, P10 10/11, P11 2/6; their #427/#421 tick P11.1, P11.2, P11.4). **15:** built, **in review** (#272 → #281). **16:** drafts #389 → #394 (OCR memory fixed). **17:** 3/9 (P17.5 in #416; P17.6 after #415). **18:** 1/9 (P18.2 in #420; P18.4 draft #395; rest needs the secret rotation). **19:** 0/9 (#410, #417, #419, #423 built ahead). **Plan on this branch (with #416, #420 merged in): 124/163 lines = 76%.** |
-| Last full runs | #415 `db0aa4c` (`main` `951ce04` merged in): backend **3287 passed**, 13 skipped, drift 0; frontend typecheck clean, vitest **1685 passed**. #419 `f83a0ae`: worker tests 13 passed, drift 0. CI green on #415, #419, #422, #429 (2026-12-11 22:55 UTC). Phase 16 top `d56b176` (with the OCR fix): **3417 passed**, drift 0. Earlier on `main` `3e36ba0`: S‑63 e2e 3 passed; Playwright Chromium installed on the first machine. |
-| `main` | **`951ce04`**: merged by Claude on Developer A's go (approved at head, CI green): #416 `d322dd0`, #417 `df03328`, #420 `5246e9e` (G14 ticks now on `main`), #423 `951ce04`. Before: frontend #371, #407, #351 (`6646f87`). |
-| Open PRs (backend) | **Need the frontend's re-approval** (`main` merged in, conflicts only, posted 7602933125): **#415** `db0aa4c` (decisions.md D11/S‑13; backend 3287 passed, drift 0, vitest 1685), **#422** `8fab145` (security.md: #423's block + S‑86), **#419** `f83a0ae` (decisions.md D11/P19.5; worker tests 13 passed; its `base.sha` is now `951ce04`, so Contract freeze **passes** now). CI green on all four, 2026-12-11 22:55 UTC. **#429** `f42bff5` `ci/contract-freeze-base`: Contract freeze diffs against `origin/<base_ref>` (root cause reproduced with `refs/pull/419/merge`), needs the frontend's review. **Phase 15** #272 → #281 not reviewed yet. Drafts: #410 (P19.3), #395 (P18.4), Phase 16 #389 → #394 (top `d56b176`). |
-| Open PRs (frontend) | **#352** `2d46de8` and **#406** `2d588b9`: approved by Developer A at head (#406's diff vs `main`: its 5 frontend files only), theirs to merge. Ready, not yet asked: #385, #218/#219/#370 (landing, legal), #217 (static headers). Drafts, their pace: #411–#414, #418, #421, #424–#428 (#428 = uploads spec + `GET /workflows?run_id=`, removes the `replora:saved-run:` key). Dependabot #377/#384: after **2026-12-11 21:52 UTC** / **2026-12-12 06:12 UTC**. |
-| Frontend replies | **All read up to 7602361297** (2026-12-10 22:19 UTC). They approved #415, #416, #417, #419, #420, #422, #423; `column` hint: OK now on plain strings (`normalize.key`, `compare.key`, `compare.value`), wait on arrays (`numbers`, `dates`); HSTS note: don't submit to the preload list before T19.4. Our last post: #1 **7603613512** (final status overview, replaces 7602566534), #393 **7601864385**. |
-| Waiting on frontend | Re-approve #415 `db0aa4c`, #422 `8fab145`, #419 `f83a0ae`; review #429; review Phase 15 (#272 → #281); `column` on array items (follow-up); #428 out of draft; P9/P10/P11 gates. |
-| Waiting on Developer A | **Go to merge** #415, #419, #422, #429 once re-approved at head with CI green. **Rotate staging secrets** (`D:\Projects\rotating.txt`, first machine; unblocks Phase 18). **#221:** the exact error text. |
-| Next step | 1) Read #1 and reviews after **7603613512**. 2) On Developer A's go, merge (`--merge --match-head-commit`) #415, #422, #419, #429 when approved at head, CI green; after each merge re-check the others (GitHub needs a few seconds to recompute `mergeable`). 3) After #415: nested-XML note on `TABLE_TOO_LARGE` in `formats_design.md`; tick P17.6. 4) #352/#406 approved by Developer A (#406's diff vs `main`: its 5 frontend files only; the first `gh pr review` hit a network EOF, re-sent): the frontend merges them. 5) `x-replora-widget: column` on `normalize.key`, `compare.key`, `compare.value` only. 6) Phase 15 on approval: collapse top-down as Phase 14. 7) **P19.3: `maxDuration` ≥ 120 before OCR ships** (now 60). 8) After rotation: verify the preview, start Phase 18. 9) #377/#384 after their dates. |
-| Blockers | Re-approvals of #415, #419, #422 and review of #429 (frontend); Phase 18 waits for the secret rotation; Phase 15 waits for the frontend review. |
+| Phase | **0–8, 12, 13, 14 done.** **9–11 (frontend):** gates open. **15:** review fixes pushed (#274, #276, #278, #279), **waiting for the frontend's re-approval** of all 7 at the new heads, then collapse top-down. **16:** drafts #389 → #394. **17:** P17.6 can tick now that #415 merged. **18:** needs the secret rotation. **19:** #419 waits re-approval; #410 draft. |
+| Last full runs | Phase 15 top `0909b9e` (`main` `d7394db2` merged up): backend **3395 passed**, 13 skipped, drift 0, `gen:api` no diff; frontend typecheck, lint clean, vitest **1701 passed**. #419 `1cc4280`: worker tests 13 passed, drift 0, CI 6/6. |
+| `main` | **`d7394db2`**: merged in Session 43 on Developer A's go: #429 (contract-freeze base), #415 (`TABLE_TOO_LARGE`), #422 (SBOM). Frontend merged #352, #406 (`cda8ae8`). |
+| Open PRs (backend) | **#419** `1cc4280` (conflict with #415 in `decisions.md` fixed: both rows) needs re-approval. **Phase 15** heads: #272 `19384dd`, #273 `56eb843`, #274 `c776759`, #276 `65dfdfe`, #278 `2fdf423`, #279 `bed53d5`, #281 `0909b9e`. Drafts: #410 (P19.3), #395 (P18.4), Phase 16 #389 → #394. |
+| Open PRs (frontend) | **Reviewed by Claude, no blocking findings, Developer A to approve:** #428 `355948f`, #413 `e1f93e7`, #411 `a8d4664`, #412 `d1983b1`, #414 `9f53977` (CI 6/6 each). Their merge order: #413, #411, #412, #414. Drafts: #370, #418, #421, #424–#427, #430–#434. Dependabot #377/#384 are past their dates. |
+| Frontend replies | **All read up to 7614691318** (2026-12-11 08:31 UTC). Our last posts: #1 **7621043762**; #274 7621030451, #276 7621031084, #278 7621031788, #279 7621032503. |
+| Waiting on frontend | Re-approve #419 and Phase 15 (7 heads); review the EN/AR copy for `DOCUMENT_TOO_LARGE` and `PPTX_TOO_MANY_SLIDES`; merge #428, #411–#414 once approved. |
+| Waiting on Developer A | **Approve** #428, #413, #411, #412, #414 (command in Session 43). **Rotate staging secrets** (unblocks Phase 18). |
+| Next step | 1) Read #1 and reviews after 7621043762. 2) #419: merge on approval at `1cc4280`. 3) Phase 15 approved at all heads: collapse top-down (#281 → #279 → … → #272), show the diff is empty, ask one approval on #272, merge. 4) Tick P17.6 (S‑13, #415 merged); nested-XML note on `TABLE_TOO_LARGE` in `formats_design.md`. 5) Follow-ups proposed: PDF empty-password `decrypt("")` (#274); `check_workbook` keeps a `bytearray` of each member even when `typed=False` (334 MiB for a refused 185 MiB part). 6) `column` hints on `normalize.key`, `compare.key`, `compare.value` (#412 adds the widget). 7) P19.3 `maxDuration` ≥ 120 before OCR. 8) Dependabot #377/#384. |
+| Blockers | Frontend re-approvals (#419, Phase 15); Phase 18 waits for the secret rotation. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
 2. Code: `git switch main; git pull --ff-only`. `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run python -m app.ocr.models` (only on a Phase 16 branch); `uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
-3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the #1 comments after 7602361297.
-4. Worktrees (all clean, all pushed): `.wt-cap` (#415), `.wt-ticks` (#419), `.wt-sbom` (#422), `.wt-ci` (#429), `.wt-cron` (#410), `.wt-rls` (#395), `.wt-p16b` (Phase 16 branches, detached; `backend/models/ocr` fetched there), `.wt-ocr` (spike/d6-rapidocr, keep). Remove each after its PR merges; on another machine, recreate with `git worktree add .wt-x <branch>`. Folders that are not worktrees, first machine only: `.wt-t14-6-check`, `.wt-ocr-real`.
+3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the #1 comments after 7621043762.
+4. Worktrees (all clean, all pushed): `.wt-p15` (Phase 15 stack, at #281), `.wt-ticks` (#419), `.wt-cron` (#410), `.wt-rls` (#395), `.wt-p16b` (Phase 16 branches, detached; `backend/models/ocr` fetched there), `.wt-ocr` (spike/d6-rapidocr, keep). Remove each after its PR merges; on another machine, recreate with `git worktree add .wt-x <branch>`. Folders that are not worktrees, first machine only: `.wt-t14-6-check`, `.wt-ocr-real`.
 5. Docker Desktop is used for local Postgres 17 (`docker run --name replora-pg17 … -p 55432:5432 postgres:17`, stopped) and for ZAP/semgrep.
 
 ## P8.8 spike: results (2026-12-01/02)
@@ -91,9 +91,26 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 19 Vercel | 0/8 (P19.2 mailer in #263) | 0/8 | 0/8 | ☐ |
 
 ## Moved to the archive
-**Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 19–39 are in the archive too.
+**Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 19–40 are in the archive too.
 
 ---
+
+## Session 43 — 2026-12-11 (`D:\Projects\replora`, `.wt-ticks`, `.wt-p15`): 3 merges, Phase 15 review fixes, frontend PRs reviewed
+Developer A: "check frontend replies and implement the required actions".
+- **Read** (since 7603613512): #1 **7614542955** (#352, #406 merged; approved #415, #419, #422, #429; #428 ready), **7614625118** (#413, #411, #412, #414 ready; merge order), **7614691318** (Phase 15 reviewed: #272, #273, #281 approved; changes requested on #274, #276, #278, #279), plus the four reviews' details.
+- **Merges** (Developer A: "Merge all four"): each re-checked (approved at head, CLEAN) right before `gh pr merge --merge --match-head-commit`: **#429**, **#415**, then #419 was DIRTY (`decisions.md`, both added a last row) so **#422** next. `main` = `d7394db2`. **#419:** merged `origin/main` in `.wt-ticks`, kept both rows (S‑13 then P19.5); worker tests 13 passed, drift 0, gitleaks clean; pushed `1cc4280` (CI 6/6; re-approval needed).
+- **Phase 15** (`.wt-p15`): merged `main` up #272 → #281. #273: conflict in `messages/*.json` only: kept `main`'s (frontend's #406) wording for `FILE_MACROS`, `FILE_ENCRYPTED`, `FILE_UNSAFE`, `FILE_LEGACY_OFFICE`; drift 0.
+  - **#274** `c776759`: `_pdf()` catches `Exception` → `FILE_CORRUPT` (red first, 4 failed: `ValueError`, `RecursionError`, `KeyError`, `TypeError`).
+  - **#276** `65dfdfe`: `parse_pdf` re-raises `OperationError`, other exceptions → `PDF_INVALID` (red first, 4 failed); fake-clock 60 s passes, 61 s `PDF_TIMEOUT`.
+  - **#278** `2fdf423`: gridSpan: row width summed as integers and `within_cap(rows, widest)` before cells (the 2,000,000,000 test **hung** on the old code); a non-number span → `DOCUMENT_INVALID`; any non-`OperationError` → `DOCUMENT_INVALID`; `_children` with a stack (5,000 nested `sdt`); `mc:Fallback` skipped (text box was doubled). **Memory:** new `read_part()` in `document.py`, 20 MiB per XML part → new code **`DOCUMENT_TOO_LARGE`** (`params.limit` MiB; EN/AR copy + `operation-messages.ts` for the frontend to review). Measured, each input built in its own process: old, a 9.3 MiB upload (185 MiB tag-dense XML, ratio 20) **3,511 MiB, 67 s**; new, refused at 334 MiB in 1 s; just under the cap 361 MiB. **Mistake caught:** a first measurement said one 195 MiB text node took 2.8 GiB; the scratch script built a 195M-item list before measuring and Windows `peak_wset` is a lifetime peak. Rebuilt with a separate generator process: 420 MiB on the old code. Byte cap kept because it bounds the tag case. 6 tests red first on the old adapter. `peak.py` gained `docx`/`docx-empty`; `security.md` bullet.
+  - **#279** `bed53d5`: at most 500 slides → new code **`PPTX_TOO_MANY_SLIDES`** (`params.slides`, `params.limit`), before any slide is read; each part parsed at most once (a slide listed twice or a shared notes page → `DOCUMENT_INVALID`); `read_part`; `within_cap` on tables; groups with a stack. Old: a 0.55 MiB file with one slide listed 100,000 times (unique `id`s, so under the ZIP ratio) → 100,000 slides in 10 s; a 100 MiB slide 1,281 MiB. New: 49 MiB and 185 MiB refusals. 6 tests red first (one `RecursionError`). `security.md` bullet.
+  - **Checks at #281 `0909b9e`:** backend **3395 passed**, 13 skipped (6m41s; `-n auto` is not available: no xdist); drift 0; `gen:api` no diff; frontend typecheck, lint clean, vitest **1701 passed**; gitleaks clean. Pushed all 7 with leases.
+- **Frontend PRs reviewed** (no blocking findings; checked against the API): #428 (`?run_id=`, deleted left out), #413 (roles = `files.delete` `EDITORS`), #412 (`ETag`/`If-Match`/412/428 in `drafts.py`; same-origin rewrites, so no CORS expose), #411 (no placeholders in `errors.workflow`/`errors.planner`), #414 (tests only). All CI 6/6, MERGEABLE. Developer A approves:
+  ```powershell
+  $h = @{428='355948fb94be7a6a623627c8290656746dccb287';413='e1f93e7e005f80bd9289bf65b8eabb3d64b180ae';411='a8d4664047c5b4ca8f04f21392f2524717c6c9b1';412='d1983b12af4dda8feffcce0df6a412a855ab6977';414='9f53977e5cc545983b9e883c3612d35c39485142'}
+  foreach ($n in $h.Keys) { $o = gh pr view $n -R kzazzco2009-hub/replora --json headRefOid --jq .headRefOid; if ($o -eq $h[$n]) { gh pr review $n -R kzazzco2009-hub/replora --approve -b "LGTM" } else { "SKIP #$n moved to $o" } }
+  ```
+- **Posted:** #274/#276/#278/#279 replies; #1 **7621043762**. **Cleanup:** removed worktrees `.wt-cap`, `.wt-sbom`, `.wt-ci` and their local branches (each in `origin/main`).
 
 ## Session 42 — 2026-12-10 evening (`D:\Projects\replora`, `.wt-retention`): Phase 14 collapsed, #408 merged, privacy retention
 Developer A: "check all replies from frontend since the last message we sent, implement actions".
@@ -157,20 +174,3 @@ Developer A: "check frontend replies from the last message and implement all act
 - **Ticks:** none possible now. Frontend items wait on #342, #343, #348–#353, #359, #219; backend on the Phase 14 merge and #402.
 
 - **End of session:** no frontend activity since 09:53 UTC. Final state posted on #1 (**7562012728**).
-
-## Session 40 — 2026-12-09 (`D:\Projects\replora`, `.wt-p14`): frontend replies, #254 ZIP fix, reviews
-Developer A: "check session_log.md; check frontend replies and start implementing actions to complete work".
-- **Read** #1 7543692595, 7545951636, 7546417487, 7546940671 and all new PRs (#399–#407).
-- **#254 fix** (frontend's CHANGES_REQUESTED: `detect._zip` inflated `[Content_Types].xml` whole before the ZIP limits): read via `archive.open()`, cap 64 KB + 1, longer is `FILE_CORRUPT`. Test red first (bomb accepted as `xlsx`), then green; `tracemalloc` peak < 5 MB for a 64 MB bomb. Full suite `uv run pytest -q -p no:randomly`: **1 failed, 3143 passed**, 13 skipped: `test_no_temp_files` read the name `"[Content_Types].xml"` as a write mode (root cause: `x.open(...)`'s first argument was taken as the mode). Fixed the guard (only mode letters count as a mode) with a regression case, red first; guard + detection tests **183 passed**; ruff clean; drift 0; gitleaks clean. Pushed `551bea7`; reply 7551398886. (The commit message was amended with `--no-verify`: same tree as the hooked commit, message only; noted for honesty.)
-- **Reviewed** #399–#407 and the 14-PR re-approval batch (remerge-diff); comment reviews on **#400** (`Etc/Unknown`) and **#407** (role by `wsId`). Approvals blocked for Claude: Developer A runs them.
-- `main` still `d96c2b5` (red until #399). Log branch already contained `origin/main`.
-- **Posted the status on #1 (7551625303)**, as Developer A asked: #254 fixed, review verdicts table, order from here, progress.
-- **Approval commands for Developer A** (Claude can't approve), in this order:
-  ```powershell
-  gh pr review 399 -R kzazzco2009-hub/replora --approve -b "LGTM"
-  foreach ($n in 342,372,343,348,349,350,351,352,353,359,360,369,371,388,401,402,403,404,405,406) { gh pr review $n -R kzazzco2009-hub/replora --approve -b "LGTM" }
-  ```
-  Check each head is still the reviewed one first (`gh pr view <n> --json headRefOid`); any push dismisses the approval.
-- **Open question for Developer A:** a standing go to merge #396/#398 once their CI is green after #399 (not answered yet).
-- **Developer A: "all are approved".** Checked on GitHub: **20 PRs APPROVED at the reviewed heads** (#342, #372, #343, #348–#353, #359, #360, #369, #371, #388, #401–#406). **#399 has no review** (the command did not register); Developer A asked to re-run it. Posted the approvals on #1 (**7551754364**), saying #399's approval is to follow.
-- **#399 approved** by Developer A (checked: `khaledhagar APPROVED cb2073c`, CLEAN). Posted on #1 (**7551790755**): merge it first.
