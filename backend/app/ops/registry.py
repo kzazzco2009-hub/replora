@@ -17,9 +17,13 @@ from app.core.validation import Issue
 from app.ops import outputs
 from app.ops.compare import compare
 from app.ops.csv_adapter import parse_csv
+from app.ops.document import Document, lines_of, table_of
+from app.ops.docx_adapter import parse_docx
 from app.ops.json_adapter import parse_json
 from app.ops.normalize import normalize
 from app.ops.pdf_adapter import parse_pdf
+from app.ops.pptx_adapter import parse_pptx
+from app.ops.presentation import Presentation, text_document
 from app.ops.table import Table
 from app.ops.txt_adapter import parse_txt
 from app.ops.xls_adapter import parse_xls
@@ -54,6 +58,15 @@ CONTRACTS = [
     _contract("parse_xml", [("file", T.RAW_FILE, True)], [("table", T.TABULAR)],
               record_path={"type": "string", "pattern": r"^[^/]+(/[^/]+)*$"}),
     _contract("parse_pdf", [("file", T.RAW_FILE, True)], [("text", T.TEXT_DOCUMENT)]),
+    _contract("parse_docx", [("file", T.RAW_FILE, True)], [("text", T.TEXT_DOCUMENT)]),
+    _contract("document_table", [("text", T.TEXT_DOCUMENT, True)], [("table", T.TABULAR)],
+              table={"type": "integer", "minimum": 1}),
+    _contract("parse_pptx", [("file", T.RAW_FILE, True)], [("slides", T.PRESENTATION)],
+              notes={"type": "boolean"}),
+    _contract("presentation_text", [("slides", T.PRESENTATION, True)], [("text", T.TEXT_DOCUMENT)]),
+    _contract("presentation_table", [("slides", T.PRESENTATION, True)], [("table", T.TABULAR)],
+              slide={"type": "integer", "minimum": 1}, table={"type": "integer", "minimum": 1}),
+    _contract("text_lines", [("text", T.TEXT_DOCUMENT, True)], [("table", T.TABULAR)]),
     _contract("normalize", [("table", T.TABULAR, True)], [("table", T.TABULAR)], key=TEXT,
               key_case={"type": "string", "enum": ["upper", "lower", "as_is"]}, numbers=LIST,
               dates=LIST, date_order={"type": "string", "enum": ["DMY", "MDY"]}),
@@ -123,6 +136,39 @@ def _parse_document(parse: Callable, op: str, port: str) -> Handler:
         return Result({port: document.to_data()}, warnings)
 
     return handle
+
+
+def _document_table(inputs, params) -> Result:
+    document = Document.from_data(inputs["text"])
+    number, tables = params.get("table", 1), document.tables
+    if number > len(tables):
+        raise OperationError("TABLE_NOT_FOUND", table=number, tables=len(tables))
+    table, warnings = table_of(tables[number - 1], {"table": number}, document.source)
+    others = [Issue(code="TABLES_IGNORED", path="text", params={"count": len(tables) - 1})]
+    return _table("document_table", table, [*(others if len(tables) > 1 else []), *warnings])
+
+
+def _presentation_text(inputs, params) -> Result:
+    document = text_document(Presentation.from_data(inputs["slides"]))
+    document.source = {**document.source,
+                       "ops": [*document.source.get("ops", []), "presentation_text@1"]}  # fmt: skip
+    return Result({"text": document.to_data()})
+
+
+def _presentation_table(inputs, params) -> Result:
+    deck = Presentation.from_data(inputs["slides"])
+    with_tables = [s for s in deck.slides if s["tables"]]
+    number = params.get("slide", with_tables[0]["slide"] if with_tables else 1)
+    slide = next((s for s in deck.slides if s["slide"] == number), {"tables": []})
+    index = params.get("table", 1)
+    if index > len(slide["tables"]):
+        raise OperationError("TABLE_NOT_FOUND", slide=number, table=index,
+                             tables=len(slide["tables"]))  # fmt: skip
+    location = {"slide": number, "table": index}
+    table, warnings = table_of(slide["tables"][index - 1], location, deck.source)
+    others = sum(len(s["tables"]) for s in deck.slides) - 1
+    ignored = [Issue(code="TABLES_IGNORED", path="slides", params={"count": others})]
+    return _table("presentation_table", table, [*(ignored if others else []), *warnings])
 
 
 def _normalize(inputs, params) -> Result:
@@ -207,6 +253,14 @@ HANDLERS: dict[tuple[str, int], Handler] = {
     ("parse_xls", 1): _parse(parse_xls, "parse_xls"),
     ("parse_xml", 1): _parse(parse_xml, "parse_xml"),
     ("parse_pdf", 1): _parse_document(parse_pdf, "parse_pdf", "text"),
+    ("parse_docx", 1): _parse_document(parse_docx, "parse_docx", "text"),
+    ("document_table", 1): _document_table,
+    ("parse_pptx", 1): _parse_document(parse_pptx, "parse_pptx", "slides"),
+    ("presentation_text", 1): _presentation_text,
+    ("presentation_table", 1): _presentation_table,
+    ("text_lines", 1): lambda inputs, params: _table(
+        "text_lines", lines_of(Document.from_data(inputs["text"]))
+    ),
     ("normalize", 1): _normalize,
     ("map_columns", 1): _map,
     ("compare", 1): _compare,

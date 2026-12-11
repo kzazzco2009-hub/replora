@@ -17,6 +17,7 @@ import json
 import re
 import unicodedata
 import zipfile
+import zlib
 
 import xlrd
 from defusedxml import DefusedXmlException
@@ -90,7 +91,15 @@ def _zip(data: bytes) -> str:
                 return "zip"
             with archive.open("[Content_Types].xml") as part:
                 types = part.read(MAX_CONTENT_TYPES + 1)
-    except zipfile.BadZipFile:
+    except (
+        zipfile.BadZipFile,
+        zlib.error,
+        EOFError,
+        NotImplementedError,
+        ValueError,
+        OSError,
+        RuntimeError,
+    ):  # damaged headers, unknown methods, an encrypted member
         return "FILE_CORRUPT"
     if len(types) > MAX_CONTENT_TYPES:
         return "FILE_CORRUPT"

@@ -109,3 +109,17 @@ def test_a_document_bomb_is_stopped_by_the_zip_limits(package):
     complete(row, Storage(data))
 
     assert (row.status, row.rejection_code) == ("rejected", "ZIP_RATIO_EXCEEDED")
+
+
+def test_a_damaged_package_is_corrupt_not_a_crash():
+    """A seeded fuzz over a DOCX: detection reads `[Content_Types].xml`, so it must survive bad
+    headers, unknown methods and encrypted members (found by fuzzing at P15.5)."""
+    import random
+
+    rng = random.Random(3)  # noqa: S311 (a reproducible fuzz, not a secret)
+    base = docx(**{"word/styles.xml": b"<w:styles/>" * 50})
+    for _ in range(3000):
+        data = bytearray(base)
+        for _ in range(rng.randint(1, 8)):
+            data[rng.randrange(len(data))] = rng.randrange(256)
+        detect(bytes(data))
