@@ -468,9 +468,11 @@
       "PDF_TEXT_ORDER_UNCERTAIN": "Arabic words in this PDF may have been read in the wrong order. Check the text. Page numbers to check include {pagesText}.",
       "DOCUMENT_EMPTY": "This document has no text. Check that you uploaded the right file.",
       "DOCUMENT_INVALID": "This document can't be read. It may be damaged or contain unsafe content. Save a new copy and upload it.",
+      "DOCUMENT_TOO_LARGE": "Part of this document (its text, or one slide) is larger than {limitText} MB. Split it into smaller files and upload them.",
       "DOCX_OBJECTS_IGNORED": "{count, plural, one {One image, chart or embedded object was skipped.} other {{countText} images, charts or embedded objects were skipped.}} Check that nothing you need was only there.",
       "DOCX_PARTS_IGNORED": "Headers, footers, footnotes, endnotes or comments were not read. If you need something from them, move it into the main text and upload the file again.",
       "PPTX_OBJECTS_IGNORED": "{count, plural, one {One image, chart, SmartArt or embedded object in the slides was skipped.} other {{countText} images, charts, SmartArt or embedded objects in the slides were skipped.}} Check that nothing you need was only there.",
+      "PPTX_TOO_MANY_SLIDES": "This presentation has {slidesText} slides and the limit is {limitText}. Split it into smaller files and upload them.",
       "TABLE_NOT_FOUND": "There is no table {tableText} here. Tables in this document or slide: {tablesText}. Check the table number, or upload the right file.",
       "TABLE_DUPLICATE_HEADER": "Some table columns have the same name: {columnsText}. Give each column its own name, then upload the file again.",
       "TABLE_MERGED_CELLS": "Merged table cells keep their value only in the first cell. Cells to check (R is the row, C the column) include {cellsText}.",
@@ -565,6 +567,20 @@
       "inputs": {
         "0": "First file",
         "1": "Second file"
+      }
+    },
+    "extract_text": {
+      "title": "Extract text to CSV",
+      "description": "Turn a PDF, Word or PowerPoint file into one row per page, paragraph or slide.",
+      "inputs": {
+        "0": "Document"
+      }
+    },
+    "extract_table": {
+      "title": "Extract a table to CSV",
+      "description": "Save the first table of a file as a CSV.",
+      "inputs": {
+        "0": "File with a table"
       }
     }
   },
