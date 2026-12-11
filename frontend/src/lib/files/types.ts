@@ -28,6 +28,9 @@ const FILE_TYPE_ICONS: { readonly [K in FileType]: LucideIcon } = {
   xls: FileSpreadsheet,
   xml: FileCode,
   txt: FileText,
+  pdf: FileText,
+  docx: FileText,
+  pptx: FileText,
 };
 
 export const FILE_TYPES = Object.keys(FILE_TYPE_ICONS) as FileType[];
