@@ -23,7 +23,6 @@ import xlrd
 from defusedxml import DefusedXmlException
 from defusedxml.ElementTree import ParseError, fromstring
 from pypdf import PdfReader
-from pypdf.errors import PyPdfError
 from xlrd.compdoc import CompDocError
 
 ZIP_MAGIC = (b"PK\x03\x04", b"PK\x05\x06")
@@ -126,13 +125,17 @@ def _ole(data: bytes) -> str:
 
 
 def _pdf(data: bytes) -> str:
-    """Opened, never rendered: the page tree is read and nothing in the file runs (S-41)."""
+    """Opened, never rendered: the page tree is read and nothing in the file runs (S-41).
+
+    pypdf raises more than `PyPdfError` on damaged input (RecursionError, ValueError, ...),
+    so any failure here is a corrupt file, never a 500 on upload.
+    """
     try:
         reader = PdfReader(io.BytesIO(data))
         if reader.is_encrypted:
             return "FILE_ENCRYPTED"
         len(reader.pages)
-    except PyPdfError:
+    except Exception:
         return "FILE_CORRUPT"
     return "pdf"
 

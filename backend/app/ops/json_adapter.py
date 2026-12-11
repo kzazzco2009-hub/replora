@@ -11,7 +11,7 @@ from typing import Any
 from app.core.engine.executor import OperationError
 from app.core.validation import Issue
 from app.ops.csv_adapter import decode
-from app.ops.table import Table
+from app.ops.table import Table, within_cap
 
 MAX_DEPTH = 10
 
@@ -66,8 +66,10 @@ def parse_json(data: bytes, source: dict[str, Any]) -> tuple[Table, list[Issue]]
         raise OperationError("JSON_EMPTY")
     if _depth(records) > MAX_DEPTH + 1:
         raise OperationError("JSON_TOO_DEEP", limit=MAX_DEPTH)
+    within_cap(len(records), 1)
     flat = [_flat(record) for record in records]
     columns = list(dict.fromkeys(name for cells in flat for name in cells))
+    within_cap(len(flat), len(columns))
     first = set(flat[0])
     mixed = [index for index, cells in enumerate(flat, start=1) if set(cells) != first]
     rows = [[cells.get(name, "") for name in columns] for cells in flat]

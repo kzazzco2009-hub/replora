@@ -47,6 +47,17 @@ def test_a_pdf_is_pdf_and_bytes_that_only_claim_to_be_one_are_corrupt():
     assert detect(b"%PDF-1.7\n") == "FILE_CORRUPT"
 
 
+@pytest.mark.parametrize("error", [ValueError, RecursionError, KeyError, TypeError])
+def test_any_pypdf_failure_on_a_damaged_pdf_is_corrupt(monkeypatch, error):
+    """pypdf raises more than PyPdfError on damaged input; none of it may reach the upload."""
+
+    def broken(_stream):
+        raise error("damaged")
+
+    monkeypatch.setattr("app.files.detect.PdfReader", broken)
+    assert detect(pdf()) == "FILE_CORRUPT"
+
+
 def test_a_password_protected_pdf_is_refused():
     assert detect(pdf(password="secret")) == "FILE_ENCRYPTED"
 

@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FocusHeading } from "@/components/ui/focus-heading";
 import { Select } from "@/components/ui/select";
-import { createDraft, useTemplates } from "@/lib/api/drafts";
+import { createDraft, useTemplates, type Draft } from "@/lib/api/drafts";
 import { mapProblem } from "@/lib/api/error-messages";
 import { mapFieldErrors } from "@/lib/api/field-errors";
 import { createRun, runErrorMessages } from "@/lib/api/runs";
@@ -16,6 +16,7 @@ import { isApiError } from "@/lib/api/problem";
 import { plannerAlert } from "@/lib/api/planner-errors";
 import type { components } from "@/lib/api/schema";
 import { isAiPlannerEnabled } from "@/lib/features";
+import { clearWizardState, type WizardState } from "@/lib/wizard-state";
 import { FormAlert } from "@/components/features/auth/form-alert";
 import { SaveWorkflow } from "@/components/features/workflows/save-workflow";
 import { AiPrompt } from "./ai-prompt";
@@ -31,15 +32,30 @@ export interface DescribeStepProps {
   wsId: string;
   files: ReadyFile[];
   onBack: () => void;
+  /** The choices to start from when the user comes back to this step. */
+  saved?: Choices;
+  onChange?: (choices: Choices) => void;
+  onDraft?: (draft: Draft) => void;
 }
 
+export type Choices = Pick<WizardState, "templateId" | "assignments">;
+
 /** design.md/plan P10.2: a template picker, then assign the uploaded files to its inputs. */
-export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
+export function DescribeStep({
+  wsId,
+  files,
+  onBack,
+  saved,
+  onChange,
+  onDraft,
+}: DescribeStepProps) {
   const t = useTranslations();
   const locale = useLocale();
   const { data: templates } = useTemplates();
-  const [templateId, setTemplateId] = useState<string | null>(null);
-  const [assignments, setAssignments] = useState<Record<number, string>>({});
+  const [choices, setChoices] = useState<Choices>(
+    () => saved ?? { templateId: null, assignments: {} },
+  );
+  const { templateId, assignments } = choices;
   const [mode, setMode] = useState<"template" | "ai">("template");
   const [prompt, setPrompt] = useState("");
   const [shareSamples, setShareSamples] = useState(false);
@@ -48,6 +64,11 @@ export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
   const template = templates?.find((item) => item.id === templateId);
   // Neither planner can read inside a ZIP yet, so it is never sent as an input.
   const inputs = files.filter((file) => file.detectedType !== "zip");
+
+  function choose(next: Choices) {
+    setChoices(next);
+    onChange?.(next);
+  }
 
   const mutation = useMutation({
     mutationFn: () => {
@@ -76,23 +97,11 @@ export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
         { wsId },
       );
     },
+    onSuccess: ({ draft }) => onDraft?.(draft),
   });
 
   if (mutation.isSuccess) {
-    const { draft } = mutation.data;
-    return (
-      <div className="flex flex-col gap-3">
-        <FocusHeading autoFocus className="text-lg font-semibold text-ink">
-          {t("describe.draftCreatedHeading")}
-        </FocusHeading>
-        <PlannerExplanation draft={draft} />
-        <p className="text-xs text-ink-muted">
-          {t("describe.draftId")}{" "}
-          <bdi className="select-all font-mono">{draft.id}</bdi>
-        </p>
-        <ReviewDraft wsId={wsId} draftId={draft.id} />
-      </div>
-    );
+    return <DraftCreated wsId={wsId} draft={mutation.data.draft} />;
   }
 
   const apiError = isApiError(mutation.error) ? mutation.error : null;
@@ -200,10 +209,9 @@ export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
                 name="template"
                 id={`template-${item.id}`}
                 checked={checked}
-                onChange={() => {
-                  setTemplateId(item.id);
-                  setAssignments({});
-                }}
+                onChange={() =>
+                  choose({ templateId: item.id, assignments: {} })
+                }
                 className="peer sr-only"
               />
               <label
@@ -256,7 +264,10 @@ export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
                 placeholder={t("describe.selectFile")}
                 value={assignments[index] ?? ""}
                 onValueChange={(value) =>
-                  setAssignments((current) => ({ ...current, [index]: value }))
+                  choose({
+                    templateId,
+                    assignments: { ...assignments, [index]: value },
+                  })
                 }
                 error={
                   fieldError
@@ -301,14 +312,36 @@ export function DescribeStep({ wsId, files, onBack }: DescribeStepProps) {
   );
 }
 
+/** What a created draft shows, right after creating it and when the user comes back to it. */
+export function DraftCreated({ wsId, draft }: { wsId: string; draft: Draft }) {
+  const t = useTranslations();
+
+  return (
+    <div className="flex flex-col gap-3">
+      <FocusHeading autoFocus className="text-lg font-semibold text-ink">
+        {t("describe.draftCreatedHeading")}
+      </FocusHeading>
+      <PlannerExplanation draft={draft} />
+      <p className="text-xs text-ink-muted">
+        {t("describe.draftId")}{" "}
+        <bdi className="select-all font-mono">{draft.id}</bdi>
+      </p>
+      <ReviewDraft wsId={wsId} draftId={draft.id} />
+    </div>
+  );
+}
+
 function ReviewDraft({ wsId, draftId }: { wsId: string; draftId: string }) {
   const t = useTranslations();
   const router = useRouter();
   const review = useMutation({
     mutationFn: ({ draftId, key }: { draftId: string; key: string }) =>
       createRun(draftId, { wsId, idempotencyKey: key }),
-    onSuccess: (run) =>
-      router.push(`/runs/${encodeURIComponent(run.id)}/review`),
+    onSuccess: (run) => {
+      // The run exists, so the wizard is done with what it saved.
+      clearWizardState(wsId);
+      router.push(`/runs/${encodeURIComponent(run.id)}/review`);
+    },
   });
 
   return (

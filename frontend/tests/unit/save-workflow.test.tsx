@@ -81,7 +81,9 @@ describe.each([
     await act(() => new Promise((resolve) => setTimeout(resolve)));
   }
   async function open() {
-    fireEvent.click(screen.getByRole("button", { name: labels.action }));
+    const button = screen.getByRole("button", { name: labels.action });
+    button.focus();
+    fireEvent.click(button);
     const dialog = await screen.findByRole("dialog", { name: labels.title });
     return {
       dialog,
@@ -96,6 +98,7 @@ describe.each([
 
   it("opens a labelled dialog with the name field focused and Escape closing it", async () => {
     show();
+    const opener = screen.getByRole("button", { name: labels.action });
     const { field, save } = await open();
     expect(document.activeElement).toBe(field);
     expect(field.maxLength).toBe(100);
@@ -103,6 +106,7 @@ describe.each([
     expect(save.disabled).toBe(true);
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(opener));
   });
 
   it("sends the trimmed name and draft id once, then links to the new workflow", async () => {
