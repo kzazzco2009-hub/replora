@@ -1,6 +1,6 @@
 # Row-level security and the database role (P18.4, S‑40, T18.2)
 
-Status: **in progress on staging** (P18.4). Owner: backend.
+Status: **applied on staging** (2026-12-11; P18.4, T18.2). Production gets the same steps at Phase 19. Owner: backend.
 
 ## The risk
 
@@ -26,7 +26,7 @@ After that, `alembic upgrade head` runs as `replora_app`: through the session po
 
 ## The Data API (Supabase dashboard)
 
-Project Settings → Data API: remove `public` from **Exposed schemas**, or turn the Data API off. Replora needs neither.
+Turn the Data API off (dashboard: Data API → Overview). Replora uses neither the REST nor the GraphQL API. Unticking every exposed schema instead left PostgREST answering `503 PGRST002` (no schema to cache) on staging, so switching it off is the clean state. Also keep **Automatically expose new tables** off.
 
 ## Verification
 
