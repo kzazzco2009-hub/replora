@@ -31,8 +31,31 @@ function problem(code: string): Problem {
 }
 
 /**
- * `operation_codes` we map ahead of `contracts/error-codes.json` on `main`:
- * the Phase 14 codes (CR #253). Remove this once #253 lands.
+ * Codes we map here ahead of `contracts/error-codes.json` on `main`. A
+ * backend PR (from #96 up, e.g. feat/p8.1-resolve) adds these to the
+ * contract; each entry is removed once the contract on `main` contains it.
+ */
+const AHEAD_OF_MAIN_PROBLEM_CODES = [] as const;
+
+/**
+ * Same as above, for `rejection_codes`: FILE_MACROS, FILE_ENCRYPTED and FILE_UNSAFE (CR #253,
+ * Phase 14) and FILE_LEGACY_OFFICE (CR #273, Phase 15). Remove each once the contract on `main`
+ * has it. `FILE_IMAGE_TOO_LARGE` (CR #390, Phase 16) is not mapped yet.
+ */
+const AHEAD_OF_MAIN_REJECTION_CODES = [
+  "FILE_MACROS",
+  "FILE_ENCRYPTED",
+  "FILE_UNSAFE",
+  "FILE_LEGACY_OFFICE",
+] as const;
+
+const AHEAD_OF_MAIN_VALIDATION_CODES = [] as const;
+
+/**
+ * Same as above, for `operation_codes`: FILE_INTEGRITY (backend #214,
+ * S-16) isn't on `main` yet. Remove this entry once #214 lands. The
+ * Phase 14 codes (CR #253) are removed once #253 lands, and the Phase 15
+ * codes (PDF, DOCX, PPTX, tables; CR #273) once #273 lands.
  */
 const AHEAD_OF_MAIN_OPERATION_CODES = [
   "TXT_EMPTY",
@@ -54,6 +77,21 @@ const AHEAD_OF_MAIN_OPERATION_CODES = [
   "SHEET_INVALID",
   "XML_ELEMENTS_IGNORED",
   "XLSX_CHARACTERS_REMOVED",
+  "PDF_INVALID",
+  "PDF_NEEDS_OCR",
+  "PDF_TOO_MANY_PAGES",
+  "PDF_TIMEOUT",
+  "PDF_PAGES_WITHOUT_TEXT",
+  "PDF_TEXT_ORDER_UNCERTAIN",
+  "DOCUMENT_EMPTY",
+  "DOCUMENT_INVALID",
+  "DOCX_OBJECTS_IGNORED",
+  "DOCX_PARTS_IGNORED",
+  "PPTX_OBJECTS_IGNORED",
+  "TABLE_NOT_FOUND",
+  "TABLE_DUPLICATE_HEADER",
+  "TABLE_MERGED_CELLS",
+  "TABLES_IGNORED",
 ] as const;
 
 function union(a: readonly string[], b: readonly string[]): string[] {
@@ -82,9 +120,12 @@ describe("error-messages vs contracts/error-codes.json", () => {
     );
   });
 
-  it("maps exactly the contract's rejection_codes, no more and no fewer", () => {
+  it("maps exactly the contract's rejection_codes, plus any not-yet-landed AHEAD_OF_MAIN_REJECTION_CODES", () => {
     expect([...REJECTION_CODES].sort()).toEqual(
-      Object.keys(errorCodes.rejection_codes).sort(),
+      union(
+        Object.keys(errorCodes.rejection_codes),
+        AHEAD_OF_MAIN_REJECTION_CODES,
+      ).sort(),
     );
   });
 });

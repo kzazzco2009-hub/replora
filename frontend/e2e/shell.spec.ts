@@ -281,11 +281,7 @@ for (const locale of locales) {
   }
 }
 
-/**
- * A finding, pinned as it is today: with no runs yet, the onboarding card appears above both
- * lists once the data arrives and pushes them down (about 0.2 on a phone, 0.06 on a laptop).
- * Fixing it turns these red: expect < 0.05 then, like the pages above.
- */
+/** A first visit: no runs yet, so the onboarding card is decided only when the data arrives. */
 for (const locale of locales) {
   for (const [size, viewport] of Object.entries({
     phone: sizes.bottom,
@@ -297,7 +293,7 @@ for (const locale of locales) {
         storageState: newState(),
       });
 
-      test("home still shifts when the onboarding card arrives", async ({
+      test("home: the onboarding card arrives without a layout shift", async ({
         page,
       }) => {
         const t = translator(locale);
@@ -314,7 +310,7 @@ for (const locale of locales) {
           page.getByRole("button", { name: t("onboarding.tryIt") }),
         ).toBeVisible();
         await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
-        expect(await layoutShift(page)).toBeGreaterThan(0.05);
+        expect(await layoutShift(page)).toBeLessThan(0.05);
       });
     });
   }

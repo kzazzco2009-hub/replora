@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
 import FilesPage from "../../src/app/[locale]/(app)/files/page";
+import { FILE_TYPES } from "../../src/lib/files/types";
 import { filesCursor, listedFiles } from "../msw/handlers/files";
 import { setScenario } from "../msw/scenarios";
 import { server } from "../msw/server";
@@ -82,7 +83,9 @@ describe.each([
       screen.getByRole("columnheader", { name: labels.name }).className,
     ).toContain("sticky");
     const filter = screen.getByRole("combobox", { name: labels.filter });
-    expect(within(filter).getAllByRole("option")).toHaveLength(4);
+    expect(within(filter).getAllByRole("option")).toHaveLength(
+      FILE_TYPES.length + 1,
+    );
     fireEvent.change(filter, { target: { value: "json" } });
     expect(await findInTable(listedFiles[2].display_name)).toBeTruthy();
     expect(screen.queryByText(listedFiles[0].display_name)).toBeNull();
