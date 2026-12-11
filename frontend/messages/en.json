@@ -445,6 +445,7 @@
       "SHEET_NOT_FOUND": "This workbook has no sheet with that name.",
       "SHEET_DUPLICATE_HEADER": "Two columns in this sheet have the same name.",
       "SHEET_TOO_LARGE": "This sheet has more cells than allowed.",
+      "TABLE_TOO_LARGE": "This file has more cells (rows × columns) than one table may hold. Split it into smaller files and upload them again.",
       "SHEET_FORMULAS": "Formulas were read as their last saved values; formulas that were never calculated are empty.",
       "SHEET_MERGED": "Merged cells keep their value only in the top-left cell.",
       "SHEETS_IGNORED": "Only one sheet was read. The other sheets, including hidden ones, were not.",
@@ -498,9 +499,10 @@
       "ZIP_UNSAFE_PATH": "A file inside this ZIP has an unsafe path. Re-create the ZIP without folders outside it.",
       "ZIP_SYMLINK": "This ZIP contains a shortcut (symbolic link) instead of a real file. Replace it with the actual file and upload again.",
       "ZIP_MEMBER_UNSUPPORTED": "A file inside this ZIP isn't a supported type. Remove it and upload the ZIP again.",
-      "FILE_MACROS": "This workbook contains macros, which aren't allowed. Save it as a normal .xlsx workbook and upload it again.",
-      "FILE_ENCRYPTED": "This file is password-protected. Remove the password and upload it again.",
-      "FILE_UNSAFE": "This XML file declares a DTD or entities, which are refused for safety. Export it without them and upload it again."
+      "FILE_MACROS": "This file contains macros, which can run code, so it was refused. Save a copy without macros (as XLSX, DOCX or PPTX) and upload that.",
+      "FILE_ENCRYPTED": "This file is password-protected, so it can't be read. Remove the password and upload it again.",
+      "FILE_UNSAFE": "This XML file contains extra definitions (a DTD or entities), which are refused for safety. Export it again without them and upload the new copy.",
+      "FILE_LEGACY_OFFICE": "This is an old Word or PowerPoint format (DOC or PPT), which isn't supported. Open it, save it as DOCX or PPTX, and upload it again."
     },
     "workflow": {
       "OP_UNKNOWN": "The plan uses a step that no longer exists. Create the plan again.",
