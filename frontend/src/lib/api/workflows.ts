@@ -31,11 +31,14 @@ export const workflowKey = (wsId: string, id: string) =>
   [...workflowsKey(wsId), "detail", id] as const;
 
 export async function listWorkflows(
-  { workspaceId, cursor, limit, q }: ListWorkflowsParams,
+  { workspaceId, cursor, limit, q, run_id }: ListWorkflowsParams,
   signal?: AbortSignal,
 ) {
   const { data } = await getApiClient().GET(base, {
-    params: { path: { ws_id: workspaceId }, query: { cursor, limit, q } },
+    params: {
+      path: { ws_id: workspaceId },
+      query: { cursor, limit, q, run_id },
+    },
     signal,
   });
   if (!data) throw new Error("Missing workflows list response");
@@ -52,10 +55,23 @@ export function useWorkflows(workspaceId: string, q?: string) {
   });
 }
 
-/** One workflow with its version history (oldest first). */
-export function useWorkflow(wsId: string, id: string, enabled = true) {
+/** The newest workflow saved from this run and not deleted since, or `null`. */
+export function useRunWorkflow(wsId: string, runId: string) {
   return useQuery({
-    enabled,
+    queryKey: [...workflowsKey(wsId), "run", runId],
+    queryFn: async ({ signal }) => {
+      const { items } = await listWorkflows(
+        { workspaceId: wsId, run_id: runId, limit: 1 },
+        signal,
+      );
+      return items[0] ?? null;
+    },
+  });
+}
+
+/** One workflow with its version history (oldest first). */
+export function useWorkflow(wsId: string, id: string) {
+  return useQuery({
     queryKey: workflowKey(wsId, id),
     queryFn: async ({ signal }) => {
       const { data } = await getApiClient().GET(`${base}/{workflow_id}`, {
