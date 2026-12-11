@@ -16,7 +16,7 @@ import en from "../../messages/en.json";
 import ResultsPage from "../../src/app/[locale]/(app)/runs/[runId]/results/page";
 import { SaveRunWorkflow } from "../../src/components/features/results/save-run-workflow";
 import type { Run } from "../../src/lib/api/runs";
-import { writeSavedRun } from "../../src/lib/saved-runs";
+import type { Workflow } from "../../src/lib/api/workflows";
 import { RUN_ID, run } from "../msw/handlers/runs";
 import { listedWorkflows } from "../msw/handlers/workflows";
 import { setScenario } from "../msw/scenarios";
@@ -51,6 +51,11 @@ const serveRun = (patch: Partial<Run> = {}) =>
     ),
   );
 
+/** What the server holds: the workflow saved from each run. */
+const savedFrom = new Map<string, Workflow>();
+/** The query of every "was this run saved?" lookup. */
+let lookups: Record<string, string>[] = [];
+
 /** Every save sent; answers `created` unless a later handler does. */
 function recordSaves() {
   const sent: { key: string; body: unknown }[] = [];
@@ -62,6 +67,8 @@ function recordSaves() {
   server.use(
     http.post(workflows, async ({ request }) => {
       await record(request);
+      const { body } = sent[sent.length - 1];
+      savedFrom.set((body as { run_id: string }).run_id, created);
       return HttpResponse.json(created, { status: 201 });
     }),
   );
@@ -83,14 +90,22 @@ function recordSaves() {
 beforeEach(() => {
   document.cookie = "replora_csrf=test-token";
   localStorage.clear();
+  savedFrom.clear();
+  lookups = [];
   params.runId = RUN_ID;
   me.role = "owner";
   me.otherRole = "";
   serveRun();
   server.use(
-    http.get(`${workflows}/${created.id}`, () =>
-      HttpResponse.json({ ...created, versions: [] }),
-    ),
+    http.get(workflows, ({ request }) => {
+      const query = Object.fromEntries(new URL(request.url).searchParams);
+      lookups.push(query);
+      const found = savedFrom.get(query.run_id);
+      return HttpResponse.json({
+        items: found ? [found] : [],
+        next_cursor: null,
+      });
+    }),
   );
 });
 
@@ -127,8 +142,17 @@ describe.each([
       ).toContain(`${labels.saved} Month end`),
     );
 
+  /** The button, once it is known that the run is not saved yet. */
+  async function ready() {
+    const button = await screen.findByRole<HTMLButtonElement>("button", {
+      name: labels.action,
+    });
+    await waitFor(() => expect(button.disabled).toBe(false));
+    return button;
+  }
+
   async function open(name = "Month end") {
-    const button = await screen.findByRole("button", { name: labels.action });
+    const button = await ready();
     button.focus();
     fireEvent.click(button);
     const dialog = screen.getByRole("dialog", { name: labels.title });
@@ -190,17 +214,13 @@ describe.each([
 
   it("shows a viewer the workflow already saved from the run, read-only", async () => {
     me.role = "viewer";
-    writeSavedRun(RUN_ID, created.id);
+    savedFrom.set(RUN_ID, created);
     show();
     await heading();
     expect((await link()).getAttribute("href")).toBe(
       `/${locale}/workflows/${created.id}`,
     );
-    await waitFor(() =>
-      expect(
-        screen.getAllByRole("status").map((region) => region.textContent),
-      ).toContain(`${labels.saved} ${created.name}`),
-    );
+    await confirmed();
     expect(action()).toBeNull();
   });
 
@@ -225,27 +245,46 @@ describe.each([
       },
     ]);
 
+    // A reload asks the server again; the browser keeps nothing.
     cleanup();
     show();
     await link();
     await confirmed();
     expect(action()).toBeNull();
+    expect(localStorage).toHaveLength(0);
+  });
+
+  it("asks the server about this run, and holds the button until it answers", async () => {
+    show();
+    await heading();
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: labels.action })
+        .disabled,
+    ).toBe(true);
+    await ready();
+    expect(lookups.at(-1)).toEqual({ run_id: RUN_ID, limit: "1" });
   });
 
   it("offers it again once the saved workflow is deleted", async () => {
-    localStorage.setItem(`replora:saved-run:${RUN_ID}`, "deleted");
-    server.use(
-      http.get(
-        `${workflows}/deleted`,
-        () => new HttpResponse(null, { status: 404 }),
-      ),
-    );
+    savedFrom.set(RUN_ID, created);
     show();
-    // A 404 without a problem body is still a 404.
-    await screen.findByRole("button", { name: labels.action });
+    await link();
+    expect(action()).toBeNull();
+
+    // The API leaves deleted workflows out of the list.
+    savedFrom.delete(RUN_ID);
+    cleanup();
+    show();
+    await ready();
     expect(
       screen.queryByRole("link", { name: labels.openWorkflow }),
     ).toBeNull();
+  });
+
+  it("still offers saving when the lookup fails", async () => {
+    server.use(http.get(workflows, () => HttpResponse.error()));
+    show();
+    await ready();
   });
 
   it("gives another run of the same draft its own key and run_id", async () => {
