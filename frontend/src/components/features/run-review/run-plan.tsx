@@ -16,6 +16,7 @@ import {
 } from "@/lib/api/runs";
 import { useFormatters } from "@/lib/use-formatters";
 import { operationTitleKey } from "./operation-labels";
+import { moveAlongRail } from "./rail-keys";
 import { StepDetail, type Station } from "./step-detail";
 
 export function orderedNodes({ nodes, edges }: Run["definition"]) {
@@ -119,6 +120,11 @@ export function RunPlan({ run }: { run: Run }) {
   const operations = useOperations();
   const baseId = useId();
   const nodes = orderedNodes(run.definition);
+  // The rail is one Tab stop: the station last focused, or the first.
+  const [focused, setFocused] = useState<string>();
+  const tabStop = nodes.some((node) => node.id === focused)
+    ? focused
+    : nodes[0]?.id;
   // The station stays chosen while its panel slides out.
   const [detail, setDetail] = useState({ id: "", open: false });
   const opener = useRef<HTMLButtonElement>(null);
@@ -168,11 +174,21 @@ export function RunPlan({ run }: { run: Run }) {
   return (
     <section className="flex flex-col gap-4">
       <h2 className="font-semibold">{t("runReview.pipeline")}</h2>
+      {stations.length > 1 && (
+        <p
+          id={`${baseId}-hint`}
+          className="hidden text-sm text-ink-muted lg:block"
+        >
+          {t("runReview.railHint")}
+        </p>
+      )}
       {stations.length === 0 ? (
         <EmptyState title={t("runReview.emptyPlan")} headingLevel="h3" />
       ) : (
         <ol
           aria-label={t("runReview.pipeline")}
+          aria-describedby={stations.length > 1 ? `${baseId}-hint` : undefined}
+          onKeyDown={moveAlongRail}
           className="m-0 flex list-none flex-col gap-3 overflow-x-auto p-0 lg:flex-row"
         >
           {stations.map((station, index) => {
@@ -190,6 +206,9 @@ export function RunPlan({ run }: { run: Run }) {
                     <h3 className="font-medium">
                       <button
                         type="button"
+                        data-station
+                        tabIndex={station.id === tabStop ? 0 : -1}
+                        onFocus={() => setFocused(station.id)}
                         aria-haspopup="dialog"
                         aria-describedby={`${fileId} ${countId}`}
                         onClick={(event) => {

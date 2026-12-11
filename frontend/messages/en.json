@@ -313,6 +313,7 @@
     "loadingPlan": "Loading plan",
     "retry": "Try again",
     "pipeline": "Plan steps",
+    "railHint": "Use the arrow keys to move between steps, and Enter for a step's details.",
     "stepOf": "Step {position} of {total}",
     "emptyPlan": "This plan has no steps.",
     "unknownOperation": "Workflow step",
