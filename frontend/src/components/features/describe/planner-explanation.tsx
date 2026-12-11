@@ -2,6 +2,8 @@
 
 import { Info, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { DraftParams } from "./draft-params";
 import { Badge } from "@/components/ui/badge";
 import type { Draft } from "@/lib/api/drafts";
 import { DraftIssues } from "./draft-issues";
@@ -21,8 +23,10 @@ const knownFields = new Set([
  * Also shows what was sent to the AI and the `AI_FALLBACK` warning, which is
  * read raw because the code is not in the contract's validation codes yet.
  */
-export function PlannerExplanation({ draft }: { draft: Draft }) {
+export function PlannerExplanation({ draft: created }: { draft: Draft }) {
   const t = useTranslations();
+  const [saved, setSaved] = useState<Draft>();
+  const draft = saved ?? created;
   const { explanation, ai_disclosure: sent, planner } = draft;
   const fellBack = draft.validation.warnings.some(
     (warning) => warning.code === "AI_FALLBACK",
@@ -85,6 +89,9 @@ export function PlannerExplanation({ draft }: { draft: Draft }) {
             )}
           </p>
         </section>
+      ) : null}
+      {draft.definition.nodes.length > 0 ? (
+        <DraftParams draftId={draft.id} onSaved={setSaved} />
       ) : null}
     </div>
   );

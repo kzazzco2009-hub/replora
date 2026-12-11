@@ -90,6 +90,7 @@ describe.each([
     const draft = (explanation: Draft["explanation"]) =>
       ({
         planner: "template",
+        definition: { nodes: [] },
         explanation,
         ai_disclosure: { sent_fields: [], samples_sent: false },
         validation: { valid: true, errors: [], warnings: [] },
