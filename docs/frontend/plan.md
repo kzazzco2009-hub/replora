@@ -141,13 +141,13 @@ frontend/
 ### F6 — App pages, settings, onboarding (P10.7, P10.9, P10.10)
 - [x] P10.7 Home (recent runs), Files, Runs history. Settings: profile, language, theme, timezone; Security (MFA enroll with QR and recovery codes shown once, disable MFA); Members and invitations (by role); Export my data; Delete account (danger zone with typed confirmation). An invitation-accept page.
   - Status (2026-12-05): done (#204 and #205 merged). "Saved workflows" on the workspace home moved to P13.4 (agreed with Developer A).
-- [ ] P10.9 First-run onboarding: "Try it with sample files" runs the sample reconciliation once. It can be dismissed and reopened from settings ("show getting started again").
-  - Status (2026-12-05): card and dismiss done; the "show getting started again" action in settings is next.
+- [x] P10.9 First-run onboarding: "Try it with sample files" runs the sample reconciliation once. It can be dismissed and reopened from settings ("show getting started again").
+  - Status (2026-12-11): done (#287, merged `17389b1`; per browser, `localStorage`). "Try it with sample files" loads the bilingual sample orders and payments files and walks through the wizard once.
 - [x] P10.10 Dates in the user's timezone and locale via `Intl`. Western digits by default, with Arabic-Indic digits as a display-only option. The first zone comes from the browser (`Intl.DateTimeFormat().resolvedOptions().timeZone`), sent in the sign-up request when non-empty (UTC when omitted); it is editable in Settings.
 
 ### F7 — Real API integration (P10.8) · Gate G10
-- [ ] P10.8 Turn MSW off and run the full suite against the local backend (`uv run python -m app.seed` creates the demo data). Fix mismatches through Change Requests only.
-  - Status (2026-12-05): Playwright harness (#280) and the golden flow in English and Arabic (#283) are merged; #285 fixes the three frontend bugs it found. Next: auth/MFA/members flows, then use `app.seed` and `app.dev` (#284) to simplify the web servers.
+- [x] P10.8 Turn MSW off and run the full suite against the local backend (`uv run python -m app.seed` creates the demo data). Fix mismatches through Change Requests only.
+  - Status (2026-12-11): done (#280, #283–#285, #317–#320): the Playwright suite runs the app against the real backend, 253 passed on `1bcb87d`, 2026-12-07; the mismatches it found were frontend bugs, fixed in #285.
 - [ ] Tests T10.* · Security S‑65, S‑66 · **I3 → Gate G10 (joint)**
 
 ### F8 — UX iteration and accessibility (Phase 11) · Gate G11
