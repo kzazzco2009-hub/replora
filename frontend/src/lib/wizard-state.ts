@@ -4,6 +4,7 @@ export interface WizardState {
   templateId: string | null;
   /** Template input index to file id. */
   assignments: Record<number, string>;
+  draftId: string | null;
 }
 
 /** One entry per workspace, for this tab only. */
