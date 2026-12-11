@@ -135,10 +135,10 @@ function StatusSummary({ summary }: { summary: NonNullable<Run["summary"]> }) {
 }
 
 export function RunResults({ wsId, runId }: { wsId: string; runId: string }) {
-  const t = useTranslations();
-  const run = useRun(wsId, runId);
   // Fetched beside the data, so the table is not one more round trip after it.
   useEffect(() => void loadBrowser(), []);
+  const t = useTranslations();
+  const run = useRun(wsId, runId);
   if (run.isPending)
     return <Skeleton variant="card" aria-label={t("results.loading")} />;
   if (run.isError)
