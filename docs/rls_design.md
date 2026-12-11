@@ -1,6 +1,6 @@
 # Row-level security and the database role (P18.4, S‑40, T18.2)
 
-Status: **draft**, waiting for the Phase 18 gate. Owner: backend.
+Status: **in progress on staging** (P18.4). Owner: backend.
 
 ## The risk
 
@@ -16,16 +16,13 @@ Supabase serves every table in `public` through its Data API (PostgREST). The AP
 
 ## The dedicated role (Supabase, once per project)
 
-The backend doesn't use `postgres` or the service-role key. It uses its own login role, which owns the schema objects because it runs the migrations:
+The backend doesn't use `postgres` or the service-role key. It uses its own login role, `replora_app`. That role owns the tables, because it runs the migrations, so RLS without `FORCE` doesn't restrict it. `backend/scripts/staging/db_role.py` sets this up. Run it as `postgres` over the session pooler (5432). It does three things:
 
-```sql
--- In the Supabase SQL editor, as postgres. The password comes from the password manager.
-CREATE ROLE replora_app LOGIN PASSWORD '…';
-GRANT USAGE, CREATE ON SCHEMA public TO replora_app;
-GRANT replora_app TO postgres;  -- lets postgres manage the objects replora_app owns
-```
+- creates `replora_app`, or gives it a new password. The password reaches the server only as a SCRAM-SHA-256 verifier (what psql's `\password` sends), so no statement log can keep it;
+- grants it `USAGE, CREATE` on `public`, and grants the role to `postgres` (`WITH INHERIT TRUE, SET TRUE`), so the dashboard can still manage what it owns;
+- hands it every table already in `public`. That matters for a project whose earlier migrations ran as `postgres`, as staging did up to `0014`. `ALTER TABLE … OWNER` moves the old owner's grants to the new owner, so `0015` can take them back.
 
-Then `DATABASE_URL` (Vercel, production and preview) uses `replora_app` through the pooler. The pooler user name is `replora_app.<project-ref>`. Then `alembic upgrade head` runs as that role.
+After that, `alembic upgrade head` runs as `replora_app`: through the session pooler for migrations, and with user `replora_app.<project-ref>` in `DATABASE_URL` (Vercel, transaction pooler 6543).
 
 ## The Data API (Supabase dashboard)
 
@@ -33,9 +30,15 @@ Project Settings → Data API: remove `public` from **Exposed schemas**, or turn
 
 ## Verification
 
-- **CI and local (done in this PR):** `tests/integration/test_rls.py` on Postgres 17 checks four things:
+- **CI (Postgres 17):** `tests/integration/test_rls.py` checks four things:
   - every table at `head` has RLS;
   - `anon` and `authenticated` get `permission denied`;
   - a grant given back later still shows no rows;
   - the owner still reads its rows.
-- **T18.2 (on the Supabase project, at P18):** with the anon key, `GET https://<ref>.supabase.co/rest/v1/<table>` returns an error or no rows for every table. Run it for each table after the steps above, and record the result in the session log.
+
+  It also checks that the staging check below flags a schema at `0014` and passes at `head`. `test_staging_role.py` checks that `db_role.py`'s role logs in with its password only, owns every table, and can migrate to `head`.
+- **T18.2 (on the Supabase project):** `backend/scripts/staging/rls_check.py <project URL>`, as `replora_app`, with the anon key.
+  - **Database side:** every table has RLS and is owned by `replora_app`, and `anon` and `authenticated` hold no privilege on any of them.
+  - **API side:** `GET /rest/v1/<table>` with the anon key, for every table, returns an error or no rows.
+
+  Record the `RESULT` lines in the session log.

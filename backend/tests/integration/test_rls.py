@@ -5,12 +5,15 @@ those roles every new table in `public` by default. The roles are made here as S
 them, with those default grants, so the tests show what the API could read. Postgres only.
 """
 
+import importlib.util
+
 import pytest
 from alembic import command
 from sqlalchemy import text
 from sqlalchemy.exc import ProgrammingError
 from test_migrations import INSERT, alembic
 
+from app.config import REPO_ROOT
 from app.db.engine import make_engine
 
 API_ROLES = ("anon", "authenticated")
@@ -88,3 +91,33 @@ def test_the_backend_role_still_reads_its_tables(url):
         with make_engine(url).begin() as connection:
             connection.execute(text("DROP OWNED BY rls_owner_check CASCADE"))
             connection.execute(text("DROP ROLE rls_owner_check"))
+
+
+def staging_check():
+    spec = importlib.util.spec_from_file_location(
+        "rls_check", REPO_ROOT / "backend" / "scripts" / "staging" / "rls_check.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_staging_check_flags_a_schema_before_rls(url):
+    command.upgrade(alembic(url), "0014")
+    with make_engine(url).connect() as connection:
+        found = staging_check().db_findings(connection, owner(connection))
+
+    assert found["without_rls"] == found["tables"] != []
+    assert {"anon:users", "authenticated:users"} <= set(found["api_grants"])
+
+
+def test_the_staging_check_passes_at_head(url):
+    command.upgrade(alembic(url), "head")
+    with make_engine(url).connect() as connection:
+        found = staging_check().db_findings(connection, owner(connection))
+
+    assert (found["without_rls"], found["other_owner"], found["api_grants"]) == ([], [], [])
+
+
+def owner(connection) -> str:
+    return connection.scalar(text("SELECT current_user"))
