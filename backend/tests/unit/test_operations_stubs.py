@@ -99,3 +99,15 @@ def test_limits_are_integers_in_bytes_and_counts(schemas):
         "max_fan_out", "workspace_quota",
     }  # fmt: skip
     assert {field["type"] for field in limits.values()} == {"integer"}
+
+
+@pytest.mark.parametrize(("operation_id", "param"), [
+    ("normalize", "key"), ("compare", "key"), ("compare", "value"),
+])  # fmt: skip
+def test_column_parameters_ask_the_form_for_a_column_picker(client, operation_id, param):
+    """`x-replora-widget: column` (api_contract.md §5): pick from the input's columns, not type."""
+    contracts = {c["id"]: c for c in client.get("/api/v1/operations").json()}
+
+    schema = contracts[operation_id]["params_schema"]["properties"][param]
+
+    assert schema == {"type": "string", "x-replora-widget": "column"}
