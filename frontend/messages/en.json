@@ -445,6 +445,7 @@
       "SHEET_NOT_FOUND": "This workbook has no sheet with that name.",
       "SHEET_DUPLICATE_HEADER": "Two columns in this sheet have the same name.",
       "SHEET_TOO_LARGE": "This sheet has more cells than allowed.",
+      "TABLE_TOO_LARGE": "This file has more cells (rows × columns) than one table may hold. Split it into smaller files and upload them again.",
       "SHEET_FORMULAS": "Formulas were read as their last saved values; formulas that were never calculated are empty.",
       "SHEET_MERGED": "Merged cells keep their value only in the top-left cell.",
       "SHEETS_IGNORED": "Only one sheet was read. The other sheets, including hidden ones, were not.",

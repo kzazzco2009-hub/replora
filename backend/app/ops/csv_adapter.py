@@ -13,7 +13,7 @@ from typing import Any
 from app.core.engine.executor import OperationError
 from app.core.validation import Issue
 from app.files.detect import BOMS
-from app.ops.table import Table
+from app.ops.table import Table, within_cap
 
 DELIMITERS = ",;\t"
 
@@ -44,14 +44,15 @@ def parse_csv(
     if not text.strip():
         raise OperationError("CSV_EMPTY")
     reader = csv.reader(io.StringIO(text, newline=""), delimiter=_dialect(text, delimiter))
-    header, *records = [row for row in reader if row]
-    columns = [name.strip() for name in header]
+    records = (row for row in reader if row)
+    columns = [name.strip() for name in next(records)]
     duplicates = sorted({name for name in columns if columns.count(name) > 1})
     if duplicates:
         raise OperationError("CSV_DUPLICATE_HEADER", columns=duplicates)
     rows, lineage, ragged = [], [], []
     line = 1
     for record in records:
+        within_cap(len(rows) + 1, len(columns))
         line += 1
         if len(record) != len(columns):
             ragged.append(line)
