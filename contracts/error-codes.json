@@ -493,6 +493,9 @@
     "PPTX_OBJECTS_IGNORED": {
       "description": "Warning: images, charts, SmartArt or embedded objects in the slides were skipped (params.count)."
     },
+    "PPTX_TOO_MANY_SLIDES": {
+      "description": "The presentation has more slides than allowed (params.slides, params.limit: 500; operation failure)."
+    },
     "TABLE_NOT_FOUND": {
       "description": "The document or slide has no such table (params.table, params.slide, params.tables)."
     },
