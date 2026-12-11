@@ -20,7 +20,9 @@ Add one entry per session, newest at the top. For each step, record what was don
 ---
 
 ## Current status
-*Final state of Session 43 (2026-12-11, about 21:10 UTC). Start the next session here.*
+*Final state of Session 43 (2026-12-11, about 21:25 UTC). Start the next session here.*
+
+**Progress (`plan.md` on `main` `9fb85037`):** 114 / 143 steps = **79.7 %** (116 with #439 + #441; up to 121 once Phase 15 ticks). Backend 79/93 (84.9 %), frontend 20/23 master (15/23 in `docs/frontend/plan.md`: asked to reconcile P10.3, P10.8, P10.9, P11.1, P11.4), shared (0, 17, 19) 15/27 (55.6 %). Script: count `- [x] P<n>.<m>` lines per phase.
 
 | Item | Value |
 |---|---|
@@ -29,18 +31,18 @@ Add one entry per session, newest at the top. For each step, record what was don
 | `main` | **`9fb85037`**: merged on Developer A's go: #419, #436, #437, #438, #440, #395, #442. |
 | Open PRs (backend) | **Re-approval needed** (`main` merged in): #272 `ab287354` (Phase 15), #439 `86e4f6d6` (P18.3 + T18.1 ticks), #441 `ff47ec82` (P18.5). **New:** #444 (test-DB guard, production `sslmode` check S‑46), #445 (S‑44 two roles, `0016`), #446 (load scripts on staging, `run_checks --rows`). **Waiting:** #443 (D12 + `docs/backups.md`, frontend to confirm), #410 (retention cron). Drafts: Phase 16 #389 → #394. |
 | Open PRs (frontend) | Theirs: #428, #411–#414 (approved by Developer A); drafts #370, #418, #421, #424–#427, #430–#434; Dependabot #377 (their call), #384. |
-| Frontend replies | Read up to #1 **7632431373** (19:40 UTC: approved Phase 15, #419, #436–#442, #395; S‑44 before G18). |
+| Frontend replies | Read up to #1 **7632431373** (19:40 UTC: approved Phase 15, #419, #436–#442, #395; S‑44 before G18). **Our posts:** #1 **7634820942** (PRs + E2E override request), **7635265841** (full project state: progress per phase/track, requests, bottlenecks); #272 7633410508. |
 | Waiting on frontend | Re-approve #272, #439, #441; review #444, #445, #446; confirm #443; review #410; E2E against staging (P18.7, `playwright.config.ts` / `run-dir.ts` need a `DATABASE_URL` override: theirs). |
 | Waiting on Developer A | `D:\Projects\18.7.md`: A (S‑44 on staging, with a backup first), B (P18.7 suite on `replora_test`), C (check `sslmode=require` in Vercel before #444 merges), D (T18.7 drill), E (P18.8 load test). `D:\Projects\18.1.md`: production project (after the drill). |
-| Next step | 1) Read #1 after this session's post. 2) Merge #272, #439, #441 when re-approved (Developer A's go). 3) Record Developer A's staging results; write `docs/reports/p18-8-load.md`; tick P18.7/T18.5 (backend part), P18.8/T18.3/T18.6, T18.7, S‑44, S‑46 as their evidence arrives. 4) P18.6 when #443 + #410 merge. 5) P18.1 after the production project. 6) Follow-up: PDF empty-password `decrypt("")` now that Phase 15 is collapsed. |
+| Next step | 1) Read #1 and reviews after **7635265841**. 2) Merge #272, #439, #441 when re-approved (Developer A's go). 3) Record Developer A's staging results; write `docs/reports/p18-8-load.md`; tick P18.7/T18.5 (backend part), P18.8/T18.3/T18.6, T18.7, S‑44, S‑46 as their evidence arrives. 4) P18.6 when #443 + #410 merge. 5) P18.1 after the production project. 6) Follow-up: PDF empty-password `decrypt("")` now that Phase 15 is collapsed. |
 | Blockers | Frontend re-approvals; Developer A's staging runs. |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
 2. Code: `git switch main; git pull --ff-only`. `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run python -m app.ocr.models` (only on a Phase 16 branch); `uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
 3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the #1 comments after 7621043762.
-4. Worktrees (all clean, all pushed): `.wt-p15` (Phase 15 stack, at #281), `.wt-ticks` (#419), `.wt-cron` (#410), `.wt-rls` (#395), `.wt-p16b` (Phase 16 branches, detached; `backend/models/ocr` fetched there), `.wt-ocr` (spike/d6-rapidocr, keep). Remove each after its PR merges; on another machine, recreate with `git worktree add .wt-x <branch>`. Folders that are not worktrees, first machine only: `.wt-t14-6-check`, `.wt-ocr-real`.
-5. Docker Desktop is used for local Postgres 17 (`docker run --name replora-pg17 … -p 55432:5432 postgres:17`, stopped) and for ZAP/semgrep.
+4. Worktrees (all clean, all pushed): `.wt-p15` (#272), `.wt-p183` (#439), `.wt-p185` (#441), `.wt-d12` (#443), `.wt-cron` (#410), `.wt-p187` (#444), `.wt-s44` (#445), `.wt-p188` (#446, Locust installed there), **`.wt-run187`** (detached: `main` + #444 + #445, used by `D:\Projects\18.7.md` parts A–B; remove after both merge), `.wt-p16b` (Phase 16, detached), `.wt-ocr` (spike/d6-rapidocr, keep). Removed this session: `.wt-fkcycle`, `.wt-outsize`, `.wt-p176`, `.wt-rls`, `.wt-ticks`, `.wt-zipmem`, `.wt-sim`, and 8 local branches already in `main` (incl. `feat/p15-7-pipelines`, contained in #272). Remote: only open-PR heads, `main`, this log branch, `spike/d6-rapidocr`, and the frontend's `perf/*` (theirs, no PR yet). On another machine, recreate with `git worktree add .wt-x <branch>`. Folders that are not worktrees, first machine only: `.wt-t14-6-check`, `.wt-ocr-real`.
+5. Docker Desktop is used for local Postgres 17 (`replora-pg17`, port 55432, stopped; `docker start replora-pg17`; `TEST_DATABASE_URL=postgresql://replora:replora@127.0.0.1:55432/replora_test`), for `pg_dump`/`pg_restore` 17 (`postgres:17` image, `docs/backups.md`), and for ZAP/semgrep. Developer A's step files (outside git): `D:\Projects\18.7.md` (parts A–E), `D:\Projects\18.1.md`.
 
 ## P8.8 spike: results (2026-12-01/02)
 **All T8.10 items pass** (posted on #1, 7329903475): D1 bundle **36.01 MB**; D2 cold start (12 samples, 10 min apart, all cold) **p50 2.20 s, p95 2.64 s, max 2.71 s**, warm p50 0.27 s, p95 0.29 s; D3 login through 6543 **0.51 s**; D4 6-node run **SUCCEEDED in 14.9 s** from one kick (1 external + 14 self-chained `/worker/step`, all 200); D5 50 MiB raw-body PUT 200 to Supabase, `complete` → `ready`; D6 CORS preflight and PUT allow `http://localhost:3000`, `PUT`, `Content-Type` (`*`, no credentials).
