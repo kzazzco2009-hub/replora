@@ -322,6 +322,7 @@
     "loadingPlan": "جارٍ تحميل الخطة",
     "retry": "حاول مرة أخرى",
     "pipeline": "خطوات الخطة",
+    "stepOf": "الخطوة {position} من {total}",
     "emptyPlan": "لا تتضمن هذه الخطة أي خطوات.",
     "unknownOperation": "خطوة في سير العمل",
     "inputs": "المدخلات",

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
@@ -52,6 +52,12 @@ it("has exactly the canonical operation labels in both locales", () => {
   }
 });
 
+/** Opens a station's detail, where its ports are listed. */
+function openStation(station: HTMLElement) {
+  fireEvent.click(within(station).getByRole("button"));
+  return screen.getByRole("dialog");
+}
+
 describe.each([
   { dir: "ltr", locale: "en", messages: en },
   { dir: "rtl", locale: "ar", messages: ar },
@@ -101,19 +107,6 @@ describe.each([
         name: messages.operations.parse_csv.title,
       }),
     ).toBeTruthy();
-    // Ports show their localized label, never the raw id (P11 F-11).
-    expect(within(cards[0]).queryByText("file")).toBeNull();
-    expect(within(cards[0]).queryByText("table")).toBeNull();
-    // A block <bdi> resolves to ltr and sits at the left edge under right-aligned Arabic labels (P11 F-11).
-    for (const port of [
-      messages.runReview.ports.file,
-      messages.runReview.ports.table,
-    ]) {
-      const isolate = within(cards[0]).getByText(port);
-      expect(isolate.tagName).toBe("BDI");
-      expect(isolate.className).not.toContain("block");
-      expect(isolate.parentElement?.tagName).toBe("DIV");
-    }
     expect(
       within(cards[0]).getByText(messages.errors.validation.MISSING),
     ).toBeTruthy();
@@ -123,6 +116,20 @@ describe.each([
       }),
     ).toBeTruthy();
     expect(rail.textContent).not.toContain("unknown-raw-id");
+    const detail = openStation(cards[0]);
+    // Ports show their localized label, never the raw id (P11 F-11).
+    expect(within(detail).queryByText("file")).toBeNull();
+    expect(within(detail).queryByText("table")).toBeNull();
+    // A block <bdi> resolves to ltr and sits at the left edge under right-aligned Arabic labels (P11 F-11).
+    for (const port of [
+      messages.runReview.ports.file,
+      messages.runReview.ports.table,
+    ]) {
+      const isolate = within(detail).getByText(port);
+      expect(isolate.tagName).toBe("BDI");
+      expect(isolate.className).not.toContain("block");
+      expect(isolate.parentElement?.tagName).toBe("DIV");
+    }
   });
 
   it("numbers the inputs of a multi-table operation from 1", async () => {
@@ -151,11 +158,11 @@ describe.each([
     );
 
     const table = locale === "en" ? "Table" : "الجدول";
-    const card = await screen.findByRole("article");
+    const detail = openStation(await screen.findByRole("article"));
     for (const n of [1, 10]) {
-      expect(within(card).getByText(`${table} ${n}`).tagName).toBe("BDI");
+      expect(within(detail).getByText(`${table} ${n}`).tagName).toBe("BDI");
     }
-    expect(within(card).queryByText(/in_\d/)).toBeNull();
+    expect(within(detail).queryByText(/in_\d/)).toBeNull();
   });
 
   it("names the two compared files first and second, not left and right", () => {
@@ -193,9 +200,11 @@ describe.each([
         </NextIntlClientProvider>
       </div>,
     );
-    const card = await screen.findByRole("article");
-    expect(within(card).getByText("mystery_port").tagName).toBe("BDI");
-    expect(within(card).getByText(messages.runReview.ports.file)).toBeTruthy();
+    const detail = openStation(await screen.findByRole("article"));
+    expect(within(detail).getByText("mystery_port").tagName).toBe("BDI");
+    expect(
+      within(detail).getByText(messages.runReview.ports.file),
+    ).toBeTruthy();
   });
 
   function showPlan(reviewIssues: RunIssue[], state: Run["state"]) {
