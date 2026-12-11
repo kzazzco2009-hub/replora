@@ -25,7 +25,7 @@ describe.each([
 ] as const)("home ($dir)", ({ dir, locale, messages }) => {
   const { home, runHistory, workflowList, runProgress, runReview } = messages;
 
-  function showHome() {
+  function renderHome() {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
@@ -38,7 +38,16 @@ describe.each([
         </NextIntlClientProvider>
       </div>,
     );
+  }
 
+  async function showHome() {
+    renderHome();
+    return showHomeLists();
+  }
+
+  /** The lists appear once the runs have answered. */
+  async function showHomeLists() {
+    await screen.findByRole("region", { name: home.recentRuns });
     return {
       runs: within(screen.getByRole("region", { name: home.recentRuns })),
       workflows: within(
@@ -57,19 +66,21 @@ describe.each([
         );
       }),
     );
-    const { runs, workflows } = showHome();
+    renderHome();
     expect(
       screen.getByRole("heading", { level: 1, name: home.title }),
     ).toBeTruthy();
-    expect(runs.getByRole("status", { name: runHistory.loading })).toBeTruthy();
-    expect(
-      workflows.getByRole("status", { name: workflowList.loading }),
-    ).toBeTruthy();
+    // No list heading yet: the onboarding card may still lead the page.
+    expect(screen.queryByRole("region")).toBeNull();
+    for (const name of [runHistory.loading, workflowList.loading])
+      expect(screen.getByRole("status", { name })).toBeTruthy();
     expect(
       screen
         .getByRole("link", { name: home.newReconciliation })
         .getAttribute("href"),
     ).toBe(`/${locale}/new-run`);
+
+    const { runs, workflows } = await showHomeLists();
     expect(
       runs.getByRole("link", { name: home.viewAllRuns }).getAttribute("href"),
     ).toBe(`/${locale}/runs`);
@@ -118,7 +129,7 @@ describe.each([
   it("renders each empty state", async () => {
     setScenario("runs_list", "EMPTY");
     setScenario("workflows_list", "EMPTY");
-    const { runs, workflows } = showHome();
+    const { runs, workflows } = await showHome();
     expect(await runs.findByText(messages.home.runsEmpty)).toBeTruthy();
     expect(await workflows.findByText(home.workflowsEmpty)).toBeTruthy();
   });
@@ -128,7 +139,7 @@ describe.each([
     async (list) => {
       const scenario = list === "runs" ? "runs_list" : "workflows_list";
       setScenario(scenario, "RATE_LIMITED");
-      const sections = showHome();
+      const sections = await showHome();
       const failing = sections[list];
       const other = sections[list === "runs" ? "workflows" : "runs"];
       const alert = await failing.findByRole("alert");

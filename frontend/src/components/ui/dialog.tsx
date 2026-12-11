@@ -16,7 +16,9 @@ export interface DialogProps {
 
 /** design.md §3: dialogs use radius-dialog and surface-raised elevation.
  * Callers open it from state, not a Radix Trigger, so Radix has nothing to
- * return focus to: the element focused at open gets it back on close. */
+ * return focus to: the element focused at open gets it back on close. A field
+ * that should start focused takes `data-autofocus`, not `autoFocus`: that one
+ * runs first, so Radix never reports the open and the opener is lost. */
 export function Dialog({
   open,
   onOpenChange,
@@ -35,8 +37,14 @@ export function Dialog({
         <RadixDialog.Overlay className="fixed inset-0 bg-black/50" />
         <RadixDialog.Content
           aria-describedby={undefined}
-          onOpenAutoFocus={() => {
+          onOpenAutoFocus={(event) => {
             opener.current = document.activeElement;
+            const content = event.currentTarget as HTMLElement;
+            const first =
+              content.querySelector<HTMLElement>("[data-autofocus]");
+            if (!first) return;
+            event.preventDefault();
+            first.focus();
           }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
