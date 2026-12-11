@@ -361,7 +361,7 @@ Goal: frozen domain models that both developers rely on.
 - [x] P17.3 Query review: `EXPLAIN` on the top 20 queries in Postgres to confirm index usage. Add missing indexes.
 - [ ] P17.4 Frontend performance: Lighthouse CI budgets, bundle analysis, image and font optimization, immutable caching for static assets.
 - [x] P17.5 Security audit: run the full security.md checklist, OWASP ZAP baseline scan, semgrep, dependency audit, and a manual IDOR sweep. *(2026-12-10: checklist run and IDOR sweep 2026-12-06; ZAP re-scan, semgrep and audits clean 2026-12-08 (T17.5); S‑63 e2e #402 merged `eb67354`; evidence in `security.md`, Phase 17 notes)*
-- [ ] P17.6 Fix all critical and high findings. Document any accepted residual risks.
+- [x] P17.6 Fix all critical and high findings. Document any accepted residual risks. *(2026-12-11: no critical or high finding open: ZAP re-scan 0 High (2026-12-08), semgrep and audits clean (T17.5); S‑13 closed: run time limit (#305), node time limit (2026-12-08), memory guard `TABLE_TOO_LARGE` (#415, merged `d7394db`); residual risks recorded in `security.md`, Phase 17 notes: a handler can't be stopped mid-node (ended by `maxDuration`), CSP `style-src 'unsafe-inline'` (S‑61). Phases 15/16 verify their own S‑items at G15/G16.)*
 - [ ] P17.7 Cross-browser: the Playwright suite passes on Chromium, WebKit (Safari/iOS) and Firefox (NFR‑11).
 - [ ] P17.8 Legal and public pages, bilingual: privacy policy, terms of use, and a minimal landing page (what Replora does, sign up). Content is reviewed against D14.
 - [ ] Tests T17.* pass · all security items re-verified · **Gate G17 (application complete on localhost)**
