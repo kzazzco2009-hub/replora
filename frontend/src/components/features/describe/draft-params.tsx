@@ -7,12 +7,12 @@ import { FormAlert } from "@/components/features/auth/form-alert";
 import { operationTitleKey } from "@/components/features/run-review/operation-labels";
 import { Button } from "@/components/ui/button";
 import {
-  draftQueryKey,
   updateDraft,
   useVersionedDraft,
+  versionedDraftQueryKey,
   type VersionedDraft,
 } from "@/lib/api/draft-update";
-import type { Draft } from "@/lib/api/drafts";
+import { draftQueryKey, type Draft } from "@/lib/api/drafts";
 import { mapProblem } from "@/lib/api/error-messages";
 import { isApiError } from "@/lib/api/problem";
 import { useOperations } from "@/lib/api/runs";
@@ -124,7 +124,8 @@ function ParamsForm({
         etag,
       ),
     onSuccess: (saved) => {
-      client.setQueryData(draftQueryKey(wsId, draft.id), saved);
+      client.setQueryData(versionedDraftQueryKey(wsId, draft.id), saved);
+      client.setQueryData(draftQueryKey(wsId, draft.id), saved.draft);
       setEdits({});
       onSaved(saved.draft);
     },
