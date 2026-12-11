@@ -232,7 +232,16 @@
     "noWorkspace": "No workspace is available.",
     "emptyHint": "Files you upload appear here.",
     "emptyAction": "Upload files",
-    "noResults": "No files of this type."
+    "noResults": "No files of this type.",
+    "actions": "Actions",
+    "delete": "Delete",
+    "deleteNamed": "Delete {name}",
+    "deleteTitle": "Delete this file?",
+    "deleteBody": "The file and its stored data will be deleted. This can't be undone.",
+    "deleteConfirm": "Delete file",
+    "deleteCancel": "Cancel",
+    "deleteClose": "Close",
+    "deleted": "Deleted <name></name>."
   },
   "runHistory": {
     "heading": "Run history",
@@ -445,11 +454,13 @@
       "SCHEMA_DRIFT": "A column this workflow expects isn't in the file. Choose how to continue.",
       "FILE_INTEGRITY": "This file is missing or no longer matches what was uploaded. Upload it again and start a new run.",
       "NODE_TIMEOUT": "This step took longer than the allowed time ({seconds, plural, one {{secondsText} second} other {{secondsText} seconds}}), so it was stopped and nothing was kept from it. Try a smaller file, or split the file into parts.",
+      "OUTPUT_TOO_LARGE": "The result of this step is larger than the file size limit, so it couldn't be saved. Filter or split the data to make a smaller result, then run it again.",
       "TXT_EMPTY": "This text file has no content.",
       "SHEET_EMPTY": "The selected sheet has no data.",
       "SHEET_NOT_FOUND": "This workbook has no sheet with that name.",
       "SHEET_DUPLICATE_HEADER": "Two columns in this sheet have the same name.",
       "SHEET_TOO_LARGE": "This sheet has more cells than allowed.",
+      "TABLE_TOO_LARGE": "This file has more cells (rows × columns) than one table may hold. Split it into smaller files and upload them again.",
       "SHEET_FORMULAS": "Formulas were read as their last saved values; formulas that were never calculated are empty.",
       "SHEET_MERGED": "Merged cells keep their value only in the top-left cell.",
       "SHEETS_IGNORED": "Only one sheet was read. The other sheets, including hidden ones, were not.",
@@ -576,6 +587,46 @@
     "zipUnsupported": "Files inside a ZIP can't be used as input yet. Upload them on their own.",
     "chooseTemplate": "Choose a template",
     "selectFile": "Select a file",
+    "params": {
+      "title": "Step settings",
+      "columns": "Columns in your files",
+      "step": "Step {number}: {step}",
+      "save": "Save settings",
+      "saved": "Settings saved.",
+      "savedInvalid": "Saved, but a setting still needs attention.",
+      "unsaved": "Unsaved changes. Save them before you review the plan.",
+      "conflict": "This plan changed in another tab. Reload to see the latest version.",
+      "reload": "Reload",
+      "loadError": "The step settings couldn't be loaded.",
+      "retry": "Try again",
+      "required": "This setting is required.",
+      "invalid": "This value isn't allowed.",
+      "default": "Default",
+      "pickColumn": "Pick a column",
+      "onePerLine": "One per line.",
+      "fields": {
+        "key": "Key column",
+        "value": "Value column",
+        "tolerance": "Allowed difference",
+        "encoding": "File encoding",
+        "source": "Columns to rename",
+        "target": "New column names",
+        "path": "File inside the ZIP",
+        "key_case": "Key letter case",
+        "numbers": "Number columns",
+        "dates": "Date columns",
+        "date_order": "Date order"
+      },
+      "options": {
+        "utf-8-sig": "UTF-8 (opens correctly in Excel)",
+        "utf-8": "UTF-8",
+        "upper": "Upper case",
+        "lower": "Lower case",
+        "as_is": "As written",
+        "DMY": "Day, month, year",
+        "MDY": "Month, day, year"
+      }
+    },
     "back": "Back",
     "createDraft": "Create draft",
     "creatingDraft": "Creating draft…",
@@ -618,6 +669,11 @@
       "budgetExceeded": "Today’s AI limit for this workspace is used. Use a template, or try again later.",
       "budgetExceededWait": "Today’s AI limit for this workspace is used. Use a template, or try again in about {wait}.",
       "unavailable": "The AI planner isn’t available right now. Use a template or try again later."
+    },
+    "issues": {
+      "errors": "This plan can't run yet",
+      "warnings": "Check before you continue",
+      "atStep": "{step}: {message}"
     }
   },
   "newRunWizard": {

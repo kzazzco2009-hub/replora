@@ -406,6 +406,9 @@
     "SHEET_DUPLICATE_HEADER": {
       "description": "Two sheet columns have the same name, so they can't be told apart (params.columns)."
     },
+    "TABLE_TOO_LARGE": {
+      "description": "The CSV, TXT, JSON or XML table has more cells (rows × columns) than allowed (params.limit: 1,000,000)."
+    },
     "SHEET_TOO_LARGE": {
       "description": "The sheet has more cells than allowed (params.limit: 1,000,000)."
     },
@@ -453,6 +456,9 @@
     },
     "NODE_TIMEOUT": {
       "description": "A step ran longer than its node_timeout_seconds and was failed with no output kept (S-13; params.seconds)."
+    },
+    "OUTPUT_TOO_LARGE": {
+      "description": "A step's output is larger than the workflow's max_file_size (at most the 50 MiB upload limit), so it was failed and nothing was stored (P18.5; params.limit and params.size, in bytes)."
     }
   }
 }
