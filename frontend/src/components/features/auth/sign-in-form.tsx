@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Info, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useTransition } from "react";
+import { useRef, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/routing";
@@ -17,14 +17,13 @@ import { safeReturnTo } from "@/lib/safe-return-to";
 import { useMounted } from "@/lib/use-mounted";
 import { AuthCard } from "./auth-card";
 import { FormAlert } from "./form-alert";
+import { useFormErrors } from "./use-form-errors";
 export function SignInForm() {
   const t = useTranslations();
   const { locale } = useParams<{ locale: string }>();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
-  const formRef = useRef<HTMLFormElement>(null);
-  const alertRef = useRef<HTMLDivElement>(null);
 
   // Read from the DOM: text typed before React loads never reaches state.
   const emailRef = useRef<HTMLInputElement>(null);
@@ -62,16 +61,10 @@ export function SignInForm() {
     },
   });
 
+  const { formRef, alertRef, fieldChecks, check } = useFormErrors(
+    mutation.error,
+  );
   const busy = mutation.isPending || isLeaving;
-
-  // After the render that shows the errors: the first invalid field, else the alert.
-  useEffect(() => {
-    if (!mutation.error) return;
-    const invalid = formRef.current?.querySelector<HTMLElement>(
-      '[aria-invalid="true"]',
-    );
-    (invalid ?? alertRef.current)?.focus();
-  }, [mutation.error]);
 
   const apiError = isApiError(mutation.error) ? mutation.error : null;
   const isNetworkError = mutation.error != null && !apiError;
@@ -90,6 +83,7 @@ export function SignInForm() {
           : null));
 
   function fieldMessage(name: string) {
+    if (fieldChecks[name]) return t(fieldChecks[name]);
     const field = fieldErrors?.fields[name];
     return field
       ? t(field.messageKey, field.params as Record<string, string | number>)
@@ -114,12 +108,15 @@ export function SignInForm() {
       ) : null}
       <form
         ref={formRef}
+        noValidate
         // Never GET: credentials must not be able to reach a URL.
         method="post"
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!busy) mutation.mutate();
+          if (busy) return;
+          if (check()) mutation.mutate();
+          else mutation.reset();
         }}
       >
         {formAlert ? (
@@ -136,6 +133,7 @@ export function SignInForm() {
         ) : null}
         <Input
           label={t("auth.signIn.emailLabel")}
+          name="email"
           type="email"
           autoComplete="email"
           required
@@ -144,6 +142,7 @@ export function SignInForm() {
         />
         <Input
           label={t("auth.signIn.passwordLabel")}
+          name="password"
           type="password"
           autoComplete="current-password"
           required

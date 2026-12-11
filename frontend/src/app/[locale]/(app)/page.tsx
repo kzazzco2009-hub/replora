@@ -8,6 +8,7 @@ import {
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { HomeSkeleton } from "@/components/features/home/home-skeleton";
 import { OnboardingCard } from "@/components/features/home/onboarding-card";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -107,6 +108,8 @@ export default function Home() {
           listWorkflows({ workspaceId, limit: workflowLimit }, signal)
       : skipToken,
   });
+  // Only the first answer: a retry keeps the page and shows its own state in the list.
+  const deciding = workspaceId ? !runs.isFetched : me.status === "pending";
 
   return (
     <div className="grid gap-5">
@@ -119,82 +122,93 @@ export default function Home() {
           {t("home.newReconciliation")}
         </Link>
       </div>
-      {workspaceId ? (
-        <OnboardingCard
-          wsId={workspaceId}
-          show={runs.status === "success" && runs.data.items.length === 0}
-        />
-      ) : null}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <HomeList
-          id="runs"
-          title={t("home.recentRuns")}
-          viewAll={t("home.viewAllRuns")}
-          loading={t("runHistory.loading")}
-          empty={t(workspaceId ? "home.runsEmpty" : "runHistory.noWorkspace")}
-          error={t("home.runsError")}
-          source={workspaceId ? runs : me}
-          items={runs.data?.items.map((run) => {
-            const needsReview =
-              run.state === "AWAITING_APPROVAL" || run.state === "NEEDS_REVIEW";
-            const href = `/${locale}/runs/${encodeURIComponent(run.id)}${needsReview ? "/review" : ""}`;
-            return (
-              <li
-                key={run.id}
-                className="flex flex-wrap items-center justify-between gap-x-3 rounded-control bg-surface px-3 py-2"
-              >
-                <div className="grid content-start [min-inline-size:0]">
-                  <Link
-                    href={href}
-                    className={`${linkClass} justify-self-start text-petrol underline`}
+      {deciding ? (
+        <HomeSkeleton />
+      ) : (
+        <>
+          {workspaceId ? (
+            <OnboardingCard
+              wsId={workspaceId}
+              show={runs.status === "success" && runs.data.items.length === 0}
+            />
+          ) : null}
+          <div className="grid gap-4 lg:grid-cols-2">
+            <HomeList
+              id="runs"
+              title={t("home.recentRuns")}
+              viewAll={t("home.viewAllRuns")}
+              loading={t("runHistory.loading")}
+              empty={t(
+                workspaceId ? "home.runsEmpty" : "runHistory.noWorkspace",
+              )}
+              error={t("home.runsError")}
+              source={workspaceId ? runs : me}
+              items={runs.data?.items.map((run) => {
+                const needsReview =
+                  run.state === "AWAITING_APPROVAL" ||
+                  run.state === "NEEDS_REVIEW";
+                const href = `/${locale}/runs/${encodeURIComponent(run.id)}${needsReview ? "/review" : ""}`;
+                return (
+                  <li
+                    key={run.id}
+                    className="flex flex-wrap items-center justify-between gap-x-3 rounded-control bg-surface px-3 py-2"
                   >
-                    <bdi
-                      dir="ltr"
-                      className="whitespace-pre-wrap wrap-anywhere"
-                    >
-                      {run.title}
+                    <div className="grid content-start [min-inline-size:0]">
+                      <Link
+                        href={href}
+                        className={`${linkClass} justify-self-start text-petrol underline`}
+                      >
+                        <bdi
+                          dir="ltr"
+                          className="whitespace-pre-wrap wrap-anywhere"
+                        >
+                          {run.title}
+                        </bdi>
+                      </Link>
+                      <DateTime
+                        value={run.created_at}
+                        className="text-sm text-ink-muted"
+                      />
+                    </div>
+                    <StatusChip
+                      status={run.state}
+                      label={t(`runProgress.states.${run.state}`)}
+                    />
+                  </li>
+                );
+              })}
+            />
+            <HomeList
+              id="workflows"
+              title={t("workflowList.caption")}
+              viewAll={t("home.viewAllWorkflows")}
+              loading={t("workflowList.loading")}
+              empty={t(
+                workspaceId
+                  ? "home.workflowsEmpty"
+                  : "workflowList.noWorkspace",
+              )}
+              error={t("home.workflowsError")}
+              source={workspaceId ? workflows : me}
+              items={workflows.data?.items.map((workflow) => (
+                <li
+                  key={workflow.id}
+                  className="rounded-control bg-surface px-3 py-2"
+                >
+                  <Link
+                    href={workflowPath(locale, workflow.id)}
+                    className={`${linkClass} text-petrol underline`}
+                  >
+                    <bdi className="whitespace-pre-wrap wrap-anywhere">
+                      {workflow.name}
                     </bdi>
                   </Link>
-                  <DateTime
-                    value={run.created_at}
-                    className="text-sm text-ink-muted"
-                  />
-                </div>
-                <StatusChip
-                  status={run.state}
-                  label={t(`runProgress.states.${run.state}`)}
-                />
-              </li>
-            );
-          })}
-        />
-        <HomeList
-          id="workflows"
-          title={t("workflowList.caption")}
-          viewAll={t("home.viewAllWorkflows")}
-          loading={t("workflowList.loading")}
-          empty={t(
-            workspaceId ? "home.workflowsEmpty" : "workflowList.noWorkspace",
-          )}
-          error={t("home.workflowsError")}
-          source={workspaceId ? workflows : me}
-          items={workflows.data?.items.map((workflow) => (
-            <li
-              key={workflow.id}
-              className="rounded-control bg-surface px-3 py-2"
-            >
-              <Link
-                href={workflowPath(locale, workflow.id)}
-                className={`${linkClass} text-petrol underline`}
-              >
-                <bdi className="whitespace-pre-wrap wrap-anywhere">
-                  {workflow.name}
-                </bdi>
-              </Link>
-            </li>
-          ))}
-        />
-      </div>
+                </li>
+              ))}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 }
