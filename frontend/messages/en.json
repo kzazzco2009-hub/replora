@@ -232,7 +232,16 @@
     "noWorkspace": "No workspace is available.",
     "emptyHint": "Files you upload appear here.",
     "emptyAction": "Upload files",
-    "noResults": "No files of this type."
+    "noResults": "No files of this type.",
+    "actions": "Actions",
+    "delete": "Delete",
+    "deleteNamed": "Delete {name}",
+    "deleteTitle": "Delete this file?",
+    "deleteBody": "The file and its stored data will be deleted. This can't be undone.",
+    "deleteConfirm": "Delete file",
+    "deleteCancel": "Cancel",
+    "deleteClose": "Close",
+    "deleted": "Deleted <name></name>."
   },
   "runHistory": {
     "heading": "Run history",

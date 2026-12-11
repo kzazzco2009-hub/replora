@@ -232,7 +232,16 @@
     "noWorkspace": "لا توجد مساحة عمل متاحة.",
     "emptyHint": "تظهر هنا الملفات التي ترفعها.",
     "emptyAction": "رفع ملفات",
-    "noResults": "لا توجد ملفات من هذا النوع."
+    "noResults": "لا توجد ملفات من هذا النوع.",
+    "actions": "الإجراءات",
+    "delete": "حذف",
+    "deleteNamed": "حذف {name}",
+    "deleteTitle": "حذف هذا الملف؟",
+    "deleteBody": "سيُحذف الملف وبياناته المخزّنة، ولا يمكن التراجع عن ذلك.",
+    "deleteConfirm": "حذف الملف",
+    "deleteCancel": "إلغاء",
+    "deleteClose": "إغلاق",
+    "deleted": "تم حذف <name></name>."
   },
   "runHistory": {
     "heading": "سجل التشغيلات",
