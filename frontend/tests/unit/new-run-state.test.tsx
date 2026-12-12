@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import NewRunPage from "../../src/app/[locale]/(app)/new-run/page";
@@ -12,6 +13,7 @@ import en from "../../messages/en.json";
 import { DRAFT_OK } from "../msw/handlers/drafts";
 import { sampleFiles } from "../msw/handlers/files";
 import { setScenario } from "../msw/scenarios";
+import { server } from "../msw/server";
 import { installSelectJsdomPolyfills } from "./select-jsdom-polyfills";
 
 const push = vi.fn();
@@ -143,6 +145,53 @@ describe("new-run wizard state", () => {
 
     expect(await createdHeading()).toBeTruthy();
     expect(screen.getByText(DRAFT_OK.id)).toBeTruthy();
+  });
+
+  it("opens the step settings of a created draft without crashing", async () => {
+    // The wizard caches the created draft; the settings read the same draft with its ETag.
+    const withStep = {
+      ...DRAFT_OK,
+      definition: {
+        ...DRAFT_OK.definition,
+        nodes: [
+          {
+            id: "compare",
+            operation: { id: "compare", version: 1 },
+            params: {},
+          },
+        ],
+      },
+    };
+    server.use(
+      http.post("/api/v1/workspaces/:ws_id/drafts", () =>
+        HttpResponse.json(withStep, {
+          status: 201,
+          headers: { ETag: '"v1"' },
+        }),
+      ),
+      http.get("/api/v1/workspaces/:ws_id/drafts/:draft_id", () =>
+        HttpResponse.json(withStep, { headers: { ETag: '"v1"' } }),
+      ),
+      http.get("/api/v1/operations", () =>
+        HttpResponse.json([
+          {
+            id: "compare",
+            version: 1,
+            title_key: "operations.compare.title",
+            inputs: [],
+            outputs: [],
+            params_schema: { properties: { key: { type: "string" } } },
+          },
+        ]),
+      ),
+    );
+    writeWizardState("ws-1", saved);
+    load("?step=describe");
+    await template();
+    fireEvent.click(button(en.describe.createDraft));
+
+    expect(await screen.findByText(en.describe.params.title)).toBeTruthy();
+    expect(await createdHeading()).toBeTruthy();
   });
 
   it("falls back to Describe when the draft is gone", async () => {

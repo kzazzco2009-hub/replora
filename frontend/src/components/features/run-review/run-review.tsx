@@ -16,6 +16,7 @@ import {
   useRun,
   type Run,
 } from "@/lib/api/runs";
+import { useCan } from "@/lib/use-can";
 import { RunPlan } from "./run-plan";
 import { RunResolve } from "./run-resolve";
 
@@ -24,6 +25,7 @@ export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
   const locale = useLocale();
   const query = useRun(wsId, runId);
   const operations = useOperations();
+  const mayApprove = useCan("runs.approve", wsId);
   const [confirmHash, setConfirmHash] = useState<string | null>(null);
   const attempt = useRef<{ hash: string; key: string } | null>(null);
   const approve = useMutation({
@@ -99,7 +101,7 @@ export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
     <div className="flex flex-col gap-6">
       <h1 className="text-xl font-semibold">{t("runReview.heading")}</h1>
       <RunPlan run={run} />
-      {run.state === "NEEDS_REVIEW" && (
+      {run.state === "NEEDS_REVIEW" && mayApprove && (
         <RunResolve
           key={JSON.stringify([run.id, run.plan_hash, run.review_issues])}
           wsId={wsId}
@@ -133,7 +135,10 @@ export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
             {t("runReview.openRun")}
           </Link>
         )}
-        {run.state === "AWAITING_APPROVAL" && (
+        {!mayApprove &&
+          (run.state === "AWAITING_APPROVAL" ||
+            run.state === "NEEDS_REVIEW") && <p>{t("viewer.approve")}</p>}
+        {run.state === "AWAITING_APPROVAL" && mayApprove && (
           <>
             {approve.isError && (
               <ul role="alert">
