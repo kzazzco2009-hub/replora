@@ -13,6 +13,7 @@ import {
   runQueryKey,
   type Run,
 } from "@/lib/api/runs";
+import { useCan } from "@/lib/use-can";
 
 const terminal = {
   SUCCEEDED: "succeeded",
@@ -65,10 +66,12 @@ const linkClass =
   "inline-flex min-h-11 min-w-11 items-center rounded-control px-3 font-medium text-petrol underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 
 export function RunActions({
+  wsId,
   runId,
   state,
   cancel,
 }: {
+  wsId: string;
   runId: string;
   state: Run["state"];
   cancel: ReturnType<typeof useCancelRun>;
@@ -76,6 +79,10 @@ export function RunActions({
   const t = useTranslations();
   const locale = useLocale();
   const [open, setOpen] = useState(false);
+  const mayCancel = useCan("runs.cancel", wsId);
+  const mayStart = useCan("runs.create", wsId);
+  const cancellable = mayCancel && canCancelRun(state);
+  const reviewable = state === "NEEDS_REVIEW" || state === "AWAITING_APPROVAL";
   const outcome = Object.hasOwn(terminal, state)
     ? terminal[state as keyof typeof terminal]
     : undefined;
@@ -94,7 +101,8 @@ export function RunActions({
     !conflictMessage &&
     !cancel.isError &&
     !cancel.isPending &&
-    !canCancelRun(state)
+    !reviewable &&
+    !cancellable
   )
     return null;
 
@@ -116,13 +124,15 @@ export function RunActions({
                 {t("runProgress.viewResults")}
               </Link>
             )}
-            <Link className={linkClass} href={`/${locale}/new-run`}>
-              {t("nav.newRun")}
-            </Link>
+            {mayStart && (
+              <Link className={linkClass} href={`/${locale}/new-run`}>
+                {t("nav.newRun")}
+              </Link>
+            )}
           </div>
         </>
       )}
-      {(state === "NEEDS_REVIEW" || state === "AWAITING_APPROVAL") && (
+      {reviewable && (
         <Link
           className={linkClass}
           href={`/${locale}/runs/${encodeURIComponent(runId)}/review`}
@@ -130,7 +140,7 @@ export function RunActions({
           {t("runReview.heading")}
         </Link>
       )}
-      {(canCancelRun(state) || cancel.isPending) && (
+      {(cancellable || cancel.isPending) && (
         <Button
           variant="secondary"
           disabled={cancel.isPending}
@@ -140,7 +150,7 @@ export function RunActions({
         </Button>
       )}
       <Dialog
-        open={open && canCancelRun(state)}
+        open={open && cancellable}
         onOpenChange={setOpen}
         title={t("runProgress.confirmCancel")}
         closeLabel={t("runReview.close")}

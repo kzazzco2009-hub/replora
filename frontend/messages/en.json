@@ -354,6 +354,11 @@
     "startNewRun": "Start a new run",
     "requestFailed": "The request failed. Please try again."
   },
+  "viewer": {
+    "newRunTitle": "You can't start a run",
+    "newRunBody": "Your role in this workspace can view runs, workflows and files, but not upload files or start runs.",
+    "approve": "Your role can view this plan but can't approve it."
+  },
   "theme": {
     "toggle": {
       "groupLabel": "Theme",
