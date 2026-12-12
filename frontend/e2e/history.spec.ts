@@ -97,11 +97,22 @@ for (const locale of ["en", "ar"] as const) {
       const go = await fromHome(page, locale);
       await go.upload();
       await go.describe();
+      const posted = page.waitForResponse(
+        (response) =>
+          response.request().method() === "POST" &&
+          new URL(response.url()).pathname.endsWith("/drafts"),
+      );
       await go.draft();
-      const id = await page.locator("bdi.font-mono").innerText();
+      // The screen no longer shows the draft's id (P11 C-13): take it from the API.
+      const { id } = await (await posted).json();
+      const fetched = page.waitForResponse(
+        (response) =>
+          response.request().method() === "GET" &&
+          response.url().includes(`/drafts/${id}`),
+      );
       await page.reload();
       await expect(created(page)).toBeVisible();
-      await expect(page.getByText(id)).toBeVisible();
+      await fetched;
       await go.review();
     });
 

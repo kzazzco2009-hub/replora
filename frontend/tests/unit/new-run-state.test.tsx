@@ -144,7 +144,9 @@ describe("new-run wizard state", () => {
     load("?step=draft");
 
     expect(await createdHeading()).toBeTruthy();
-    expect(screen.getByText(DRAFT_OK.id)).toBeTruthy();
+    // The saved draft is back, ready to review; its id is not shown (P11 C-13).
+    expect(button(en.describe.review)).toBeTruthy();
+    expect(screen.queryByText(DRAFT_OK.id)).toBeNull();
   });
 
   it("opens the step settings of a created draft without crashing", async () => {
