@@ -106,12 +106,14 @@ function Preview({ location }: { location: OutputLocation }) {
         event.currentTarget.querySelector<HTMLButtonElement>("button")?.click();
     },
     cells: {
-      number: row.row,
+      number: row.row + 1,
       actions: (
         <Button
           variant="secondary"
           className="min-w-11"
-          aria-label={t("results.lineage.openRow", { row: String(row.row) })}
+          aria-label={t("results.lineage.openRow", {
+            row: String(row.row + 1),
+          })}
           onClick={(event) => {
             opener.current = event.currentTarget;
             setInspection({ query: urlKey, row: row.row });
