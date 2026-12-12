@@ -1,16 +1,21 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import tailwind from "@tailwindcss/postcss";
-import postcss, { type Root } from "postcss";
-import ar from "../../messages/ar.json";
 import { render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
+import postcss, { type Root } from "postcss";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { AppShell } from "../../src/components/shell/app-shell";
 import { ThemeProvider } from "../../src/components/theme/theme-provider";
+import ar from "../../messages/ar.json";
 import messages from "../../messages/en.json";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/en" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/en",
+  useRouter: () => ({ replace: vi.fn() }),
+  useParams: () => ({ locale: "en" }),
+}));
 vi.mock("@/i18n/routing", () => ({
   usePathname: () => "/",
   useRouter: () => ({ replace: vi.fn() }),
@@ -28,13 +33,18 @@ window.matchMedia = vi.fn().mockImplementation((query: string) => ({
 }));
 
 function renderShell() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
   return render(
     <NextIntlClientProvider locale="en" messages={messages}>
-      <ThemeProvider defaultTheme="system">
-        <AppShell>
-          <p>page content</p>
-        </AppShell>
-      </ThemeProvider>
+      <QueryClientProvider client={client}>
+        <ThemeProvider defaultTheme="system">
+          <AppShell>
+            <p>page content</p>
+          </AppShell>
+        </ThemeProvider>
+      </QueryClientProvider>
     </NextIntlClientProvider>,
   );
 }
@@ -61,6 +71,11 @@ describe("AppShell", () => {
         .getAttribute("href"),
     ).toBe("#main-content");
   });
+
+  it("shows the user menu once useMe resolves", async () => {
+    renderShell();
+    expect(await screen.findByText("سلمى")).toBeTruthy();
+  });
 });
 
 describe("AppShell responsive CSS", () => {
@@ -76,15 +91,20 @@ describe("AppShell responsive CSS", () => {
     css = result.root;
   });
 
-  function displayAtWidth(nav: HTMLElement, width: number) {
-    // Only the shell's single-class display rules in the compiled stylesheet
-    // are evaluated here. The default initial font size is 16 CSS px.
-    let display = "block";
-    css.walkDecls("display", (declaration) => {
+  function valueAtWidth(
+    element: HTMLElement,
+    property: string,
+    width: number,
+    initial: string,
+  ) {
+    // Only the shell's single-class rules in the compiled stylesheet are
+    // evaluated here. The default initial font size is 16 CSS px.
+    let value = initial;
+    css.walkDecls(property, (declaration) => {
       const rule = declaration.parent;
       if (rule?.type !== "rule" || !rule.selector.startsWith(".")) return;
       const className = rule.selector.slice(1).replaceAll("\\:", ":");
-      if (!nav.classList.contains(className)) return;
+      if (!element.classList.contains(className)) return;
 
       const parent = rule.parent;
       if (parent?.type === "atrule" && parent.name === "media") {
@@ -94,15 +114,49 @@ describe("AppShell responsive CSS", () => {
         expect(breakpoint, parent.params).toBeDefined();
         if (width < Number(breakpoint) * 16) return;
       }
-      display = declaration.value;
+      value = declaration.value;
     });
-    return display;
+    return value;
   }
+
+  const displayAtWidth = (nav: HTMLElement, width: number) =>
+    valueAtWidth(nav, "display", width, "block");
 
   describe.each([
     { locale: "en", dir: "ltr", messages },
     { locale: "ar", dir: "rtl", messages: ar },
   ] as const)("dir=$dir", ({ locale, messages }) => {
+    it.each([
+      { width: 1440, direction: "row" },
+      { width: 820, direction: "row" },
+      { width: 639, direction: "column" },
+      { width: 390, direction: "column" },
+    ])(
+      "puts the rail beside the content, not above it, at $width px ($direction)",
+      ({ width, direction }) => {
+        const { container } = render(
+          <div dir={locale === "en" ? "ltr" : "rtl"}>
+            <NextIntlClientProvider locale={locale} messages={messages}>
+              <QueryClientProvider client={new QueryClient()}>
+                <ThemeProvider defaultTheme="system">
+                  <AppShell>
+                    <p>page content</p>
+                  </AppShell>
+                </ThemeProvider>
+              </QueryClientProvider>
+            </NextIntlClientProvider>
+          </div>,
+        );
+        const root = container.querySelector<HTMLElement>(
+          "a[href='#main-content']",
+        )?.parentElement;
+        expect(root).toBeTruthy();
+        expect(
+          valueAtWidth(root as HTMLElement, "flex-direction", width, "row"),
+        ).toBe(direction);
+      },
+    );
+
     it.each([
       { width: 1440, sidebar: "flex", rail: "none", tabs: "none" },
       { width: 820, sidebar: "none", rail: "flex", tabs: "none" },
@@ -110,14 +164,22 @@ describe("AppShell responsive CSS", () => {
     ])(
       "selects the expected navigation at $width px",
       ({ width, sidebar, rail, tabs }) => {
+        const client = new QueryClient({
+          defaultOptions: {
+            queries: { retry: false },
+            mutations: { retry: false },
+          },
+        });
         const { container } = render(
           <div dir={locale === "en" ? "ltr" : "rtl"}>
             <NextIntlClientProvider locale={locale} messages={messages}>
-              <ThemeProvider defaultTheme="system">
-                <AppShell>
-                  <p>page content</p>
-                </AppShell>
-              </ThemeProvider>
+              <QueryClientProvider client={client}>
+                <ThemeProvider defaultTheme="system">
+                  <AppShell>
+                    <p>page content</p>
+                  </AppShell>
+                </ThemeProvider>
+              </QueryClientProvider>
             </NextIntlClientProvider>
           </div>,
         );

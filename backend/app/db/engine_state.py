@@ -6,6 +6,7 @@ from `run_nodes`, and skips every node already done for the same inputs (T4.4).
 
 import hashlib
 import json
+from datetime import timedelta
 from uuid import UUID
 
 from sqlalchemy.orm import Session, sessionmaker
@@ -13,7 +14,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.core.artifact_type import ArtifactType
 from app.core.artifacts import ArtifactLineage, ArtifactRef
 from app.core.draft import WorkflowDraft
-from app.core.engine.executor import Done, NodeKey
+from app.core.engine.executor import Done, NodeKey, OperationError
 from app.core.engine.run import Approval, Run
 from app.core.engine.store import Data, new_ref
 from app.core.run_state import TERMINAL_STATES, RunState
@@ -22,6 +23,7 @@ from app.core.workflow import WorkflowDefinition
 from app.db import models as m
 from app.db.base import utc_now
 from app.db.repos import get, scoped
+from app.storage.verified import read_verified
 
 
 class DbLedger:
@@ -59,14 +61,19 @@ class DbLedger:
 
     def __setitem__(self, key: NodeKey, done: Done) -> None:
         with self.sessions.begin() as session:
-            row = self._node(session, key[1])
-            if row is None:
-                row = m.RunNode(run_id=self.run_id, node_id=key[1], attempt=0)
-                session.add(row)
-            row.state, row.idempotency_key, row.finished_at = "DONE", self._hash(key), utc_now()
-            row.attempt += 1
-            row.outputs = {port: ref.model_dump(mode="json") for port, ref in done.outputs.items()}
-            row.warnings = [warning.model_dump(mode="json") for warning in done.warnings]
+            self.record(session, key, done)
+
+    def record(self, session: Session, key: NodeKey, done: Done) -> None:
+        """Mark the node done in `session`, so the caller can commit more with it."""
+        row = self._node(session, key[1])
+        if row is None:
+            row = m.RunNode(run_id=self.run_id, node_id=key[1], attempt=0)
+            session.add(row)
+        row.state, row.idempotency_key, row.finished_at = "DONE", self._hash(key), utc_now()
+        row.started_at = row.finished_at - timedelta(seconds=done.seconds)
+        row.attempt += 1
+        row.outputs = {port: ref.model_dump(mode="json") for port, ref in done.outputs.items()}
+        row.warnings = [warning.model_dump(mode="json") for warning in done.warnings]
 
 
 class DbArtifactStore:
@@ -98,7 +105,10 @@ class DbArtifactStore:
     def read(self, ref: ArtifactRef) -> Data:
         with self.sessions() as session:
             row = get(session, m.Artifact, self.workspace_id, ref.id)
-        return Data(self.storage.open(row.storage_key), row.format, row.source)
+        if row is None:  # past its retention (D11)
+            raise OperationError("FILE_INTEGRITY")
+        content = read_verified(self.storage, row.storage_key, row.sha256)
+        return Data(content, row.format, row.source)
 
 
 def save_run(

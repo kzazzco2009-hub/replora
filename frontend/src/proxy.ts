@@ -1,9 +1,11 @@
 import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
+import { createCsp, parseStorageOrigin } from "./lib/csp";
 import { safeReturnTo } from "./lib/safe-return-to";
 import { routing } from "./i18n/routing";
 
 const intlMiddleware = createMiddleware(routing);
+const storageOrigin = parseStorageOrigin(process.env.STORAGE_ORIGIN);
 
 /** Pages reachable while signed out. */
 const PUBLIC_SEGMENTS = new Set([
@@ -37,7 +39,8 @@ function hasSession(request: NextRequest): boolean {
   );
 }
 
-export default function proxy(request: NextRequest): NextResponse {
+/** next-intl's locale routing, then the signed-out redirect. */
+function route(request: NextRequest): NextResponse {
   const response = intlMiddleware(request);
   const isRedirect = response.status >= 300 && response.status < 400;
   if (isRedirect) return response;
@@ -56,6 +59,23 @@ export default function proxy(request: NextRequest): NextResponse {
   return NextResponse.redirect(signIn);
 }
 
+/**
+ * S-61: every response gets a CSP with a fresh nonce. Next reads the nonce from
+ * the CSP on the request, which next-intl forwards to the render.
+ */
+export default function proxy(request: NextRequest): NextResponse {
+  const { nonce, policy } = createCsp(
+    process.env.NODE_ENV === "development",
+    storageOrigin,
+  );
+  request.headers.set("x-nonce", nonce);
+  request.headers.set("content-security-policy", policy);
+  const response = route(request);
+  response.headers.set("content-security-policy", policy);
+  return response;
+}
+
 export const config = {
-  matcher: "/((?!api|_next|_vercel|.*\\..*).*)",
+  // The second entry covers pages with a dot in the path, e.g. a mistyped id.
+  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)", "/(ar|en)/:path*"],
 };

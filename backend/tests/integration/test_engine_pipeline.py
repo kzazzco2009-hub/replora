@@ -122,7 +122,7 @@ def test_a_replay_of_the_saved_pipeline_gives_the_same_report_hash():
     saved = PIPELINE.model_copy(update={"workflow_id": uuid4(), "workflow_version": 1})
     first, store = pipeline(run=approved(saved))
     upload = store.put(Data(bundle(), "zip"), T.RAW_FILE, ArtifactLineage())
-    run, issues = start_replay(saved, {"bundle": ReplayInput(upload, [])}, NOW)
+    run, issues = start_replay(saved, {"bundle": ReplayInput(type=upload.type, columns=[])}, NOW)
     assert issues == []
     again, _ = pipeline(run=approve(run, run.plan_hash, uuid4(), NOW), store=store)
     assert again.outputs["report"].sha256 == first.outputs["report"].sha256

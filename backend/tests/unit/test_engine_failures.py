@@ -93,3 +93,23 @@ def test_a_continue_policy_keeps_the_warning_and_finishes():
     assert result.run.state is RunState.SUCCEEDED
     assert [(i.code, i.node_id) for i in result.issues] == [("LOW_CONFIDENCE", "b")]
     assert spy.calls == ["a", "c", "b", "d"]
+
+
+def test_a_warning_without_options_can_be_accepted_with_continue():
+    result = run_it(diamond(), Spy(warn={"b"}))
+
+    [issue] = result.issues
+    assert issue.params == {"options": ["continue"]}
+
+
+def test_a_warning_accepted_on_its_node_is_kept_and_the_run_finishes():
+    defn = diamond()
+    accepted = [n.model_copy(update={"accepted_warnings": ["LOW_CONFIDENCE"]}) if n.id == "b" else n
+                for n in defn.nodes]  # fmt: skip
+    spy = Spy(warn={"b"})
+
+    result = run_it(defn.model_copy(update={"nodes": accepted}), spy)
+
+    assert result.run.state is RunState.SUCCEEDED
+    assert [(i.code, i.node_id, i.params) for i in result.issues] == [("LOW_CONFIDENCE", "b", {})]
+    assert spy.calls == ["a", "c", "b", "d"]

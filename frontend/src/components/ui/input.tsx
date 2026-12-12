@@ -23,7 +23,7 @@ export function Input({ label, error, className = "", ...props }: InputProps) {
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
         {...props}
-        className={`min-h-11 rounded-control border bg-surface px-3 text-base text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${error ? "border-missing" : "border-line"} ${className}`}
+        className={`min-h-11 rounded-control border bg-surface px-3 text-base text-ink outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${error ? "border-missing" : "border-line"} ${className}`}
       />
       {error ? (
         <p

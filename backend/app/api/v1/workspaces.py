@@ -9,6 +9,7 @@ from sqlalchemy import select
 from app.api.models import Cursor, Limit
 from app.api.problem import ERROR_RESPONSES, NOT_FOUND_RESPONSE, ProblemError
 from app.api.session import cursor_position, database, now
+from app.api.v1.auth import link
 from app.api.v1.auth_models import TokenRequest
 from app.api.v1.workspace_models import (
     AuditEvent,
@@ -28,6 +29,7 @@ from app.auth.permissions import Rank, Role
 from app.auth.tokens import digest, new_secret
 from app.db import models as m
 from app.db.repos import cursor_of, page_query
+from app.retention import purge_workspace
 
 INVITE_TTL = timedelta(days=7)
 
@@ -67,7 +69,9 @@ def delete_workspace(ws_id: UUID, request: Request) -> None:
         space = session.get(m.Workspace, ws_id)
         if space.personal:
             raise ProblemError(409, "PERSONAL_WORKSPACE_UNDELETABLE", "Personal workspace")
-        session.delete(space)
+        purge_workspace(session, request.app.state.storage, space)
+        audit.record(session, "workspace.deleted", request.state.caller.user.id,
+                     target_type="workspace", target_id=str(ws_id))  # fmt: skip
 
 
 @scoped.get("/members")
@@ -143,7 +147,7 @@ def invite(ws_id: UUID, body: InvitationRequest, request: Request) -> Invitation
         session.flush()
         audit.record(session, "member.invited", actor.id, workspace_id=ws_id,
                      target_type="invitation", target_id=str(row.id))  # fmt: skip
-    page = f"{request.app.state.settings.app_url}/invite?token={token}"
+    page = link(request, actor.locale, "invite", token)
     request.app.state.mailer.send(compose(row.email, "invite", actor.locale, page))
     return _invitation(row, at)
 

@@ -56,7 +56,7 @@ Companion documents (all in `docs/` in the repo; the old OneDrive `Planning/` co
 | D1 | Backend framework | **FastAPI + SQLAlchemy 2 + Alembic + Pydantic v2** (Python, managed with `uv`). |
 | D2 | Frontend framework | **Next.js (App Router, latest) + TypeScript + Tailwind CSS v4**, deployed on Vercel. |
 | D3 | Authentication | **Backend-owned auth** (argon2id, httpOnly cookie sessions, refresh rotation). It works the same on SQLite and Supabase. The alternative is Supabase Auth, which needs the Supabase CLI and Docker locally. |
-| D4 | Email provider (verification, reset) | Console sink locally; **Resend** in production. |
+| D4 | Email provider (verification, reset) | Console sink locally. **Until commercial launch:** SMTP through a dedicated Gmail account (app password, no own domain). **At commercial launch:** Resend on our own domain (decisions.md, 2026-12-05). |
 | D5 | DOC (legacy Word) support | Defer. Offer "convert to DOCX first" guidance in the MVP. Revisit with a container worker. |
 | D6 | OCR engine | Container worker with Tesseract (keeps data private) vs an external OCR API (needs a separate privacy consent). Decide at the Phase 16 gate. |
 | D7 | AI planner provider | OpenRouter (key already present), with a configurable model and **no raw file content sent by default**. |
@@ -283,7 +283,7 @@ Goal: frozen domain models that both developers rely on.
   - a 50 MiB signed upload.
   Record the results. **Decide D9.** Tear down or keep it as staging.
 - [x] P8.9 `If-Match` (ETag) required on PATCH of drafts and workflows. A stale version gets 412 `PRECONDITION_FAILED`.
-- [ ] Tests T8.* pass · Security S‑16, S‑17, S‑50…S‑53 verified · **Gate G8 (backend MVP complete + production path proven)**
+- [x] Tests T8.* pass · Security S‑16, S‑17, S‑50…S‑53 verified · **Gate G8 (backend MVP complete + production path proven)**
 
 ### Phase 9 — Frontend foundation (M) *(runs in parallel with Phases 4–8, see frontend_plan.md)*
 - [x] P9.1 Design tokens from `design.md` as CSS variables. Tailwind v4 `@theme`. Light and dark palettes.
@@ -291,54 +291,54 @@ Goal: frozen domain models that both developers rely on.
 - [x] P9.3 i18n: `next-intl` with `/ar` and `/en` routes. `dir="rtl"` for Arabic. **Logical CSS properties only** (`ms-`, `pe-`, `start`, `end`). The Arabic and Latin fonts load via `next/font`. *(#30 routing and `lang`/`dir`, #37 Readex Pro and messages, #38 logical-CSS lint rule; marked done by the frontend in #39)*
 - [x] P9.4 App shell, responsive at three sizes: sidebar (≥ 1024 px), collapsible rail (640–1023 px), bottom navigation (< 640 px). *(#46, #47; ticked in the frontend plan by #61)*
 - [x] P9.5 Core UI kit: Button, Input, Select, Dialog, Sheet, Toast, Tabs, Table, Badge, EmptyState, ErrorState, **Skeleton** (one variant per layout). *(#48, #49, #54, #62–#66; ticked in the frontend plan by #133)*
-- [ ] P9.6 API client generated from `contracts/openapi.json`. TanStack Query (staleTime and ETag aware). MSW mocks from `contracts/fixtures`.
-- [ ] P9.7 Auth screens: sign in, sign up, verify email, forgot and reset password. Protected routes in the Next.js request proxy (`proxy.ts` in Next 16; verify the current name at P0.1).
-- [ ] P9.8 Route `loading.tsx` with layout-matched skeletons for every data page. Suspense boundaries.
+- [x] P9.6 API client generated from `contracts/openapi.json`. TanStack Query (staleTime and ETag aware). MSW mocks from `contracts/fixtures`.
+- [x] P9.7 Auth screens: sign in, sign up, verify email, forgot and reset password. Protected routes in the Next.js request proxy (`proxy.ts` in Next 16; verify the current name at P0.1).
+- [x] P9.8 Route `loading.tsx` with layout-matched skeletons for every data page. Suspense boundaries.
 - [ ] Tests T9.* pass · Security S‑60…S‑64 verified · **Gate G9**
 
 ### Phase 10 — Frontend core flow (L)
-- [ ] P10.1 New run wizard, step 1 Upload: drag and drop plus picker, per-file progress, direct-to-storage PUT, validation errors per file.
-- [ ] P10.2 Step 2 Describe: pick a template (MVP) or write a natural-language prompt (after Phase 12), with example prompts in AR and EN.
-- [ ] P10.3 Step 3 Review plan: the **pipeline rail** (design.md signature), node details, parameters, warnings, and validation errors mapped to nodes.
-- [ ] P10.4 Step 4 Approve: shows the plan hash summary, then explicit approval.
-- [ ] P10.5 Run detail: live status (polling `events?after=` with backoff), per-node state, cancel action.
-- [ ] P10.6 Results: summary, a virtualized table preview with diff colors, and downloads. PARTIAL and NEEDS_REVIEW states are explained.
-- [ ] P10.7 Files library, runs history, workspace home (recent runs, saved workflows), and settings: profile, language, theme, timezone, MFA, members and invitations, export my data, delete account. Also the invitation-accept page.
-- [ ] P10.8 Integrate with the real backend (MSW off). Fix contract mismatches through Change Requests only.
-- [ ] P10.9 First-run onboarding: "Try it with sample files" loads the bilingual sample orders and payments files and walks through the wizard once. It can be dismissed and reopened from Help.
-- [ ] P10.10 Timezone: stored per user (default from the browser). All dates are displayed in the user's timezone and locale, and stored in UTC.
+- [x] P10.1 New run wizard, step 1 Upload: drag and drop plus picker, per-file progress, direct-to-storage PUT, validation errors per file.
+- [x] P10.2 Step 2 Describe: pick a template (MVP) or write a natural-language prompt (after Phase 12), with example prompts in AR and EN.
+- [x] P10.3 Step 3 Review plan: the **pipeline rail** (design.md signature), node details, parameters, warnings, and validation errors mapped to nodes. *(#293, merged `c8d52e0`: run review issues on their node, a warning shown once per node.)*
+- [x] P10.4 Step 4 Approve: shows the plan hash summary, then explicit approval.
+- [x] P10.5 Run detail: live status (polling `events?after=` with backoff), per-node state, cancel action.
+- [x] P10.6 Results: summary, a server-paged table preview (100 rows a page) with diff colors, and downloads. PARTIAL and NEEDS_REVIEW states are explained.
+- [x] P10.7 Files library, runs history, workspace home (recent runs), and settings: profile, language, theme, timezone, MFA, members and invitations, export my data, delete account. Also the invitation-accept page.
+- [x] P10.8 Integrate with the real backend (MSW off). Fix contract mismatches through Change Requests only. *(#280, #283–#285, #317–#320: the Playwright suite runs the app against the real backend, 253 passed on `1bcb87d`, 2026-12-07; the mismatches it found were frontend bugs, fixed in #285.)*
+- [x] P10.9 First-run onboarding: "Try it with sample files" loads the bilingual sample orders and payments files and walks through the wizard once. It can be dismissed and reopened from settings ("show getting started again"). *(#287, merged `17389b1`; per browser, `localStorage`)*
+- [x] P10.10 Timezone: stored per user (default from the browser). All dates are displayed in the user's timezone and locale, and stored in UTC.
 - [ ] Tests T10.* pass · Security S‑65, S‑66 verified · **Gate G10 (end-to-end MVP on localhost)**
 
 ### Phase 11 — UI/UX iteration and accessibility (S–M)
-- [ ] P11.1 Screenshot matrix: 3 viewports (390, 820, 1440) × 2 themes × 2 languages for every screen (agent-browser or Playwright).
+- [x] P11.1 Screenshot matrix: 3 viewports (390, 820, 1440) × 2 themes × 2 languages for every screen (agent-browser or Playwright). *(#354 (workflow detail added to `screens.ts`; `pnpm e2e:shots` 26 passed, 300 shots), on #308)*
 - [ ] P11.2 Critique each screen against the design.md checklist. Record findings in session_log.
 - [ ] P11.3 Iterate: fix, re-shoot, re-critique. At least 2 rounds, and continue until no high or medium findings remain.
-- [ ] P11.4 Accessibility: axe has zero serious or critical violations, the whole flow works by keyboard, focus is visible, contrast is AA, `prefers-reduced-motion` is respected, and screen-reader labels exist in both languages.
+- [x] P11.4 Accessibility: axe has zero serious or critical violations, the whole flow works by keyboard, focus is visible, contrast is AA, `prefers-reduced-motion` is respected, and screen-reader labels exist in both languages. *(#354 (axe on every screen × 2 languages × 2 themes, keyboard, reduced motion: 250 passed, twice) after #332 (F-08); contrast: T11.3)*
 - [ ] P11.5 Usability test of the MVP flow with 3 or more people (AR and EN users). Record the issues and fix them.
 - [ ] Tests T11.* pass · **Gate G11 (MVP ready for internal demo)**
 
 ### Phase 12 — AI planner (OpenRouter) and privacy guard (M)
-- [ ] P12.1 `AIPlanner` implements the same interface as `MockPlanner`. The model is set by an env var. It uses structured JSON output validated against the `WorkflowDraft` schema.
-- [ ] P12.2 Privacy guard: by default the planner receives **only metadata** (file names, types, column names, row counts), never cell values. Sending sample rows requires explicit per-run consent.
-- [ ] P12.3 The prompt treats all file-derived text as data (prompt-injection defense). Output is always re-validated by the independent validator and never auto-approved.
-- [ ] P12.4 Timeouts, a token budget and cost cap per workspace, and a fallback to the MockPlanner or a manual template on failure.
-- [ ] P12.5 Frontend: a planner explanation panel, "what will be sent to AI" disclosure, and the consent toggle.
-- [ ] Tests T12.* pass · Security S‑70…S‑74 verified · **Gate G12**
+- [x] P12.1 `AIPlanner` implements the same interface as `MockPlanner`. The model is set by an env var. It uses structured JSON output validated against the `WorkflowDraft` schema.
+- [x] P12.2 Privacy guard: by default the planner receives **only metadata** (file names, types, column names, row counts), never cell values. Sending sample rows requires explicit per-run consent.
+- [x] P12.3 The prompt treats all file-derived text as data (prompt-injection defense). Output is always re-validated by the independent validator and never auto-approved.
+- [x] P12.4 Timeouts, a token budget and cost cap per workspace, and a fallback to the MockPlanner or a manual template on failure.
+- [x] P12.5 Frontend: a planner explanation panel, "what will be sent to AI" disclosure, and the consent toggle.
+- [x] Tests T12.* pass · Security S‑70…S‑74 verified · **Gate G12**
 
 ### Phase 13 — Saved workflows, replay and schema drift (M)
-- [ ] P13.1 Save a draft as a versioned workflow. Versions are immutable.
-- [ ] P13.2 Replay on new files with the input contract check. On drift (missing or renamed columns) the run becomes NEEDS_REVIEW with a mapping UI.
-- [ ] P13.3 A mapping update creates a new workflow version and needs a new approval.
-- [ ] P13.4 Frontend: workflows list, version history, replay dialog, mapping editor.
-- [ ] Tests T13.* pass · **Gate G13**
+- [x] P13.1 Save a draft as a versioned workflow. Versions are immutable. *(#247: only a valid draft; version 1 pinned with `workflow_id`/`workflow_version`; no route changes a version; soft delete. Design #246; full suite at `c41ccc6` (stack #247–#251): 2758 passed, 13 skipped; drift 0)*
+- [x] P13.2 Replay on new files with the input contract check. On drift (missing or renamed columns) the run becomes NEEDS_REVIEW with a mapping UI. *(Backend: #248 `replay-check` with rename suggestions, #249 `POST /runs {workflow_id, version, file_ids}`; a drift run can be cancelled, not approved or resolved. The mapping UI is P13.4.)*
+- [x] P13.3 A mapping update creates a new workflow version and needs a new approval. *(#251: `map_columns` inserted after the input's parser, `BASE_VERSION_STALE` on a stale base or a lost race, validator, new `plan_hash`.)*
+- [x] P13.4 Frontend: workflows list (also saved workflows on the workspace home, moved here from P10.7), version history, replay dialog, mapping editor. *(#290, #294–#299, merged `ac11680`: list, detail and version history, delete, save as workflow, run again with the replay check, mapping editor; home shows the 3 latest workflows.)*
+- [x] Tests T13.* pass · **Gate G13** *(approved by Developer A, 2026-12-08)*
 
 ### Phase 14 — Formats batch A: TXT, XLSX, XLS, XML (L)
-- [ ] P14.1 TXT adapter (encoding detection, line and delimited modes).
-- [ ] P14.2 XLSX adapter (`openpyxl` read-only mode, sheet selection, merged cells reported, formulas read as values with a warning).
-- [ ] P14.3 XLS adapter (`xlrd`, pure Python, Vercel-friendly).
-- [ ] P14.4 XML adapter (`defusedxml`, record path selection, produces TabularArtifact or StructuredObjectArtifact).
-- [ ] P14.5 XLSX output writer. At least one useful end-to-end pipeline per format with fixtures, including malformed and edge files. **Silent fidelity loss is forbidden**: every loss is surfaced as a warning.
-- [ ] Tests T14.* pass · Security S‑38, S‑39 verified · **Gate G14**
+- [x] P14.1 TXT adapter (encoding detection, line and delimited modes). *(#255 in #253, merged `b0fb9d4`: `test_txt_adapter.py`)*
+- [x] P14.2 XLSX adapter (`openpyxl` read-only mode, sheet selection, merged cells reported, formulas read as values with a warning). *(#257 in #253: `test_xlsx_adapter.py`; read-only `openpyxl` trusted the declared `<dimension>`, fixed with `reset_dimensions()`)*
+- [x] P14.3 XLS adapter (`xlrd`, pure Python, Vercel-friendly). *(#258 in #253: `test_xls_adapter.py`)*
+- [x] P14.4 XML adapter (`defusedxml`, record path selection, produces TabularArtifact or StructuredObjectArtifact). *(#260 in #253: `test_xml_adapter.py`; nested elements flatten to dotted names, see `formats_design.md`)*
+- [x] P14.5 XLSX output writer. At least one useful end-to-end pipeline per format with fixtures, including malformed and edge files. **Silent fidelity loss is forbidden**: every loss is surfaced as a warning. *(#261, #262 in #253: `test_xlsx_export.py`; `test_format_pipelines.py`, one pipeline per format through the API and the worker)*
+- [x] Tests T14.* pass · Security S‑38, S‑39 verified · **Gate G14** *(approved by Developer A, 2026-12-10)*
 
 ### Phase 15 — Formats batch B: PDF text, DOCX, PPTX (+ DOC decision) (L)
 - [ ] P15.1 PDF text extraction (`pypdf`, or `pdfplumber` for tables), ≤ 100 pages, encrypted PDFs rejected with a clear message.
@@ -351,27 +351,27 @@ Goal: frozen domain models that both developers rely on.
 ### Phase 16 — Formats batch C: JPG, PNG, WEBP plus OCR (L, decision gate D6 first)
 - [ ] P16.1 Image adapter (Pillow, 20 MP limit, EXIF stripped on outputs).
 - [ ] P16.2 OCR per D6, ≤ 20 pages per run, Arabic and English.
-- [ ] P16.3 Holdout quality set (AR and EN) with measured accuracy thresholds agreed by both owners.
+- [x] P16.3 Holdout quality set (AR and EN) with measured accuracy thresholds agreed by both owners. (2026-12-08: 80 + 80 pages, `spike/d6-rapidocr` `scripts/spike/ocr`; thresholds final in `decisions.md`, with the real-scan condition.)
 - [ ] P16.4 Review UI for low-confidence OCR fields.
 - [ ] Tests T16.* pass · Security S‑43 verified · **Gate G16**
 
 ### Phase 17 — Hardening: performance, caching, regression, security audit (M)
 - [ ] P17.1 Full all-format regression suite in CI (SQLite and Postgres).
-- [ ] P17.2 Load test (Locust via `uv run locust`) against the agreed targets (testing.md NFR table).
-- [ ] P17.3 Query review: `EXPLAIN` on the top 20 queries in Postgres to confirm index usage. Add missing indexes.
+- [x] P17.2 Load test (Locust via `uv run locust`) against the agreed targets (testing.md NFR table).
+- [x] P17.3 Query review: `EXPLAIN` on the top 20 queries in Postgres to confirm index usage. Add missing indexes.
 - [ ] P17.4 Frontend performance: Lighthouse CI budgets, bundle analysis, image and font optimization, immutable caching for static assets.
-- [ ] P17.5 Security audit: run the full security.md checklist, OWASP ZAP baseline scan, semgrep, dependency audit, and a manual IDOR sweep.
-- [ ] P17.6 Fix all critical and high findings. Document any accepted residual risks.
+- [x] P17.5 Security audit: run the full security.md checklist, OWASP ZAP baseline scan, semgrep, dependency audit, and a manual IDOR sweep. *(2026-12-10: checklist run and IDOR sweep 2026-12-06; ZAP re-scan, semgrep and audits clean 2026-12-08 (T17.5); S‑63 e2e #402 merged `eb67354`; evidence in `security.md`, Phase 17 notes)*
+- [x] P17.6 Fix all critical and high findings. Document any accepted residual risks. *(2026-12-11: no critical or high finding open: ZAP re-scan 0 High (2026-12-08), semgrep and audits clean (T17.5); S‑13 closed: run time limit (#305), node time limit (2026-12-08), memory guard `TABLE_TOO_LARGE` (#415, merged `d7394db`); residual risks recorded in `security.md`, Phase 17 notes: a handler can't be stopped mid-node (ended by `maxDuration`), CSP `style-src 'unsafe-inline'` (S‑61). Phases 15/16 verify their own S‑items at G15/G16.)*
 - [ ] P17.7 Cross-browser: the Playwright suite passes on Chromium, WebKit (Safari/iOS) and Firefox (NFR‑11).
 - [ ] P17.8 Legal and public pages, bilingual: privacy policy, terms of use, and a minimal landing page (what Replora does, sign up). Content is reviewed against D14.
 - [ ] Tests T17.* pass · all security items re-verified · **Gate G17 (application complete on localhost)**
 
 ### Phase 18 — Production I: Supabase (M)
 - [ ] P18.1 Create the Supabase project (region near users). Separate staging and production projects.
-- [ ] P18.2 Connect via the **transaction pooler** (port 6543) for serverless with `NullPool` and prepared statements disabled. Use a direct connection for migrations.
-- [ ] P18.3 Run Alembic migrations on staging. Verify the schema and indexes.
-- [ ] P18.4 RLS enabled on every table, no anon or authenticated policies, a dedicated DB role for the backend, and the app schema not exposed through the Data API.
-- [ ] P18.5 `SupabaseStorage` implementation: private bucket, signed upload and download URLs (short TTL), a size limit on the bucket, and an allowed MIME list.
+- [x] P18.2 Connect via the **transaction pooler** (port 6543) for serverless with `NullPool` and prepared statements disabled. Use a direct connection for migrations. *(2026-12-10: `app/db/engine.py`, `NullPool` and `prepare_threshold=None` (#191), `test_db_engine.py`; run live in the P8.8 spike on staging: login through 6543 in 0.51 s, a 6-node run through the pooler, migrations over 5432 to `0008`. Concurrency under load is T18.3.)*
+- [x] P18.3 Run Alembic migrations on staging. Verify the schema and indexes. *(2026-12-11: staging `0008` → `alembic upgrade head` over the session pooler (5432) → `alembic current` = `0014 (head)`; `alembic check` against staging: "No new upgrade operations detected" (columns, indexes incl. `ix_runs_awaiting_since`, FKs). Its SAWarning about the `runs`↔`workflow_versions`↔`workflows` FK cycle only affects table sort order: with `fk_workflows_run_id` removed, the same compare reports `add_fk`. Live after: sign-in 401 for an unknown account (was 500 on `0008`), a 6-node run SUCCEEDED in 24.8 s.)*
+- [x] P18.4 RLS enabled on every table, no anon or authenticated policies, a dedicated DB role for the backend, and the app schema not exposed through the Data API. *(2026-12-11, staging: `scripts/staging/db_role.py` made `replora_app` and handed it all 22 tables; `0015` applied; `rls_check.py` as `replora_app`: `without_rls: none`, `other_owner: none`, `api_grants: none`; the app runs as `replora_app` on 6543 (`run_checks.py`: login 200, 6-node run SUCCEEDED, 50 MiB upload ready); Data API switched off in the dashboard (before that: 0 of 22 tables exposed, "Automatically expose new tables" off). CI Postgres: `test_rls.py` 8 and `test_staging_role.py` 4 passed.)*
+- [x] P18.5 `SupabaseStorage` implementation: private bucket, signed upload and download URLs (short TTL), a size limit on the bucket, and an allowed MIME list. *(2026-12-11, staging, `scripts/staging/storage_check.py --apply`: bucket `{public: False, file_size_limit: 52428800, allowed_mime_types: [application/octet-stream]}` = `BUCKET_SETTINGS`; download URLs 300 s. **Accepted limit:** Supabase fixes signed upload URLs at 7200 s, and the API can't shorten them. Each is single-use for one key, capped by the bucket (50 MiB, octet-stream), and `complete()` still checks the size and the real type.)*
 - [ ] P18.6 Backups and point-in-time recovery reviewed. A data retention job is scheduled.
 - [ ] P18.7 Full test suite against staging Supabase (integration and E2E).
 - [ ] P18.8 Load test against **staging** (Vercel + Supabase, real cold starts and pooler) for NFR‑1, NFR‑2 and NFR‑7. Compare with the localhost results, then tune or escalate D9.
@@ -379,9 +379,9 @@ Goal: frozen domain models that both developers rely on.
 
 ### Phase 19 — Production II: Vercel deployment and go-live (M)
 - [ ] P19.1 Vercel projects: `frontend` (Next.js) and `backend` (FastAPI Python function), or a single project with `/api` routing. Preview deployments are used for PRs.
-- [ ] P19.2 Environment variables per environment (development, preview, production). Secrets live only in Vercel and Supabase.
+- [ ] P19.2 Environment variables per environment (development, preview, production). Secrets live only in Vercel and Supabase. Add the mailers (D4): SMTP (Gmail) until commercial launch, Resend (#263) after it, chosen by configuration. Pass the sender to `create_app` in `app/vercel.py`: since #212 production refuses to start without a real sender. First prove that a Vercel function can reach `smtp.gmail.com:587`; if it can't, D4 falls back to Resend on a bought domain.
 - [ ] P19.3 Worker in production per D9: job chaining via a background invocation or Vercel Queues, plus a cron for retention and expired runs. Verify that the 120 s node and 900 s run limits are enforced.
-- [ ] P19.4 Security headers and CSP verified on the production domain. HSTS. A custom domain with TLS.
+- [ ] P19.4 Security headers and CSP verified on the production address. HSTS. Until commercial launch the address is Vercel's `*.vercel.app` (TLS by Vercel, no custom domain); a custom domain comes with the commercial launch (D4).
 - [ ] P19.5 Production observability (structured logs exist from P0.11): error tracking, uptime check, alerts on failed-run rate and 5xx rate, and **cost alerts** for Vercel, Supabase and OpenRouter (NFR‑12).
 - [ ] P19.6 Smoke tests and the E2E suite against the production URL (phone, tablet and laptop projects).
 - [ ] P19.7 Rollback plan tested (instant rollback in Vercel, migration downgrade path).
@@ -405,15 +405,17 @@ Every foreign key is indexed. Every list query uses `(workspace_id, created_at D
 | used_refresh_tokens | id, session_id, token_hash, used_at | `uq_used_refresh_hash`, `ix_used_refresh_session_id` |
 | auth_tokens | id, user_id, kind (verify/reset), token_hash, expires_at, used_at | `uq_auth_tokens_hash`, `ix_auth_tokens_user_kind` |
 | files | id, workspace_id, uploaded_by, storage_key, display_name, detected_type, size, sha256, status, rejection_code, members (JSON), expires_at, created_at | `ix_files_ws_created (workspace_id,created_at)`, `ix_files_ws_sha256`, `ix_files_expires_at`, `ix_files_uploaded_by` |
-| artifacts | id, workspace_id, run_id, node_id, type, format, sha256, storage_key, lineage (JSON), created_at | `ix_artifacts_run_id`, `ix_artifacts_ws_created`, `ix_artifacts_sha256` |
+| artifacts | id, workspace_id, run_id, node_id, type, format, sha256, storage_key, lineage (JSON), created_at | `ix_artifacts_run_id`, `ix_artifacts_ws_created`, `ix_artifacts_sha256`, `ix_artifacts_created_at` |
 | workflows | id, workspace_id, name, created_by, latest_version, created_at, deleted_at | `ix_workflows_ws_created`, `ix_workflows_ws_name`, `ix_workflows_created_by` |
 | workflow_versions | id, workflow_id, version, definition (JSON), plan_hash, created_at | `uq_wfv_workflow_version`, `ix_wfv_plan_hash` |
-| drafts | id, workspace_id, created_by, prompt, draft (JSON), plan_hash, planner, created_at | `ix_drafts_ws_created`, `ix_drafts_created_by` |
+| drafts | id, workspace_id, created_by, prompt, draft (JSON), plan_hash, planner, sent_fields, created_at | `ix_drafts_ws_created`, `ix_drafts_created_by` |
 | runs | id, workspace_id, workflow_version_id, draft_id, state, state_since, plan_hash, approved_by, approved_at, idempotency_key, issues (JSON), created_at, finished_at | `ix_runs_ws_created`, `ix_runs_ws_state`, `uq_runs_ws_idem (workspace_id,idempotency_key)`, `ix_runs_wfv_id`, `ix_runs_draft_id`, `ix_runs_approved_by` |
 | run_nodes | id, run_id, node_id, state, attempt, idempotency_key, outputs (JSON), warnings (JSON), started_at, finished_at, error_code | `uq_run_nodes_run_node (run_id,node_id)`, `uq_run_nodes_idem`, `ix_run_nodes_state` |
 | run_events | id, run_id, seq, type, payload (JSON), created_at | `uq_run_events_run_seq (run_id,seq)` |
 | jobs | id, kind, payload (JSON), run_at, locked_until, attempts, status | `ix_jobs_status_run_at (status,run_at)`, `ix_jobs_locked_until` |
-| audit_events | id, workspace_id, actor_id, action, target_type, target_id, ip_hash, created_at | `ix_audit_ws_created`, `ix_audit_actor_created`, `ix_audit_target` |
+| audit_events | id, workspace_id, actor_id, action, target_type, target_id, ip_hash, detail, created_at | `ix_audit_ws_created`, `ix_audit_actor_created`, `ix_audit_target`, `ix_audit_created_at` |
+| exports | id, user_id, storage_key, created_at | `ix_exports_user_id`, `ix_exports_created_at` |
+| planner_usage | id, workspace_id, day, tokens | `uq_planner_usage_ws_day (workspace_id,day)` |
 | rate_limits | key, window_start, count | PK `(key, window_start)`, `ix_rate_limits_window_start` |
 
 ---

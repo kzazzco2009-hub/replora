@@ -99,3 +99,12 @@ def test_a_non_ascii_token_is_refused_not_an_error(web):
     headers = {"X-CSRF-Token": "é".encode("latin-1") + b"a" * 42}
     response = web.post("/api/v1/auth/register", json=SALMA, headers=headers)
     assert (response.status_code, response.json()["code"]) == (403, "CSRF_FAILED")
+
+
+@pytest.mark.parametrize("origin", ["https://evil.example", "http://localhost:3000"])
+@pytest.mark.parametrize("method", ["GET", "OPTIONS"])
+def test_no_origin_gets_cors_access(web, method, origin):
+    """S-50: the browser reaches the API on its own origin (`/api` rewrite), so CORS stays off."""
+    headers = {"Origin": origin, "Access-Control-Request-Method": "POST"}
+    response = web.request(method, "/api/v1/auth/csrf", headers=headers)
+    assert not [name for name in response.headers if name.startswith("access-control-")]

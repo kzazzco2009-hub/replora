@@ -2,7 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { NextIntlClientProvider } from "next-intl";
-import type { ComponentProps } from "react";
+import { Suspense, use, useState, type ComponentProps } from "react";
+import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SignInForm } from "../../src/components/features/auth/sign-in-form";
 import messages from "../../messages/en.json";
@@ -22,20 +23,22 @@ vi.mock("@/i18n/routing", () => ({
   ),
 }));
 
-function renderForm(dir: "ltr" | "rtl" = "ltr") {
+function formTree(dir: "ltr" | "rtl" = "ltr") {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  return render(
+  return (
     <div dir={dir}>
       <NextIntlClientProvider locale="en" messages={messages}>
         <QueryClientProvider client={client}>
           <SignInForm />
         </QueryClientProvider>
       </NextIntlClientProvider>
-    </div>,
+    </div>
   );
 }
+
+const renderForm = (dir?: "ltr" | "rtl") => render(formTree(dir));
 
 function fillCredentials() {
   fireEvent.change(screen.getByLabelText("Email"), {
@@ -84,6 +87,15 @@ describe.each(["ltr", "rtl"] as const)("SignInForm (dir=%s)", (dir) => {
     expect(notice.querySelector("svg")).not.toBeNull();
   });
 
+  it("shows an account-deleted notice as role=status, icon plus text", () => {
+    searchParams = new URLSearchParams("accountDeleted=1");
+    renderForm(dir);
+
+    const notice = screen.getByRole("status");
+    expect(notice.textContent).toContain("scheduled for deletion");
+    expect(notice.querySelector("svg")).not.toBeNull();
+  });
+
   it("never renders an arbitrary sessionExpired query value", () => {
     searchParams = new URLSearchParams(
       `sessionExpired=${encodeURIComponent("<script>evil</script>")}`,
@@ -92,6 +104,19 @@ describe.each(["ltr", "rtl"] as const)("SignInForm (dir=%s)", (dir) => {
 
     expect(screen.queryByRole("status")).toBeNull();
     expect(screen.queryByText("evil", { exact: false })).toBeNull();
+  });
+
+  it("shows a generic network error when the request never reaches the server", async () => {
+    server.use(http.post("/api/v1/auth/login", () => HttpResponse.error()));
+    renderForm(dir);
+    fillCredentials();
+    submit();
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert").textContent).toContain(
+        "Can't reach the server",
+      );
+    });
   });
 });
 
@@ -175,6 +200,22 @@ describe("SignInForm behavior", () => {
     });
   });
 
+  it("focuses the alert even when a frame runs before it renders", async () => {
+    vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) =>
+      frame(0),
+    );
+    setScenario("auth_login", "invalid_credentials");
+    renderForm();
+    fillCredentials();
+    submit();
+
+    await waitFor(() => {
+      const alert = screen.getByRole("alert");
+      expect(document.activeElement).toBe(alert.parentElement);
+    });
+    vi.unstubAllGlobals();
+  });
+
   it("disables the submit button while pending, so a second click does nothing", async () => {
     let calls = 0;
     server.use(
@@ -194,5 +235,68 @@ describe("SignInForm behavior", () => {
     fireEvent.click(button);
 
     await waitFor(() => expect(calls).toBe(1));
+  });
+});
+
+describe("SignInForm before React loads", () => {
+  it("cannot be submitted, and could never put values in the URL", () => {
+    const page = new DOMParser().parseFromString(
+      renderToString(formTree()),
+      "text/html",
+    );
+
+    expect(page.querySelector("button")?.disabled).toBe(true);
+    expect(page.querySelector("form")?.method).toBe("post");
+  });
+
+  it("sends what is in the fields, even text React never saw typed", async () => {
+    let sent: unknown;
+    server.use(
+      http.post("/api/v1/auth/login", async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json({ mfa_required: true });
+      }),
+    );
+    renderForm();
+    screen.getByLabelText<HTMLInputElement>("Email").value = "a@example.com";
+    screen.getByLabelText<HTMLInputElement>("Password").value = "typed early";
+    submit();
+
+    await waitFor(() =>
+      expect(sent).toEqual({
+        email: "a@example.com",
+        password: "typed early",
+      }),
+    );
+  });
+});
+
+describe("SignInForm after success", () => {
+  it("stays pending while the next page loads", async () => {
+    const never = new Promise<never>(() => {});
+    let navigate = () => {};
+    function NextPage() {
+      const [loading, setLoading] = useState(false);
+      navigate = () => setLoading(true);
+      if (loading) use(never);
+      return null;
+    }
+    replace.mockImplementationOnce(() => navigate());
+    render(
+      <>
+        {formTree()}
+        <Suspense>
+          <NextPage />
+        </Suspense>
+      </>,
+    );
+    fillCredentials();
+    submit();
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+
+    const button = screen.getByRole<HTMLButtonElement>("button", {
+      name: messages.auth.signIn.submitPending,
+    });
+    expect(button.disabled).toBe(true);
   });
 });

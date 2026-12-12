@@ -1336,7 +1336,7 @@ export interface components {
              * Detected Type
              * @description Set on `complete`
              */
-            detected_type: ("csv" | "json" | "zip") | null;
+            detected_type: ("csv" | "json" | "zip" | "xlsx" | "xls" | "xml" | "txt" | "pdf" | "docx" | "pptx") | null;
             /** Size */
             size: number;
             /**
@@ -1350,7 +1350,7 @@ export interface components {
              */
             status: "pending" | "ready" | "rejected";
             /** Rejection Code */
-            rejection_code?: ("FILE_EMPTY" | "FILE_SIZE_MISMATCH" | "FILE_TYPE_UNSUPPORTED" | "FILE_CORRUPT" | "ZIP_ENCRYPTED" | "ZIP_TOO_MANY_MEMBERS" | "ZIP_TOO_LARGE" | "ZIP_RATIO_EXCEEDED" | "ZIP_NESTED" | "ZIP_UNSAFE_PATH" | "ZIP_SYMLINK" | "ZIP_MEMBER_UNSUPPORTED") | null;
+            rejection_code?: ("FILE_EMPTY" | "FILE_SIZE_MISMATCH" | "FILE_TYPE_UNSUPPORTED" | "FILE_CORRUPT" | "ZIP_ENCRYPTED" | "ZIP_TOO_MANY_MEMBERS" | "ZIP_TOO_LARGE" | "ZIP_RATIO_EXCEEDED" | "ZIP_NESTED" | "ZIP_UNSAFE_PATH" | "ZIP_SYMLINK" | "ZIP_MEMBER_UNSUPPORTED" | "FILE_MACROS" | "FILE_ENCRYPTED" | "FILE_UNSAFE" | "FILE_LEGACY_OFFICE") | null;
             /** Members */
             members?: components["schemas"]["FileMember"][] | null;
             /**
@@ -1380,7 +1380,7 @@ export interface components {
              * Detected Type
              * @enum {string}
              */
-            detected_type: "csv" | "json" | "zip";
+            detected_type: "csv" | "json" | "zip" | "xlsx" | "xls" | "xml" | "txt" | "pdf" | "docx" | "pptx";
             /** Size */
             size: number;
         };
@@ -1692,6 +1692,8 @@ export interface components {
             };
             /** Label */
             label?: string | null;
+            /** Accepted Warnings */
+            accepted_warnings?: string[];
         };
         /** NodeFinishedEvent */
         NodeFinishedEvent: {
@@ -1906,6 +1908,11 @@ export interface components {
              * @enum {string}
              */
             locale: "ar" | "en";
+            /**
+             * Timezone
+             * @description IANA name from the browser, e.g. Africa/Cairo; UTC when omitted (CR 2026-12-08)
+             */
+            timezone?: string | null;
         };
         /** ReplayCheck */
         ReplayCheck: {
@@ -2002,6 +2009,11 @@ export interface components {
              */
             plan_hash: string;
             definition: components["schemas"]["WorkflowDefinition"];
+            /**
+             * Draft Id
+             * @description The draft this run was started from; null for a replay (its `definition` names the workflow and version) or when the draft was deleted
+             */
+            draft_id?: string | null;
             /** Nodes */
             nodes: components["schemas"]["RunNode"][];
             summary?: components["schemas"]["RunCounts"] | null;
@@ -2027,6 +2039,12 @@ export interface components {
              * @default []
              */
             review_issues: components["schemas"]["Issue"][];
+            /**
+             * Failure Issues
+             * @description Why the run is `FAILED` (for example `RUN_TIMEOUT`, `RUN_CRASHED`, `OUTPUT_MISSING`); empty in every other state
+             * @default []
+             */
+            failure_issues: components["schemas"]["Issue"][];
         };
         /**
          * RunCounts
@@ -2383,6 +2401,11 @@ export interface components {
              * Format: uuid
              */
             draft_id: string;
+            /**
+             * Run Id
+             * @description A run of this draft: save the definition it ran (with its review answers) instead of the draft's current one. 404 if it is not a run of `draft_id` (CR 2026-12-08)
+             */
+            run_id?: string | null;
         };
         /**
          * WorkflowDefinition
@@ -5262,7 +5285,7 @@ export interface operations {
                 /** @description Opaque `next_cursor` from the previous page */
                 cursor?: string | null;
                 limit?: number;
-                type?: ("csv" | "json" | "zip") | null;
+                type?: ("csv" | "json" | "zip" | "xlsx" | "xls" | "xml" | "txt" | "pdf" | "docx" | "pptx") | null;
             };
             header?: never;
             path: {
@@ -5766,7 +5789,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description `RATE_LIMITED` (see `Retry-After`) */
+            /** @description `RATE_LIMITED` or `PLANNER_BUDGET_EXCEEDED` (see `Retry-After`) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -5777,6 +5800,15 @@ export interface operations {
             };
             /** @description Not implemented yet (contract stub) */
             501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description `PLANNER_UNAVAILABLE`: the AI planner failed and no template fits */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6977,6 +7009,8 @@ export interface operations {
                 limit?: number;
                 /** @description Search by name */
                 q?: string | null;
+                /** @description Only those saved from this run */
+                run_id?: string | null;
             };
             header?: never;
             path: {
@@ -7063,7 +7097,10 @@ export interface operations {
     workflows_create: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional, one per save, reused on retry: a retry answers the same workflow. A reuse with another name or draft is 409 */
+                "Idempotency-Key"?: string | null;
+            };
             path: {
                 ws_id: string;
             };

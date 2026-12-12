@@ -93,6 +93,11 @@ class Run(ApiModel):
     state: RunState
     plan_hash: PlanHash
     definition: WorkflowDefinition
+    draft_id: UUID | None = Field(
+        default=None,
+        description="The draft this run was started from; null for a replay (its `definition` "
+        "names the workflow and version) or when the draft was deleted",
+    )
     nodes: list[RunNode]
     summary: RunCounts | None = None
     approved_by: UUID | None = None
@@ -105,6 +110,11 @@ class Run(ApiModel):
     finished_at: datetime | None = None
     review_issues: list[Issue] = Field(
         default=[], description="What the user must decide while the run is `NEEDS_REVIEW`"
+    )
+    failure_issues: list[Issue] = Field(
+        default=[],
+        description="Why the run is `FAILED` (for example `RUN_TIMEOUT`, "
+        "`RUN_CRASHED`, `OUTPUT_MISSING`); empty in every other state",
     )
 
 
