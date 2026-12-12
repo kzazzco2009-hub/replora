@@ -1,0 +1,90 @@
+{
+  "version": "1.0",
+  "effective": "2026-12-15",
+  "sections": [
+    {
+      "title": "",
+      "paragraphs": [
+        "This policy describes what information Replora, operated by {operatorName} ({operatorCountry}), collects, how it is used, and the choices you have about it. [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Data we collect",
+      "paragraphs": [
+        "Account information: your email address, display name, language, theme and time zone, and when you created your account and confirmed your email. We store your password only as a hash (a one-way code), not the password itself. [DRAFT - needs legal review]",
+        "If you turn on two-factor authentication, its secret is stored encrypted and your recovery codes are stored only as hashes. [DRAFT - needs legal review]",
+        "For each sign-in session: the browser description your browser sends, a hash of your IP address, and when the session started, expires and ended. The tokens that keep you signed in, and those in the links we email you, are stored only as hashes. [DRAFT - needs legal review]",
+        "A security log (audit log) of actions such as sign-ins, failed sign-ins, password resets, file uploads and downloads, run approvals and member changes: what was done, when, by which account and to what. Entries about signing in and account security also hold a hash of your IP address. [DRAFT - needs legal review]",
+        "A hash of your IP address is a one-way code made from it; our records hold the code, not the address. We use it for security: so that sessions and account actions from the same address can be matched, and to limit repeated attempts. To limit failed sign-ins we also count them under a hash of the email address used. [DRAFT - needs legal review]",
+        "Your workspaces: their names, your role, the email addresses of people invited to them, and how many AI planner tokens each workspace used per day. [DRAFT - needs legal review]",
+        "The files you upload, with each file's name, type, size and checksum (and, for a ZIP file, the names of the files inside it). Your task descriptions, drafts, saved workflows, run records and run outputs. [DRAFT - needs legal review]",
+        "Workflow and run records can contain column names, row numbers and some values from your files, for example a repeated key value found while comparing two files. [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "How we use it",
+      "paragraphs": [
+        "We use your data to run the workflows you approve, to keep your account secure, and to operate and improve the service. [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "AI processing",
+      "paragraphs": [
+        "The AI planner is on. It turns your task description into a draft workflow, and it uses OpenRouter with free models. We set OpenRouter's data collection option to \"deny\". [DRAFT - needs legal review]",
+        "Always sent to the planner: your task description, the names and types of your files, the names and kinds of their columns, and their row counts. [DRAFT - needs legal review]",
+        "Sent only if you agree for that draft (\"share samples\"): up to 5 sample rows per file, with each cell cut to 200 characters. [DRAFT - needs legal review]",
+        "Never sent: the rest of your files, or any account data. [DRAFT - needs legal review]",
+        "Each draft shows you an AI disclosure that says what is sent for that draft. [DRAFT - needs legal review]",
+        "[OPEN ITEM: which free models and providers OpenRouter may use, and how long they may keep the data.] [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Who processes your data",
+      "paragraphs": [
+        "Supabase and Vercel host Replora and store its data, in Frankfurt (EU). [DRAFT - needs legal review]",
+        "OpenRouter runs the AI planner, in the United States. Data sent to the planner is therefore transferred outside Egypt and the EU. [OPEN ITEM: the legal basis and safeguards for this transfer.] [DRAFT - needs legal review]",
+        "Gmail SMTP is used to send email. [OPEN ITEM: where Gmail processes this email.] [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Retention and deletion",
+      "paragraphs": [
+        "Uploaded files are kept for 30 days, then deleted, together with the copies your runs made of them. Run outputs and data exports are kept for 90 days. Each audit log entry is kept for 1 year from its date. [DRAFT - needs legal review]",
+        "Drafts (with your task descriptions), workflows and run records have no fixed period: they are kept until their workspace is deleted, or, for your personal workspace, until your account is removed. Deleting a workflow hides it, but its record stays. [DRAFT - needs legal review]",
+        "Sign-in session records are kept until your account is removed, and invitations until their workspace is deleted. The counters used to limit repeated attempts have no deletion period at present. [DRAFT - needs legal review]",
+        "When you delete your account, your sessions end and you can no longer sign in. 30 days later, your account and your personal workspace are removed, with its files, outputs, workflows, drafts and run records, and your data exports. You cannot delete your account while you own a shared workspace. Deleting a shared workspace deletes its files, outputs, workflows and run records right away. [DRAFT - needs legal review]",
+        "After your account is removed, audit log entries stay, without your name or email address, until each entry's 1 year ends. They can still hold the hash of your IP address, and entries about workspace membership can hold your internal account ID. What you added to a shared workspace owned by someone else stays there, no longer linked to your account, and an invitation sent to your email address stays with that workspace. [DRAFT - needs legal review]",
+        "If you delete a single file, the uploaded file is deleted right away. Copies of it made by your earlier runs can stay for up to 90 days after the run, which can be longer than the 30 days the file itself would have been kept. [DRAFT - needs legal review]",
+        "[OPEN ITEM: confirm that the scheduled cleanup, which applies these periods and removes deleted accounts, runs in production.] [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Your rights",
+      "paragraphs": [
+        "You can export a copy of your data or delete your account at any time from Settings. The export contains your profile, your memberships and your personal workspace's workflows, drafts, run records and file records. It does not contain the contents of your files or your run outputs, your password hash, two-factor data, sign-in session records or audit log entries. [DRAFT - needs legal review]",
+        "These rights follow Egypt's Personal Data Protection Law (151/2020). [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Security",
+      "paragraphs": [
+        "Access to a workspace is limited by role, and the secrets of two-factor authentication are stored encrypted. Details about encryption in transit and at rest will be added once they are verified for production. [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Cookies",
+      "paragraphs": [
+        "Replora uses only cookies that are strictly necessary for the service to work. It sets no tracking, advertising or analytics cookies. [DRAFT - needs legal review]",
+        "For signing in: replora_access (15 minutes) and replora_refresh (30 days) keep you signed in, replora_csrf (30 days) protects your requests against forgery, and replora_mfa_challenge (5 minutes) is set only while you enter a two-factor code. [DRAFT - needs legal review]",
+        "For your choices: NEXT_LOCALE remembers your language until the browser session ends, and theme (1 year) remembers the light or dark theme when you choose one. [DRAFT - needs legal review]",
+        "Your browser's own storage also keeps display preferences, such as the theme, the digit style and whether you closed the welcome card. [DRAFT - needs legal review]"
+      ]
+    },
+    {
+      "title": "Contact us",
+      "paragraphs": [
+        "Questions about this policy can be sent to {contactEmail}. [DRAFT - needs legal review]"
+      ]
+    }
+  ]
+}
