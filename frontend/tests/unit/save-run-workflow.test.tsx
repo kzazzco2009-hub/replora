@@ -158,7 +158,7 @@ describe.each([
     const button = await ready();
     button.focus();
     fireEvent.click(button);
-    const dialog = screen.getByRole("dialog", { name: labels.title });
+    const dialog = await screen.findByRole("dialog", { name: labels.title });
     const field = within(dialog).getByRole("textbox", { name: labels.name });
     fireEvent.change(field, { target: { value: name } });
     const save = within(dialog).getByRole("button", { name: labels.save });

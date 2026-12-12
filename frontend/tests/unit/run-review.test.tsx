@@ -57,7 +57,9 @@ describe.each([
       ).toBe(false);
     });
     fireEvent.click(screen.getByRole("button", { name: labels.approve }));
-    const dialog = screen.getByRole("dialog", { name: labels.confirmTitle });
+    const dialog = await screen.findByRole("dialog", {
+      name: labels.confirmTitle,
+    });
     fireEvent.click(
       within(dialog).getByRole("button", { name: labels.approve }),
     );
