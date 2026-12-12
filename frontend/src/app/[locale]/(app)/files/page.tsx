@@ -7,6 +7,10 @@ import {
   DeleteFileDialog,
   type FileToDelete,
 } from "@/components/features/files/delete-file-dialog";
+import {
+  FileCards,
+  type ListedFile,
+} from "@/components/features/files/file-cards";
 import { NewRunLink } from "@/components/features/new-run-link";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -24,6 +28,7 @@ import {
   type FileType,
 } from "@/lib/files/types";
 import { useMe } from "@/lib/api/use-me";
+import { useCan } from "@/lib/use-can";
 import FilesLoading from "./loading";
 import { useFormatters } from "@/lib/use-formatters";
 import { DateTime } from "@/components/ui/date-time";
@@ -84,43 +89,43 @@ function FilesList({
       : []),
   ] satisfies TableColumn[];
 
-  const rows = (query.data?.pages ?? []).flatMap(({ items }) =>
+  // One list, shown as a table from `md` up and as cards below it.
+  const files: ListedFile[] = (query.data?.pages ?? []).flatMap(({ items }) =>
     items.map((file) => {
       const type = file.detected_type;
       const known = isFileType(type);
       const Icon = known ? fileTypeIcon(type) : FileQuestionMark;
       return {
         id: file.id,
-        cells: {
-          name: (
-            <bdi className="whitespace-pre-wrap wrap-anywhere">
-              {file.display_name}
-            </bdi>
-          ),
-          type: (
-            <span className="inline-flex items-center gap-2">
-              <Icon aria-hidden="true" size={16} />
-              {known ? label(type) : t("unknown")}
-            </span>
-          ),
-          size: formatBytes(file.size),
-          created: <DateTime value={file.created_at} />,
-          actions: (
-            <Button
-              variant="secondary"
-              aria-label={t("deleteNamed", { name: file.display_name })}
-              onClick={() =>
-                setAsking({ id: file.id, name: file.display_name })
-              }
-            >
-              <Trash2 aria-hidden="true" size={16} />
-              {t("delete")}
-            </Button>
-          ),
-        },
+        name: file.display_name,
+        type: (
+          <span className="inline-flex items-center gap-2">
+            <Icon aria-hidden="true" size={16} />
+            {known ? label(type) : t("unknown")}
+          </span>
+        ),
+        size: formatBytes(file.size),
+        created: <DateTime value={file.created_at} />,
+        actions: canDelete && (
+          <Button
+            variant="secondary"
+            aria-label={t("deleteNamed", { name: file.display_name })}
+            onClick={() => setAsking({ id: file.id, name: file.display_name })}
+          >
+            <Trash2 aria-hidden="true" size={16} />
+            {t("delete")}
+          </Button>
+        ),
       };
     }),
   );
+  const rows = files.map(({ id, name, ...cells }) => ({
+    id,
+    cells: {
+      name: <bdi className="whitespace-pre-wrap wrap-anywhere">{name}</bdi>,
+      ...cells,
+    },
+  }));
 
   return (
     <>
@@ -167,19 +172,27 @@ function FilesList({
         />
       ) : (
         (query.data || query.isPending) && (
-          <Table
-            caption={t("caption")}
-            hideCaption
-            stickyColumn
-            columns={columns}
-            rows={rows}
-            loading={
-              query.isPending && (
-                <Skeleton variant="table-rows" aria-label={t("loading")} />
-              )
-            }
-            emptyState={<EmptyState title={t("noResults")} />}
-          />
+          <>
+            {/* With no files, the table shows loading and "no results" at every width. */}
+            <div className={files.length ? "hidden md:block" : undefined}>
+              <Table
+                caption={t("caption")}
+                hideCaption
+                stickyColumn
+                columns={columns}
+                rows={rows}
+                loading={
+                  query.isPending && (
+                    <Skeleton variant="table-rows" aria-label={t("loading")} />
+                  )
+                }
+                emptyState={<EmptyState title={t("noResults")} />}
+              />
+            </div>
+            {files.length > 0 && (
+              <FileCards label={t("caption")} files={files} />
+            )}
+          </>
         )
       )}
       {query.isError && (
@@ -202,12 +215,8 @@ function FilesList({
 export default function FilesPage() {
   const t = useTranslations();
   const me = useMe();
-  const membership = me.data?.memberships[0];
-  const workspaceId = membership?.id;
-  // The roles with `files.delete`; the API is still the authority.
-  const canDelete = ["owner", "admin", "member"].includes(
-    membership?.role ?? "",
-  );
+  const workspaceId = me.data?.memberships[0]?.id;
+  const canDelete = useCan("files.delete", workspaceId);
   if (me.isPending) return <FilesLoading />;
   return (
     <div className="flex flex-col gap-4">

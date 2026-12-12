@@ -282,7 +282,7 @@ export function RunProgress({ wsId, runId }: { wsId: string; runId: string }) {
         events={events.data?.events ?? []}
         running={state === "RUNNING"}
       />
-      <RunActions runId={runId} state={state} cancel={cancel} />
+      <RunActions wsId={wsId} runId={runId} state={state} cancel={cancel} />
     </div>
   );
 }
