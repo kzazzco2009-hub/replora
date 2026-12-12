@@ -1,3 +1,5 @@
+import type { Run } from "@/lib/api/runs";
+
 export const operationIds = [
   "extract_member",
   "parse_csv",
@@ -28,4 +30,15 @@ export const operationIds = [
 export function operationTitleKey(id: string) {
   const knownId = operationIds.find((operationId) => operationId === id);
   return knownId ? `operations.${knownId}.title` : undefined;
+}
+
+/**
+ * The file a read step takes: the label of the input that targets it, on a draft's run only
+ * (a saved version keeps the labels of the files it was planned with). Never the node id.
+ */
+export function nodeFileName(run: Run, nodeId: string) {
+  if (run.definition.workflow_version != null) return undefined;
+  return run.definition.inputs.find((input) =>
+    input.targets.some((target) => target.node_id === nodeId),
+  )?.label;
 }
