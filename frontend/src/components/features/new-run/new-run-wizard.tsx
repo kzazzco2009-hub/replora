@@ -146,7 +146,7 @@ export function NewRunWizard({ wsId, initialFiles, saved }: NewRunWizardProps) {
             step === "upload" ? "font-semibold text-ink" : "text-ink-muted"
           }
         >
-          <bdi dir="ltr">1.</bdi> {t("stepUpload")}
+          1. {t("stepUpload")}
         </li>
         <li aria-hidden="true" className="text-ink-muted">
           ──
@@ -157,7 +157,7 @@ export function NewRunWizard({ wsId, initialFiles, saved }: NewRunWizardProps) {
             step !== "upload" ? "font-semibold text-ink" : "text-ink-muted"
           }
         >
-          <bdi dir="ltr">2.</bdi> {t("stepDescribe")}
+          2. {t("stepDescribe")}
         </li>
       </ol>
 
