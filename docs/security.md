@@ -272,5 +272,5 @@ Not a member gives 404 `NOT_FOUND`. A member without the permission gives 403 `P
 - [ ] gitleaks is clean.
 - [ ] A new endpoint has a permission declaration plus authz matrix rows (T5.9 regenerated).
 - [ ] A new input has bounds and validation. A new output is encoded or escaped.
-- [ ] A new table has workspace scoping, indexes, and RLS in the Supabase migration.
+- [ ] A new table has workspace scoping, indexes, RLS and the `backend` policy for `replora_app` in its migration (`docs/rls_design.md`).
 - [ ] The reviewer (the other developer) confirmed the security impact section of the PR.
