@@ -169,6 +169,20 @@ for (const locale of ["en", "ar"] as Locale[]) {
     const approve = page.getByRole("button", { name: t("runReview.approve") });
     // The plan loads after the page opens; wait for it, as a user would.
     await expect(approve).toBeVisible({ timeout: 30_000 });
+    // The rail is one Tab stop; the arrows follow the reading direction (T11.2).
+    const stations = page
+      .getByRole("list", { name: t("runReview.pipeline") })
+      .getByRole("button");
+    await tab(stations.first());
+    await page.keyboard.press(locale === "ar" ? "ArrowLeft" : "ArrowRight");
+    await expect(stations.nth(1)).toBeFocused();
+    expect(await missingFocusIndicator(page)).toBeNull();
+    await page.keyboard.press("Enter");
+    const detail = page.getByRole("dialog");
+    await expect(detail).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(detail).toBeHidden();
+    await expect(stations.nth(1)).toBeFocused();
     await tab(approve);
     await page.keyboard.press("Enter");
     const dialog = page.getByRole("dialog", {
