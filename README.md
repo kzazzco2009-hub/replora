@@ -23,6 +23,9 @@ Start with `docs/plan.md`, then `docs/session_log.md` for the current status.
 uv sync                                                  # install the locked dependencies
 uv run alembic upgrade head                              # create or update the database (.data/replora.db)
 uv run uvicorn app.main:create_app --factory --reload    # http://localhost:8000/api/v1/health
+uv run python -m app.worker                               # the run worker (needed for runs)
+uv run python -m app.dev                                  # migrate, then API + worker in one command
+uv run python -m app.seed                                 # demo user demo@example.com, workspace, sample files
 uv run pytest                                            # tests
 uv run python -m app.export_openapi                      # regenerate contracts/openapi.json (commit it)
 uv run ruff check . && uv run ruff format --check .      # lint
@@ -35,7 +38,7 @@ pnpm -C frontend run gen:api      # regenerate src/lib/api/schema.d.ts after a c
 ```
 
 ### Local dev, both together
-Run the backend (`uvicorn` above, port 8000) and `pnpm -C frontend dev` in two terminals, and open `http://localhost:3000`. In development, Next.js rewrites `/api/*` to the backend (`BACKEND_ORIGIN`, default `http://localhost:8000`). So the browser stays on one origin, and cookies and CSRF work without CORS. More frontend commands: `frontend/README.md`.
+Run the backend (`uv run python -m app.dev` in `backend/`: API on port 8000 plus the worker) and `pnpm -C frontend dev` in two terminals. `uv run python -m app.seed` adds a signed-up demo user with the sample files, and open `http://localhost:3000`. In development, Next.js rewrites `/api/*` to the backend (`BACKEND_ORIGIN`, default `http://localhost:8000`). So the browser stays on one origin, and cookies and CSRF work without CORS. More frontend commands: `frontend/README.md`.
 
 ## Contributing
 - Every change reaches `main` through a small PR (≤ 400 lines) reviewed by the other developer. No direct pushes and no self-merge.

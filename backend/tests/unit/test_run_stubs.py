@@ -79,10 +79,9 @@ def test_cancel_takes_no_idempotency_key(openapi):
     assert "Idempotency-Key" not in names
 
 
-def test_a_run_starts_from_a_draft_or_a_saved_workflow(client):
+def test_a_run_starts_from_a_draft_or_a_saved_workflow_not_both(client):
     url = RUNS.format(**IDS)
 
-    assert client.post(url, json=FROM_WORKFLOW, headers=IDEMPOTENT).status_code == 501
     assert client.post(url, json=FROM_DRAFT | FROM_WORKFLOW, headers=IDEMPOTENT).status_code == 422
     assert client.post(url, json={}, headers=IDEMPOTENT).status_code == 422
 
@@ -127,8 +126,9 @@ def test_events_poll_after_a_sequence_number(client, schemas):
 def test_run_schemas_match_contract(schemas):
     assert set(schemas["RunState"]["enum"]) == STATES
     assert set(schemas["Run"]["properties"]) == {
-        "id", "state", "plan_hash", "definition", "nodes", "summary", "approved_by",
+        "id", "state", "plan_hash", "definition", "draft_id", "nodes", "summary", "approved_by",
         "approved_at", "approval_expires_at", "created_at", "finished_at", "review_issues",
+        "failure_issues",
     }  # fmt: skip
     expires = schemas["Run"]["properties"]["approval_expires_at"]
     assert {kind.get("type") for kind in expires["anyOf"]} == {"string", "null"}

@@ -1,0 +1,275 @@
+"use client";
+
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { FormAlert } from "@/components/features/auth/form-alert";
+import { operationTitleKey } from "@/components/features/run-review/operation-labels";
+import { Button } from "@/components/ui/button";
+import {
+  updateDraft,
+  useVersionedDraft,
+  versionedDraftQueryKey,
+  type VersionedDraft,
+} from "@/lib/api/draft-update";
+import { draftQueryKey, type Draft } from "@/lib/api/drafts";
+import { mapProblem } from "@/lib/api/error-messages";
+import { isApiError } from "@/lib/api/problem";
+import { useOperations } from "@/lib/api/runs";
+import { useMe } from "@/lib/api/use-me";
+import { useFormatters } from "@/lib/use-formatters";
+import { ParamControl } from "./param-control";
+import {
+  applyEdits,
+  fieldId,
+  paramKind,
+  toEdit,
+  type Edit,
+  type ParamField,
+  type ParamSpec,
+} from "./param-values";
+
+type Operations = NonNullable<ReturnType<typeof useOperations>["data"]>;
+
+function paramFields(draft: Draft, operations: Operations): ParamField[] {
+  return draft.definition.nodes.flatMap((node) => {
+    const schema = operations.find(
+      (item) =>
+        item.id === node.operation.id &&
+        item.version === node.operation.version,
+    )?.params_schema as
+      | { properties?: Record<string, ParamSpec>; required?: string[] }
+      | undefined;
+    return Object.entries(schema?.properties ?? {}).flatMap(([name, spec]) => {
+      const kind = paramKind(spec);
+      const required = schema?.required?.includes(name) ?? false;
+      return kind ? [{ nodeId: node.id, name, spec, kind, required }] : [];
+    });
+  });
+}
+
+interface DraftParamsProps {
+  draftId: string;
+  onSaved: (draft: Draft) => void;
+}
+
+/** The plan's step settings, edited and saved back to the draft (P10.3). */
+export function DraftParams({ draftId, onSaved }: DraftParamsProps) {
+  const t = useTranslations();
+  const wsId = useMe().data?.memberships[0]?.id;
+  const draft = useVersionedDraft(wsId, draftId);
+  const operations = useOperations();
+  const error = draft.error ?? operations.error;
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-start gap-2">
+        <FormAlert title={t("describe.params.loadError")} />
+        <Button
+          variant="secondary"
+          onClick={() => {
+            void draft.refetch();
+            void operations.refetch();
+          }}
+        >
+          {t("describe.params.retry")}
+        </Button>
+      </div>
+    );
+  }
+  if (!wsId || !draft.data || !operations.data) return null;
+  const fields = paramFields(draft.data.draft, operations.data);
+  if (!fields.length) return null;
+
+  return (
+    <ParamsForm
+      wsId={wsId}
+      version={draft.data}
+      fields={fields}
+      onSaved={onSaved}
+      reload={async () => (await draft.refetch()).data}
+    />
+  );
+}
+
+function ParamsForm({
+  wsId,
+  version: { draft, etag },
+  fields,
+  onSaved,
+  reload,
+}: {
+  wsId: string;
+  version: VersionedDraft;
+  fields: ParamField[];
+  onSaved: (draft: Draft) => void;
+  reload: () => Promise<VersionedDraft | undefined>;
+}) {
+  const t = useTranslations();
+  const { formatNumber } = useFormatters();
+  const client = useQueryClient();
+  const [edits, setEdits] = useState<Record<string, Edit>>({});
+  const [startOpen] = useState(!draft.validation.valid);
+  const dirty = Object.keys(edits).length > 0;
+  const columns = draft.definition.inputs.flatMap(
+    (input) => input.columns ?? [],
+  );
+
+  const save = useMutation({
+    mutationFn: () =>
+      updateDraft(
+        wsId,
+        draft.id,
+        applyEdits(draft.definition, fields, edits),
+        etag,
+      ),
+    onSuccess: (saved) => {
+      client.setQueryData(versionedDraftQueryKey(wsId, draft.id), saved);
+      client.setQueryData(draftQueryKey(wsId, draft.id), saved.draft);
+      setEdits({});
+      onSaved(saved.draft);
+    },
+  });
+  const apiError = isApiError(save.error) ? save.error : null;
+  const conflict = apiError?.problem.code === "PRECONDITION_FAILED";
+  const problem = apiError && !conflict ? mapProblem(apiError.problem) : null;
+
+  async function showLatest() {
+    const latest = await reload();
+    if (!latest) return;
+    setEdits({});
+    save.reset();
+    onSaved(latest.draft);
+  }
+
+  function errorFor({ nodeId, name }: ParamField) {
+    const found = draft.validation.errors.find(
+      (issue) =>
+        issue.code === "PARAM_INVALID" &&
+        issue.node_id === nodeId &&
+        issue.params?.field === name,
+    );
+    if (!found || `${nodeId}/${name}` in edits) return undefined;
+    return t(
+      found.params?.rule === "required"
+        ? "describe.params.required"
+        : "describe.params.invalid",
+    );
+  }
+
+  return (
+    <details
+      open={startOpen}
+      className="rounded-panel border border-line p-3 text-sm text-ink"
+    >
+      <summary className="min-h-11 cursor-pointer content-center font-semibold">
+        {t("describe.params.title")}
+      </summary>
+      <form
+        noValidate
+        className="mt-3 flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (dirty && !save.isPending) save.mutate();
+        }}
+      >
+        <Columns inputs={draft.definition.inputs} />
+        {draft.definition.nodes.map((node, index) => {
+          const own = fields.filter((field) => field.nodeId === node.id);
+          if (!own.length) return null;
+          const title = operationTitleKey(node.operation.id);
+          return (
+            <fieldset key={node.id} className="flex flex-col gap-3">
+              <legend className="mb-2 font-medium">
+                {t("describe.params.step", {
+                  number: formatNumber(index + 1),
+                  step: title ? t(title) : node.id,
+                })}
+              </legend>
+              {own.map((field) => (
+                <ParamControl
+                  key={field.name}
+                  field={field}
+                  columns={columns}
+                  error={errorFor(field)}
+                  value={
+                    edits[fieldId(field)] ??
+                    toEdit(field.kind, node.params[field.name])
+                  }
+                  onChange={(value) => {
+                    save.reset();
+                    setEdits((all) => ({ ...all, [fieldId(field)]: value }));
+                  }}
+                />
+              ))}
+            </fieldset>
+          );
+        })}
+        {conflict ? (
+          <div className="flex flex-col items-start gap-2">
+            <FormAlert title={t("describe.params.conflict")} />
+            <Button variant="secondary" onClick={() => void showLatest()}>
+              {t("describe.params.reload")}
+            </Button>
+          </div>
+        ) : save.isError ? (
+          <FormAlert
+            title={t(problem?.messageKey ?? "errors.network")}
+            correlationId={problem?.correlationId ?? undefined}
+            correlationIdLabel={t("errorView.reference")}
+          />
+        ) : null}
+        <p role="status">
+          {dirty
+            ? t("describe.params.unsaved")
+            : save.isSuccess
+              ? t(
+                  draft.validation.valid
+                    ? "describe.params.saved"
+                    : "describe.params.savedInvalid",
+                )
+              : null}
+        </p>
+        <Button
+          type="submit"
+          className="self-start"
+          disabled={!dirty || save.isPending || conflict}
+          aria-busy={save.isPending}
+        >
+          {t("describe.params.save")}
+        </Button>
+      </form>
+    </details>
+  );
+}
+
+/** The column names in each file, so a typed setting can match one exactly. */
+function Columns({ inputs }: { inputs: Draft["definition"]["inputs"] }) {
+  const t = useTranslations("describe.params");
+  const named = inputs.filter((input) => input.columns?.length);
+  if (!named.length) return null;
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="font-medium">{t("columns")}</p>
+      {named.map((input) => (
+        <ul
+          key={input.name}
+          aria-label={input.label ?? input.name}
+          className="flex list-none flex-wrap items-center gap-2 p-0"
+        >
+          <li className="text-ink-muted">
+            <bdi>{input.label ?? input.name}</bdi>
+          </li>
+          {input.columns!.map((column) => (
+            <li
+              key={column}
+              className="rounded-control border border-line px-2"
+            >
+              <bdi className="wrap-anywhere">{column}</bdi>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  );
+}

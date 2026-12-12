@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
 
-from app.core.artifacts import ArtifactRef
+from app.core.artifact_type import ArtifactType
 from app.core.engine.run import Run, new_run, transition
 from app.core.run_issue_codes import RunIssueCode
 from app.core.run_state import RunAction
@@ -19,9 +19,9 @@ from app.core.workflow import InputContract, WorkflowDefinition
 
 @dataclass(frozen=True)
 class ReplayInput:
-    """A new file for one workflow input, and the columns found in it."""
+    """What a new file for one workflow input is, and the columns found in it."""
 
-    ref: ArtifactRef
+    type: ArtifactType
     columns: list[str]
 
 
@@ -40,8 +40,8 @@ def start_replay(
 
 def _mismatches(index: int, contract: InputContract, given: ReplayInput) -> list[Issue]:
     path, name = f"inputs/{index}", contract.name
-    if given.ref.type is not contract.artifact_type:
-        params = {"input": name, "expected": contract.artifact_type, "actual": given.ref.type}
+    if given.type is not contract.artifact_type:
+        params = {"input": name, "expected": contract.artifact_type, "actual": given.type}
         return [Issue(code=RunIssueCode.INPUT_TYPE_MISMATCH, path=path, params=params)]
     missing = [column for column in contract.columns if column not in given.columns]
     if missing:

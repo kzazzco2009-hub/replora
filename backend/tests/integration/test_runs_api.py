@@ -195,9 +195,28 @@ def test_the_list_is_newest_first_filtered_and_paged(web):
     assert first["items"][0]["title"] == "orders.csv · payments.json"
 
 
+def test_a_run_whose_file_was_deleted_keeps_its_title(web):
+    """Files expire before runs (retention): the title falls back to the input's label."""
+    ids = [upload(web, "orders.csv", ORDERS)["id"], upload(web, "payments.json", PAYMENTS)["id"]]
+    body = {"file_ids": ids, "planner": "template", "template_id": "reconcile"}
+    draft = web.post(f"/api/v1/workspaces/{web.ws}/drafts", json=body).json()
+    start(web, draft)
+    assert web.delete(f"/api/v1/workspaces/{web.ws}/files/{ids[0]}").status_code == 204
+
+    assert web.get(runs(web)).json()["items"][0]["title"] == "orders.csv · payments.json"
+
+
 def test_another_workspaces_run_is_not_found(web, db_url, tmp_path):
     run = start(web, make_draft(web)).json()
     other = signed_in(db_url, tmp_path / "other", email="o@example.com")
 
     assert other.get(f"/api/v1/workspaces/{web.ws}/runs/{run['id']}").status_code == 404
     assert other.get(f"/api/v1/workspaces/{other.ws}/runs/{run['id']}").status_code == 404
+
+
+def test_a_run_names_the_draft_it_came_from(web):
+    draft = make_draft(web)
+
+    run = start(web, draft).json()
+
+    assert run["draft_id"] == draft["id"]

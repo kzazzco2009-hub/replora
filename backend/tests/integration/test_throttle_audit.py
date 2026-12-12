@@ -107,7 +107,7 @@ def test_auth_events_are_audited_without_raw_emails(web):
     web.post("/api/v1/auth/password/reset", json={"token": token, "password": PASSWORD + "!"})
     assert actions(web) == [
         ("auth.register", True), ("auth.login_failed", True), ("auth.login", True),
-        ("auth.logout", True), ("auth.password_reset", True),
+        ("auth.logout", True), ("auth.reset_requested", True), ("auth.password_reset", True),
     ]  # fmt: skip
     with web.db() as session:
         targets = session.scalars(select(m.AuditEvent.target_id)).all()
@@ -117,3 +117,29 @@ def test_auth_events_are_audited_without_raw_emails(web):
 def test_a_failed_login_for_an_unknown_email_is_audited_with_no_actor(web):
     login(web, email="nobody@example.com")
     assert actions(web)[-1] == ("auth.login_failed", False)
+
+
+def test_verifying_the_email_is_audited(web):
+    token = web.app.state.mailer.sent[0].body.split("token=")[1]
+    assert web.post("/api/v1/auth/verify-email", json={"token": token}).status_code == 204
+    assert actions(web)[-1] == ("auth.email_verified", True)
+
+
+def test_asking_for_a_reset_is_audited_only_for_a_known_account(web):
+    web.post("/api/v1/auth/password/forgot", json={"email": "nobody@example.com"})
+    web.post("/api/v1/auth/password/forgot", json={"email": "salma@example.com"})
+    asked = [a for a in actions(web) if a[0] == "auth.reset_requested"]
+    assert asked == [("auth.reset_requested", True)]
+
+
+def test_revoking_a_session_is_audited(web):
+    login(web)
+    [mine] = web.get("/api/v1/auth/sessions").json()
+    assert web.delete(f"/api/v1/auth/sessions/{mine['id']}").status_code == 204
+    assert actions(web)[-1] == ("auth.session_revoked", True)
+
+
+def test_starting_an_export_is_audited(web):
+    login(web)
+    assert web.post("/api/v1/auth/me/export").status_code == 202
+    assert actions(web)[-1] == ("auth.export_started", True)

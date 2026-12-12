@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { buttonClassName } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import { Link } from "@/i18n/routing";
 
 const STEP_KEYS = ["step1", "step2", "step3"] as const;
@@ -16,10 +16,10 @@ export default function WelcomePage() {
           {t("subtitle")}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <Link href="/sign-up" className={buttonClassName("primary")}>
+          <Link href="/sign-up" className={buttonClasses("primary")}>
             {t("ctaSignUp")}
           </Link>
-          <Link href="/sign-in" className={buttonClassName("secondary")}>
+          <Link href="/sign-in" className={buttonClasses("secondary")}>
             {t("ctaSignIn")}
           </Link>
         </div>

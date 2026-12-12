@@ -17,12 +17,23 @@ from app.core.validation import Issue
 from app.ops import outputs
 from app.ops.compare import compare
 from app.ops.csv_adapter import parse_csv
+from app.ops.document import Document, lines_of, table_of
+from app.ops.docx_adapter import parse_docx
 from app.ops.json_adapter import parse_json
 from app.ops.normalize import normalize
+from app.ops.pdf_adapter import parse_pdf
+from app.ops.pptx_adapter import parse_pptx
+from app.ops.presentation import Presentation, text_document
 from app.ops.table import Table
+from app.ops.txt_adapter import parse_txt
+from app.ops.xls_adapter import parse_xls
+from app.ops.xlsx_adapter import parse_xlsx
+from app.ops.xlsx_writer import removed_params, write_xlsx
+from app.ops.xml_adapter import parse_xml
 from app.ops.zip_adapter import extract_member
 
 TEXT, LIST = {"type": "string"}, {"type": "array", "items": {"type": "string"}}
+COLUMN = {"type": "string", "x-replora-widget": "column"}  # the form offers the input's columns
 
 
 def _contract(op_id, inputs, outputs_, required=(), **properties) -> OperationContract:
@@ -40,13 +51,30 @@ CONTRACTS = [
               ["path"], path=TEXT),
     _contract("parse_csv", [("file", T.RAW_FILE, True)], [("table", T.TABULAR)]),
     _contract("parse_json", [("file", T.RAW_FILE, True)], [("table", T.TABULAR)]),
-    _contract("normalize", [("table", T.TABULAR, True)], [("table", T.TABULAR)], key=TEXT,
+    _contract("parse_txt", [("file", T.RAW_FILE, True)], [("table", T.TABULAR)],
+              mode={"type": "string", "enum": ["lines", "delimited"]},
+              delimiter={"type": "string", "enum": [",", ";", "	", "|"]}),
+    _contract("parse_xlsx", [("file", T.RAW_FILE, True)], [("table", T.TABULAR)], sheet=TEXT),
+    _contract("parse_xls", [("file", T.RAW_FILE, True)], [("table", T.TABULAR)], sheet=TEXT),
+    _contract("parse_xml", [("file", T.RAW_FILE, True)], [("table", T.TABULAR)],
+              record_path={"type": "string", "pattern": r"^[^/]+(/[^/]+)*$"}),
+    _contract("parse_pdf", [("file", T.RAW_FILE, True)], [("text", T.TEXT_DOCUMENT)]),
+    _contract("parse_docx", [("file", T.RAW_FILE, True)], [("text", T.TEXT_DOCUMENT)]),
+    _contract("document_table", [("text", T.TEXT_DOCUMENT, True)], [("table", T.TABULAR)],
+              table={"type": "integer", "minimum": 1}),
+    _contract("parse_pptx", [("file", T.RAW_FILE, True)], [("slides", T.PRESENTATION)],
+              notes={"type": "boolean"}),
+    _contract("presentation_text", [("slides", T.PRESENTATION, True)], [("text", T.TEXT_DOCUMENT)]),
+    _contract("presentation_table", [("slides", T.PRESENTATION, True)], [("table", T.TABULAR)],
+              slide={"type": "integer", "minimum": 1}, table={"type": "integer", "minimum": 1}),
+    _contract("text_lines", [("text", T.TEXT_DOCUMENT, True)], [("table", T.TABULAR)]),
+    _contract("normalize", [("table", T.TABULAR, True)], [("table", T.TABULAR)], key=COLUMN,
               key_case={"type": "string", "enum": ["upper", "lower", "as_is"]}, numbers=LIST,
               dates=LIST, date_order={"type": "string", "enum": ["DMY", "MDY"]}),
     _contract("map_columns", [("table", T.TABULAR, True)], [("table", T.TABULAR)],
               ["source", "target"], source=LIST, target=LIST),
     _contract("compare", [("left", T.TABULAR, True), ("right", T.TABULAR, True)],
-              [("report", T.COMPARISON_REPORT)], ["key", "value"], key=TEXT, value=TEXT,
+              [("report", T.COMPARISON_REPORT)], ["key", "value"], key=COLUMN, value=COLUMN,
               tolerance={"type": "string", "pattern": r"^[0-9]+(\.[0-9]+)?$"}),
     _contract("report_csv", [("report", T.COMPARISON_REPORT, True)], [("file", T.OUTPUT_FILE)],
               encoding={"type": "string", "enum": ["utf-8-sig", "utf-8"]}),
@@ -57,6 +85,7 @@ CONTRACTS = [
               [("table", T.TABULAR)]),
     _contract("export_csv", [("table", T.TABULAR, True)], [("file", T.OUTPUT_FILE)],
               encoding={"type": "string", "enum": ["utf-8-sig", "utf-8"]}),
+    _contract("export_xlsx", [("table", T.TABULAR, True)], [("file", T.OUTPUT_FILE)]),
 ]  # fmt: skip
 REGISTRY = OperationRegistry(CONTRACTS)
 
@@ -87,7 +116,7 @@ def _parse(parse: Callable, op: str) -> Handler:
     def handle(inputs, params) -> Result:
         data = inputs["file"]
         source = {k: v for k, v in data.source.items() if k != "ops"}
-        table, warnings = parse(data.content, source)
+        table, warnings = parse(data.content, source, **params)
         ops = data.source.get("ops", [])
         table = Table(
             table.columns, table.rows, [{**row, "ops": list(ops)} for row in table.lineage]
@@ -95,6 +124,52 @@ def _parse(parse: Callable, op: str) -> Handler:
         return _table(op, table, warnings)
 
     return handle
+
+
+def _parse_document(parse: Callable, op: str, port: str) -> Handler:
+    """A file to a document; its lineage gains `op@1` (P7.4)."""
+
+    def handle(inputs, params) -> Result:
+        data = inputs["file"]
+        source = {k: v for k, v in data.source.items() if k != "ops"}
+        document, warnings = parse(data.content, source, **params)
+        document.source = {**source, "ops": [*data.source.get("ops", []), f"{op}@1"]}
+        return Result({port: document.to_data()}, warnings)
+
+    return handle
+
+
+def _document_table(inputs, params) -> Result:
+    document = Document.from_data(inputs["text"])
+    number, tables = params.get("table", 1), document.tables
+    if number > len(tables):
+        raise OperationError("TABLE_NOT_FOUND", table=number, tables=len(tables))
+    table, warnings = table_of(tables[number - 1], {"table": number}, document.source)
+    others = [Issue(code="TABLES_IGNORED", path="text", params={"count": len(tables) - 1})]
+    return _table("document_table", table, [*(others if len(tables) > 1 else []), *warnings])
+
+
+def _presentation_text(inputs, params) -> Result:
+    document = text_document(Presentation.from_data(inputs["slides"]))
+    document.source = {**document.source,
+                       "ops": [*document.source.get("ops", []), "presentation_text@1"]}  # fmt: skip
+    return Result({"text": document.to_data()})
+
+
+def _presentation_table(inputs, params) -> Result:
+    deck = Presentation.from_data(inputs["slides"])
+    with_tables = [s for s in deck.slides if s["tables"]]
+    number = params.get("slide", with_tables[0]["slide"] if with_tables else 1)
+    slide = next((s for s in deck.slides if s["slide"] == number), {"tables": []})
+    index = params.get("table", 1)
+    if index > len(slide["tables"]):
+        raise OperationError("TABLE_NOT_FOUND", slide=number, table=index,
+                             tables=len(slide["tables"]))  # fmt: skip
+    location = {"slide": number, "table": index}
+    table, warnings = table_of(slide["tables"][index - 1], location, deck.source)
+    others = sum(len(s["tables"]) for s in deck.slides) - 1
+    ignored = [Issue(code="TABLES_IGNORED", path="slides", params={"count": others})]
+    return _table("presentation_table", table, [*(ignored if others else []), *warnings])
 
 
 def _normalize(inputs, params) -> Result:
@@ -144,6 +219,12 @@ def _export(inputs, params) -> Result:
     return Result({"file": Data(text.encode(params.get("encoding", "utf-8-sig")), "csv")})
 
 
+def _export_xlsx(inputs, params) -> Result:
+    content, cleaned = write_xlsx(Table.from_data(inputs["table"]))
+    warnings = [Issue(code="XLSX_CHARACTERS_REMOVED", path="table", params=removed_params(cleaned))]
+    return Result({"file": Data(content, "xlsx")}, warnings if cleaned else [])
+
+
 def _quote(cell: str) -> str:
     if any(ch in cell for ch in ',"\r\n'):
         return '"' + cell.replace('"', '""') + '"'
@@ -168,6 +249,19 @@ HANDLERS: dict[tuple[str, int], Handler] = {
     ("extract_member", 1): _extract,
     ("parse_csv", 1): _parse(parse_csv, "parse_csv"),
     ("parse_json", 1): _parse(parse_json, "parse_json"),
+    ("parse_txt", 1): _parse(parse_txt, "parse_txt"),
+    ("parse_xlsx", 1): _parse(parse_xlsx, "parse_xlsx"),
+    ("parse_xls", 1): _parse(parse_xls, "parse_xls"),
+    ("parse_xml", 1): _parse(parse_xml, "parse_xml"),
+    ("parse_pdf", 1): _parse_document(parse_pdf, "parse_pdf", "text"),
+    ("parse_docx", 1): _parse_document(parse_docx, "parse_docx", "text"),
+    ("document_table", 1): _document_table,
+    ("parse_pptx", 1): _parse_document(parse_pptx, "parse_pptx", "slides"),
+    ("presentation_text", 1): _presentation_text,
+    ("presentation_table", 1): _presentation_table,
+    ("text_lines", 1): lambda inputs, params: _table(
+        "text_lines", lines_of(Document.from_data(inputs["text"]))
+    ),
     ("normalize", 1): _normalize,
     ("map_columns", 1): _map,
     ("compare", 1): _compare,
@@ -176,4 +270,5 @@ HANDLERS: dict[tuple[str, int], Handler] = {
     ("bundle_zip", 1): _bundle,
     ("append_rows", 1): _append,
     ("export_csv", 1): _export,
+    ("export_xlsx", 1): _export_xlsx,
 }  # fmt: skip

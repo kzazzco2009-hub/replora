@@ -1,6 +1,7 @@
 import createClient from "openapi-fetch";
 import type { MergedOptions, Middleware } from "openapi-fetch";
 import { ensureCsrfToken, refreshCsrfToken } from "./csrf";
+import { etagFetch } from "./etag-cache";
 import { ApiError, type Problem } from "./problem";
 import { refreshSession } from "./session";
 import type { paths } from "./schema";
@@ -81,7 +82,7 @@ const errorMiddleware: Middleware = {
     } catch {
       problem = buildFallbackProblem(response);
     }
-    throw new ApiError(problem);
+    throw new ApiError(problem, response.headers.get("Retry-After") ?? "");
   },
 };
 
@@ -174,7 +175,9 @@ export function getApiClient(): ApiClient {
       // missing that patch depending on call order. Re-reading
       // globalThis.fetch per call avoids that, with no cost in
       // production, where fetch is never patched after module load.
-      fetch: (request) => globalThis.fetch(request),
+      // etagFetch sits under the middleware, so the 401/CSRF retries
+      // (options.fetch) are conditional too.
+      fetch: (request) => etagFetch(request, (r) => globalThis.fetch(r)),
     });
     instance.use(csrfMiddleware, errorMiddleware, retryMiddleware);
   }

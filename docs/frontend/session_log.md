@@ -8,9 +8,10 @@ Append a new entry per session (newest first). Record what was done, the command
 ## Current status
 | Item | Value |
 |---|---|
-| Current phase | Phase 0, frontend half (F0), done. P9.1-P9.3 done. P9.4 in progress (PR A #46, PR B #47). P0.5 is all contract sections stubbed on the backend side, waiting for merges. |
+| Current phase | Phase 0, frontend half (F0), done. P9.1-P9.5, P9.7, P9.8 done. P10.1, P10.2, P10.4, P10.5 done; P10.3, P10.6, P10.7, P10.9, P10.10 and P11.4 have merged parts but are still open (see the Status notes in `plan.md`). |
 | Last gate passed | Planning approved. G0 agreement confirmed by both sides in issue #1. The formal G0 gate (end of Phase 0) is still open. |
-| Next step | P9.3 done (#30, #37, #38 merged). Next: P9.4 app shell. |
+| Open | Invitation-accept page (#204, #205 open). No Help page to reopen the onboarding card. Run-level issues are not mapped to nodes. The results preview is server-paged, not virtualized (wording change proposed to Developer A). No dedicated keyboard or contrast pass yet (P11.4). |
+| Next step | P10.8 real backend (MSW off). #268 AI flag. Pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC. Phase 11. |
 | Blockers | none |
 
 ## Recorded versions (P0.1)
@@ -287,15 +288,253 @@ Next / waiting:
 
 Next step: wait for the backend developer to approve #119 and #183; once #119 merges, update #120–#122 from `main` with `git merge origin/main` (we do not rebase), one at a time, then ask the backend developer to re-approve.
 
-## 2026-12-08: legal text moved to versioned files (P17.8, stacked on #219)
+---
 
-- Privacy and terms text moved from `messages/*.json` to `frontend/content/legal/*.json` (version 1.0, effective 2026-12-15), wording unchanged; a cookies section added to the privacy policy (EN and AR). How to change it: `legal-content.md`.
-- Checks: `pnpm test` 588 passed; typecheck, lint, format:check clean; the four legal pages checked in Chromium at 320 and 1440 px (200, axe clean, no sideways scroll). This branch has no Playwright setup, so no e2e spec was added.
-- Waiting on the backend owner: contact address, operator name, operator country, processors and region.
-- Found: on `main` the AI planner exists, but the policy still says no data goes to an AI service. Fix before publishing.
+## Session 12 — 2026-12-04
+P10.7 remaining parts, split in two PRs stacked on #234 (`frontend/p9-8-a-loading-skeletons`): a) export my data, b) delete account. Local commits only; nothing pushed.
 
-## 2026-12-10: privacy text checked against the backend on `main` (`2ef41de`)
+PR a — `frontend/p10-7-a-export-data`:
+- New page `settings/data` ("Your data"), linked from Settings. `POST /auth/me/export` then polls `GET /auth/me/export/{id}` every 2 s until `ready` or `failed`; the download is an `<a href download>` to the returned `url`, checked by `isSafeDownloadUrl` (moved out of `download-output.tsx` so both share it).
+- Contract facts: `ExportStatus` is `{status: pending|ready|failed, url?}` with **no expiry field**, so the page states "kept for 90 days" in words and shows no date. The export id is held in page state only (no list endpoint), so a reload forgets it; the user can export again.
+- Errors go through `mapProblem` (RATE_LIMITED etc.); `detail` is never rendered.
+- Tests: `tests/unit/settings-export.test.tsx` (5 cases × AR/EN).
 
-- Rewrote "Data we collect", "Retention and deletion" and one sentence of "Your rights", EN and AR. AI processing, processors, cookies, contact, terms, version and date unchanged.
-- Checks: legal unit tests 27 passed; lint, prettier, typecheck clean (stale `.next/dev` types from another branch set aside for the typecheck).
-- Open, backend: nothing on `main` runs `housekeep()` outside the local worker (P19.3), so retention and account purge do not run on Vercel. Marked as an OPEN ITEM in the text. Fix or confirm before publishing.
+PR b — `frontend/p10-7-b-delete-account` (on top of PR a):
+- New page `settings/delete-account`: a bordered danger zone (warning icon + the words "Danger zone", never colour alone; `missing` red, not saffron) and a confirmation dialog listing the consequences. `DELETE /auth/me` needs only `{password}` (`PasswordRequest`; MFA is not asked), so the confirmation is the password, not a typed word. On 202 the cache is cleared and the user goes to `/{locale}/sign-in?accountDeleted=1`, where the sign-in form shows a status notice (the server already revoked the sessions, so no logout call).
+- Errors go through `mapProblem` and stay in the dialog: `PASSWORD_INCORRECT` (400), `RATE_LIMITED` (429), `OWNS_SHARED_WORKSPACE` (409).
+- **Wording fix:** the old `OWNS_SHARED_WORKSPACE` text promised "delete it or transfer ownership". There is no transfer endpoint (decisions.md 2026-11-27) and the frontend has no UI to delete a workspace (`DELETE /workspaces/{ws}` exists in the API only). The new text says deletion is blocked, ownership transfer isn't available, and the app doesn't offer a way to delete a shared workspace.
+- **Product gap for the owners:** a user who owns a shared workspace cannot delete their account from the app at all. Fix options: a workspace-delete UI (the API exists, frontend-only), or a transfer endpoint (backend Change Request).
+- Tests: `tests/unit/settings-delete-account.test.tsx` (5 cases × AR/EN) and one new case in `sign-in-form.test.tsx`.
+
+---
+
+## Session 13 — 2026-12-04
+P12.5 AI planner UI, two stacked PRs on #234. Local commits only until "go".
+
+PR a — `frontend/p12-5-a-prompt-consent`: describe step gets a "Use a template" / "Describe it in words" choice (`aria-pressed` buttons + check icon). The AI choice shows a free-text prompt (required after trim, `maxLength` 4000 from `DraftCreate`), three example prompts, the sample-rows consent (off by default, reset on every mode change and every new run) and an always-visible "What will be sent to the AI" disclosure. It sends `planner: "ai"` with all uploaded `file_ids`; `share_samples` only when ticked.
+- `PLANNER_BUDGET_EXCEEDED` / `PLANNER_UNAVAILABLE` are read raw in `planner-errors.ts` (not added to `PROBLEM_CODES` or `errors.problem.*`, so the parity tests are untouched and #229 won't conflict); texts live under `describe.ai.*`. The budget message shows the wait from `ApiError.retryAfter`, Western digits in AR.
+
+PR b — `frontend/p12-5-b-explanation-disclosure` (on PR a): `PlannerExplanation` replaces the one-line explanation in the draft view. AI drafts show `explanation.text` with an "AI" badge (icon + text) and "Written by the AI, check it before approving"; template drafts still translate `key` + `params`. "What was sent to the AI" is built from `ai_disclosure.sent_fields` (known fields labelled in AR/EN, anything else collapses into one generic label, never raw) plus a sample-rows line from `samples_sent`. The `AI_FALLBACK` warning (an `Issue` in `draft.validation.warnings`) shows a status notice; its code is read raw, text under `describe.ai.*`.
+- Parity tests untouched: nothing added to `PROBLEM_CODES`, `VALIDATION_CODES` or `errors.*`; `contracts/**` not edited.
+- Unclear in the contract: (1) `Run` has no explanation or `ai_disclosure`, so the panel lives in the describe step's draft view, before "Review"; the run review page cannot show it unless the backend adds them to `Run` or the client keeps the draft id. (2) Where `AI_FALLBACK` appears is assumed (`validation.warnings`); the contract does not list it yet. (3) `ai_disclosure` is empty for fallback drafts, so nothing is claimed about what the failed AI call received.
+
+---
+
+## Session 14 — 2026-12-04
+P10.10 dates and numbers, `frontend/p10-10-a-dates-timezone` (on #234). Local commit only until "go".
+- New `src/lib/format.ts` (Intl: `formatDate`, `formatDateTime`, `formatNumber`, `formatBytes`; user timezone from the profile, invalid or missing falls back to the browser zone; `numberingSystem` latn by default) and the `useFormatters` / `useDigits` hooks (`src/lib/use-formatters.ts`). The digits preference (`latn` | `arab`) is display-only, in `localStorage` (`replora.digits`, try/catch), never sent to the API. A "Digits" choice in profile settings applies at once.
+- Replaced the five ad-hoc `Intl.DateTimeFormat` uses (home, files, runs, workflows, members invitations), `formatBytes` (file row, upload step, files page; old `upload/format-bytes.ts` removed), the results row count, the upload percent and the files-per-run hint.
+- `formatRelative` is not added: nothing shows a relative time. `ICU {n}` placeholders stay Western (no other numbers are shown through them).
+
+---
+
+## Session 15 — 2026-12-04
+P11.4 accessibility audit harness, `frontend/p11-4-a-axe-audit` (on #234). Local commit only until "go". No page or component was changed.
+- Dev dependency: `axe-core` **4.14.1**, pinned exactly (published 2026-11-16, 18 days old; MPL-2.0; it was already in the tree through `eslint-plugin-jsx-a11y`, so the lockfile only gains the direct entry). `pnpm audit --audit-level=high`: 1 high (cross-spawn, GHSA-m6qr-m48x-3xhh, the known advisory, via `eslint-config-next`) and 1 ignored critical; nothing involves axe-core.
+- `tests/helpers/axe.ts` (`seriousViolations`) and `tests/unit/a11y-axe.test.tsx`: 29 screens × `ar` (rtl) and `en` (ltr), light theme: 6 auth screens inside the real auth layout; 12 app screens: home, new-run (upload and describe steps), runs, run detail, review, results, files, workflows, settings, members and security inside the real app shell; the 11 `loading.tsx` skeletons. Fails on serious or critical. A positive-control test proves the helper flags an unlabelled input.
+- `color-contrast` is disabled (jsdom has no layout or CSS); contrast stays with the token contrast test (T11.3). Not covered: the dark theme (no CSS in jsdom), open dialogs and sheets, and states that need user input (upload with files, review questions, results with rows).
+- Known violations are an exact-match allow-list (`KNOWN` in the test): fixing a page fails the test until its entry is removed.
+
+| Page | Locale | Rule | Impact | Description | Nodes |
+|---|---|---|---|---|---|
+| new-run (upload step) | en | `label` | critical | Form elements must have labels: the `sr-only` `input type="file"` (`upload-step.tsx`) had no label. **Fixed** (p11-4-b): `aria-labelledby` points to the visible "Choose files" button | 1 |
+| new-run (upload step) | ar | `label` | critical | same. **Fixed** | 1 |
+
+All other screens: 0 serious or critical violations. The `KNOWN` allow-list is now empty.
+
+---
+
+## Session 16 — 2026-12-04
+Two review follow-ups, stacked on #234. Local commits only until "go".
+
+PR a — `frontend/p13-21-a-members-dialog-errors` (#175 review): a failed member removal now shows its error inside the open confirmation dialog (mapped through `memberErrorKey` → `mapProblem`, never `detail`); the dialog stays open and the confirm button retries. Role-change errors stay on the page (changing a role has no dialog). The two errors no longer share one slot, so a role error cannot mask a removal error. `removeMember` is reset when the dialog opens or closes. New tests: removal error in the dialog then retry; role error on the page only; role error does not hide a later removal error, and closing clears it (each in ltr and rtl; they fail on the old code).
+
+PR b — `frontend/p13-21-b-run-event-types` (#151 review): `schema.d.ts` already has `RunEvent` as the union `StateChangedEvent | NodeFinishedEvent | WarningEvent`, so the hand-written type and its TODO in `run-events.ts` are replaced by `components["schemas"]["RunEvent"]`. Behaviour is unchanged: the runtime guard `isRunEvent` still filters malformed events, `seq` still only moves forward, and `RUNNING` already arrived as a `state_changed` event. There was no `node_started` handling in `src`; the one test that used it as an "unknown type" now uses `unknown_event`. New type test `tests/unit/run-event-types.test.ts`: `tsc` fails if the union gains, loses or renames a member.
+
+---
+
+## Session 17 — 2026-12-05
+Stack #138–#175 and #181–#196, and #231–#245, merged bottom-up with merge commits, with Developer A's approval at each head.
+
+Decisions:
+- The AI planner is off in production (`NEXT_PUBLIC_AI_PLANNER`, #250 / #268).
+- Email goes through Gmail SMTP until the commercial launch, then Resend on an own domain (Developer B's decision on issue #1).
+
+Evidence: CI run 47516788020 on `main`: 87 test files, 1080 tests passed; lint, typecheck and audit green.
+
+Next: P10.8 real backend, #268 AI flag, pin `cross-spawn` 7.1.2 on or after 2026-12-06 03:57 UTC, Phase 11.
+
+## 2026-12-08 — minimatch 11.0.10, Dependabot alert #4 (`fix/minimatch-11-0-10`)
+Low severity (GHSA-3924-r96c-gp9w), dev-only: ESLint tooling pulled 11.0.9. Override `minimatch@^11: 11.0.10` in `pnpm-workspace.yaml` (published 2026-11-30, BlueOak-1.0.0). An exact pin, because `>=11.0.10` would take 11.0.11, published 2026-12-07. 3.1.5 and 5.1.9 are untouched.
+
+Evidence: `pnpm audit` and `pnpm audit --prod` no known vulnerabilities; `pnpm install --frozen-lockfile` up to date; `pnpm test` 1394 passed; lint, typecheck, format, build clean. Nothing ticked.
+
+---
+
+## 2026-12-07 — #325 review notes
+Ports `in_0`..`in_9` read "Table 1".."Table 10"; `left` and `right` read "First file" and "Second file" (the order picked, not screen sides), in both locales.
+
+---
+
+## 2026-12-07 — #326 review fix
+The file line shows only when `definition.workflow_version` is null (a run from a draft). On a replay or remapped run the input labels name the files the draft was planned with.
+
+---
+
+## Session 18 — 2026-12-07 (RUN_CRASHED copy)
+`feat/run-crashed-copy`: EN and AR copy for `RUN_CRASHED` (#333), without `params.attempts`. Removed the run, problem and validation ahead-of-main lists and the stale `FILE_INTEGRITY` entry. The Phase 14 operation list stays until #253 merges.
+
+Evidence (`bc754be`): `pnpm lint`, `pnpm typecheck`, `pnpm format:check` clean; `pnpm vitest run error-messages-parity review-continue-copy run-review run-plan`: 264 passed.
+
+Found, not fixed (backend): `to_run` returns `review_issues` only for `NEEDS_REVIEW`, so the `RUN_CRASHED` and `RUN_TIMEOUT` copy of a `FAILED` run never reaches the UI.
+
+Next: raise that gap with Developer A.
+
+---
+
+## Session 19 — 2026-12-07 (T13.4 replay e2e)
+`test/t13-4-replay-e2e`: `e2e/replay.spec.ts` covers the replay dialog and the mapping editor at 390x844, 820x1180 and 1280x800; axe in `en` and `ar` on phone and laptop. Local only, not in CI.
+
+Bug found and fixed: a `Select` list had no maximum height, so a long file list ran off the screen (58% visible in the repro at 400 px high).
+
+Evidence: `playwright test replay.spec.ts` three times, 15 passed each; `a11y`, `keyboard`, `golden-flow` 218 passed; 77 unit tests; lint, typecheck, format clean. No known issues added.
+
+Next: Developer A ticks T13.4 and G13.
+
+---
+
+## Session 20 — 2026-12-07 (S-61 CSP, S-66 headers)
+`feat/s61-csp-headers`: a nonce CSP from the proxy (`src/lib/csp.ts`), static security headers and `poweredByHeader: false` in `next.config.ts`, optional `STORAGE_ORIGIN`. Supersedes #217.
+
+Deviation: `style-src 'self' 'unsafe-inline'` (Radix style attributes). S-61 in both security docs needs it.
+
+Evidence: unit `csp`, `next-config`, `proxy` 41 passed; `csp.spec.ts` on dev 8 passed; `csp` + `golden-flow` on a production build 10 passed; `golden-flow`, `a11y`, `keyboard` on dev 218 passed. Route table of `pnpm build` same as `main`.
+
+Next: Developer A re-runs the ZAP baseline.
+
+CI fix: the two locale layout tests mock `headers()`, and one asserts the nonce on the theme script. `pnpm test`: 1417 passed.
+
+---
+
+## 2026-12-07 — S-60 XSS guard and returnTo dot segments
+
+- Lint (`src/**`): `react/no-danger` (also on components), `no-eval`, `no-new-func`, and `no-restricted-syntax` for `innerHTML`/`outerHTML` assignment, `insertAdjacentHTML`, `document.write` and a spread `dangerouslySetInnerHTML`.
+- `safeReturnTo` rejects `.`/`..` path segments, plain or encoded.
+- Evidence: `vitest run lint-xss safe-return-to proxy sign-in-form mfa-form session-guard accept-invitation` 121 passed; `playwright test xss.spec.ts` 3 passed (setup, en, ar); lint, typecheck, format:check clean.
+
+---
+
+## 2026-12-07 — T9.4 copy for every error code
+
+- Added EN and AR copy for 29 codes (7 `run_codes`, 17 `workflow_codes`, 5 `planner_codes`); a refused plan now shows its workflow code's message, not "invalid value".
+- The parity test fails on any contract code without copy in either locale; no code is allowlisted.
+- Found: the API sends no issues for a FAILED run (so `RUN_TIMEOUT`, `RUN_CRASHED`, `OUTPUT_MISSING` have copy but never show), and the UI renders no planner warning except `AI_FALLBACK`.
+- Evidence: 15 touched test files, 376 passed; lint, typecheck, format:check clean.
+
+---
+
+## 2026-12-07 — T10.7 empty states with a primary action
+
+- Empty Files, Runs and Workflows show one line on what the place is for and one link to `/new-run`; filtered "no results" states stay as they were, without the link.
+- Home keeps its single action at the top; its empty recent runs use the design.md §5 wording.
+- Evidence: `vitest run files-page runs-history workflows-list home button messages-parity empty-state` 266 passed; `playwright test empty-states.spec.ts` 3 passed (setup, en, ar, 390 px, new user); lint, typecheck, format:check clean.
+
+---
+
+## 2026-12-07 — Save as workflow sends a save key (#306)
+
+- Every save sends `Idempotency-Key`: kept for a retry of the same name and draft in the same dialog, new after a change, in a new dialog, and after `IDEMPOTENCY_KEY_MISMATCH` (own short message).
+- Offering the save on the run page via `Run.draft_id` is a proposal in the PR only, not built.
+- Evidence: 10 touched test files, 316 passed; lint, typecheck, format:check clean. Not run against the real backend (`e2e/replay.spec.ts` is not on `main`).
+
+---
+
+## 2026-12-07 — T9.5, T9.7, T9.8 (`test/t9-5-7-8-shell-auth`)
+`e2e/auth-sizes.spec.ts` (390, 820, 1280 px × en/ar) and `e2e/shell.spec.ts` (navigation at 1440/820/390, no scroll at 320, skeletons and layout shift at 390 and 1280). Local only, not in CI.
+
+Fixed: settings scrolled sideways at 320 px (381 px); sign-up and sign-in sometimes lost focus after a server error (27 of 60 throttled submits).
+
+Findings, not fixed: first-visit Home shifts when the onboarding card arrives (0.21 phone, 0.06 laptop); empty and malformed fields show the browser's own bubble, not app copy.
+
+Evidence: `playwright test shell.spec.ts auth-sizes.spec.ts auth.spec.ts` twice, 52 passed each; `pnpm test` 1396 passed; lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## 2026-12-07 — T10.1, T10.2, T10.11 (`test/t10-1-2-11-wizard-onboarding`)
+`e2e/wizard.spec.ts` (full wizard, 3 sizes × en/ar × light/dark), `e2e/uploads.spec.ts` (edge cases, en/ar), `e2e/onboarding.spec.ts` (sample run, dismiss, reopen, en/ar). Local only, not in CI.
+
+Fixed: a dropped upload offered no retry.
+
+Findings, not fixed: a ZIP uploads but no plan can be made from it; a duplicate file is not flagged; after "too many files", removing one leaves the rest blocked; there is no Help screen (reopen is in Settings).
+
+Evidence: `playwright test wizard.spec.ts uploads.spec.ts onboarding.spec.ts` twice, 31 passed each; `pnpm test` 1396 passed; lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## 2026-12-07 — T10.8, T10.10 (`test/t10-8-10-history-time`)
+`e2e/history.spec.ts` (back, forward and refresh in the wizard, en/ar) and `e2e/time-zones.spec.ts` (Cairo and Riyadh, both sides of Egypt's 2026 clock changes read from the browser's Intl, en/ar). Local only, not in CI. No product change.
+
+Findings: Upload and Describe are not in browser history and a refresh loses them (and a just-created draft); a new account shows UTC until a timezone is saved; the run page shows no time.
+
+Evidence: `playwright test history.spec.ts time-zones.spec.ts` twice, 23 passed each; `pnpm test` 1394 passed; lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## 2026-12-08 — P11.1, T11.1: every screen (`test/p11-1-all-screens`)
+`e2e/support/screens.ts` was missing only the workflow detail page (`/workflows/[workflowId]`); added, with a saved workflow in the shared seed. The workflows list is therefore shot with one row, not its empty state. Still left out on purpose: `error.tsx`, `global-error.tsx`, dev-only `tokens-preview`. No axe violations found, `KNOWN_ISSUES` stays empty.
+
+Evidence: `playwright test a11y keyboard reduced-motion` twice, 250 passed each; `pnpm e2e:shots` 26 passed (300 shots); lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## 2026-12-08 — T11.6: visual baselines (`test/t11-6-visual-baselines`)
+`pnpm e2e:visual` (`e2e/visual/`, its own config) compares 144 committed screenshots (5.3 MB): the six MVP-flow screens in all 12 combinations, the others light theme at 390 and 1440. Fixed clock and timestamps, ids masked. Generated on the Codespace's Linux image.
+
+Found: run progress names every step "Workflow step" (`run-progress.tsx` passes `title_key` to `operationTitleKey`, which takes an operation id). Not fixed here; the baselines show it.
+
+Evidence: `pnpm e2e:visual` twice after generating, 145 passed each, no diffs; lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## 2026-12-08 — G11 evidence and kits (`docs/g11-evidence-and-kits`)
+P11.2 findings now in the repo: `p11-findings.md` (rounds 1 and 2) and `p10-8-findings.md`, copied unchanged from the working notes. They are snapshots of 2026-12-05/06, so "open" and "not yet pushed" mean then. Several screens were machine-checked only, as `p11-findings.md` lists.
+
+Kits for the work only people can do: `t11-5-screen-reader-kit.md` and `t11-7-usability-kit.md`. Neither test has been run.
+
+Evidence: docs only; secret and email scan of the four files clean. Nothing ticked.
+
+---
+
+## 2026-12-08 — run progress step names (`fix/run-progress-step-names`)
+Every station read "Workflow step": `run-progress.tsx` passed the registry's `title_key` to `operationTitleKey`, which takes an operation id. It now uses the node's own `operation.id` (no `/operations` request on this page), and an unknown operation reads "Step {number}". `golden-flow.spec.ts` asserts the names in en and ar.
+
+Evidence: `playwright test golden-flow` twice, 3 passed each; `vitest run run-progress messages parity i18n` 275 passed; lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## 2026-12-08 — P17.4: Lighthouse baseline (`test/p17-4-lighthouse`)
+`pnpm lighthouse` audits six key screens, en and ar, mobile and desktop, on a production build with the e2e backend; results in `lighthouse.md`. `lighthouse` 13.6.0 added (dev). Mobile performance (63–80), LCP and, on four screens, the 200 KB JS budget miss their targets; no product code changed.
+
+Evidence: `pnpm lighthouse` twice in a row, 2 passed each; lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## 2026-12-08 — P17.7: Firefox and WebKit (`test/p17-7-cross-browser`)
+`pnpm e2e:browsers` runs the golden flow, the keyboard spec and axe on the six key screens in Firefox 159 and WebKit 27.2 (Playwright 1.65.1). Found one engine-only bug, fixed: after Approve, focus fell to `<body>` and WebKit tabbed on from the end of the page, so Tab never reached "Open run". No `KNOWN_ISSUES` entries. Not the full suite of T17.7.
+
+Evidence: `pnpm e2e:browsers` twice, 147 passed each; Chromium `keyboard golden-flow` 26 passed; `vitest run run-review` 22 passed; lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## 2026-12-08 — 320 px and 44 px targets (`test/t11-320-and-targets`)
+`e2e/narrow.spec.ts`: every screen in `screens.ts` at 320 px, en and ar: no sideways page scroll, no clipped primary button, controls at least 44×44 px (links inside running text excepted). Fixed: the signed-out header overflowed (342 px); the "Replora" link and the standalone auth links were 20–40 px tall. Known: settings is 381 px wide, fixed by open #345. Only each screen's first state is measured (no open menus or dialogs).
+
+Evidence: `playwright test narrow` twice, 49 passed each, against a warm `pnpm dev` with longer timeouts: the disk was too slow for the committed 5 s wait in `auth.setup.ts`. `vitest run` on the auth tests 195 passed; lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## Frontend — 2026-12-08: Save as workflow on the results page (`feat/results-save-workflow`, on #344)
+- A `SUCCEEDED` or `PARTIAL` run with a `draft_id` and no `workflow_version` offers it; sends `{name, draft_id, run_id}`. `origin/main` was merged into the branch for `run_id` (#364).
+- The API doesn't link a run to the workflow saved from it, so the browser keeps the id (`localStorage`) and offers saving again if that workflow answers 404. Another browser offers it again.
+- Fixed in the shared dialog: `autoFocus` lost the opener, so focus didn't return to the button.
+- Checks: `vitest run` on 19 touched and dialog files 260 passed; typecheck, lint, format:check clean. Playwright (new `save-run`, golden flow, and a11y, keyboard, reduced motion for results and the plan step) 26 passed, twice. Nothing ticked.

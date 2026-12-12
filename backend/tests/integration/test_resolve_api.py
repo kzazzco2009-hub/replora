@@ -21,10 +21,10 @@ def key():
     return {"Idempotency-Key": str(uuid4())}
 
 
-def with_dates(definition: dict) -> dict:
-    """The reconcile plan with a `normalize` of the orders' `paid_on` dates before `compare`."""
+def with_clean(definition: dict, params: dict) -> dict:
+    """The reconcile plan with a `normalize` of the orders (`params`) before `compare`."""
     definition["nodes"].append({"id": "left_clean", "operation": {"id": "normalize", "version": 1},
-                                "params": {"key": "order_id", "dates": ["paid_on"]}})  # fmt: skip
+                                "params": {"key": "order_id"} | params})  # fmt: skip
     for edge in definition["edges"]:
         if edge["target"] == {"node_id": "compare", "port": "left"}:
             edge["target"] = {"node_id": "left_clean", "port": "table"}
@@ -42,14 +42,13 @@ def url(web, run, path=""):
     return f"/api/v1/workspaces/{web.ws}/runs/{run['id']}{path}"
 
 
-@pytest.fixture
-def review(web):
-    """A run stopped in NEEDS_REVIEW because `03/04/2026` could be day-first or month-first."""
-    ids = [upload(web, "orders.csv", ORDERS)["id"], upload(web, "payments.json", PAYMENTS)["id"]]
+def stopped(web, orders: bytes, params: dict) -> dict:
+    """A run of the cleaned reconcile plan, approved and worked until it stops."""
+    ids = [upload(web, "orders.csv", orders)["id"], upload(web, "payments.json", PAYMENTS)["id"]]
     drafts = f"/api/v1/workspaces/{web.ws}/drafts"
     draft = web.post(drafts, json={"file_ids": ids, "planner": "template",
                                    "template_id": "reconcile"}).json()  # fmt: skip
-    edit = {"definition": with_dates(draft["definition"])}
+    edit = {"definition": with_clean(draft["definition"], params)}
     draft = web.patch(f"{drafts}/{draft['id']}", json=edit,
                       headers={"If-Match": draft_etag(web, draft)}).json()  # fmt: skip
     run = web.post(f"/api/v1/workspaces/{web.ws}/runs", json={"draft_id": draft["id"]},
@@ -57,6 +56,12 @@ def review(web):
     web.post(url(web, run, "/approve"), json={"plan_hash": run["plan_hash"]}, headers=key())
     drain(web)
     return web.get(url(web, run)).json()
+
+
+@pytest.fixture
+def review(web):
+    """A run stopped in NEEDS_REVIEW because `03/04/2026` could be day-first or month-first."""
+    return stopped(web, ORDERS, {"dates": ["paid_on"]})
 
 
 def test_the_run_asks_which_date_order(review):
@@ -119,3 +124,20 @@ def test_resolve_needs_the_reviewed_plan_and_the_review_state(web, review):
 
     assert stale.json()["code"] == "PLAN_HASH_MISMATCH"
     assert late.json()["errors"][0]["params"] == {"from": "CANCELLED", "action": "resolve"}
+
+
+def test_continue_accepts_a_warning_and_the_approved_run_finishes(web):
+    run = stopped(web, b"order_id,amount,fee\nO-1,100,abc\n", {"numbers": ["fee"]})
+    [warning] = run["review_issues"]
+    assert (run["state"], warning["code"]) == ("NEEDS_REVIEW", "NUMBER_INVALID")
+    assert warning["params"]["options"] == ["continue"]
+    choice = {"code": warning["code"], "path": warning["path"], "value": "continue"}
+
+    run = web.post(url(web, run, "/resolve"), headers=key(),
+                   json={"plan_hash": run["plan_hash"], "choices": [choice]}).json()  # fmt: skip
+
+    clean = next(n for n in run["definition"]["nodes"] if n["id"] == "left_clean")
+    assert clean["accepted_warnings"] == ["NUMBER_INVALID"]
+    web.post(url(web, run, "/approve"), json={"plan_hash": run["plan_hash"]}, headers=key())
+    drain(web)
+    assert web.get(url(web, run)).json()["state"] == "SUCCEEDED"

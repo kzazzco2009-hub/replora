@@ -1,10 +1,9 @@
 """§2 auth endpoints (docs/api_contract.md). Contract stubs: each one answers 501 until Phase 5."""
 
 import secrets
-from typing import Annotated
 from uuid import UUID, uuid7
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Request, Response
 from sqlalchemy import delete, select
 
 from app.api.csrf import issue_csrf
@@ -16,7 +15,6 @@ from app.api.problem import (
 )
 from app.api.session import (
     REFRESH_COOKIE,
-    Caller,
     caller,
     clear_session_cookies,
     database,
@@ -73,7 +71,12 @@ def register(body: RegisterRequest, request: Request) -> Response:
         if (limited := limits.over(session, limits.REGISTER, [ip], now(request))) is None:
             limits.hit(session, limits.REGISTER, ip, now(request))
             user, created = accounts.register(
-                session, body.email, body.password, body.display_name, body.locale
+                session,
+                body.email,
+                body.password,
+                body.display_name,
+                body.locale,
+                body.timezone or "UTC",
             )
             audit.record(session, "auth.register", user.id, ip_hash=ip)
     if limited is not None:
@@ -82,7 +85,7 @@ def register(body: RegisterRequest, request: Request) -> Response:
         if created:
             token = one_time.issue(session, user, "verify", now(request))
             message = compose(
-                user.email, "verify", user.locale, link(request, "verify-email", token)
+                user.email, "verify", user.locale, link(request, user.locale, "verify-email", token)
             )
         else:
             message = compose(user.email, "account_exists", user.locale)
@@ -147,8 +150,9 @@ def refresh(request: Request, response: Response) -> None:
 
 
 @router.get("/me")
-def get_me(signed_in: Annotated[Caller, Depends(caller)], request: Request) -> Me:
+def get_me(request: Request) -> Me:
     """The current user with their workspace memberships."""
+    signed_in = request.state.caller
     with database(request)() as session:
         rows = session.execute(
             select(m.Workspace, m.Membership.role)
@@ -192,6 +196,7 @@ def verify_email(body: TokenRequest, request: Request) -> None:
         if user is None:
             raise token_invalid()
         user.email_verified_at = now(request)
+        audit.record(session, "auth.email_verified", user.id, ip_hash=client_ip(request))
 
 
 @router.post("/password/forgot", status_code=202, response_class=Response)
@@ -204,8 +209,9 @@ def forgot_password(body: EmailRequest, request: Request) -> Response:
             user = accounts.find_user(session, body.email)
             if user is not None and user.deleted_at is None:
                 token = one_time.issue(session, user, "reset", now(request))
-                page = link(request, "reset-password", token)
+                page = link(request, user.locale, "reset-password", token)
                 message = compose(user.email, "reset", user.locale, page)
+                audit.record(session, "auth.reset_requested", user.id, ip_hash=ip)
     if limited is not None:
         raise limited
     if message is not None:
@@ -252,6 +258,7 @@ def confirm_mfa(body: MfaCodeRequest, request: Request) -> None:
             raise ProblemError(409, "MFA_NOT_ENABLED", "Start enrollment first")
         _use_code(request, user, body.code)
         user.mfa_enabled_at = now(request)
+        audit.record(session, "auth.mfa_enabled", user.id, ip_hash=client_ip(request))
 
 
 @router.post("/mfa/challenge", responses=WRONG_SECRET_RESPONSE)
@@ -294,15 +301,19 @@ def disable_mfa(body: MfaDisableRequest, request: Request) -> None:
         _use_code(request, user, body.code)
         user.mfa_secret_enc = user.mfa_enabled_at = user.mfa_last_step = None
         session.execute(delete(m.MfaRecoveryCode).where(m.MfaRecoveryCode.user_id == user.id))
+        audit.record(session, "auth.mfa_disabled", user.id, ip_hash=client_ip(request))
 
 
 @router.post("/me/export", status_code=202)
 def start_export(request: Request) -> ExportAccepted:
     """Start an export of the user's data."""
     user, export_id = request.state.caller.user, uuid7()
-    with database(request)() as session:
+    key = privacy.export_key(user.id, export_id)
+    with database(request).begin() as session:
         data = privacy.export_archive(session, session.get(m.User, user.id))
-    request.app.state.storage.put(privacy.export_key(user.id, export_id), data)
+        session.add(m.Export(id=export_id, user_id=user.id, storage_key=key))
+        audit.record(session, "auth.export_started", user.id, ip_hash=client_ip(request))
+    request.app.state.storage.put(key, data)
     return ExportAccepted(export_id=export_id)
 
 
@@ -344,6 +355,8 @@ def revoke_session(session_id: UUID, request: Request, response: Response) -> No
         if row is None or row.user_id != signed_in.user.id or row.revoked_at is not None:
             raise ProblemError(404, "NOT_FOUND", "Not found")
         sessions.revoke(session, session_id, now(request))
+        audit.record(session, "auth.session_revoked", signed_in.user.id,
+                     ip_hash=client_ip(request))  # fmt: skip
     if session_id == signed_in.session_id:
         clear_session_cookies(response)
 
@@ -359,8 +372,9 @@ def token_invalid() -> ProblemError:
     return ProblemError(400, "TOKEN_INVALID", "Invalid or expired token")
 
 
-def link(request: Request, page: str, token: str) -> str:
-    return f"{request.app.state.settings.app_url}/{page}?token={token}"
+def link(request: Request, locale: str, page: str, token: str) -> str:
+    """A one-time link to a frontend page, in the email's language (routes are `/{locale}/...`)."""
+    return f"{request.app.state.settings.app_url}/{locale}/{page}?token={token}"
 
 
 def client_ip(request: Request) -> str:

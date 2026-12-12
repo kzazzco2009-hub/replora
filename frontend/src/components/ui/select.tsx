@@ -65,7 +65,7 @@ export function Select({
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={`flex min-h-11 items-center justify-between gap-2 rounded-control border bg-surface px-3 text-start text-base text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 ${error ? "border-missing" : "border-line"}`}
+          className={`flex min-h-11 items-center justify-between gap-2 rounded-control border bg-surface px-3 text-start text-base text-ink outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 ${error ? "border-missing" : "border-line"}`}
         >
           <RadixSelect.Value placeholder={placeholder} />
           <RadixSelect.Icon>
@@ -77,7 +77,7 @@ export function Select({
             position="popper"
             align="start"
             sideOffset={4}
-            className="z-50 overflow-hidden rounded-control border border-line bg-surface-raised text-ink shadow-lg"
+            className="z-50 max-h-(--radix-select-content-available-height) overflow-hidden rounded-control border border-line bg-surface-raised text-ink shadow-lg"
           >
             <RadixSelect.ScrollUpButton className="flex items-center justify-center py-1">
               <ChevronDown
