@@ -48,7 +48,8 @@ function metrics(lhr: Result) {
   };
 }
 
-function misses({ preset, lhr }: Row) {
+/** What a screen misses of NFR-4, NFR-5 and NFR-8; a report only, nothing fails on it. */
+export function misses({ preset, lhr }: Row) {
   const m = metrics(lhr);
   const scores =
     preset === "mobile"
