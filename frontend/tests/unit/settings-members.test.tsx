@@ -97,6 +97,21 @@ describe.each([
     expect(table.getByText(m.roles.admin)).toBeTruthy();
   });
 
+  it("keeps names and emails whole: the table scrolls, the words do not break (P11 C-04)", async () => {
+    renderPage(dir, messages);
+
+    await screen.findByText(members[0].display_name);
+    const table = within(screen.getByRole("table", { name: m.heading }));
+    expect(table.getByText(members[0].email).className).toContain(
+      "whitespace-nowrap",
+    );
+    for (const cell of [
+      table.getByText(members[0].display_name),
+      table.getByText(members[0].email),
+    ])
+      expect(cell.className).not.toContain("wrap-anywhere");
+  });
+
   it("shows the empty state when there are no members", async () => {
     setScenario("members_list", "EMPTY");
     renderPage(dir, messages);
