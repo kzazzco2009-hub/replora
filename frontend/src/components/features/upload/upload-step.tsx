@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLimits, type Limits } from "@/lib/api/upload";
-import { useFileTypeLabel } from "@/lib/files/types";
+import { UPLOAD_ACCEPT, useFileTypeLabel } from "@/lib/files/types";
 import { useFormatters } from "@/lib/use-formatters";
 import { FileRow } from "./file-row";
 import type { UploadItem } from "./use-upload-queue";
@@ -103,6 +103,7 @@ export function UploadStep({
           type="file"
           aria-labelledby={browseId}
           multiple
+          accept={UPLOAD_ACCEPT}
           className="sr-only"
           onChange={(event) => {
             handleFiles(event.target.files);

@@ -14,7 +14,13 @@ import { useTranslations } from "next-intl";
 import { mapProblem } from "@/lib/api/error-messages";
 import { mapRejectionCode } from "@/lib/api/rejection-messages";
 import { UPLOAD_LIMIT_MESSAGE_KEYS } from "@/lib/api/upload";
-import { useFileTypeLabel, useSupportedTypes } from "@/lib/files/types";
+import {
+  FILE_TYPE_ICONS,
+  isFileType,
+  type FileType,
+  useFileTypeLabel,
+  useSupportedTypes,
+} from "@/lib/files/types";
 import { useFormatters } from "@/lib/use-formatters";
 import type { UploadItem } from "./use-upload-queue";
 
@@ -49,6 +55,19 @@ export interface FileRowProps {
   item: UploadItem;
   onRemove: (id: string) => void;
   onRetry: (item: UploadItem) => void;
+}
+
+/** The icon of a detected type; `data-file-type` names it for tests. */
+function TypeIcon({ type }: { type: FileType }) {
+  const Icon = FILE_TYPE_ICONS[type];
+  return (
+    <Icon
+      aria-hidden="true"
+      size={16}
+      className="shrink-0 text-ink-muted"
+      data-file-type={type}
+    />
+  );
 }
 
 export function FileRow({ item, onRemove, onRetry }: FileRowProps) {
@@ -94,8 +113,11 @@ export function FileRow({ item, onRemove, onRetry }: FileRowProps) {
   return (
     <li className="flex items-center gap-3 rounded-panel border border-line bg-surface p-3">
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-ink">
-          <bdi>{item.file.name}</bdi>
+        <p className="flex items-center gap-2 text-sm font-medium text-ink">
+          {item.status === "ready" && isFileType(item.detectedType) ? (
+            <TypeIcon type={item.detectedType} />
+          ) : null}
+          <bdi className="truncate">{item.file.name}</bdi>
         </p>
         <p className="text-xs text-ink-muted">
           <span dir="ltr">{formatBytes(item.file.size)}</span>
