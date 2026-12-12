@@ -243,7 +243,7 @@ Not a member gives 404 `NOT_FOUND`. A member without the permission gives 403 `P
 | S‑40 | **RLS everywhere** | `ALTER TABLE … ENABLE ROW LEVEL SECURITY` on every table, applied in a migration with no policies for `anon` or `authenticated`. The app schema is removed from the exposed Data API schemas. | T18.2 |
 | S‑44 | Least-privilege DB role | The backend uses a dedicated role with only DML rights on the app schema. Migrations use a separate role. The service-role key is **never** in the frontend or in Vercel frontend env. | review, bundle grep |
 | S‑45 | Private storage | A private bucket, signed URLs only, bucket size and MIME limits, and object paths prefixed by workspace. | T18.4 |
-| S‑46 | Encryption and backups | TLS is enforced on DB connections (`sslmode=require`). Supabase encryption at rest. PITR or daily backups with a restore drill. | T18.5, manual drill |
+| S‑46 | Encryption and backups | TLS is enforced on DB connections (`sslmode=require`). Supabase encryption at rest. Backups: our own encrypted `pg_dump` (weekly and before every migration, kept outside Supabase) on the Free plan (D12), or Supabase daily backups or PITR on Pro, with a restore drill. | T18.5, T18.7 |
 
 ## Phase 19 — Vercel production
 | ID | Control | Implementation | Verify |
