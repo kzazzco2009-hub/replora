@@ -14,7 +14,7 @@ import {
   type RunIssue,
 } from "@/lib/api/runs";
 import { useFormatters } from "@/lib/use-formatters";
-import { operationTitleKey } from "./operation-labels";
+import { nodeFileName, operationTitleKey } from "./operation-labels";
 
 export function orderedNodes({ nodes, edges }: Run["definition"]) {
   const remaining = new Map(nodes.map((node) => [node.id, node]));
@@ -156,14 +156,7 @@ export function RunPlan({ run }: { run: Run }) {
               titleKey && operation?.title_key === titleKey && t.has(titleKey)
                 ? t(titleKey)
                 : t("runReview.unknownOperation");
-            // The file a read step takes is the label of the input that targets it, on a draft's
-            // run only: a saved version keeps the labels of the files it was planned with.
-            const fileName =
-              run.definition.workflow_version == null
-                ? run.definition.inputs.find((input) =>
-                    input.targets.some((target) => target.node_id === node.id),
-                  )?.label
-                : undefined;
+            const fileName = nodeFileName(run, node.id);
             const { warnings, review } = nodeIssues(run, node.id);
             const count = warnings.length + review.length;
             return (

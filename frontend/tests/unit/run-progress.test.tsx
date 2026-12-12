@@ -153,9 +153,8 @@ describe.each([
     [labels.done, labels.active, labels.waiting, labels.warning].forEach(
       (label, index) => {
         expect(within(stations[index]).getByText(label)).toBeTruthy();
-        expect(
-          stations[index].querySelector('bdi[dir="ltr"]')?.textContent,
-        ).toBe(ids[index]);
+        // The plan's node id is internal; nothing here names a file, so nothing shows (P11 C-05).
+        expect(stations[index].textContent).not.toContain(ids[index]);
       },
     );
     expect(screen.getByText(messages.errors.validation.MISSING)).toBeTruthy();
@@ -197,6 +196,43 @@ describe.each([
       operations.report_csv.title,
       messages.runProgress.unknownStep.replace("{number}", "5"),
     ]);
+    // No internal id of the plan ("left", "right", "compare") reaches the screen (P11 C-05).
+    for (const station of stations)
+      expect(station.textContent).not.toMatch(/left|right|extra|report\b/);
+  });
+
+  it("names the file a read step takes, as the review does", async () => {
+    const nodes = ["left", "right"].map((id) => ({
+      id,
+      operation: { id: "parse_csv", version: 1 },
+      params: {},
+    }));
+    const inputs = [
+      ["left", "orders.csv"],
+      ["right", "payments.csv"],
+    ].map(([nodeId, label]) => ({
+      name: nodeId,
+      label,
+      artifact_type: "RawFile" as const,
+      columns: [],
+      targets: [{ node_id: nodeId, port: "file" }],
+    }));
+    server.use(
+      http.get(path, () =>
+        HttpResponse.json({
+          ...run,
+          definition: { ...run.definition, nodes, inputs },
+          nodes: [],
+        }),
+      ),
+    );
+    showProgress();
+    const stations = within(
+      await screen.findByRole("list", { name: messages.runReview.pipeline }),
+    ).getAllByRole("listitem");
+    expect(stations[0].textContent).toContain("orders.csv");
+    expect(stations[1].textContent).toContain("payments.csv");
+    expect(stations[0].textContent).not.toContain("left");
   });
 
   it("shows a pending state and a mapped failure without the problem detail", async () => {
