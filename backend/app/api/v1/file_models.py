@@ -8,8 +8,9 @@ from pydantic import Field
 
 from app.api.models import ApiModel, Page
 
-DetectedType = Literal["csv", "json", "zip", "xlsx", "xls", "xml", "txt"]
-"""From magic bytes, never the extension. Phase 14 added xlsx, xls, xml, txt (formats_design.md)."""
+DetectedType = Literal["csv", "json", "zip", "xlsx", "xls", "xml", "txt", "pdf", "docx", "pptx"]
+"""From magic bytes, never the extension. Phase 14 added xlsx, xls, xml, txt (formats_design.md);
+Phase 15 pdf, docx, pptx (formats_b_design.md)."""
 
 RejectionCode = Literal[
     "FILE_EMPTY",
@@ -27,6 +28,7 @@ RejectionCode = Literal[
     "FILE_MACROS",
     "FILE_ENCRYPTED",
     "FILE_UNSAFE",
+    "FILE_LEGACY_OFFICE",
 ]
 """Why `complete` rejected a file (P6.1–P6.4, S-32). Listed in contracts/error-codes.json."""
 
