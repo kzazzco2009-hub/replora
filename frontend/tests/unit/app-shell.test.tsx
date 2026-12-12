@@ -11,8 +11,9 @@ import { ThemeProvider } from "../../src/components/theme/theme-provider";
 import ar from "../../messages/ar.json";
 import messages from "../../messages/en.json";
 
+const route = vi.hoisted(() => ({ pathname: "/en" }));
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/en",
+  usePathname: () => route.pathname,
   useRouter: () => ({ replace: vi.fn() }),
   useParams: () => ({ locale: "en" }),
 }));
@@ -59,6 +60,29 @@ describe("AppShell", () => {
       expect(link.getAttribute("aria-current")).toBe("page");
     }
   });
+
+  it.each([
+    ["/en/runs", "Runs"],
+    ["/en/runs/01HZ/results", "Runs"],
+    ["/en/runs/01HZ/review", "Runs"],
+    ["/en/settings/members", "Settings"],
+    ["/en/new-run", "New run"],
+  ])(
+    "marks the section of %s as current, and only that one (P11 C-08)",
+    (pathname, name) => {
+      route.pathname = pathname;
+      try {
+        renderShell();
+        const current = screen
+          .getAllByRole("link")
+          .filter((link) => link.getAttribute("aria-current") === "page");
+        expect(current.length).toBeGreaterThan(0);
+        for (const link of current) expect(link.textContent).toBe(name);
+      } finally {
+        route.pathname = "/en";
+      }
+    },
+  );
 
   it("renders page content in one <main>, reachable by a skip link", () => {
     renderShell();
