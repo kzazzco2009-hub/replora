@@ -13,6 +13,14 @@ export default defineConfig({
     environment: "jsdom",
     exclude: [...configDefaults.exclude, "e2e/**"],
     setupFiles: ["./tests/setup.ts"],
+    // The gate in docs/frontend/testing.md: each folder at 80 % lines or more.
+    coverage: {
+      include: ["src/lib/**", "src/components/**"],
+      thresholds: {
+        "src/lib/**": { lines: 80 },
+        "src/components/**": { lines: 80 },
+      },
+    },
     server: {
       // next-intl uses extensionless ESM imports internally; inlining lets
       // Vite's bundler-style resolution handle them instead of Node's
