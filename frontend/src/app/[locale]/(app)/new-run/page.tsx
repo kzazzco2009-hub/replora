@@ -5,9 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { NewRunWizard } from "@/components/features/new-run/new-run-wizard";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getFile, parseSampleFileIds } from "@/lib/api/files";
 import { useMe } from "@/lib/api/use-me";
+import { useCan } from "@/lib/use-can";
 import { readWizardState } from "@/lib/wizard-state";
 
 /**
@@ -65,8 +67,20 @@ function NewRunEntry({ wsId }: { wsId: string }) {
 
 export default function NewRunPage() {
   const t = useTranslations("upload");
+  const viewer = useTranslations("viewer");
   const { data: me } = useMe();
   const wsId = me?.memberships[0]?.id;
+  const canStart = useCan("runs.create", wsId);
+
+  if (!canStart) {
+    return (
+      <EmptyState
+        headingLevel="h1"
+        title={viewer("newRunTitle")}
+        description={viewer("newRunBody")}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-6">

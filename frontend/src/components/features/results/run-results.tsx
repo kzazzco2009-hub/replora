@@ -17,6 +17,7 @@ import {
 } from "@/lib/api/results";
 import { useRun, type Run } from "@/lib/api/runs";
 import { DownloadOutput } from "./download-output";
+import { ResultsFrame } from "./results-frame";
 import { ResultsBrowser } from "./results-browser";
 import { SaveRunWorkflow } from "./save-run-workflow";
 
@@ -133,17 +134,23 @@ export function RunResults({ wsId, runId }: { wsId: string; runId: string }) {
   const t = useTranslations();
   const run = useRun(wsId, runId);
   if (run.isPending)
-    return <Skeleton variant="card" aria-label={t("results.loading")} />;
+    return (
+      <ResultsFrame>
+        <Skeleton variant="card" aria-label={t("results.loading")} />
+      </ResultsFrame>
+    );
   if (run.isError)
     return (
-      <ErrorState
-        title={t(resultsErrorKey(run.error))}
-        action={
-          <Button variant="secondary" onClick={() => void run.refetch()}>
-            {t("runReview.retry")}
-          </Button>
-        }
-      />
+      <ResultsFrame>
+        <ErrorState
+          title={t(resultsErrorKey(run.error))}
+          action={
+            <Button variant="secondary" onClick={() => void run.refetch()}>
+              {t("runReview.retry")}
+            </Button>
+          }
+        />
+      </ResultsFrame>
     );
   const ready = run.data.state === "SUCCEEDED" || run.data.state === "PARTIAL";
   // A run of a saved version is already a workflow; a replay has no draft either.
@@ -152,18 +159,18 @@ export function RunResults({ wsId, runId }: { wsId: string; runId: string }) {
       ? run.data.draft_id
       : null;
   return (
-    <div className="flex min-w-0 flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">{t("results.heading")}</h1>
-        {draftId && (
+    <ResultsFrame
+      action={
+        draftId && (
           <SaveRunWorkflow
             key={runId}
             wsId={wsId}
             runId={runId}
             draftId={draftId}
           />
-        )}
-      </div>
+        )
+      }
+    >
       {run.data.state === "PARTIAL" && (
         <p>{t("runProgress.outcome.partial")}</p>
       )}
@@ -175,6 +182,6 @@ export function RunResults({ wsId, runId }: { wsId: string; runId: string }) {
       ) : (
         <EmptyState title={t("results.notReady")} />
       )}
-    </div>
+    </ResultsFrame>
   );
 }

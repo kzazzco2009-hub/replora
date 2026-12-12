@@ -7,13 +7,12 @@ import { clearRateLimits } from "./support/rate-limits";
 import { runDir } from "./support/run-dir";
 
 /**
- * T10.10. Times follow the timezone saved on the profile, not the browser's; each zone here is
- * set on both. The lists' timestamps are rewritten in the browser to known instants.
+ * T10.10. Times follow the timezone saved on the profile, not the browser's; sign-up saves the
+ * browser's. The lists' timestamps are rewritten in the browser to known instants.
  */
 const state = () => path.join(runDir(), "zones-user.json");
 const winter = "2026-01-15T22:30:00Z";
 const shown = {
-  UTC: { en: "Jan 15, 2026, 10:30 PM", ar: "15‏/01‏/2026، 10:30 م" },
   "Africa/Cairo": {
     en: "Jan 16, 2026, 12:30 AM",
     ar: "16‏/01‏/2026، 12:30 ص",
@@ -27,6 +26,7 @@ test.beforeAll(async ({ browser }) => {
   clearRateLimits();
   const context = await browser.newContext({
     baseURL: "http://localhost:3000",
+    timezoneId: "Africa/Cairo",
     storageState: { cookies: [], origins: [] },
   });
   const page = await context.newPage();
@@ -85,15 +85,14 @@ async function expectLists(
   }
 }
 
-// Runs first: the profile is still as sign-up left it. A finding, as it is today: register
-// takes no timezone, and `/auth/me` does not say whether one was ever chosen.
-test.describe("a new account in a Cairo browser", () => {
-  test.use({ timezoneId: "Africa/Cairo" });
+// Runs first: the profile is still as sign-up left it.
+test.describe("an account signed up in Cairo, opened in Riyadh", () => {
+  test.use({ timezoneId: "Asia/Riyadh" });
 
   for (const locale of ["en", "ar"] as const) {
-    test(`sees UTC until a timezone is saved (${locale})`, async ({ page }) => {
+    test(`sees Cairo time (${locale})`, async ({ page }) => {
       await pinTimes(page, winter, winter);
-      const text = shown.UTC[locale];
+      const text = shown["Africa/Cairo"][locale];
       await expectLists(page, locale, [text, text]);
     });
   }

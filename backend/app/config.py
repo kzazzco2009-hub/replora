@@ -72,6 +72,8 @@ class Settings(BaseSettings):
     """P19.2: the sender: on a domain verified in Resend, or the Gmail account itself."""
     worker_secret: SecretStr | None = None
     """P8.8: guards `/api/internal/worker/step`, the serverless node chain. Unset, it is off."""
+    cron_secret: SecretStr | None = None
+    """P19.3: Vercel sends it as `Authorization: Bearer …` to `/api/internal/cron/housekeep`."""
 
     @property
     def deletion_grace(self) -> timedelta:

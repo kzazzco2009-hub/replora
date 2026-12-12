@@ -16,8 +16,11 @@ function versioned(data: Draft | undefined, response: Response) {
   return { draft: data, etag: response.headers.get("ETag") };
 }
 
-export const draftQueryKey = (wsId: string | undefined, draftId: string) =>
-  ["draft", wsId, draftId] as const;
+/** Not `drafts.ts`'s key: that one caches a plain `Draft`, this one a `VersionedDraft`. */
+export const versionedDraftQueryKey = (
+  wsId: string | undefined,
+  draftId: string,
+) => ["draft-version", wsId, draftId] as const;
 
 /**
  * A draft with its `ETag`. Never refetched in the background: that would adopt
@@ -25,7 +28,7 @@ export const draftQueryKey = (wsId: string | undefined, draftId: string) =>
  */
 export function useVersionedDraft(wsId: string | undefined, draftId: string) {
   return useQuery({
-    queryKey: draftQueryKey(wsId, draftId),
+    queryKey: versionedDraftQueryKey(wsId, draftId),
     queryFn: async ({ signal }): Promise<VersionedDraft> => {
       const { data, response } = await getApiClient().GET(path, {
         params: { path: { ws_id: wsId!, draft_id: draftId } },
