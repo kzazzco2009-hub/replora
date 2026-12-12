@@ -131,8 +131,11 @@ describe.each([
       </StrictMode>,
     );
   }
-  const heading = () =>
-    screen.findByRole("heading", { name: messages.results.heading });
+  /** The title shows at once, so "loaded" is the loading skeleton going away. */
+  const loaded = () =>
+    waitFor(() =>
+      expect(screen.queryByLabelText(messages.results.loading)).toBeNull(),
+    );
 
   /** The confirmation (the results table has live regions too). */
   const confirmed = () =>
@@ -179,21 +182,21 @@ describe.each([
   ] as const)("offers it by run: %s", async (_, patch, offered) => {
     serveRun(patch);
     show();
-    await heading();
+    await loaded();
     expect(action() !== null).toBe(offered);
   });
 
   it.each(["owner", "admin", "member"])("offers it to a %s", async (role) => {
     me.role = role;
     show();
-    await heading();
+    await loaded();
     expect(action()).not.toBeNull();
   });
 
   it("does not offer it to a viewer", async () => {
     me.role = "viewer";
     show();
-    await heading();
+    await loaded();
     expect(action()).toBeNull();
     expect(
       screen.queryByRole("link", { name: labels.openWorkflow }),
@@ -216,7 +219,7 @@ describe.each([
     me.role = "viewer";
     savedFrom.set(RUN_ID, created);
     show();
-    await heading();
+    await loaded();
     expect((await link()).getAttribute("href")).toBe(
       `/${locale}/workflows/${created.id}`,
     );
@@ -256,10 +259,12 @@ describe.each([
 
   it("asks the server about this run, and holds the button until it answers", async () => {
     show();
-    await heading();
     expect(
-      screen.getByRole<HTMLButtonElement>("button", { name: labels.action })
-        .disabled,
+      (
+        await screen.findByRole<HTMLButtonElement>("button", {
+          name: labels.action,
+        })
+      ).disabled,
     ).toBe(true);
     await ready();
     expect(lookups.at(-1)).toEqual({ run_id: RUN_ID, limit: "1" });
