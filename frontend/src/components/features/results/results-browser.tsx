@@ -120,12 +120,16 @@ function Preview({ location }: { location: OutputLocation }) {
           {t("results.lineage.open")}
         </Button>
       ),
+      // The preview calls every column text, so each value takes its own
+      // direction: without that an Arabic page shows -5.00 as 5.00-.
       ...Object.fromEntries(
         row.cells.map((cell, index) => [
           `field-${index}`,
-          typeof cell === "boolean"
-            ? t(cell ? "results.yes" : "results.no")
-            : cell,
+          typeof cell === "boolean" ? (
+            t(cell ? "results.yes" : "results.no")
+          ) : (
+            <bdi>{cell}</bdi>
+          ),
         ]),
       ),
       status: isResultStatus(row.status) ? (

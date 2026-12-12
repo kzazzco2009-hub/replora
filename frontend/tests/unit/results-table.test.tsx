@@ -52,7 +52,8 @@ describe.each([
     const labels = messages.results;
     const next = await screen.findByRole("button", { name: labels.next });
     expect(screen.getByText("order_id معرّف").tagName).toBe("BDI");
-    expect(screen.getAllByText("100.00")[0].getAttribute("dir")).toBe("ltr");
+    const amount = screen.getAllByText("100.00")[0];
+    expect(amount.closest("[dir]")!.getAttribute("dir")).toBe("ltr");
     fireEvent.click(next);
     expect(location.search).toBe("?offset=100");
     const search = screen.getByRole<HTMLInputElement>("searchbox");
