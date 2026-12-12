@@ -215,3 +215,15 @@ def test_a_code_in_arabic_indic_digits_is_wrong_not_an_error(app):
     enroll(app, client)
     response = client.post("/api/v1/auth/mfa/enroll/confirm", json={"code": "١٢٣٤٥٦"})
     assert (response.status_code, response.json()["code"]) == (400, "MFA_CODE_INVALID")
+
+
+def test_turning_mfa_on_and_off_is_audited(app):
+    client = person(app)
+    secret, _ = enroll(app, client)
+    enabled(app, client, secret)
+    body = {"password": PASSWORD, "code": code(app, secret, ahead=1)}
+    assert client.request("DELETE", "/api/v1/auth/mfa", json=body).status_code == 204
+    with app.state.db() as session:
+        rows = session.scalars(select(m.AuditEvent).where(m.AuditEvent.action.like("auth.mfa%")))
+        found = {(r.action, r.actor_id is not None, r.ip_hash is not None) for r in rows}
+    assert found == {("auth.mfa_enabled", True, True), ("auth.mfa_disabled", True, True)}

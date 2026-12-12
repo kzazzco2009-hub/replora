@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.api.problem import ProblemError
 from app.db import models as m
 from app.files.detect import detect, safe_display_name
-from app.files.zip_safety import inspect
+from app.files.zip_safety import PACKAGE_TYPES, check_workbook, inspect
 
 MAX_FILE_SIZE = 50 * 1024 * 1024
 INPUT_RETENTION = timedelta(days=30)
@@ -41,6 +41,8 @@ def complete(row: m.File, storage) -> None:
     else:
         verdict = detect(data)
     members = inspect(data) if verdict == "zip" else None
+    if verdict in PACKAGE_TYPES:
+        verdict = check_workbook(data) or verdict
     if isinstance(members, str):
         verdict = members
     if verdict.isupper():
@@ -66,12 +68,3 @@ def check_quota(session: Session, workspace_id: UUID, size: int, quota: int) -> 
         m.File.workspace_id == workspace_id, m.File.status != "rejected"))  # fmt: skip
     if used + size > quota:
         raise ProblemError(413, "QUOTA_EXCEEDED", "The workspace storage is full")
-
-
-def purge_expired(session: Session, storage, now: datetime) -> int:
-    """P6.6: delete files past `expires_at`, from storage and the database. The count."""
-    rows = session.scalars(select(m.File).where(m.File.expires_at <= now)).all()
-    for row in rows:
-        storage.delete(row.storage_key)
-        session.delete(row)
-    return len(rows)

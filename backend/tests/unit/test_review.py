@@ -2,6 +2,7 @@
 
 import pytest
 
+from app.core.plan_hash import plan_hash
 from app.core.planner.template import Column, FileFacts, plan
 from app.core.review import AnswerError, answer
 from app.core.validation import Issue
@@ -43,3 +44,18 @@ def test_every_open_question_needs_an_answer():
         answer(PIPELINE, [ASKED, second], [("DATE_AMBIGUOUS", "nodes/1/rows", "MDY")])
 
     assert (error.value.index, error.value.code) == (None, "MISSING")
+
+
+def test_continue_accepts_a_warning_on_the_node_that_gave_it():
+    warned = Issue(code="NUMBER_INVALID", path="nodes/1/rows", node_id="left",
+                   params={"column": "amount", "rows": [3], "options": ["continue"]})  # fmt: skip
+
+    edited = answer(PIPELINE, [warned], [("NUMBER_INVALID", "nodes/1/rows", "continue")])
+
+    node = next(n for n in edited.nodes if n.id == "left")
+    assert node.accepted_warnings == ["NUMBER_INVALID"]
+    assert plan_hash(edited) != plan_hash(PIPELINE)
+
+
+def test_a_node_with_nothing_accepted_hashes_as_before():
+    assert "accepted_warnings" not in PIPELINE.model_dump(mode="json")["nodes"][0]

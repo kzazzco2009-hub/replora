@@ -1,9 +1,10 @@
 """§7 runs lifecycle (docs/api_contract.md): create, approve, cancel, read and poll (P8.1, P8.4).
 
 Approving or cancelling hands the run to the worker with a `run_step` job (P8.2). A run from a
-saved workflow (Phase 13) still answers 501.
+saved workflow replays its pinned version on new files (P13.2, docs/replay_design.md).
 """
 
+from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -18,7 +19,6 @@ from app.api.problem import (
     ProblemError,
     ProblemItem,
     invalid,
-    not_implemented,
 )
 from app.api.session import cursor_position, database, now
 from app.api.v1 import run_models as api
@@ -34,8 +34,11 @@ from app.api.v1.run_models import (
     RunState,
     RunSummaryPage,
 )
+from app.api.v1.workflows import file_columns, pinned, workflow
 from app.auth import audit, limits
 from app.auth.access import not_found
+from app.core.artifact_type import ArtifactType
+from app.core.engine.replay import ReplayInput, start_replay
 from app.core.engine.run import (
     PlanHashMismatchError,
     approval_expires_at,
@@ -46,8 +49,10 @@ from app.core.engine.run import (
 )
 from app.core.engine.run import Run as EngineRun
 from app.core.review import AnswerError, answer
+from app.core.run_issue_codes import RunIssueCode
 from app.core.run_state import InvalidTransitionError, RunAction, next_state
 from app.core.validation import Issue
+from app.core.workflow import WorkflowDefinition
 from app.db import models as m
 from app.db.engine_state import apply, load_run
 from app.db.jobs import enqueue
@@ -67,6 +72,7 @@ router = APIRouter(
     tags=["runs"],
     responses=ERROR_RESPONSES | NOT_FOUND_RESPONSE,
 )
+RunBody = RunFromDraft | RunFromWorkflow
 MISMATCH = ProblemError(409, "IDEMPOTENCY_KEY_MISMATCH", "The key was used for another request")
 
 
@@ -79,8 +85,6 @@ def create_run(
 
     A draft that is not valid is refused with 422 `DRAFT_INVALID`, its issues in `errors`.
     """
-    if isinstance(body, RunFromWorkflow):
-        raise not_implemented()
     if not _replayed(request, ws_id, str(idempotency_key)):
         limits.spend(request, limits.RUNS)
     try:
@@ -98,16 +102,26 @@ def _replayed(request: Request, ws_id: UUID, key: str) -> bool:
         return session.scalars(query).first() is not None
 
 
-def _created(session: Session, ws_id: UUID, body: RunFromDraft, key: str, request: Request):
+def _created(session: Session, ws_id: UUID, body: RunBody, key: str, request: Request):
     row = session.scalars(scoped(m.Run, ws_id).where(m.Run.idempotency_key == key)).one()
-    if row.draft_id != body.draft_id:
+    if not _same(session, ws_id, row, body):
         raise MISMATCH
     return to_run(session, ws_id, row, request)
 
 
-def _create(session: Session, ws_id: UUID, body: RunFromDraft, key: str, request: Request):
-    if session.scalars(scoped(m.Run, ws_id).where(m.Run.idempotency_key == key)).first():
-        return _created(session, ws_id, body, key, request)
+def _same(session: Session, ws_id: UUID, row: m.Run, body: RunBody) -> bool:
+    """Whether the run made with this key came from the same request body."""
+    if isinstance(body, RunFromDraft):
+        return row.draft_id == body.draft_id
+    if row.workflow_version_id is None:
+        return False
+    version = get(session, m.WorkflowVersion, ws_id, row.workflow_version_id)
+    return ((version.workflow_id, version.version) == (body.workflow_id, body.version)
+            and row.file_ids == [str(i) for i in body.file_ids])  # fmt: skip
+
+
+def _from_draft(session: Session, ws_id: UUID, body: RunFromDraft, at: datetime):
+    """A valid draft's run, waiting for approval, and the row fields that name its source."""
     draft = get(session, m.Draft, ws_id, body.draft_id)
     if draft is None:
         raise not_found()
@@ -115,12 +129,36 @@ def _create(session: Session, ws_id: UUID, body: RunFromDraft, key: str, request
     if not report.valid:
         items = [ProblemItem(path=i.path, code=i.code, params=i.params) for i in report.errors]
         raise ProblemError(422, "DRAFT_INVALID", "The draft is not valid", errors=items)
-    at, user = now(request), request.state.caller.user
     run = new_run(drafted.definition, at)
     run = transition(transition(run, RunAction.VALIDATE, at), RunAction.REQUEST_APPROVAL, at)
-    row = m.Run(id=run.id, workspace_id=ws_id, draft_id=draft.id, plan_hash=run.plan_hash,
-                idempotency_key=key, file_ids=draft.file_ids, created_at=at,
-                definition=run.definition.model_dump(mode="json"))  # fmt: skip
+    return run, [], {"draft_id": draft.id, "file_ids": draft.file_ids,
+                     "definition": run.definition.model_dump(mode="json")}  # fmt: skip
+
+
+def _from_workflow(session: Session, ws_id: UUID, body: RunFromWorkflow, request: Request,
+                   at: datetime):  # fmt: skip
+    """A replay of the pinned version on new files: NEEDS_REVIEW if their columns drifted."""
+    version = pinned(session, ws_id, workflow(session, ws_id, body.workflow_id), body.version)
+    definition = WorkflowDefinition.model_validate(version.definition)
+    found = file_columns(session, request, ws_id, body.file_ids, len(definition.inputs))
+    given = {contract.name: ReplayInput(type=ArtifactType.RAW_FILE, columns=columns)
+             for contract, columns in zip(definition.inputs, found, strict=True)}  # fmt: skip
+    run, issues = start_replay(definition, given, at)
+    return run, issues, {"workflow_version_id": version.id, "definition": version.definition,
+                         "file_ids": [str(i) for i in body.file_ids]}  # fmt: skip
+
+
+def _create(session: Session, ws_id: UUID, body: RunBody, key: str, request: Request):
+    if session.scalars(scoped(m.Run, ws_id).where(m.Run.idempotency_key == key)).first():
+        return _created(session, ws_id, body, key, request)
+    at, user = now(request), request.state.caller.user
+    if isinstance(body, RunFromDraft):
+        run, issues, source = _from_draft(session, ws_id, body, at)
+    else:
+        run, issues, source = _from_workflow(session, ws_id, body, request, at)
+    row = m.Run(id=run.id, workspace_id=ws_id, plan_hash=run.plan_hash, idempotency_key=key,
+                created_at=at, issues=[i.model_dump(mode="json") for i in issues],
+                **source)  # fmt: skip
     apply(row, run)
     session.add(row)
     session.flush()
@@ -286,16 +324,31 @@ def _run(session: Session, ws_id: UUID, run_id: UUID) -> m.Run:
     return row
 
 
-def _title(run: EngineRun) -> str:
-    """The run's input files, for the list: `orders.csv · payments.json`."""
-    return " · ".join(i.label or i.name for i in run.definition.inputs)
+def _title(session: Session, ws_id: UUID, row: m.Run, run: EngineRun) -> str:
+    """The files the run read, for the list: `orders.csv · payments.json`. A replay's definition
+    keeps the first run's names as labels, so the names come from the run's own files; a file
+    deleted since (retention) falls back to its input's label."""
+    ids = [UUID(i) for i in row.file_ids]
+    names = dict(session.execute(scoped(m.File, ws_id).with_only_columns(
+        m.File.id, m.File.display_name).where(m.File.id.in_(ids))).tuples().all())  # fmt: skip
+    return " · ".join(names.get(file_id) or i.label or i.name
+                      for file_id, i in zip(ids, run.definition.inputs, strict=True))  # fmt: skip
 
 
 def _summary(session: Session, ws_id: UUID, row: m.Run, storage) -> api.RunSummary:
     run = load_run(session, ws_id, row.id)
-    return api.RunSummary(id=row.id, state=row.state, title=_title(run),
+    return api.RunSummary(id=row.id, state=row.state, title=_title(session, ws_id, row, run),
                           created_at=row.created_at, finished_at=row.finished_at,
                           summary=summary(session, ws_id, row.id, storage))  # fmt: skip
+
+
+def _unfinished(issues: list[dict], operations: dict[str, str]) -> list[api.RunNode]:
+    """The nodes that failed or were skipped. `run_nodes` records only the ones that finished."""
+    states = {RunIssueCode.NODE_FAILED: "FAILED", RunIssueCode.NODE_SKIPPED: "SKIPPED"}
+    return [api.RunNode(node_id=i["node_id"], operation_id=operations[i["node_id"]],
+                        state=states[i["code"]], attempt=i["params"].get("attempts", 0),
+                        error_code=i["params"].get("error"))
+            for i in issues if i["code"] in states]  # fmt: skip
 
 
 def to_run(session: Session, ws_id: UUID, row: m.Run, request: Request) -> api.Run:
@@ -305,12 +358,15 @@ def to_run(session: Session, ws_id: UUID, row: m.Run, request: Request) -> api.R
     nodes = session.scalars(scoped(m.RunNode, ws_id).where(m.RunNode.run_id == row.id)).all()
     return api.Run(
         id=row.id, state=row.state, plan_hash=row.plan_hash, definition=run.definition,
+        draft_id=row.draft_id,
         nodes=[api.RunNode(node_id=n.node_id, operation_id=operations[n.node_id], state=n.state,
                            attempt=n.attempt, started_at=n.started_at, finished_at=n.finished_at,
-                           error_code=n.error_code, warnings=n.warnings) for n in nodes],
+                           error_code=n.error_code, warnings=n.warnings) for n in nodes]
+        + _unfinished(row.issues or [], operations),
         summary=summary(session, ws_id, row.id, request.app.state.storage),
         approved_by=row.approved_by, approved_at=row.approved_at,
         approval_expires_at=approval_expires_at(run, _ttl(request)),
         created_at=row.created_at, finished_at=row.finished_at,
         review_issues=row.issues if row.state == RunState.NEEDS_REVIEW else [],
+        failure_issues=row.issues if row.state == RunState.FAILED else [],
     )  # fmt: skip

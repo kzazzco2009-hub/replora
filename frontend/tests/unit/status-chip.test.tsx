@@ -10,6 +10,7 @@ const ALL_STATUSES: StatusChipStatus[] = [
   "value_diff",
   "missing_left",
   "missing_right",
+  "duplicate_key",
   "DRAFT",
   "VALIDATED",
   "AWAITING_APPROVAL",
@@ -36,6 +37,7 @@ describe.each(["ltr", "rtl"] as const)("StatusChip (dir=%s)", (dir) => {
 
       const text = screen.getByText(`Label for ${status}`);
       expect(text.closest("span")?.querySelector("svg")).not.toBeNull();
+      expect(text.classList.contains("[min-block-size:44px]")).toBe(true);
     },
   );
 
@@ -63,7 +65,7 @@ describe.each(["ltr", "rtl"] as const)("StatusChip (dir=%s)", (dir) => {
     );
   });
 
-  it("uses saffron for awaiting approval", () => {
+  it("uses the saffron text colour for awaiting approval", () => {
     render(
       <div dir={dir}>
         <StatusChip status="AWAITING_APPROVAL" label="Awaiting approval" />
@@ -72,7 +74,7 @@ describe.each(["ltr", "rtl"] as const)("StatusChip (dir=%s)", (dir) => {
 
     expect(
       screen.getByText("Awaiting approval").closest("span")?.className,
-    ).toContain("text-saffron");
+    ).toContain("text-saffron-text");
   });
 
   it("uses muted for a non-terminal lifecycle state with no defined colour", () => {

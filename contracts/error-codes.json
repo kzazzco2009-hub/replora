@@ -64,6 +64,14 @@
       "status": 429,
       "description": "Too many requests. Wait for the Retry-After header (seconds) before trying again."
     },
+    "PLANNER_BUDGET_EXCEEDED": {
+      "status": 429,
+      "description": "The workspace has used today's AI planner tokens. Wait for the Retry-After header (seconds), or use a template."
+    },
+    "PLANNER_UNAVAILABLE": {
+      "status": 503,
+      "description": "The AI planner failed or is off, and no template fits the files. Try again later, or use a template."
+    },
     "FILE_TOO_LARGE": {
       "status": 413,
       "description": "The file is larger than the per-file limit (see GET /limits)."
@@ -218,6 +226,18 @@
     },
     "ZIP_MEMBER_UNSUPPORTED": {
       "description": "A file inside the ZIP is not a supported type."
+    },
+    "FILE_MACROS": {
+      "description": "The file contains macros (.xlsm, .docm, .pptm or a VBA project); macro files are refused (S-39, S-42)."
+    },
+    "FILE_ENCRYPTED": {
+      "description": "The file is password-protected, so its content can't be read."
+    },
+    "FILE_UNSAFE": {
+      "description": "The XML declares a DTD or entities, which are refused for safety (S-38)."
+    },
+    "FILE_LEGACY_OFFICE": {
+      "description": "An old Word or PowerPoint file (.doc, .ppt); save it as .docx or .pptx (D5)."
     }
   },
   "workflow_codes": {
@@ -291,6 +311,12 @@
     },
     "INPUT_COLUMNS_MISSING": {
       "description": "Replay: a new file lacks columns the workflow version expects, so the run stops as NEEDS_REVIEW (path inputs/<i>, params.input, params.missing). Extra columns are fine."
+    },
+    "RUN_TIMEOUT": {
+      "description": "The run was still RUNNING past its resource_policy.run_timeout_seconds (params.seconds) since it started, so it FAILED (S-13). A node that keeps outliving the serverless function ends here instead of being retried forever."
+    },
+    "RUN_CRASHED": {
+      "description": "A step of the run killed its worker 3 times (params.attempts), for example by running out of memory, so the 4th claim FAILED the run instead of retrying it forever (S-13, the memory guard). path is \"\"."
     }
   },
   "planner_codes": {
@@ -308,6 +334,9 @@
     },
     "COLUMNS_DIFFER": {
       "description": "Draft warning (merge): a file's columns are not the first file's, so merging it may leave gaps (path inputs/<i>, params.file, params.missing, params.extra)."
+    },
+    "AI_FALLBACK": {
+      "description": "Draft warning: the AI planner failed or is off, so this plan comes from a template (path empty)."
     }
   },
   "operation_codes": {
@@ -364,6 +393,126 @@
     },
     "SCHEMA_DRIFT": {
       "description": "Review: a column the workflow expects isn't in the file, for example renamed; choose how to continue (params.column, params.available)."
+    },
+    "FILE_INTEGRITY": {
+      "description": "A stored file is missing or no longer matches its recorded SHA-256; upload it again and start a new run."
+    },
+    "TXT_EMPTY": {
+      "description": "The text file has no content (operation failure)."
+    },
+    "SHEET_EMPTY": {
+      "description": "The selected sheet has no data (operation failure, params.sheet)."
+    },
+    "SHEET_NOT_FOUND": {
+      "description": "The workbook has no sheet with that name (params.sheet, params.sheets)."
+    },
+    "SHEET_DUPLICATE_HEADER": {
+      "description": "Two sheet columns have the same name, so they can't be told apart (params.columns)."
+    },
+    "TABLE_TOO_LARGE": {
+      "description": "The CSV, TXT, JSON or XML table has more cells (rows × columns) than allowed (params.limit: 1,000,000)."
+    },
+    "SHEET_TOO_LARGE": {
+      "description": "The sheet has more cells than allowed (params.limit: 1,000,000)."
+    },
+    "SHEET_FORMULAS": {
+      "description": "Warning: formulas were read as their last saved values; ones never calculated are empty (params.cells, params.uncached)."
+    },
+    "SHEET_MERGED": {
+      "description": "Warning: merged cells keep their value only in the top-left cell (params.ranges)."
+    },
+    "SHEETS_IGNORED": {
+      "description": "Warning: only one sheet was read; the others, hidden ones included, were not (params.sheets)."
+    },
+    "SHEET_CELL_ERRORS": {
+      "description": "Warning: error cells such as #N/A were read as empty (params.cells)."
+    },
+    "XML_INVALID": {
+      "description": "The XML file can't be read (operation failure)."
+    },
+    "XML_NO_RECORDS": {
+      "description": "The XML file has no repeated records to read as rows."
+    },
+    "XML_RECORD_PATH_NOT_FOUND": {
+      "description": "No element matches the record path (params.record_path)."
+    },
+    "XML_DUPLICATE_FIELD": {
+      "description": "Two fields of a record have the same name once namespaces are dropped (params.fields)."
+    },
+    "XML_TOO_DEEP": {
+      "description": "The XML is nested deeper than allowed (params.limit: 100)."
+    },
+    "XML_NESTED_SKIPPED": {
+      "description": "Warning: fields nested inside a record field were not read (params.fields)."
+    },
+    "XML_FIELDS_MIXED": {
+      "description": "Warning: records have different fields; missing ones were left empty (params.fields)."
+    },
+    "SHEET_INVALID": {
+      "description": "The workbook can't be read: it is damaged, or one of its parts is unsafe XML (operation failure)."
+    },
+    "XML_ELEMENTS_IGNORED": {
+      "description": "Warning: elements beside the records were not read (params.elements, params.count)."
+    },
+    "XLSX_CHARACTERS_REMOVED": {
+      "description": "Warning: control characters that an XLSX file cannot hold were removed from some cells (params.cells, params.count)."
+    },
+    "PDF_INVALID": {
+      "description": "The PDF can't be read: it is damaged beyond repair (operation failure)."
+    },
+    "PDF_NEEDS_OCR": {
+      "description": "No page of the PDF has a text layer; it is probably scanned and needs OCR, which isn't supported yet."
+    },
+    "PDF_TOO_MANY_PAGES": {
+      "description": "The PDF has more pages than allowed (params.pages, params.limit: 100)."
+    },
+    "PDF_TIMEOUT": {
+      "description": "Reading the PDF took too long and was stopped (params.seconds: 60)."
+    },
+    "PDF_PAGES_WITHOUT_TEXT": {
+      "description": "Warning: some pages have no text layer, probably scanned, and gave no text (params.pages, params.count)."
+    },
+    "PDF_TEXT_ORDER_UNCERTAIN": {
+      "description": "Warning: the PDF has Arabic text, whose word order may be reversed by extraction; check it (params.pages)."
+    },
+    "DOCUMENT_EMPTY": {
+      "description": "The document has no text (operation failure)."
+    },
+    "DOCUMENT_INVALID": {
+      "description": "The document can't be read: it is damaged, or one of its parts is unsafe XML (operation failure)."
+    },
+    "DOCUMENT_TOO_LARGE": {
+      "description": "A part of the DOCX or PPTX (its body, a header, a slide or its notes) is larger than allowed (params.limit: 20, in MiB; operation failure)."
+    },
+    "DOCX_OBJECTS_IGNORED": {
+      "description": "Warning: embedded objects, images or charts in the document were skipped (params.count)."
+    },
+    "DOCX_PARTS_IGNORED": {
+      "description": "Warning: headers, footers, footnotes, endnotes or comments were not read (params.parts)."
+    },
+    "PPTX_OBJECTS_IGNORED": {
+      "description": "Warning: images, charts, SmartArt or embedded objects in the slides were skipped (params.count)."
+    },
+    "PPTX_TOO_MANY_SLIDES": {
+      "description": "The presentation has more slides than allowed (params.slides, params.limit: 500; operation failure)."
+    },
+    "TABLE_NOT_FOUND": {
+      "description": "The document or slide has no such table (params.table, params.slide, params.tables)."
+    },
+    "TABLE_DUPLICATE_HEADER": {
+      "description": "Two table columns have the same name, so they can't be told apart (params.columns)."
+    },
+    "TABLE_MERGED_CELLS": {
+      "description": "Warning: merged table cells keep their value only in the first cell (params.cells)."
+    },
+    "TABLES_IGNORED": {
+      "description": "Warning: only one table was read; the others were not (params.count)."
+    },
+    "NODE_TIMEOUT": {
+      "description": "A step ran longer than its node_timeout_seconds and was failed with no output kept (S-13; params.seconds)."
+    },
+    "OUTPUT_TOO_LARGE": {
+      "description": "A step's output is larger than the workflow's max_file_size (at most the 50 MiB upload limit), so it was failed and nothing was stored (P18.5; params.limit and params.size, in bytes)."
     }
   }
 }

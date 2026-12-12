@@ -8,12 +8,14 @@ from fastapi.routing import APIRoute
 from app.api import internal, problem, v1
 from app.api.body_cap import BodyCapMiddleware
 from app.api.caching import ConditionalGetMiddleware
+from app.api.security_headers import SecurityHeadersMiddleware
 from app.auth.access import check_table
 from app.auth.mail import ConsoleMailer, Mailer
 from app.auth.tokens import new_secret
 from app.config import Settings
 from app.db.engine import make_engine, make_sessions
 from app.observability import RequestIdMiddleware, configure_logging
+from app.planner.openrouter import client_of
 from app.storage import routes as storage_routes
 from app.storage.local import LocalStorage
 from app.storage.supabase import SupabaseStorage
@@ -52,6 +54,7 @@ def create_app(settings: Settings | None = None, mailer: Mailer | None = None) -
     )
     app.state.clock = lambda: datetime.now(UTC)
     app.state.mailer = mailer or ConsoleMailer()
+    app.state.planner = client_of(settings)
     app.state.storage = _storage(settings, app.state.jwt_key + ":storage")
     app.include_router(v1.router)
     app.include_router(storage_routes.router)
@@ -62,6 +65,7 @@ def create_app(settings: Settings | None = None, mailer: Mailer | None = None) -
     app.add_middleware(ConditionalGetMiddleware)
     app.add_middleware(BodyCapMiddleware)
     app.add_middleware(RequestIdMiddleware)
+    app.add_middleware(SecurityHeadersMiddleware)
     configure_logging()
     return app
 

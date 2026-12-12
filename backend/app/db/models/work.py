@@ -1,10 +1,10 @@
 """Files, artifacts, workflows, drafts, runs and jobs (P4.2), indexed as `plan.md` §6 lists."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import ForeignKey, Index, String, Text
+from sqlalchemy import ForeignKey, Index, String, Text, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, CreatedMixin, IdMixin, JsonDocument
@@ -49,6 +49,9 @@ class Workflow(IdMixin, CreatedMixin, Base):
         Index("ix_workflows_ws_created", "workspace_id", "created_at"),
         Index("ix_workflows_ws_name", "workspace_id", "name"),
         Index("ix_workflows_created_by", "created_by"),
+        Index("uq_workflows_ws_idem", "workspace_id", "idempotency_key", unique=True),
+        Index("ix_workflows_draft_id", "draft_id"),
+        Index("ix_workflows_run_id", "run_id"),
     )
 
     workspace_id: Mapped[UUID] = _workspace()
@@ -56,6 +59,14 @@ class Workflow(IdMixin, CreatedMixin, Base):
     created_by: Mapped[UUID | None] = _user_or_null()
     latest_version: Mapped[int] = mapped_column(default=0)
     deleted_at: Mapped[datetime | None]
+    idempotency_key: Mapped[str | None] = mapped_column(String(36))
+    """The `Idempotency-Key` of the save, so a retried save answers the same workflow."""
+    draft_id: Mapped[UUID | None] = mapped_column(ForeignKey("drafts.id", ondelete="SET NULL"))
+    """The draft it was saved from; a retry with the same key must name it again."""
+    run_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("runs.id", ondelete="SET NULL", use_alter=True)
+    )
+    """The run whose definition was saved, if any; a retry with the same key must name it again."""
 
 
 class WorkflowVersion(IdMixin, CreatedMixin, Base):
@@ -88,10 +99,16 @@ class Draft(IdMixin, CreatedMixin, Base):
     """The files for the definition's inputs, in the same order (P8.1)."""
     plan_hash: Mapped[str] = mapped_column(String(64))
     planner: Mapped[str] = mapped_column(String(16))
+    sent_fields: Mapped[str | None] = mapped_column(String(255))
+    """What left for the AI, comma-separated; NULL when nothing did (`ai_disclosure`)."""
 
     __mapper_args__ = {"version_id_col": plan_hash, "version_id_generator": False}
     """An update is `… WHERE plan_hash = <the one read>`, so of two concurrent edits from the same
     version only one is written; the other raises `StaleDataError` (P8.9)."""
+
+
+AWAITING = text("state = 'AWAITING_APPROVAL'")
+"""The approvals sweep reads only these runs, in every workspace (P17.3 query review)."""
 
 
 class Run(IdMixin, CreatedMixin, Base):
@@ -99,6 +116,12 @@ class Run(IdMixin, CreatedMixin, Base):
     __table_args__ = (
         Index("ix_runs_ws_created", "workspace_id", "created_at"),
         Index("ix_runs_ws_state", "workspace_id", "state"),
+        Index(
+            "ix_runs_awaiting_since",
+            "state_since",
+            postgresql_where=AWAITING,
+            sqlite_where=AWAITING,
+        ),
         Index("uq_runs_ws_idem", "workspace_id", "idempotency_key", unique=True),
         Index("ix_runs_wfv_id", "workflow_version_id"),
         Index("ix_runs_draft_id", "draft_id"),
@@ -150,12 +173,24 @@ class RunNode(IdMixin, Base):
     error_code: Mapped[str | None] = mapped_column(String(64))
 
 
+class PlannerUsage(IdMixin, Base):
+    """The AI planner's tokens, per workspace and UTC day (S-73)."""
+
+    __tablename__ = "planner_usage"
+    __table_args__ = (Index("uq_planner_usage_ws_day", "workspace_id", "day", unique=True),)
+
+    workspace_id: Mapped[UUID] = _workspace()
+    day: Mapped[date]
+    tokens: Mapped[int] = mapped_column(default=0)
+
+
 class Artifact(IdMixin, CreatedMixin, Base):
     __tablename__ = "artifacts"
     __table_args__ = (
         Index("ix_artifacts_run_id", "run_id"),
         Index("ix_artifacts_ws_created", "workspace_id", "created_at"),
         Index("ix_artifacts_sha256", "sha256"),
+        Index("ix_artifacts_created_at", "created_at"),
     )
 
     workspace_id: Mapped[UUID] = _workspace()

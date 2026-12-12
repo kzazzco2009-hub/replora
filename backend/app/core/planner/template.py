@@ -32,7 +32,29 @@ from app.core.workflow import (
 KEY_HINTS = frozenset({"id", "code", "no", "number", "ref", "رقم", "كود", "معرف", "الرقم"})
 VALUE_HINTS = frozenset({"amount", "total", "value", "price", "sum", "مبلغ", "المبلغ", "قيمة",
                          "القيمة", "الإجمالي", "اجمالي", "المجموع"})  # fmt: skip
-PARSERS = {"csv": "parse_csv", "json": "parse_json"}
+FileFormat = Literal["csv", "json", "txt", "xlsx", "xls", "xml", "pdf", "docx", "pptx"]
+DOCUMENTS = ("pdf", "docx", "pptx")
+TABLE_CHAINS = {
+    "csv": ("parse_csv",),
+    "json": ("parse_json",),
+    "txt": ("parse_txt",),
+    "xlsx": ("parse_xlsx",),
+    "xls": ("parse_xls",),
+    "xml": ("parse_xml",),
+    "docx": ("parse_docx", "document_table"),
+    "pptx": ("parse_pptx", "presentation_table"),
+}
+"""The operations that turn a file into a table, with default params (first visible sheet, auto
+record path, lines, first table)."""
+TEXT_CHAINS = {
+    "pdf": ("parse_pdf", "text_lines"),
+    "docx": ("parse_docx", "text_lines"),
+    "pptx": ("parse_pptx", "presentation_text", "text_lines"),
+}
+"""A document's text as one row per page, paragraph or slide (formats_b_design.md decision 3)."""
+LINKS = {"parse_pdf": "text", "parse_docx": "text", "parse_pptx": "slides",
+         "presentation_text": "text"}  # fmt: skip
+"""The port that carries a chain step's output into the next step (same name on both sides)."""
 
 
 class Column(ContractModel):
@@ -46,8 +68,10 @@ class FileFacts(ContractModel):
     """What the planner knows about one file: its name, format and columns. Never its rows."""
 
     label: Label
-    format: Literal["csv", "json"]
+    format: FileFormat
     columns: list[Column]
+    reads: Literal["table", "text"] = "table"
+    """A DOCX or PPTX without tables, and every PDF, is read as text lines."""
 
 
 @dataclass(frozen=True)
@@ -65,6 +89,11 @@ TEMPLATES = {
                               "templates.reconcile.description", TWO_FILES, 2),
     "merge": TemplateSpec("merge", "templates.merge.title", "templates.merge.description",
                           TWO_FILES, 10),
+    "extract_text": TemplateSpec("extract_text", "templates.extract_text.title",
+                                 "templates.extract_text.description", (ArtifactType.RAW_FILE,), 1),
+    "extract_table": TemplateSpec("extract_table", "templates.extract_table.title",
+                                  "templates.extract_table.description",
+                                  (ArtifactType.RAW_FILE,), 1),
 }  # fmt: skip
 
 
@@ -77,6 +106,12 @@ def plan(template_id: str, files: list[FileFacts]) -> WorkflowDraft:
         raise ValueError(f"{template_id} needs {count} files")
     if template_id == "merge":
         return _merge(files)
+    if template_id == "extract_text":
+        if files[0].format not in DOCUMENTS:
+            raise ValueError("extract_text needs a PDF, DOCX or PPTX file")
+        return _export(files[0], TEXT_CHAINS[files[0].format], "plans.extract_text")
+    if template_id == "extract_table":
+        return _export(files[0], _chain(files[0]), "plans.extract_table")
     return _reconcile(*files)
 
 
@@ -113,21 +148,27 @@ def _choose(candidates: list[str], hints: frozenset[str], none: PlannerCode,
 
 
 def _reconcile(left: FileFacts, right: FileFacts) -> WorkflowDraft:
+    (left_nodes, left_edges), (right_nodes, right_edges) = (
+        _read("left", left),
+        _read("right", right),
+    )
+    at = f"nodes/{len(left_nodes) + len(right_nodes)}/params"
     key, warnings = _choose(_shared(left, right, {"text", "number"}, unique=True), KEY_HINTS,
                             PlannerCode.KEY_NOT_FOUND, PlannerCode.KEY_AMBIGUOUS,
-                            "nodes/2/params/key")  # fmt: skip
+                            f"{at}/key")  # fmt: skip
     numbers = [name for name in _shared(left, right, {"number"}, unique=False) if name != key]
     value, more = _choose(numbers, VALUE_HINTS, PlannerCode.VALUE_NOT_FOUND,
-                          PlannerCode.VALUE_AMBIGUOUS, "nodes/2/params/value")  # fmt: skip
+                          PlannerCode.VALUE_AMBIGUOUS, f"{at}/value")  # fmt: skip
     params = {name: chosen for name, chosen in (("key", key), ("value", value)) if chosen}
     definition = WorkflowDefinition(
-        nodes=[_parser("left", left), _parser("right", right),
+        nodes=[*left_nodes, *right_nodes,
                Node(id="compare", operation={"id": "compare", "version": 1}, params=params),
                Node(id="report", operation={"id": "report_csv", "version": 1})],
-        edges=[_edge("left", "table", "compare", "left"),
+        edges=[*left_edges, *right_edges, _edge("left", "table", "compare", "left"),
                _edge("right", "table", "compare", "right"),
                _edge("compare", "report", "report", "report")],
-        inputs=[_input("left_file", left, "left"), _input("right_file", right, "right")],
+        inputs=[_input("left_file", left, _first("left", left)),
+                _input("right_file", right, _first("right", right))],
         outputs=[OutputContract(name="report", artifact_type=ArtifactType.OUTPUT_FILE,
                                 source=PortRef(node_id="report", port="file"))],
     )  # fmt: skip
@@ -138,14 +179,17 @@ def _reconcile(left: FileFacts, right: FileFacts) -> WorkflowDraft:
 
 def _merge(files: list[FileFacts]) -> WorkflowDraft:
     ids = [f"file_{index}" for index in range(len(files))]
+    reads = [_read(node_id, facts) for node_id, facts in zip(ids, files, strict=True)]
     definition = WorkflowDefinition(
-        nodes=[*(_parser(node_id, facts) for node_id, facts in zip(ids, files, strict=True)),
+        nodes=[*(node for nodes, _ in reads for node in nodes),
                Node(id="merge", operation={"id": "append_rows", "version": 1}),
                Node(id="export", operation={"id": "export_csv", "version": 1})],
-        edges=[*(_edge(node_id, "table", "merge", f"in_{index}")
+        edges=[*(edge for _, edges in reads for edge in edges),
+               *(_edge(node_id, "table", "merge", f"in_{index}")
                  for index, node_id in enumerate(ids)),
                _edge("merge", "table", "export", "table")],
-        inputs=[_input(node_id, facts, node_id) for node_id, facts in zip(ids, files, strict=True)],
+        inputs=[_input(node_id, facts, _first(node_id, facts))
+                for node_id, facts in zip(ids, files, strict=True)],
         outputs=[OutputContract(name="merged", artifact_type=ArtifactType.OUTPUT_FILE,
                                 source=PortRef(node_id="export", port="file"))],
     )  # fmt: skip
@@ -169,8 +213,45 @@ def _column_drift(files: list[FileFacts]) -> list[Issue]:
     return warnings
 
 
-def _parser(node_id: str, facts: FileFacts) -> Node:
-    return Node(id=node_id, operation={"id": PARSERS[facts.format], "version": 1})
+def _export(facts: FileFacts, chain: tuple[str, ...], explanation: str) -> WorkflowDraft:
+    """One file through `chain` to a CSV (`extract_text`, `extract_table`)."""
+    nodes, edges = _read("file", facts, chain)
+    definition = WorkflowDefinition(
+        nodes=[*nodes, Node(id="export", operation={"id": "export_csv", "version": 1})],
+        edges=[*edges, _edge("file", "table", "export", "table")],
+        inputs=[_input("file", facts, _first("file", facts, chain))],
+        outputs=[OutputContract(name="csv", artifact_type=ArtifactType.OUTPUT_FILE,
+                                source=PortRef(node_id="export", port="file"))],
+    )  # fmt: skip
+    said = Explanation(key=explanation, params={"file": facts.label})
+    return WorkflowDraft(definition=definition, explanation=said)
+
+
+def _chain(facts: FileFacts) -> tuple[str, ...]:
+    return TEXT_CHAINS[facts.format] if facts.reads == "text" else TABLE_CHAINS[facts.format]
+
+
+def _ids(node_id: str, chain: tuple[str, ...]) -> list[str]:
+    """The last step is `node_id`, so edges to the table stay the same for every format."""
+    return [*(f"{node_id}_{op}" for op in chain[:-1]), node_id]
+
+
+def _first(node_id: str, facts: FileFacts, chain: tuple[str, ...] | None = None) -> str:
+    return _ids(node_id, chain or _chain(facts))[0]
+
+
+def _read(node_id: str, facts: FileFacts,
+          chain: tuple[str, ...] | None = None) -> tuple[list[Node], list[Edge]]:  # fmt: skip
+    """The nodes that read one file into a table on `node_id`'s `table` port, and their edges."""
+    chain = chain or _chain(facts)
+    ids = _ids(node_id, chain)
+    nodes = [
+        Node(id=i, operation={"id": op, "version": 1}) for i, op in zip(ids, chain, strict=True)
+    ]
+    edges = [
+        _edge(a, LINKS[op], b, LINKS[op]) for a, b, op in zip(ids, ids[1:], chain, strict=False)
+    ]
+    return nodes, edges
 
 
 def _edge(source: str, out: str, target: str, port: str) -> Edge:

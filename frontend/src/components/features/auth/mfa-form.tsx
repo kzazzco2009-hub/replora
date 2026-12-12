@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getApiClient } from "@/lib/api/client";
@@ -12,9 +12,11 @@ import { mapProblem } from "@/lib/api/error-messages";
 import { mapFieldErrors } from "@/lib/api/field-errors";
 import { isApiError } from "@/lib/api/problem";
 import { meQueryKey } from "@/lib/api/use-me";
+import { normalizeDigits } from "@/lib/normalize-digits";
 import { safeReturnTo } from "@/lib/safe-return-to";
 import { AuthCard } from "./auth-card";
 import { FormAlert } from "./form-alert";
+import { useFormErrors } from "./use-form-errors";
 
 function signInPath(
   locale: string,
@@ -34,8 +36,6 @@ export function MfaForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
-  const formRef = useRef<HTMLFormElement>(null);
-  const alertRef = useRef<HTMLDivElement>(null);
   const returnTo = searchParams.get("returnTo");
 
   const [useRecovery, setUseRecovery] = useState(false);
@@ -44,7 +44,9 @@ export function MfaForm() {
 
   const mutation = useMutation({
     mutationFn: async () => {
-      const body = useRecovery ? { recovery_code: recoveryCode } : { code };
+      const body = useRecovery
+        ? { recovery_code: recoveryCode }
+        : { code: normalizeDigits(code) };
       const { data } = await getApiClient().POST("/api/v1/auth/mfa/challenge", {
         body,
       });
@@ -57,25 +59,22 @@ export function MfaForm() {
     onError: (error) => {
       if (isApiError(error) && error.problem.code === "MFA_CHALLENGE_INVALID") {
         router.replace(signInPath(locale, returnTo, true));
-        return;
       }
-      requestAnimationFrame(() => {
-        const invalid = formRef.current?.querySelector<HTMLElement>(
-          '[aria-invalid="true"]',
-        );
-        (invalid ?? alertRef.current)?.focus();
-      });
     },
   });
 
+  const { formRef, alertRef } = useFormErrors(mutation.error);
+
   const apiError = isApiError(mutation.error) ? mutation.error : null;
+  const isNetworkError = mutation.error != null && !apiError;
   const fieldErrors = apiError ? mapFieldErrors(apiError.problem) : null;
   const formAlert: {
     messageKey: string;
     params?: Record<string, unknown>;
     correlationId?: string | null;
-  } | null =
-    apiError && apiError.problem.code !== "VALIDATION_FAILED"
+  } | null = isNetworkError
+    ? { messageKey: "errors.network" }
+    : apiError && apiError.problem.code !== "VALIDATION_FAILED"
       ? mapProblem(apiError.problem)
       : (fieldErrors?.form[0] ?? null);
 
@@ -120,11 +119,12 @@ export function MfaForm() {
         ) : (
           <Input
             label={t("auth.mfa.codeLabel")}
+            dir="ltr"
             inputMode="numeric"
             autoComplete="one-time-code"
             required
             value={code}
-            onChange={(event) => setCode(event.target.value)}
+            onChange={(event) => setCode(normalizeDigits(event.target.value))}
             error={fieldMessage("code")}
           />
         )}
