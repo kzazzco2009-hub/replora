@@ -70,6 +70,15 @@ describe.each([
     await waitFor(() => expect(document.activeElement).toBe(link));
   });
 
+  it("keeps the approve bar on screen on a phone, only while there is something to approve", async () => {
+    renderReview();
+    const bar = (
+      await screen.findByRole("button", { name: labels.approve })
+    ).closest("section")!;
+    expect(bar.className).toContain("max-sm:sticky");
+    expect(bar.className).toContain("max-sm:bottom-12");
+  });
+
   it("approves the loaded plan after confirmation", async () => {
     renderReview();
     await confirm();
