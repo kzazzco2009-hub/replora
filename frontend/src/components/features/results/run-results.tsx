@@ -16,6 +16,7 @@ import {
   useOutputs,
 } from "@/lib/api/results";
 import { useRun, type Run } from "@/lib/api/runs";
+import { useFormatters } from "@/lib/use-formatters";
 import { DownloadOutput } from "./download-output";
 import { ResultsFrame } from "./results-frame";
 import { ResultsBrowser } from "./results-browser";
@@ -43,7 +44,7 @@ function OutputFiles({
   run: Run;
 }) {
   const t = useTranslations();
-  const format = useFormatter();
+  const { formatBytes } = useFormatters();
   const query = useOutputs({ wsId, runId });
   if (query.isPending)
     return <Skeleton variant="card" aria-label={t("results.loading")} />;
@@ -77,13 +78,7 @@ function OutputFiles({
             <div className="min-w-0 wrap-anywhere">
               <bdi className="font-medium">{file.name}</bdi>
               <p className="text-sm text-ink-muted">
-                <bdi>
-                  {format.number(file.size, {
-                    style: "unit",
-                    unit: "byte",
-                    numberingSystem: "latn",
-                  })}
-                </bdi>
+                <bdi dir="ltr">{formatBytes(file.size)}</bdi>
               </p>
             </div>
             <DownloadOutput
