@@ -61,6 +61,7 @@ All three are pure Python with no native code, so the Vercel bundle stays small.
 5. **Failures** are operation codes:
    - spreadsheets: `SHEET_EMPTY`, `SHEET_NOT_FOUND`, `SHEET_DUPLICATE_HEADER`, `SHEET_TOO_LARGE` over 1,000,000 cells (T14.2: 1,000,000 passes, 1,000,001 fails; checked by the declared size, then while reading), and `SHEET_INVALID` for a damaged, password-protected or unsafe workbook;
    - every other table (CSV, TXT, JSON, XML): `TABLE_TOO_LARGE` over 1,000,000 cells, counted before the rows are built (S‑13 memory guard, 2026-12-10).
+     XML is counted before its tree is built, as its tag count divided by 4 (a cell such as `<amount>5</amount>` is 2 tags, plus its record's). So a deeply nested file, with more than 4 tags per cell, can be refused with fewer than 1,000,000 real cells. The fix for the user is the same: split the file.
    - XML: `XML_INVALID`, `XML_NO_RECORDS`, `XML_RECORD_PATH_NOT_FOUND`, `XML_DUPLICATE_FIELD` (two namespaces give the same local name), and `XML_TOO_DEEP` past 100 levels;
    - TXT: `TXT_EMPTY`.
 6. **XLSX output** (`export_xlsx`): written with `openpyxl` in write-only mode, one sheet. Every cell is written as a string cell with `quotePrefix`, so a value starting with `=` is never a formula (T14.6, S‑37). A number keeps its plain form as text, as in CSV. The download is `<output>.xlsx`, served like every output as an `application/octet-stream` attachment with `nosniff`. `GET .../preview` reads CSV outputs only, so an XLSX output's preview is a 422, as for JSON and ZIP today.

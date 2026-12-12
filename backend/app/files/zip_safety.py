@@ -73,12 +73,14 @@ def _members(archive: zipfile.ZipFile, limits: ZipLimits, typed: bool) -> list[d
         return "ZIP_TOO_MANY_MEMBERS"
     members, total = [], 0
     for info in files:
-        content, budget = bytearray(), max(info.compress_size, 1) * limits.max_ratio
+        content, size, budget = bytearray(), 0, max(info.compress_size, 1) * limits.max_ratio
         with archive.open(info) as stream:
             while chunk := stream.read(CHUNK):
-                content += chunk
+                if typed:  # kept only to detect the member's type; the office check just counts
+                    content += chunk
+                size += len(chunk)
                 total += len(chunk)
-                if len(content) > budget:
+                if size > budget:
                     return "ZIP_RATIO_EXCEEDED"
                 if total > limits.max_total:
                     return "ZIP_TOO_LARGE"
@@ -89,5 +91,5 @@ def _members(archive: zipfile.ZipFile, limits: ZipLimits, typed: bool) -> list[d
             return "ZIP_NESTED"
         if kind not in MEMBER_TYPES:
             return "ZIP_MEMBER_UNSUPPORTED"
-        members.append({"path": info.filename, "detected_type": kind, "size": len(content)})
+        members.append({"path": info.filename, "detected_type": kind, "size": size})
     return members
