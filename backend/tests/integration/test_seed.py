@@ -29,8 +29,9 @@ def test_the_demo_user_signs_in_and_finds_the_sample_files_once(db_url, tmp_path
     ]
 
 
-def test_it_refuses_a_production_database(db_url, tmp_path):
+def test_it_refuses_a_production_database(tmp_path):
     """The demo password is public, so the seed never runs against production."""
+    db_url = f"sqlite:///{(tmp_path / 'prod.db').as_posix()}"  # S-46: no TLS-less Postgres
     settings = Settings(_env_file=None, app_env="production", database_url=db_url,
                         data_dir=tmp_path, jwt_secret="j" * 32, mfa_key="m" * 32)  # fmt: skip
 

@@ -6,6 +6,9 @@ from typing import Annotated, Literal, Self
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import make_url
+
+from app.db.engine import normalized_url
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -13,6 +16,8 @@ PRODUCTION_SECRETS = ("jwt_secret", "mfa_key")
 """S-02: production refuses to start without these. Each phase adds the secrets it needs. The
 OpenRouter key is needed only when an AI model is set (AI is off in production for now). Email
 needs Resend or SMTP: `create_app` refuses production without a sender."""
+TLS_MODES = ("require", "verify-ca", "verify-full")
+"""S-46: the `sslmode` values that encrypt the database connection."""
 
 
 class Settings(BaseSettings):
@@ -90,4 +95,7 @@ class Settings(BaseSettings):
             raise ValueError(f"production needs: {', '.join(missing)}")
         if self.debug:
             raise ValueError("debug must be off in production")
+        url = make_url(normalized_url(self.database_url))
+        if url.get_backend_name() == "postgresql" and url.query.get("sslmode") not in TLS_MODES:
+            raise ValueError("production DATABASE_URL needs sslmode=require (S-46)")
         return self
