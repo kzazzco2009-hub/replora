@@ -95,6 +95,9 @@ describe.each([
         screen.getByRole("link", { name: messages.account.heading }),
       ),
     ).toBe(false);
+    // No stray rounded line above "Delete account" (P11 C-10).
+    const link = screen.getByRole("link", { name: messages.account.heading });
+    expect(link.className).not.toMatch(/\bborder/);
   });
 
   it("prefills the form and saves only edited preferences with CSRF", async () => {
