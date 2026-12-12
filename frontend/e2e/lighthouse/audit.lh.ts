@@ -4,7 +4,7 @@ import { chromium, expect, test, type Cookie } from "@playwright/test";
 import lighthouse, { desktopConfig } from "lighthouse";
 import { sharedSeed } from "../support/flow";
 import { authStatePath, runDir } from "../support/run-dir";
-import { summary, type Row } from "./report";
+import { misses, summary, type Row } from "./report";
 
 const out = path.resolve(import.meta.dirname, "../../lighthouse-reports");
 const origin = "http://localhost:3000";
@@ -79,6 +79,13 @@ test("audit the key screens", async ({ browser, page }) => {
         writeFileSync(path.join(out, "summary.md"), summary(rows));
       }
     }
+  }
+  // Warn only for now: the budgets are in the report, and the run stays green.
+  for (const row of rows.filter((r) => misses(r).length)) {
+    test.info().annotations.push({
+      type: "budget warning",
+      description: `${row.screen} ${row.locale} ${row.preset}: ${misses(row).join(", ")}`,
+    });
   }
   console.log(summary(rows));
 });
