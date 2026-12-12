@@ -153,5 +153,46 @@ describe.each([
         expect(screen.queryByText(labels.genericIssue)).toBeNull();
       },
     );
+
+    it.each([1, 2, 3, 1200])(
+      "explains NODE_TIMEOUT with %i seconds and what to do",
+      async (seconds) => {
+        const result: Run = {
+          ...run,
+          state: "NEEDS_REVIEW",
+          review_issues: [
+            {
+              code: "NODE_TIMEOUT",
+              path: "",
+              node_id: "read",
+              params: { seconds },
+            },
+          ],
+        };
+        render(wrap(<RunPlan run={result} />));
+        const expected =
+          locale === "en"
+            ? `This step took longer than the allowed time (${englishSeconds[seconds]}), so it was stopped and nothing was kept from it. Try a smaller file, or split the file into parts.`
+            : `استغرقت هذه الخطوة أكثر من الوقت المسموح به (${arabicSeconds[seconds]})، فتم إيقافها ولم يُحتفظ بأي نتيجة منها. جرّب ملفًا أصغر، أو قسّم الملف إلى أجزاء.`;
+        expect(await screen.findByText(expected)).toBeTruthy();
+        expect(screen.queryByText(labels.genericIssue)).toBeNull();
+      },
+    );
+
+    it("explains RUN_CRASHED without the number of attempts", async () => {
+      const result: Run = {
+        ...run,
+        state: "NEEDS_REVIEW",
+        review_issues: [
+          { code: "RUN_CRASHED", path: "", params: { attempts: 3 } },
+        ],
+      };
+      render(wrap(<RunPlan run={result} />));
+      const expected =
+        locale === "en"
+          ? "This run stopped because one step kept failing to finish, for example because a file was too large to process. Try again with smaller files."
+          : "توقّف هذا التشغيل لأن إحدى الخطوات ظلّت تفشل في الانتهاء، مثلًا لأن أحد الملفات كان أكبر من أن يُعالَج. جرّب مرة أخرى بملفات أصغر.";
+      expect(await screen.findByText(expected)).toBeTruthy();
+    });
   },
 );

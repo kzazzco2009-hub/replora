@@ -3,7 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { LazyDialog as Dialog } from "@/components/ui/lazy-overlays";
 import { ErrorState } from "@/components/ui/error-state";
@@ -16,6 +16,7 @@ import {
   useRun,
   type Run,
 } from "@/lib/api/runs";
+import { useCan } from "@/lib/use-can";
 import { RunPlan } from "./run-plan";
 import { RunResolve } from "./run-resolve";
 
@@ -24,6 +25,7 @@ export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
   const locale = useLocale();
   const query = useRun(wsId, runId);
   const operations = useOperations();
+  const mayApprove = useCan("runs.approve", wsId);
   const [confirmHash, setConfirmHash] = useState<string | null>(null);
   const attempt = useRef<{ hash: string; key: string } | null>(null);
   const approve = useMutation({
@@ -38,6 +40,11 @@ export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
       }
     },
   });
+  // Approving unmounts the Approve button. Safari would then tab on from the end of the page.
+  const openRun = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    if (approve.isSuccess) openRun.current?.focus();
+  }, [approve.isSuccess]);
 
   const run = approve.data ?? query.data;
   if (!run) {
@@ -94,7 +101,7 @@ export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
     <div className="flex flex-col gap-6">
       <h1 className="text-xl font-semibold">{t("runReview.heading")}</h1>
       <RunPlan run={run} />
-      {run.state === "NEEDS_REVIEW" && (
+      {run.state === "NEEDS_REVIEW" && mayApprove && (
         <RunResolve
           key={JSON.stringify([run.id, run.plan_hash, run.review_issues])}
           wsId={wsId}
@@ -121,13 +128,17 @@ export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
         </div>
         {approve.isSuccess && (
           <Link
+            ref={openRun}
             href={`/${locale}/runs/${encodeURIComponent(run.id)}`}
             className="inline-flex min-h-11 min-w-11 items-center rounded-control border border-line px-4 text-sm font-medium hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
             {t("runReview.openRun")}
           </Link>
         )}
-        {run.state === "AWAITING_APPROVAL" && (
+        {!mayApprove &&
+          (run.state === "AWAITING_APPROVAL" ||
+            run.state === "NEEDS_REVIEW") && <p>{t("viewer.approve")}</p>}
+        {run.state === "AWAITING_APPROVAL" && mayApprove && (
           <>
             {approve.isError && (
               <ul role="alert">

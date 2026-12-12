@@ -3,7 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/routing";
@@ -13,12 +13,11 @@ import { mapFieldErrors } from "@/lib/api/field-errors";
 import { isApiError } from "@/lib/api/problem";
 import { AuthCard } from "./auth-card";
 import { FormAlert } from "./form-alert";
+import { useFormErrors } from "./use-form-errors";
 
 export function SignUpForm() {
   const t = useTranslations();
   const locale = useLocale() as "ar" | "en";
-  const formRef = useRef<HTMLFormElement>(null);
-  const alertRef = useRef<HTMLDivElement>(null);
 
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -26,20 +25,24 @@ export function SignUpForm() {
   const [submitted, setSubmitted] = useState(false);
 
   const mutation = useMutation({
-    mutationFn: () =>
-      getApiClient().POST("/api/v1/auth/register", {
-        body: { email, password, display_name: displayName, locale },
-      }),
-    onSuccess: () => setSubmitted(true),
-    onError: () => {
-      requestAnimationFrame(() => {
-        const invalid = formRef.current?.querySelector<HTMLElement>(
-          '[aria-invalid="true"]',
-        );
-        (invalid ?? alertRef.current)?.focus();
+    mutationFn: () => {
+      // ICU says Etc/Unknown when it cannot tell; the backend rejects it.
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      return getApiClient().POST("/api/v1/auth/register", {
+        body: {
+          email,
+          password,
+          display_name: displayName,
+          locale,
+          timezone: zone && zone !== "Etc/Unknown" ? zone : undefined,
+        },
       });
     },
+    onSuccess: () => setSubmitted(true),
   });
+  const { formRef, alertRef, fieldChecks, check } = useFormErrors(
+    mutation.error,
+  );
 
   // S-26: this is the one success state for every address, used or not.
   if (submitted) {
@@ -50,7 +53,7 @@ export function SignUpForm() {
         </p>
         <Link
           href="/sign-in"
-          className="mt-4 inline-block text-sm font-medium text-petrol hover:underline"
+          className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-petrol hover:underline"
         >
           {t("auth.signUp.backToSignIn")}
         </Link>
@@ -70,6 +73,7 @@ export function SignUpForm() {
       : (fieldErrors?.form[0] ?? null);
 
   function fieldMessage(name: string) {
+    if (fieldChecks[name]) return t(fieldChecks[name]);
     const field = fieldErrors?.fields[name];
     return field
       ? t(field.messageKey, field.params as Record<string, string | number>)
@@ -80,10 +84,13 @@ export function SignUpForm() {
     <AuthCard heading={t("auth.signUp.heading")}>
       <form
         ref={formRef}
+        noValidate
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!mutation.isPending) mutation.mutate();
+          if (mutation.isPending) return;
+          if (check()) mutation.mutate();
+          else mutation.reset();
         }}
       >
         {formAlert ? (
@@ -100,6 +107,7 @@ export function SignUpForm() {
         ) : null}
         <Input
           label={t("auth.signUp.emailLabel")}
+          name="email"
           type="email"
           autoComplete="email"
           required
@@ -109,6 +117,7 @@ export function SignUpForm() {
         />
         <Input
           label={t("auth.signUp.displayNameLabel")}
+          name="display_name"
           autoComplete="name"
           required
           value={displayName}
@@ -117,6 +126,7 @@ export function SignUpForm() {
         />
         <Input
           label={t("auth.signUp.passwordLabel")}
+          name="password"
           type="password"
           autoComplete="new-password"
           required
@@ -143,7 +153,7 @@ export function SignUpForm() {
         </Button>
         <Link
           href="/sign-in"
-          className="text-sm text-ink-muted hover:underline"
+          className="inline-flex min-h-11 items-center text-sm text-ink-muted hover:underline"
         >
           {t("auth.signUp.haveAccount")}
         </Link>

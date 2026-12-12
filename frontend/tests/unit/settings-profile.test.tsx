@@ -1,5 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { http } from "msw";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -55,6 +61,42 @@ describe.each([
     };
   }
 
+  it("puts the profile form before the display-only digits choice and does not repeat the time zone", async () => {
+    await showProfile();
+    const name = screen.getByLabelText(labels.display_name);
+    const digits = screen.getByText(labels.digits);
+    expect(
+      name.compareDocumentPosition(digits) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    const zone = screen.getByLabelText<HTMLSelectElement>(labels.timezone);
+    expect(zone.parentElement?.querySelector("bdi")).toBeNull();
+  });
+
+  it("lists the other settings pages in one labelled row under the title, delete account apart", async () => {
+    await showProfile();
+    const row = screen.getByRole("navigation", { name: labels.sections });
+    const links = within(row).getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(
+      ["security", "members", "data"].map(
+        (page) => `/${locale}/settings/${page}`,
+      ),
+    );
+    expect(links.map((link) => link.textContent)).toEqual([
+      messages.security.heading,
+      messages.members.heading,
+      messages.dataExport.heading,
+    ]);
+    const name = screen.getByLabelText(labels.display_name);
+    expect(
+      row.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      row.contains(
+        screen.getByRole("link", { name: messages.account.heading }),
+      ),
+    ).toBe(false);
+  });
+
   it("prefills the form and saves only edited preferences with CSRF", async () => {
     const patch = vi.fn();
     server.use(
@@ -73,9 +115,10 @@ describe.each([
     expect(
       screen.getByLabelText<HTMLSelectElement>(labels.timezone).value,
     ).toBe("Africa/Cairo");
-    expect(
-      screen.getByText("Africa/Cairo", { selector: "bdi[dir=ltr]" }),
-    ).toBeTruthy();
+    // The select itself is ltr, so the zone name needs no second copy beside it.
+    expect(screen.getByLabelText<HTMLSelectElement>(labels.timezone).dir).toBe(
+      "ltr",
+    );
     expect(
       screen.getByRole<HTMLInputElement>("radio", {
         name: messages.theme.toggle.system,

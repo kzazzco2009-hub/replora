@@ -2,10 +2,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ComponentProps } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { http, HttpResponse } from "msw";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SignUpForm } from "../../src/components/features/auth/sign-up-form";
 import messages from "../../messages/en.json";
 import { setScenario } from "../msw/scenarios";
+import { server } from "../msw/server";
 
 vi.mock("@/i18n/routing", () => ({
   Link: ({ href, ...props }: ComponentProps<"a">) => (
@@ -83,6 +85,20 @@ describe("SignUpForm behavior", () => {
     ).toBeNull();
   });
 
+  it("focuses the invalid field even when a frame runs before the errors render", async () => {
+    vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) =>
+      frame(0),
+    );
+    setScenario("auth_register", "invalid_email");
+    renderForm();
+    fillAndSubmit();
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByLabelText("Email"));
+    });
+    vi.unstubAllGlobals();
+  });
+
   it("shows a 429 as a form alert instead of the success state", async () => {
     setScenario("auth_register", "rate_limited");
     renderForm();
@@ -96,5 +112,54 @@ describe("SignUpForm behavior", () => {
     expect(
       screen.queryByRole("heading", { name: "Check your email" }),
     ).toBeNull();
+  });
+
+  describe("timezone in the request", () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    async function sentBody() {
+      let body: Record<string, unknown> = {};
+      server.use(
+        http.post("/api/v1/auth/register", async ({ request }) => {
+          body = (await request.json()) as Record<string, unknown>;
+          return new HttpResponse(null, { status: 202 });
+        }),
+      );
+      renderForm();
+      fillAndSubmit();
+      await waitFor(() => {
+        expect(
+          screen.getByRole("heading", { name: "Check your email" }),
+        ).toBeTruthy();
+      });
+      return body;
+    }
+
+    function stubZone(timeZone: string | undefined) {
+      vi.spyOn(
+        Intl.DateTimeFormat.prototype,
+        "resolvedOptions",
+      ).mockReturnValue({ timeZone } as Intl.ResolvedDateTimeFormatOptions);
+    }
+
+    it("sends the browser zone", async () => {
+      stubZone("Africa/Cairo");
+      expect((await sentBody()).timezone).toBe("Africa/Cairo");
+    });
+
+    it("omits the field when the browser gives none", async () => {
+      stubZone(undefined);
+      expect(await sentBody()).not.toHaveProperty("timezone");
+    });
+
+    it("omits the field when the browser zone is empty", async () => {
+      stubZone("");
+      expect(await sentBody()).not.toHaveProperty("timezone");
+    });
+
+    it("omits the field when the browser zone is Etc/Unknown", async () => {
+      stubZone("Etc/Unknown");
+      expect(await sentBody()).not.toHaveProperty("timezone");
+    });
   });
 });

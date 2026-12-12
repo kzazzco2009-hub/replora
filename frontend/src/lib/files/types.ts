@@ -1,7 +1,9 @@
 import {
   FileArchive,
+  FileCode,
   FileJson,
   FileSpreadsheet,
+  FileText,
   type LucideIcon,
 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
@@ -22,6 +24,13 @@ const FILE_TYPE_ICONS: { readonly [K in FileType]: LucideIcon } = {
   csv: FileSpreadsheet,
   json: FileJson,
   zip: FileArchive,
+  xlsx: FileSpreadsheet,
+  xls: FileSpreadsheet,
+  xml: FileCode,
+  txt: FileText,
+  pdf: FileText,
+  docx: FileText,
+  pptx: FileText,
 };
 
 export const FILE_TYPES = Object.keys(FILE_TYPE_ICONS) as FileType[];

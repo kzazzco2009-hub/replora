@@ -1336,7 +1336,7 @@ export interface components {
              * Detected Type
              * @description Set on `complete`
              */
-            detected_type: ("csv" | "json" | "zip") | null;
+            detected_type: ("csv" | "json" | "zip" | "xlsx" | "xls" | "xml" | "txt" | "pdf" | "docx" | "pptx") | null;
             /** Size */
             size: number;
             /**
@@ -1350,7 +1350,7 @@ export interface components {
              */
             status: "pending" | "ready" | "rejected";
             /** Rejection Code */
-            rejection_code?: ("FILE_EMPTY" | "FILE_SIZE_MISMATCH" | "FILE_TYPE_UNSUPPORTED" | "FILE_CORRUPT" | "ZIP_ENCRYPTED" | "ZIP_TOO_MANY_MEMBERS" | "ZIP_TOO_LARGE" | "ZIP_RATIO_EXCEEDED" | "ZIP_NESTED" | "ZIP_UNSAFE_PATH" | "ZIP_SYMLINK" | "ZIP_MEMBER_UNSUPPORTED") | null;
+            rejection_code?: ("FILE_EMPTY" | "FILE_SIZE_MISMATCH" | "FILE_TYPE_UNSUPPORTED" | "FILE_CORRUPT" | "ZIP_ENCRYPTED" | "ZIP_TOO_MANY_MEMBERS" | "ZIP_TOO_LARGE" | "ZIP_RATIO_EXCEEDED" | "ZIP_NESTED" | "ZIP_UNSAFE_PATH" | "ZIP_SYMLINK" | "ZIP_MEMBER_UNSUPPORTED" | "FILE_MACROS" | "FILE_ENCRYPTED" | "FILE_UNSAFE" | "FILE_LEGACY_OFFICE") | null;
             /** Members */
             members?: components["schemas"]["FileMember"][] | null;
             /**
@@ -1380,7 +1380,7 @@ export interface components {
              * Detected Type
              * @enum {string}
              */
-            detected_type: "csv" | "json" | "zip";
+            detected_type: "csv" | "json" | "zip" | "xlsx" | "xls" | "xml" | "txt" | "pdf" | "docx" | "pptx";
             /** Size */
             size: number;
         };
@@ -1908,6 +1908,11 @@ export interface components {
              * @enum {string}
              */
             locale: "ar" | "en";
+            /**
+             * Timezone
+             * @description IANA name from the browser, e.g. Africa/Cairo; UTC when omitted (CR 2026-12-08)
+             */
+            timezone?: string | null;
         };
         /** ReplayCheck */
         ReplayCheck: {
@@ -2396,6 +2401,11 @@ export interface components {
              * Format: uuid
              */
             draft_id: string;
+            /**
+             * Run Id
+             * @description A run of this draft: save the definition it ran (with its review answers) instead of the draft's current one. 404 if it is not a run of `draft_id` (CR 2026-12-08)
+             */
+            run_id?: string | null;
         };
         /**
          * WorkflowDefinition
@@ -5275,7 +5285,7 @@ export interface operations {
                 /** @description Opaque `next_cursor` from the previous page */
                 cursor?: string | null;
                 limit?: number;
-                type?: ("csv" | "json" | "zip") | null;
+                type?: ("csv" | "json" | "zip" | "xlsx" | "xls" | "xml" | "txt" | "pdf" | "docx" | "pptx") | null;
             };
             header?: never;
             path: {
@@ -6999,6 +7009,8 @@ export interface operations {
                 limit?: number;
                 /** @description Search by name */
                 q?: string | null;
+                /** @description Only those saved from this run */
+                run_id?: string | null;
             };
             header?: never;
             path: {

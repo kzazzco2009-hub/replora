@@ -43,6 +43,7 @@ import {
 } from "@/lib/api/members";
 import { isApiError } from "@/lib/api/problem";
 import { useMe } from "@/lib/api/use-me";
+import { useCan } from "@/lib/use-can";
 import MembersLoading from "./loading";
 import { DateTime } from "@/components/ui/date-time";
 
@@ -586,8 +587,7 @@ export default function MembersPage() {
   const me = useMe();
   const membership = me.data?.memberships[0];
   const workspaceId = membership?.id;
-  const canManage =
-    membership?.role === "owner" || membership?.role === "admin";
+  const canManage = useCan("members.manage", workspaceId);
 
   if (me.isPending) return <MembersLoading />;
 

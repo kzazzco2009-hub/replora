@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
 import FilesPage from "../../src/app/[locale]/(app)/files/page";
+import { FILE_TYPES } from "../../src/lib/files/types";
 import { filesCursor, listedFiles } from "../msw/handlers/files";
 import { setScenario } from "../msw/scenarios";
 import { server } from "../msw/server";
@@ -21,6 +22,11 @@ describe.each([
   { dir: "rtl", locale: "ar", messages: ar },
 ] as const)("files page ($dir)", ({ dir, locale, messages }) => {
   const labels = messages.fileList;
+  // jsdom applies no CSS, so the cards are there too: these look in the table.
+  const inTable = () => within(screen.getByRole("table"));
+  const findInTable = (name: string) =>
+    screen.findByRole("rowheader", { name });
+
   function showFiles() {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
@@ -44,11 +50,11 @@ describe.each([
       }),
     );
     showFiles();
-    await screen.findByText(listedFiles[0].display_name);
+    await findInTable(listedFiles[0].display_name);
     expect(requestQuery).toHaveBeenLastCalledWith({});
     expect(screen.queryByText(listedFiles[2].display_name)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: labels.more }));
-    await screen.findByText(listedFiles[3].display_name);
+    await findInTable(listedFiles[3].display_name);
     expect(requestQuery).toHaveBeenLastCalledWith({ cursor: filesCursor });
     expect(screen.queryByRole("button", { name: labels.more })).toBeNull();
 
@@ -59,7 +65,7 @@ describe.each([
       timeZone: "Africa/Cairo",
     });
     for (const file of listedFiles) {
-      const name = screen.getByText(file.display_name);
+      const name = inTable().getByText(file.display_name);
       const row = within(name.closest("tr")!);
       const type = file.detected_type?.toUpperCase() ?? labels.unknown;
       expect(name.tagName).toBe("BDI");
@@ -70,18 +76,42 @@ describe.each([
       const cell = row.getByText(date).closest("td");
       expect(cell?.querySelector('[dir="ltr"]')).toBeNull();
     }
+    // A narrow table scrolls and the name stays in view (P11 N-02).
+    const nameCell = inTable().getByText(listedFiles[0].display_name);
+    expect(nameCell.closest("th, td")?.className).toContain("sticky");
+    expect(
+      screen.getByRole("columnheader", { name: labels.name }).className,
+    ).toContain("sticky");
     const filter = screen.getByRole("combobox", { name: labels.filter });
-    expect(within(filter).getAllByRole("option")).toHaveLength(4);
+    expect(within(filter).getAllByRole("option")).toHaveLength(
+      FILE_TYPES.length + 1,
+    );
     fireEvent.change(filter, { target: { value: "json" } });
-    expect(await screen.findByText(listedFiles[2].display_name)).toBeTruthy();
+    expect(await findInTable(listedFiles[2].display_name)).toBeTruthy();
     expect(screen.queryByText(listedFiles[0].display_name)).toBeNull();
     expect(requestQuery).toHaveBeenLastCalledWith({ type: "json" });
   });
 
-  it("shows the empty state", async () => {
+  it("shows the empty state with its purpose and one action", async () => {
     setScenario("files_list", "EMPTY");
     showFiles();
     expect(await screen.findByText(labels.empty)).toBeTruthy();
+    expect(screen.getByText(labels.emptyHint)).toBeTruthy();
+    const action = screen.getByRole("link", { name: labels.emptyAction });
+    expect(action.getAttribute("href")).toBe(`/${locale}/new-run`);
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  it("keeps the filtered empty state free of the first-use action", async () => {
+    setScenario("files_list", "EMPTY");
+    showFiles();
+    await screen.findByText(labels.empty);
+    fireEvent.change(screen.getByRole("combobox", { name: labels.filter }), {
+      target: { value: "json" },
+    });
+    expect(await screen.findByText(labels.noResults)).toBeTruthy();
+    expect(screen.queryByRole("link", { name: labels.emptyAction })).toBeNull();
   });
 
   it("shows a localized error without problem detail and retries", async () => {
@@ -96,6 +126,6 @@ describe.each([
     fireEvent.click(
       within(alert).getByRole("button", { name: messages.runReview.retry }),
     );
-    expect(await screen.findByText(listedFiles[0].display_name)).toBeTruthy();
+    expect(await findInTable(listedFiles[0].display_name)).toBeTruthy();
   });
 });

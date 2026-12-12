@@ -3293,7 +3293,14 @@
                   "enum": [
                     "csv",
                     "json",
-                    "zip"
+                    "zip",
+                    "xlsx",
+                    "xls",
+                    "xml",
+                    "txt",
+                    "pdf",
+                    "docx",
+                    "pptx"
                   ],
                   "type": "string"
                 },
@@ -5945,6 +5952,25 @@
               "title": "Q"
             },
             "description": "Search by name"
+          },
+          {
+            "name": "run_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only those saved from this run",
+              "title": "Run Id"
+            },
+            "description": "Only those saved from this run"
           }
         ],
         "responses": {
@@ -7140,7 +7166,14 @@
                 "enum": [
                   "csv",
                   "json",
-                  "zip"
+                  "zip",
+                  "xlsx",
+                  "xls",
+                  "xml",
+                  "txt",
+                  "pdf",
+                  "docx",
+                  "pptx"
                 ]
               },
               {
@@ -7191,7 +7224,11 @@
                   "ZIP_NESTED",
                   "ZIP_UNSAFE_PATH",
                   "ZIP_SYMLINK",
-                  "ZIP_MEMBER_UNSUPPORTED"
+                  "ZIP_MEMBER_UNSUPPORTED",
+                  "FILE_MACROS",
+                  "FILE_ENCRYPTED",
+                  "FILE_UNSAFE",
+                  "FILE_LEGACY_OFFICE"
                 ]
               },
               {
@@ -7256,7 +7293,14 @@
             "enum": [
               "csv",
               "json",
-              "zip"
+              "zip",
+              "xlsx",
+              "xls",
+              "xml",
+              "txt",
+              "pdf",
+              "docx",
+              "pptx"
             ],
             "title": "Detected Type"
           },
@@ -8425,6 +8469,18 @@
               "en"
             ],
             "title": "Locale"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone",
+            "description": "IANA name from the browser, e.g. Africa/Cairo; UTC when omitted (CR 2026-12-08)"
           }
         },
         "additionalProperties": false,
@@ -9557,6 +9613,19 @@
             "type": "string",
             "format": "uuid",
             "title": "Draft Id"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id",
+            "description": "A run of this draft: save the definition it ran (with its review answers) instead of the draft's current one. 404 if it is not a run of `draft_id` (CR 2026-12-08)"
           }
         },
         "additionalProperties": false,

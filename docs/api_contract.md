@@ -37,7 +37,7 @@ This contract is what lets the two developers work at the same time. **Draft agr
 | Method | Path | Body | Response |
 |---|---|---|---|
 | GET | `/auth/csrf` | — | 204 + sets the `replora_csrf` cookie (no auth needed) |
-| POST | `/auth/register` | `{email, password, display_name, locale}` | 202, no body, in every case (S‑26): a new address gets the verification email, an existing account gets a notice email. The client gets the `User` after the first login |
+| POST | `/auth/register` | `{email, password, display_name, locale, timezone?}`; `timezone` is the browser's IANA name, validated like `PATCH /auth/me`, default `UTC`, ignored for an existing account (CR 2026-12-08) | 202, no body, in every case (S‑26): a new address gets the verification email, an existing account gets a notice email. The client gets the `User` after the first login |
 | POST | `/auth/login` | `{email, password}` | 200 `User` + cookies, **or** 200 `{mfa_required: true}` + challenge cookie (see below) |
 | POST | `/auth/logout` | — | 204, clears cookies, revokes the session |
 | POST | `/auth/refresh` | — (refresh cookie) | 204 + rotated cookies |
@@ -198,8 +198,8 @@ Both endpoints are **public**: no session is needed, and the answer is the same 
 ## 8. Workflows and replay (Phase 13)
 | Method | Path | Body | Response |
 |---|---|---|---|
-| POST | `/workspaces/{ws}/workflows` | `{name, draft_id}`; optional `Idempotency-Key` (CR 2026-12-06) | 201 `Workflow` (version 1); a retry with the same key answers the same workflow; 409 `IDEMPOTENCY_KEY_MISMATCH` for another name or draft |
-| GET | `/workspaces/{ws}/workflows` | `?cursor&limit&q` | page of `Workflow` |
+| POST | `/workspaces/{ws}/workflows` | `{name, draft_id, run_id?}`; optional `Idempotency-Key` (CR 2026-12-06) | 201 `Workflow` (version 1); a retry with the same key answers the same workflow; 409 `IDEMPOTENCY_KEY_MISMATCH` for another name, draft or run. With `run_id` (a run of that draft, else 404) it saves the definition the run used, with its review answers, instead of the draft's current one (CR 2026-12-08) |
+| GET | `/workspaces/{ws}/workflows` | `?cursor&limit&q&run_id`; `run_id` keeps only the workflows saved from that run (CR 2026-12-08) | page of `Workflow` |
 | GET | `/workspaces/{ws}/workflows/{id}` | — | `Workflow` + `versions[]` |
 | GET | `/workspaces/{ws}/workflows/{id}/versions/{v}` | — | `WorkflowVersion` |
 | POST | `/workspaces/{ws}/workflows/{id}/replay-check` | `{file_ids[]}` | `{compatible: bool, drift: [{input, expected_columns, found_columns, suggestions}]}` |

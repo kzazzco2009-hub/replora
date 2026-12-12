@@ -65,6 +65,13 @@ describe.each([
     );
   }
 
+  it("moves focus to the run link once the approval lands", async () => {
+    renderReview();
+    await confirm();
+    const link = await screen.findByRole("link", { name: labels.openRun });
+    await waitFor(() => expect(document.activeElement).toBe(link));
+  });
+
   it("approves the loaded plan after confirmation", async () => {
     renderReview();
     await confirm();

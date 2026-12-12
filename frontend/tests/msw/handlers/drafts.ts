@@ -49,7 +49,7 @@ const TEMPLATES_OK = [
   },
 ];
 
-const DRAFT_OK = {
+export const DRAFT_OK = {
   id: "01937a5e-7f00-7000-8000-000000000301",
   prompt: "",
   planner: "template",
@@ -169,6 +169,13 @@ export const draftsHandlers = [
     if (scenario === "ok") return HttpResponse.json(TEMPLATES_OK);
     const { status, body } = TEMPLATES_ERROR_FIXTURES[scenario];
     return HttpResponse.json(body, { status });
+  }),
+  http.get("/api/v1/workspaces/:ws_id/drafts/:draft_id", () => {
+    if (getScenario("drafts_get") === "NOT_FOUND") {
+      const { status, body } = DRAFTS_FIXTURES.file_not_found;
+      return HttpResponse.json(body, { status });
+    }
+    return HttpResponse.json(DRAFT_OK);
   }),
   http.post("/api/v1/workspaces/:ws_id/drafts", () => {
     const { status, body } = DRAFTS_FIXTURES[getScenario("drafts_create")];

@@ -2,24 +2,80 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type RefObject } from "react";
 import { FormAlert } from "@/components/features/auth/form-alert";
 import { Button } from "@/components/ui/button";
 import { LazyDialog as Dialog } from "@/components/ui/lazy-overlays";
 import { Input } from "@/components/ui/input";
-import { useCreateWorkflow, workflowError } from "@/lib/api/workflows";
+import { isApiError } from "@/lib/api/problem";
+import {
+  useCreateWorkflow,
+  workflowError,
+  type Workflow,
+} from "@/lib/api/workflows";
 import { workflowPath } from "@/lib/routes";
+
+/** The key was used for another save; the next press takes a new one. */
+const KEY_MISMATCH = "errors.problem.IDEMPOTENCY_KEY_MISMATCH";
+const NOT_FOUND = "errors.problem.NOT_FOUND";
 
 /** `WorkflowCreate.name` in the contract: 1 to 100 characters. */
 const NAME_MAX = 100;
 
-function SaveForm({ wsId, draftId }: { wsId: string; draftId: string }) {
+/** The Idempotency-Key of the save last sent: the same save keeps it. */
+export function useSaveKey() {
+  const last = useRef<{ save: string; key: string } | null>(null);
+  return {
+    of(save: string) {
+      if (last.current?.save !== save) {
+        last.current = { save, key: crypto.randomUUID() };
+      }
+      return last.current.key;
+    },
+    forget() {
+      last.current = null;
+    },
+  };
+}
+
+interface SaveTarget {
+  wsId: string;
+  draftId: string;
+  /** Saves the definition this run used instead of the draft's current one. */
+  runId?: string;
+  onSaved?: (workflow: Workflow) => void;
+  /** Given by a caller that keeps the key after the dialog closes. */
+  saveKey?: ReturnType<typeof useSaveKey>;
+}
+
+export function WorkflowLink({
+  id,
+  ref,
+}: {
+  id: string;
+  ref?: RefObject<HTMLAnchorElement | null>;
+}) {
+  const t = useTranslations("saveWorkflow");
+  const locale = useLocale();
+  return (
+    <Link
+      ref={ref}
+      href={workflowPath(locale, id)}
+      className="inline-flex min-h-11 min-w-11 items-center self-start rounded-control border border-line px-4 text-sm font-medium hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+    >
+      {t("openWorkflow")}
+    </Link>
+  );
+}
+
+function SaveForm({ wsId, draftId, runId, onSaved, saveKey }: SaveTarget) {
   const t = useTranslations("saveWorkflow");
   const message = useTranslations();
-  const locale = useLocale();
   const [name, setName] = useState("");
-  const create = useCreateWorkflow(wsId);
+  const create = useCreateWorkflow(wsId, onSaved);
   const sending = useRef(false);
+  const ownKey = useSaveKey();
+  const key = saveKey ?? ownKey;
   const trimmed = name.trim();
 
   if (create.isSuccess) {
@@ -28,12 +84,7 @@ function SaveForm({ wsId, draftId }: { wsId: string; draftId: string }) {
         <p role="status">
           {t("saved")} <bdi>{create.data.name}</bdi>
         </p>
-        <Link
-          href={workflowPath(locale, create.data.id)}
-          className="inline-flex min-h-11 min-w-11 items-center self-start rounded-control border border-line px-4 text-sm font-medium hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-        >
-          {t("openWorkflow")}
-        </Link>
+        <WorkflowLink id={create.data.id} />
       </>
     );
   }
@@ -41,13 +92,27 @@ function SaveForm({ wsId, draftId }: { wsId: string; draftId: string }) {
   const failure = create.isError ? workflowError(create.error) : undefined;
   const nameError = failure?.fields.name;
 
+  function failureTitle(messageKey: string) {
+    if (messageKey === KEY_MISMATCH) return t("keyMismatch");
+    if (messageKey === NOT_FOUND && runId) return t("runGone");
+    if (!isApiError(create.error)) return message("errors.network");
+    return message(messageKey);
+  }
+
   function submit(event: FormEvent) {
     event.preventDefault();
     if (!trimmed || sending.current) return;
     sending.current = true;
+    // Same name, draft and run: a retry of the same save, so it keeps its key.
+    const idempotencyKey = key.of(JSON.stringify([draftId, runId, trimmed]));
     create.mutate(
-      { name: trimmed, draftId },
+      { name: trimmed, draftId, runId, idempotencyKey },
       {
+        onError: (error) => {
+          if (workflowError(error).messageKey === KEY_MISMATCH) {
+            key.forget();
+          }
+        },
         onSettled: () => {
           sending.current = false;
         },
@@ -62,7 +127,7 @@ function SaveForm({ wsId, draftId }: { wsId: string; draftId: string }) {
         value={name}
         maxLength={NAME_MAX}
         required
-        autoFocus
+        data-autofocus
         error={
           nameError
             ? message(
@@ -73,7 +138,7 @@ function SaveForm({ wsId, draftId }: { wsId: string; draftId: string }) {
         }
         onChange={(event) => setName(event.currentTarget.value)}
       />
-      {failure && <FormAlert title={message(failure.messageKey)} />}
+      {failure && <FormAlert title={failureTitle(failure.messageKey)} />}
       <Button
         type="submit"
         disabled={!trimmed || create.isPending}
@@ -86,7 +151,26 @@ function SaveForm({ wsId, draftId }: { wsId: string; draftId: string }) {
   );
 }
 
-/** "Save as workflow" for a draft that has not become a run yet (the run does not keep the draft id). */
+export function SaveDialog({
+  open,
+  onOpenChange,
+  ...target
+}: SaveTarget & { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const t = useTranslations("saveWorkflow");
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t("title")}
+      description={t("description")}
+      closeLabel={t("close")}
+    >
+      <SaveForm {...target} />
+    </Dialog>
+  );
+}
+
+/** "Save as workflow" for the draft on the plan step, before it becomes a run. */
 export function SaveWorkflow({
   wsId,
   draftId,
@@ -101,15 +185,12 @@ export function SaveWorkflow({
       <Button variant="secondary" onClick={() => setOpen(true)}>
         {t("action")}
       </Button>
-      <Dialog
+      <SaveDialog
         open={open}
         onOpenChange={setOpen}
-        title={t("title")}
-        description={t("description")}
-        closeLabel={t("close")}
-      >
-        <SaveForm wsId={wsId} draftId={draftId} />
-      </Dialog>
+        wsId={wsId}
+        draftId={draftId}
+      />
     </>
   );
 }

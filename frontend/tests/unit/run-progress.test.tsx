@@ -6,12 +6,15 @@ import { describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
 import RunProgressPage from "../../src/app/[locale]/(app)/runs/[runId]/page";
+import { createFormatters } from "../../src/lib/format";
 import { RUN_ID, run } from "../msw/handlers/runs";
 import { server } from "../msw/server";
 
 vi.mock("next/navigation", () => ({ useParams: () => ({ runId: RUN_ID }) }));
 vi.mock("@/lib/api/use-me", () => ({
-  useMe: () => ({ data: { memberships: [{ id: "ws-1" }] } }),
+  useMe: () => ({
+    data: { memberships: [{ id: "ws-1" }], timezone: "Asia/Riyadh" },
+  }),
 }));
 
 const path = `/api/v1/workspaces/ws-1/runs/${RUN_ID}`;
@@ -34,6 +37,58 @@ describe.each([
       </div>,
     );
   }
+
+  const { formatDateTime } = createFormatters({
+    locale,
+    timeZone: "Asia/Riyadh",
+  });
+  const times = () =>
+    [...document.querySelectorAll("time")].map((time) => time.textContent);
+
+  it("shows the created time in the profile timezone", async () => {
+    server.use(http.get(path, () => HttpResponse.json(run)));
+    showProgress();
+
+    await screen.findByText(messages.runHistory.unfinished);
+    expect(screen.getByText(messages.runHistory.created)).toBeTruthy();
+    expect(times()).toEqual([formatDateTime(run.created_at)]);
+  });
+
+  it("shows the finished time once the events report the end", async () => {
+    const finished = "2026-11-27T22:30:00Z";
+    let reads = 0;
+    server.use(
+      http.get(path, () =>
+        HttpResponse.json(
+          reads++ === 0
+            ? { ...run, state: "RUNNING" }
+            : { ...run, state: "SUCCEEDED", finished_at: finished },
+        ),
+      ),
+      http.get(`${path}/events`, () =>
+        HttpResponse.json({
+          last_seq: 1,
+          events: [
+            {
+              seq: 1,
+              created_at: finished,
+              type: "state_changed",
+              payload: { state: "SUCCEEDED" },
+            },
+          ],
+        }),
+      ),
+    );
+    showProgress();
+
+    await vi.waitFor(() =>
+      expect(times()).toEqual([
+        formatDateTime(run.created_at),
+        formatDateTime(finished),
+      ]),
+    );
+    expect(reads).toBe(2);
+  });
 
   it("announces run state and derives station states and warnings from events", async () => {
     const ids = ["read", "inspect", "compare", "export"];
@@ -104,6 +159,44 @@ describe.each([
       },
     );
     expect(screen.getByText(messages.errors.validation.MISSING)).toBeTruthy();
+  });
+
+  it("names each station after its operation, and numbers one it does not know", async () => {
+    // The seeded reconciliation as the real API returns it, plus an operation newer than the app.
+    const nodes = [
+      ["left", "parse_csv"],
+      ["right", "parse_csv"],
+      ["compare", "compare"],
+      ["report", "report_csv"],
+      ["extra", "from_a_newer_server"],
+    ].map(([id, op]) => ({
+      id,
+      operation: { id: op, version: 1 },
+      params: {},
+    }));
+    server.use(
+      http.get(path, () =>
+        HttpResponse.json({
+          ...run,
+          definition: { ...run.definition, nodes },
+          nodes: [],
+        }),
+      ),
+    );
+    showProgress();
+    const stations = within(
+      await screen.findByRole("list", { name: messages.runReview.pipeline }),
+    ).getAllByRole("listitem");
+    const { operations } = messages;
+    expect(
+      stations.map((station) => station.querySelector("h3")?.textContent),
+    ).toEqual([
+      operations.parse_csv.title,
+      operations.parse_csv.title,
+      operations.compare.title,
+      operations.report_csv.title,
+      messages.runProgress.unknownStep.replace("{number}", "5"),
+    ]);
   });
 
   it("shows a pending state and a mapped failure without the problem detail", async () => {

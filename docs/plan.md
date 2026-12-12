@@ -310,10 +310,10 @@ Goal: frozen domain models that both developers rely on.
 - [ ] Tests T10.* pass · Security S‑65, S‑66 verified · **Gate G10 (end-to-end MVP on localhost)**
 
 ### Phase 11 — UI/UX iteration and accessibility (S–M)
-- [ ] P11.1 Screenshot matrix: 3 viewports (390, 820, 1440) × 2 themes × 2 languages for every screen (agent-browser or Playwright).
+- [x] P11.1 Screenshot matrix: 3 viewports (390, 820, 1440) × 2 themes × 2 languages for every screen (agent-browser or Playwright). *(#354 (workflow detail added to `screens.ts`; `pnpm e2e:shots` 26 passed, 300 shots), on #308)*
 - [ ] P11.2 Critique each screen against the design.md checklist. Record findings in session_log.
 - [ ] P11.3 Iterate: fix, re-shoot, re-critique. At least 2 rounds, and continue until no high or medium findings remain.
-- [ ] P11.4 Accessibility: axe has zero serious or critical violations, the whole flow works by keyboard, focus is visible, contrast is AA, `prefers-reduced-motion` is respected, and screen-reader labels exist in both languages.
+- [x] P11.4 Accessibility: axe has zero serious or critical violations, the whole flow works by keyboard, focus is visible, contrast is AA, `prefers-reduced-motion` is respected, and screen-reader labels exist in both languages. *(#354 (axe on every screen × 2 languages × 2 themes, keyboard, reduced motion: 250 passed, twice) after #332 (F-08); contrast: T11.3)*
 - [ ] P11.5 Usability test of the MVP flow with 3 or more people (AR and EN users). Record the issues and fix them.
 - [ ] Tests T11.* pass · **Gate G11 (MVP ready for internal demo)**
 
@@ -330,15 +330,15 @@ Goal: frozen domain models that both developers rely on.
 - [x] P13.2 Replay on new files with the input contract check. On drift (missing or renamed columns) the run becomes NEEDS_REVIEW with a mapping UI. *(Backend: #248 `replay-check` with rename suggestions, #249 `POST /runs {workflow_id, version, file_ids}`; a drift run can be cancelled, not approved or resolved. The mapping UI is P13.4.)*
 - [x] P13.3 A mapping update creates a new workflow version and needs a new approval. *(#251: `map_columns` inserted after the input's parser, `BASE_VERSION_STALE` on a stale base or a lost race, validator, new `plan_hash`.)*
 - [x] P13.4 Frontend: workflows list (also saved workflows on the workspace home, moved here from P10.7), version history, replay dialog, mapping editor. *(#290, #294–#299, merged `ac11680`: list, detail and version history, delete, save as workflow, run again with the replay check, mapping editor; home shows the 3 latest workflows.)*
-- [ ] Tests T13.* pass · **Gate G13**
+- [x] Tests T13.* pass · **Gate G13** *(approved by Developer A, 2026-12-08)*
 
 ### Phase 14 — Formats batch A: TXT, XLSX, XLS, XML (L)
-- [ ] P14.1 TXT adapter (encoding detection, line and delimited modes).
-- [ ] P14.2 XLSX adapter (`openpyxl` read-only mode, sheet selection, merged cells reported, formulas read as values with a warning).
-- [ ] P14.3 XLS adapter (`xlrd`, pure Python, Vercel-friendly).
-- [ ] P14.4 XML adapter (`defusedxml`, record path selection, produces TabularArtifact or StructuredObjectArtifact).
-- [ ] P14.5 XLSX output writer. At least one useful end-to-end pipeline per format with fixtures, including malformed and edge files. **Silent fidelity loss is forbidden**: every loss is surfaced as a warning.
-- [ ] Tests T14.* pass · Security S‑38, S‑39 verified · **Gate G14**
+- [x] P14.1 TXT adapter (encoding detection, line and delimited modes). *(#255 in #253, merged `b0fb9d4`: `test_txt_adapter.py`)*
+- [x] P14.2 XLSX adapter (`openpyxl` read-only mode, sheet selection, merged cells reported, formulas read as values with a warning). *(#257 in #253: `test_xlsx_adapter.py`; read-only `openpyxl` trusted the declared `<dimension>`, fixed with `reset_dimensions()`)*
+- [x] P14.3 XLS adapter (`xlrd`, pure Python, Vercel-friendly). *(#258 in #253: `test_xls_adapter.py`)*
+- [x] P14.4 XML adapter (`defusedxml`, record path selection, produces TabularArtifact or StructuredObjectArtifact). *(#260 in #253: `test_xml_adapter.py`; nested elements flatten to dotted names, see `formats_design.md`)*
+- [x] P14.5 XLSX output writer. At least one useful end-to-end pipeline per format with fixtures, including malformed and edge files. **Silent fidelity loss is forbidden**: every loss is surfaced as a warning. *(#261, #262 in #253: `test_xlsx_export.py`; `test_format_pipelines.py`, one pipeline per format through the API and the worker)*
+- [x] Tests T14.* pass · Security S‑38, S‑39 verified · **Gate G14** *(approved by Developer A, 2026-12-10)*
 
 ### Phase 15 — Formats batch B: PDF text, DOCX, PPTX (+ DOC decision) (L)
 - [ ] P15.1 PDF text extraction (`pypdf`, or `pdfplumber` for tables), ≤ 100 pages, encrypted PDFs rejected with a clear message.
@@ -351,7 +351,7 @@ Goal: frozen domain models that both developers rely on.
 ### Phase 16 — Formats batch C: JPG, PNG, WEBP plus OCR (L, decision gate D6 first)
 - [ ] P16.1 Image adapter (Pillow, 20 MP limit, EXIF stripped on outputs).
 - [ ] P16.2 OCR per D6, ≤ 20 pages per run, Arabic and English.
-- [ ] P16.3 Holdout quality set (AR and EN) with measured accuracy thresholds agreed by both owners.
+- [x] P16.3 Holdout quality set (AR and EN) with measured accuracy thresholds agreed by both owners. (2026-12-08: 80 + 80 pages, `spike/d6-rapidocr` `scripts/spike/ocr`; thresholds final in `decisions.md`, with the real-scan condition.)
 - [ ] P16.4 Review UI for low-confidence OCR fields.
 - [ ] Tests T16.* pass · Security S‑43 verified · **Gate G16**
 
@@ -360,18 +360,18 @@ Goal: frozen domain models that both developers rely on.
 - [x] P17.2 Load test (Locust via `uv run locust`) against the agreed targets (testing.md NFR table).
 - [x] P17.3 Query review: `EXPLAIN` on the top 20 queries in Postgres to confirm index usage. Add missing indexes.
 - [ ] P17.4 Frontend performance: Lighthouse CI budgets, bundle analysis, image and font optimization, immutable caching for static assets.
-- [ ] P17.5 Security audit: run the full security.md checklist, OWASP ZAP baseline scan, semgrep, dependency audit, and a manual IDOR sweep.
-- [ ] P17.6 Fix all critical and high findings. Document any accepted residual risks.
+- [x] P17.5 Security audit: run the full security.md checklist, OWASP ZAP baseline scan, semgrep, dependency audit, and a manual IDOR sweep. *(2026-12-10: checklist run and IDOR sweep 2026-12-06; ZAP re-scan, semgrep and audits clean 2026-12-08 (T17.5); S‑63 e2e #402 merged `eb67354`; evidence in `security.md`, Phase 17 notes)*
+- [x] P17.6 Fix all critical and high findings. Document any accepted residual risks. *(2026-12-11: no critical or high finding open: ZAP re-scan 0 High (2026-12-08), semgrep and audits clean (T17.5); S‑13 closed: run time limit (#305), node time limit (2026-12-08), memory guard `TABLE_TOO_LARGE` (#415, merged `d7394db`); residual risks recorded in `security.md`, Phase 17 notes: a handler can't be stopped mid-node (ended by `maxDuration`), CSP `style-src 'unsafe-inline'` (S‑61). Phases 15/16 verify their own S‑items at G15/G16.)*
 - [ ] P17.7 Cross-browser: the Playwright suite passes on Chromium, WebKit (Safari/iOS) and Firefox (NFR‑11).
 - [ ] P17.8 Legal and public pages, bilingual: privacy policy, terms of use, and a minimal landing page (what Replora does, sign up). Content is reviewed against D14.
 - [ ] Tests T17.* pass · all security items re-verified · **Gate G17 (application complete on localhost)**
 
 ### Phase 18 — Production I: Supabase (M)
 - [ ] P18.1 Create the Supabase project (region near users). Separate staging and production projects.
-- [ ] P18.2 Connect via the **transaction pooler** (port 6543) for serverless with `NullPool` and prepared statements disabled. Use a direct connection for migrations.
-- [ ] P18.3 Run Alembic migrations on staging. Verify the schema and indexes.
-- [ ] P18.4 RLS enabled on every table, no anon or authenticated policies, a dedicated DB role for the backend, and the app schema not exposed through the Data API.
-- [ ] P18.5 `SupabaseStorage` implementation: private bucket, signed upload and download URLs (short TTL), a size limit on the bucket, and an allowed MIME list.
+- [x] P18.2 Connect via the **transaction pooler** (port 6543) for serverless with `NullPool` and prepared statements disabled. Use a direct connection for migrations. *(2026-12-10: `app/db/engine.py`, `NullPool` and `prepare_threshold=None` (#191), `test_db_engine.py`; run live in the P8.8 spike on staging: login through 6543 in 0.51 s, a 6-node run through the pooler, migrations over 5432 to `0008`. Concurrency under load is T18.3.)*
+- [x] P18.3 Run Alembic migrations on staging. Verify the schema and indexes. *(2026-12-11: staging `0008` → `alembic upgrade head` over the session pooler (5432) → `alembic current` = `0014 (head)`; `alembic check` against staging: "No new upgrade operations detected" (columns, indexes incl. `ix_runs_awaiting_since`, FKs). Its SAWarning about the `runs`↔`workflow_versions`↔`workflows` FK cycle only affects table sort order: with `fk_workflows_run_id` removed, the same compare reports `add_fk`. Live after: sign-in 401 for an unknown account (was 500 on `0008`), a 6-node run SUCCEEDED in 24.8 s.)*
+- [x] P18.4 RLS enabled on every table, no anon or authenticated policies, a dedicated DB role for the backend, and the app schema not exposed through the Data API. *(2026-12-11, staging: `scripts/staging/db_role.py` made `replora_app` and handed it all 22 tables; `0015` applied; `rls_check.py` as `replora_app`: `without_rls: none`, `other_owner: none`, `api_grants: none`; the app runs as `replora_app` on 6543 (`run_checks.py`: login 200, 6-node run SUCCEEDED, 50 MiB upload ready); Data API switched off in the dashboard (before that: 0 of 22 tables exposed, "Automatically expose new tables" off). CI Postgres: `test_rls.py` 8 and `test_staging_role.py` 4 passed.)*
+- [x] P18.5 `SupabaseStorage` implementation: private bucket, signed upload and download URLs (short TTL), a size limit on the bucket, and an allowed MIME list. *(2026-12-11, staging, `scripts/staging/storage_check.py --apply`: bucket `{public: False, file_size_limit: 52428800, allowed_mime_types: [application/octet-stream]}` = `BUCKET_SETTINGS`; download URLs 300 s. **Accepted limit:** Supabase fixes signed upload URLs at 7200 s, and the API can't shorten them. Each is single-use for one key, capped by the bucket (50 MiB, octet-stream), and `complete()` still checks the size and the real type.)*
 - [ ] P18.6 Backups and point-in-time recovery reviewed. A data retention job is scheduled.
 - [ ] P18.7 Full test suite against staging Supabase (integration and E2E).
 - [ ] P18.8 Load test against **staging** (Vercel + Supabase, real cold starts and pooler) for NFR‑1, NFR‑2 and NFR‑7. Compare with the localhost results, then tune or escalate D9.

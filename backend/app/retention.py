@@ -1,13 +1,15 @@
 """What is deleted from storage and the database, and when (D11, S-29).
 
 Uploads, with each run's copies of them, last 30 days (P6.6). Outputs and account exports last
-90 days, and the audit log 1 year. A deleted workspace or account takes its bytes with it.
+90 days, and the audit log 1 year. Rate-limit counters last a day, and invitations 30 days after
+they end, so no email or its hash outlives the account for long. A deleted workspace or account
+takes its bytes with it.
 """
 
 from datetime import datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.db import models as m
@@ -15,6 +17,8 @@ from app.db.repos import scoped
 
 OUTPUT_RETENTION = timedelta(days=90)
 AUDIT_RETENTION = timedelta(days=365)
+RATE_LIMIT_RETENTION = timedelta(days=1)
+INVITATION_RETENTION = timedelta(days=30)
 
 
 def purge_expired(session: Session, storage, now: datetime) -> int:
@@ -42,6 +46,19 @@ def purge_audit(session: Session, now: datetime) -> int:
     """Delete audit events older than a year. The count."""
     old = m.AuditEvent.created_at <= now - AUDIT_RETENTION
     return session.execute(delete(m.AuditEvent).where(old)).rowcount
+
+
+def purge_rate_limits(session: Session, now: datetime) -> int:
+    """Delete rate-limit counters a day after their window began (the longest window is 1 h)."""
+    old = m.RateLimit.window_start <= now - RATE_LIMIT_RETENTION
+    return session.execute(delete(m.RateLimit).where(old)).rowcount
+
+
+def purge_invitations(session: Session, now: datetime) -> int:
+    """Delete invitations 30 days after they were accepted, revoked or expired. The count."""
+    ended = func.coalesce(m.Invitation.accepted_at, m.Invitation.revoked_at,
+                          m.Invitation.expires_at)  # fmt: skip
+    return session.execute(delete(m.Invitation).where(ended <= now - INVITATION_RETENTION)).rowcount
 
 
 def purge_workspace(session: Session, storage, workspace: m.Workspace) -> None:

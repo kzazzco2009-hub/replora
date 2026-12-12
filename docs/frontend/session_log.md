@@ -369,8 +369,172 @@ Low severity (GHSA-3924-r96c-gp9w), dev-only: ESLint tooling pulled 11.0.9. Over
 
 Evidence: `pnpm audit` and `pnpm audit --prod` no known vulnerabilities; `pnpm install --frozen-lockfile` up to date; `pnpm test` 1394 passed; lint, typecheck, format, build clean. Nothing ticked.
 
-## 2026-12-08: less JavaScript on mobile (stacked on #359)
+---
 
-- Dialogs and the lineage sheet load on first open. Lighthouse mobile JS: review 208 → 197, progress 209 → 198, results 215 → 207 KB; describe unchanged. Score changes are inside the noise.
-- A lazy Select on Describe was reverted: it broke the keyboard golden flow. Numbers and what was not applied: `docs/frontend/lighthouse.md`.
-- Checks: 177 touched unit tests, typecheck, lint, format:check; golden-flow, keyboard, axe and reduced-motion e2e 242 passed twice in a row.
+## 2026-12-07 — #325 review notes
+Ports `in_0`..`in_9` read "Table 1".."Table 10"; `left` and `right` read "First file" and "Second file" (the order picked, not screen sides), in both locales.
+
+---
+
+## 2026-12-07 — #326 review fix
+The file line shows only when `definition.workflow_version` is null (a run from a draft). On a replay or remapped run the input labels name the files the draft was planned with.
+
+---
+
+## Session 18 — 2026-12-07 (RUN_CRASHED copy)
+`feat/run-crashed-copy`: EN and AR copy for `RUN_CRASHED` (#333), without `params.attempts`. Removed the run, problem and validation ahead-of-main lists and the stale `FILE_INTEGRITY` entry. The Phase 14 operation list stays until #253 merges.
+
+Evidence (`bc754be`): `pnpm lint`, `pnpm typecheck`, `pnpm format:check` clean; `pnpm vitest run error-messages-parity review-continue-copy run-review run-plan`: 264 passed.
+
+Found, not fixed (backend): `to_run` returns `review_issues` only for `NEEDS_REVIEW`, so the `RUN_CRASHED` and `RUN_TIMEOUT` copy of a `FAILED` run never reaches the UI.
+
+Next: raise that gap with Developer A.
+
+---
+
+## Session 19 — 2026-12-07 (T13.4 replay e2e)
+`test/t13-4-replay-e2e`: `e2e/replay.spec.ts` covers the replay dialog and the mapping editor at 390x844, 820x1180 and 1280x800; axe in `en` and `ar` on phone and laptop. Local only, not in CI.
+
+Bug found and fixed: a `Select` list had no maximum height, so a long file list ran off the screen (58% visible in the repro at 400 px high).
+
+Evidence: `playwright test replay.spec.ts` three times, 15 passed each; `a11y`, `keyboard`, `golden-flow` 218 passed; 77 unit tests; lint, typecheck, format clean. No known issues added.
+
+Next: Developer A ticks T13.4 and G13.
+
+---
+
+## Session 20 — 2026-12-07 (S-61 CSP, S-66 headers)
+`feat/s61-csp-headers`: a nonce CSP from the proxy (`src/lib/csp.ts`), static security headers and `poweredByHeader: false` in `next.config.ts`, optional `STORAGE_ORIGIN`. Supersedes #217.
+
+Deviation: `style-src 'self' 'unsafe-inline'` (Radix style attributes). S-61 in both security docs needs it.
+
+Evidence: unit `csp`, `next-config`, `proxy` 41 passed; `csp.spec.ts` on dev 8 passed; `csp` + `golden-flow` on a production build 10 passed; `golden-flow`, `a11y`, `keyboard` on dev 218 passed. Route table of `pnpm build` same as `main`.
+
+Next: Developer A re-runs the ZAP baseline.
+
+CI fix: the two locale layout tests mock `headers()`, and one asserts the nonce on the theme script. `pnpm test`: 1417 passed.
+
+---
+
+## 2026-12-07 — S-60 XSS guard and returnTo dot segments
+
+- Lint (`src/**`): `react/no-danger` (also on components), `no-eval`, `no-new-func`, and `no-restricted-syntax` for `innerHTML`/`outerHTML` assignment, `insertAdjacentHTML`, `document.write` and a spread `dangerouslySetInnerHTML`.
+- `safeReturnTo` rejects `.`/`..` path segments, plain or encoded.
+- Evidence: `vitest run lint-xss safe-return-to proxy sign-in-form mfa-form session-guard accept-invitation` 121 passed; `playwright test xss.spec.ts` 3 passed (setup, en, ar); lint, typecheck, format:check clean.
+
+---
+
+## 2026-12-07 — T9.4 copy for every error code
+
+- Added EN and AR copy for 29 codes (7 `run_codes`, 17 `workflow_codes`, 5 `planner_codes`); a refused plan now shows its workflow code's message, not "invalid value".
+- The parity test fails on any contract code without copy in either locale; no code is allowlisted.
+- Found: the API sends no issues for a FAILED run (so `RUN_TIMEOUT`, `RUN_CRASHED`, `OUTPUT_MISSING` have copy but never show), and the UI renders no planner warning except `AI_FALLBACK`.
+- Evidence: 15 touched test files, 376 passed; lint, typecheck, format:check clean.
+
+---
+
+## 2026-12-07 — T10.7 empty states with a primary action
+
+- Empty Files, Runs and Workflows show one line on what the place is for and one link to `/new-run`; filtered "no results" states stay as they were, without the link.
+- Home keeps its single action at the top; its empty recent runs use the design.md §5 wording.
+- Evidence: `vitest run files-page runs-history workflows-list home button messages-parity empty-state` 266 passed; `playwright test empty-states.spec.ts` 3 passed (setup, en, ar, 390 px, new user); lint, typecheck, format:check clean.
+
+---
+
+## 2026-12-07 — Save as workflow sends a save key (#306)
+
+- Every save sends `Idempotency-Key`: kept for a retry of the same name and draft in the same dialog, new after a change, in a new dialog, and after `IDEMPOTENCY_KEY_MISMATCH` (own short message).
+- Offering the save on the run page via `Run.draft_id` is a proposal in the PR only, not built.
+- Evidence: 10 touched test files, 316 passed; lint, typecheck, format:check clean. Not run against the real backend (`e2e/replay.spec.ts` is not on `main`).
+
+---
+
+## 2026-12-07 — T9.5, T9.7, T9.8 (`test/t9-5-7-8-shell-auth`)
+`e2e/auth-sizes.spec.ts` (390, 820, 1280 px × en/ar) and `e2e/shell.spec.ts` (navigation at 1440/820/390, no scroll at 320, skeletons and layout shift at 390 and 1280). Local only, not in CI.
+
+Fixed: settings scrolled sideways at 320 px (381 px); sign-up and sign-in sometimes lost focus after a server error (27 of 60 throttled submits).
+
+Findings, not fixed: first-visit Home shifts when the onboarding card arrives (0.21 phone, 0.06 laptop); empty and malformed fields show the browser's own bubble, not app copy.
+
+Evidence: `playwright test shell.spec.ts auth-sizes.spec.ts auth.spec.ts` twice, 52 passed each; `pnpm test` 1396 passed; lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## 2026-12-07 — T10.1, T10.2, T10.11 (`test/t10-1-2-11-wizard-onboarding`)
+`e2e/wizard.spec.ts` (full wizard, 3 sizes × en/ar × light/dark), `e2e/uploads.spec.ts` (edge cases, en/ar), `e2e/onboarding.spec.ts` (sample run, dismiss, reopen, en/ar). Local only, not in CI.
+
+Fixed: a dropped upload offered no retry.
+
+Findings, not fixed: a ZIP uploads but no plan can be made from it; a duplicate file is not flagged; after "too many files", removing one leaves the rest blocked; there is no Help screen (reopen is in Settings).
+
+Evidence: `playwright test wizard.spec.ts uploads.spec.ts onboarding.spec.ts` twice, 31 passed each; `pnpm test` 1396 passed; lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## 2026-12-07 — T10.8, T10.10 (`test/t10-8-10-history-time`)
+`e2e/history.spec.ts` (back, forward and refresh in the wizard, en/ar) and `e2e/time-zones.spec.ts` (Cairo and Riyadh, both sides of Egypt's 2026 clock changes read from the browser's Intl, en/ar). Local only, not in CI. No product change.
+
+Findings: Upload and Describe are not in browser history and a refresh loses them (and a just-created draft); a new account shows UTC until a timezone is saved; the run page shows no time.
+
+Evidence: `playwright test history.spec.ts time-zones.spec.ts` twice, 23 passed each; `pnpm test` 1394 passed; lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## 2026-12-08 — P11.1, T11.1: every screen (`test/p11-1-all-screens`)
+`e2e/support/screens.ts` was missing only the workflow detail page (`/workflows/[workflowId]`); added, with a saved workflow in the shared seed. The workflows list is therefore shot with one row, not its empty state. Still left out on purpose: `error.tsx`, `global-error.tsx`, dev-only `tokens-preview`. No axe violations found, `KNOWN_ISSUES` stays empty.
+
+Evidence: `playwright test a11y keyboard reduced-motion` twice, 250 passed each; `pnpm e2e:shots` 26 passed (300 shots); lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## 2026-12-08 — T11.6: visual baselines (`test/t11-6-visual-baselines`)
+`pnpm e2e:visual` (`e2e/visual/`, its own config) compares 144 committed screenshots (5.3 MB): the six MVP-flow screens in all 12 combinations, the others light theme at 390 and 1440. Fixed clock and timestamps, ids masked. Generated on the Codespace's Linux image.
+
+Found: run progress names every step "Workflow step" (`run-progress.tsx` passes `title_key` to `operationTitleKey`, which takes an operation id). Not fixed here; the baselines show it.
+
+Evidence: `pnpm e2e:visual` twice after generating, 145 passed each, no diffs; lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## 2026-12-08 — G11 evidence and kits (`docs/g11-evidence-and-kits`)
+P11.2 findings now in the repo: `p11-findings.md` (rounds 1 and 2) and `p10-8-findings.md`, copied unchanged from the working notes. They are snapshots of 2026-12-05/06, so "open" and "not yet pushed" mean then. Several screens were machine-checked only, as `p11-findings.md` lists.
+
+Kits for the work only people can do: `t11-5-screen-reader-kit.md` and `t11-7-usability-kit.md`. Neither test has been run.
+
+Evidence: docs only; secret and email scan of the four files clean. Nothing ticked.
+
+---
+
+## 2026-12-08 — run progress step names (`fix/run-progress-step-names`)
+Every station read "Workflow step": `run-progress.tsx` passed the registry's `title_key` to `operationTitleKey`, which takes an operation id. It now uses the node's own `operation.id` (no `/operations` request on this page), and an unknown operation reads "Step {number}". `golden-flow.spec.ts` asserts the names in en and ar.
+
+Evidence: `playwright test golden-flow` twice, 3 passed each; `vitest run run-progress messages parity i18n` 275 passed; lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## 2026-12-08 — P17.4: Lighthouse baseline (`test/p17-4-lighthouse`)
+`pnpm lighthouse` audits six key screens, en and ar, mobile and desktop, on a production build with the e2e backend; results in `lighthouse.md`. `lighthouse` 13.6.0 added (dev). Mobile performance (63–80), LCP and, on four screens, the 200 KB JS budget miss their targets; no product code changed.
+
+Evidence: `pnpm lighthouse` twice in a row, 2 passed each; lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## 2026-12-08 — P17.7: Firefox and WebKit (`test/p17-7-cross-browser`)
+`pnpm e2e:browsers` runs the golden flow, the keyboard spec and axe on the six key screens in Firefox 159 and WebKit 27.2 (Playwright 1.65.1). Found one engine-only bug, fixed: after Approve, focus fell to `<body>` and WebKit tabbed on from the end of the page, so Tab never reached "Open run". No `KNOWN_ISSUES` entries. Not the full suite of T17.7.
+
+Evidence: `pnpm e2e:browsers` twice, 147 passed each; Chromium `keyboard golden-flow` 26 passed; `vitest run run-review` 22 passed; lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## 2026-12-08 — 320 px and 44 px targets (`test/t11-320-and-targets`)
+`e2e/narrow.spec.ts`: every screen in `screens.ts` at 320 px, en and ar: no sideways page scroll, no clipped primary button, controls at least 44×44 px (links inside running text excepted). Fixed: the signed-out header overflowed (342 px); the "Replora" link and the standalone auth links were 20–40 px tall. Known: settings is 381 px wide, fixed by open #345. Only each screen's first state is measured (no open menus or dialogs).
+
+Evidence: `playwright test narrow` twice, 49 passed each, against a warm `pnpm dev` with longer timeouts: the disk was too slow for the committed 5 s wait in `auth.setup.ts`. `vitest run` on the auth tests 195 passed; lint, typecheck, format clean. Nothing ticked.
+
+---
+
+## Frontend — 2026-12-08: Save as workflow on the results page (`feat/results-save-workflow`, on #344)
+- A `SUCCEEDED` or `PARTIAL` run with a `draft_id` and no `workflow_version` offers it; sends `{name, draft_id, run_id}`. `origin/main` was merged into the branch for `run_id` (#364).
+- The API doesn't link a run to the workflow saved from it, so the browser keeps the id (`localStorage`) and offers saving again if that workflow answers 404. Another browser offers it again.
+- Fixed in the shared dialog: `autoFocus` lost the opener, so focus didn't return to the button.
+- Checks: `vitest run` on 19 touched and dialog files 260 passed; typecheck, lint, format:check clean. Playwright (new `save-run`, golden flow, and a11y, keyboard, reduced motion for results and the plan step) 26 passed, twice. Nothing ticked.

@@ -14,6 +14,25 @@ Run the real app against the real backend (no MSW): `next dev`, the API and the 
 pnpm test:e2e        # or: pnpm test:e2e:ui
 ```
 
+`E2E_PRODUCTION=1 pnpm test:e2e` runs against `pnpm build` and `next start` instead of `next dev` (`support/prod-server.ts` adds the `/api` proxy). Use it for what differs in production, such as the CSP (`csp.spec.ts`).
+
+`E2E_DATABASE_URL` points the backend at another database (for example PostgreSQL) instead of the temporary SQLite one. Unset, nothing changes.
+
+## Firefox and WebKit (P17.7)
+
+```
+pnpm exec playwright install --with-deps firefox webkit   # once
+pnpm e2e:browsers                                          # not part of pnpm test:e2e
+```
+
+Runs the golden flow (`en`, `ar`), all of `keyboard.spec.ts` and `a11y.spec.ts` on the six key screens in each engine (`cross-browser/playwright.cross-browser.config.ts`). The rest of the suite runs in Chromium only, so this is not yet the "full suite" of T17.7. Playwright's WebKit on Linux is close to Safari but is not Safari or iOS.
+
+## Open the app from a forwarded port (Codespaces)
+
+Run `uv run python -m app.dev` in `backend/` (once it is up, `uv run python -m app.seed` adds the demo user) and `pnpm dev` in `frontend/`.
+Open port 3000's `https://<name>-3000.app.github.dev` link from the Ports tab, keep it private and click Continue once; port 8000 is not needed (`/api` is proxied).
+Sign in stays greyed out if the page's JavaScript did not start: look for `Blocked cross-origin request` in the `pnpm dev` terminal and errors in the browser console.
+
 ## How it works
 
 - `playwright.config.ts` creates a temp folder and starts `uv run python -m app.dev` (migrates a new DB there, then runs the worker and the API; log in `api.log`) and `pnpm dev`.
@@ -31,7 +50,7 @@ Visits every screen in `e2e/support/screens.ts` at 390, 820 and 1440 px, light a
 
 - Add a screen: add one entry to the `screens` array. The screenshots and the accessibility specs both use it.
 - Theme: set the way the app reads it, `localStorage.theme` (next-themes) and the `theme` cookie; `data-theme` is asserted. Animations are off through `reducedMotion: "reduce"`.
-- Signed-out screens run without the shared user's session. Data states come from two seeded runs (one waiting for approval, one finished).
+- Signed-out screens run without the shared user's session. Data states come from two seeded runs (one waiting for approval, one finished) and one saved workflow.
 
 ## Accessibility checks (P11.4)
 

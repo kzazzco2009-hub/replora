@@ -143,7 +143,7 @@ frontend/
   - Status (2026-12-05): done (#204 and #205 merged). "Saved workflows" on the workspace home moved to P13.4 (agreed with Developer A).
 - [ ] P10.9 First-run onboarding: "Try it with sample files" runs the sample reconciliation once. It can be dismissed and reopened from settings ("show getting started again").
   - Status (2026-12-05): card and dismiss done; the "show getting started again" action in settings is next.
-- [x] P10.10 Dates in the user's timezone and locale via `Intl`. Western digits by default, with Arabic-Indic digits as a display-only option.
+- [x] P10.10 Dates in the user's timezone and locale via `Intl`. Western digits by default, with Arabic-Indic digits as a display-only option. The first zone comes from the browser (`Intl.DateTimeFormat().resolvedOptions().timeZone`), sent in the sign-up request when non-empty (UTC when omitted); it is editable in Settings.
 
 ### F7 — Real API integration (P10.8) · Gate G10
 - [ ] P10.8 Turn MSW off and run the full suite against the local backend (`uv run python -m app.seed` creates the demo data). Fix mismatches through Change Requests only.
@@ -164,7 +164,7 @@ frontend/
 - [ ] Tests T12.U1–T12.U3
 
 ### F10 — Workflows and replay UI (P13.4) · Gate G13 (joint)
-- [ ] Workflows list on the workspace home (saved workflows, moved here from P10.7), version history, "Save as workflow", "Run again" dialog (`replay-check`), and a mapping editor for drifted columns. Saving a mapping creates a new version and needs a new approval.
+- [ ] Workflows list on the workspace home (saved workflows, moved here from P10.7), version history, "Save as workflow", "Run again" dialog (`replay-check`), and a mapping editor for drifted columns. Saving a mapping creates a new version and needs a new approval. A viewer is not offered "Save as workflow" (`workflows.save` is owner, admin and member; the API still enforces it, S‑64).
 - [ ] Tests T13.4
 
 ### F11 — Formats UI (Phases 14–16, UI parts)

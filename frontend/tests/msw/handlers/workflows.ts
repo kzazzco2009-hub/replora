@@ -102,6 +102,9 @@ const fail = (key: string) => {
   );
 };
 
+/** Saves by `Idempotency-Key`, as the backend keeps them: the request and its workflow. */
+const saves = new Map<string, { request: string; workflow: Workflow }>();
+
 const path = "/api/v1/workspaces/:ws_id/workflows";
 export const workflowsHandlers = [
   http.get(path, ({ request }) => {
@@ -111,8 +114,9 @@ export const workflowsHandlers = [
     const q = searchParams.get("q")?.toLowerCase() ?? "";
     const cursor = searchParams.get("cursor");
     const limit = Number(searchParams.get("limit") ?? 2);
+    // No run has been saved here, so `run_id` matches nothing.
     const matching =
-      scenario === "EMPTY"
+      scenario === "EMPTY" || searchParams.has("run_id")
         ? []
         : listedWorkflows.filter(({ name }) => name.toLowerCase().includes(q));
     return HttpResponse.json({
@@ -125,13 +129,21 @@ export const workflowsHandlers = [
   }),
   http.post(path, async ({ request }) => {
     const body = (await request.json()) as { name: string };
-    return (
-      fail("workflows_create") ??
-      HttpResponse.json(
-        { ...listedWorkflows[0], name: body.name, latest_version: 1 },
-        { status: 201 },
-      )
-    );
+    const failure = fail("workflows_create");
+    if (failure) return failure;
+    const key = request.headers.get("Idempotency-Key");
+    const saved = key ? saves.get(key) : undefined;
+    if (saved && saved.request !== JSON.stringify(body)) {
+      return problem(409, "IDEMPOTENCY_KEY_MISMATCH");
+    }
+    const workflow = saved?.workflow ?? {
+      ...listedWorkflows[0],
+      id: crypto.randomUUID(),
+      name: body.name,
+      latest_version: 1,
+    };
+    if (key) saves.set(key, { request: JSON.stringify(body), workflow });
+    return HttpResponse.json(workflow, { status: 201 });
   }),
   http.get(`${path}/:id`, ({ params }) =>
     params.id === WORKFLOW_ID
