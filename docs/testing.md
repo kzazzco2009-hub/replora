@@ -275,7 +275,7 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 - [ ] T17.8 The privacy, terms and landing pages exist in AR and EN, are linked from the footer and sign-up, and pass axe.
 
 ## Phase 18 — Supabase
-- [ ] T18.1 Migrations apply cleanly to staging Supabase. Autogenerate diff is empty.
+- [x] T18.1 Migrations apply cleanly to staging Supabase. Autogenerate diff is empty. *(2026-12-11: `alembic upgrade head` 0008 → 0014, then `0015` with #395; `alembic current` = head; `alembic check` against staging: "No new upgrade operations detected". Evidence with P18.3 and P18.4.)*
 - [x] T18.2 **RLS test:** using the anon key, the PostgREST endpoint returns no rows or a permission error for every table. *(2026-12-11, `rls_check.py` on staging with the Data API still on: 401 `42501 permission denied` for all 22 tables, rows readable: []; then the Data API was switched off.)*
 - [ ] T18.3 The pooler connection works under 50 concurrent function invocations (no "prepared statement" errors, no connection exhaustion).
 - [ ] T18.4 Storage: the bucket is private (an unsigned GET is denied), a signed URL expires, the size limit is enforced by the bucket, and the MIME restriction is enforced.
