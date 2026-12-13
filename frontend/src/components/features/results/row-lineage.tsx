@@ -5,7 +5,7 @@ import { operationTitleKey } from "@/components/features/run-review/operation-la
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
-import { Sheet } from "@/components/ui/sheet";
+import { LazySheet as Sheet } from "@/components/ui/lazy-overlays";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   resultsErrorKey,
