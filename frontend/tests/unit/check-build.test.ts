@@ -37,8 +37,10 @@ describe("checkBuild", () => {
     ["//# sourceMappingURL=app.js.map", "source map reference"],
     [`"${["sk", "or", "v1", "0".repeat(24)].join("-")}"`, "API key"],
     ['{role:"service_role"}', "service-role key"],
+    [`"${["sb", "secret", "0".repeat(24)].join("_")}"`, "service-role key"],
     [["-----BEGIN RSA", "PRIVATE KEY-----"].join(" "), "private key"],
     ["process.env.OPENROUTER_API_KEY", "server secret name"],
+    ["process.env.WORKER_SECRET", "server secret name"],
     ['fetch("http://localhost:8000/api")', "local URL"],
     ['new WebSocket("ws://127.0.0.1:3000")', "local URL"],
     ['register("/mockServiceWorker.js")', "mock handlers"],
@@ -46,6 +48,12 @@ describe("checkBuild", () => {
   ])("flags %s", (text, label) => {
     write(chunk, text);
     expect(checkBuild(root, {})).toEqual([`${chunk}: ${label}`]);
+  });
+
+  it("allows the Supabase publishable key", () => {
+    const key = ["sb", "publishable", "0".repeat(24)].join("_");
+    write(chunk, `const k="${key}"`);
+    expect(checkBuild(root, {})).toEqual([]);
   });
 
   it.each([".next/static/chunks/app.js.map", "public/vendor.js.map"])(

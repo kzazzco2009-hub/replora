@@ -8,11 +8,11 @@ import path from "node:path";
 const MARKERS: [string, RegExp][] = [
   ["source map reference", /[#@] sourceMappingURL=/],
   ["API key", /\bsk-[A-Za-z0-9_-]{16,}/],
-  ["service-role key", /service_role|SUPABASE_SERVICE/],
+  ["service-role key", /service_role|SUPABASE_SERVICE|\bsb_secret_/],
   ["private key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
   [
     "server secret name",
-    /OPENROUTER_API_KEY|JWT_SECRET|MFA_KEY|RESEND_API_KEY|SMTP_PASSWORD|DATABASE_URL/,
+    /OPENROUTER_API_KEY|JWT_SECRET|MFA_KEY|RESEND_API_KEY|SMTP_PASSWORD|DATABASE_URL|SUPABASE_SECRET_KEY|WORKER_SECRET|CRON_SECRET/,
   ],
   [
     "local URL",
