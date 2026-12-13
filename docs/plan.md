@@ -341,12 +341,12 @@ Goal: frozen domain models that both developers rely on.
 - [x] Tests T14.* pass · Security S‑38, S‑39 verified · **Gate G14** *(approved by Developer A, 2026-12-10)*
 
 ### Phase 15 — Formats batch B: PDF text, DOCX, PPTX (+ DOC decision) (L)
-- [ ] P15.1 PDF text extraction (`pypdf`, or `pdfplumber` for tables), ≤ 100 pages, encrypted PDFs rejected with a clear message.
-- [ ] P15.2 DOCX (`python-docx`): paragraphs and tables produce TextDocumentArtifact and TabularArtifact.
-- [ ] P15.3 PPTX (`python-pptx`): slides, text and tables produce PresentationArtifact.
-- [ ] P15.4 DOC: implement per decision D5 (container worker with LibreOffice, or "unsupported, convert to DOCX" guidance).
-- [ ] P15.5 Low-confidence extraction makes the run NEEDS_REVIEW, and lineage includes page and slide numbers.
-- [ ] Tests T15.* pass · Security S‑41, S‑42 verified · **Gate G15**
+- [x] P15.1 PDF text extraction (`pypdf`, or `pdfplumber` for tables), ≤ 100 pages, encrypted PDFs rejected with a clear message. *(#276 in #272, `main` `00a05698`: `test_pdf_adapter.py`; `pypdf` text only, one block per page; encrypted → `FILE_ENCRYPTED` at upload, `test_detect_documents.py`)*
+- [x] P15.2 DOCX (`python-docx`): paragraphs and tables produce TextDocumentArtifact and TabularArtifact. *(#278 in #272: `test_docx_adapter.py`; XML parts capped at 20 MiB → `DOCUMENT_TOO_LARGE`)*
+- [x] P15.3 PPTX (`python-pptx`): slides, text and tables produce PresentationArtifact. *(#279 in #272: `test_pptx_adapter.py`; at most 500 slides → `PPTX_TOO_MANY_SLIDES`)*
+- [x] P15.4 DOC: implement per decision D5 (container worker with LibreOffice, or "unsupported, convert to DOCX" guidance). *(D5 = guidance: `.doc` and `.ppt` refused at upload as `FILE_LEGACY_OFFICE` with "convert to DOCX/PPTX" copy, #274 in #272: `test_detect_documents.py::test_old_word_and_powerpoint_files_get_the_convert_guidance`, `test_document_pipelines.py::test_old_word_and_powerpoint_files_are_refused_at_upload`)*
+- [x] P15.5 Low-confidence extraction makes the run NEEDS_REVIEW, and lineage includes page and slide numbers. *(#281 in #272: `test_document_pipelines.py::test_a_lossy_document_stops_for_review_with_its_loss_named`, `test_pdf_adapter.py::test_arabic_text_is_flagged_for_review`; lineage `test_text_lines.py::test_each_block_is_a_row_named_by_where_it_came_from`, `test_pdf_adapter.py::test_the_operation_gives_a_text_document_with_its_lineage`, `test_pptx_adapter.py::test_presentation_table_takes_the_first_slide_with_a_table_and_names_the_slide`)*
+- [x] Tests T15.* pass · Security S‑41, S‑42 verified · **Gate G15** *(approved by Developer A, 2026-12-12)*
 
 ### Phase 16 — Formats batch C: JPG, PNG, WEBP plus OCR (L, decision gate D6 first)
 - [ ] P16.1 Image adapter (Pillow, 20 MP limit, EXIF stripped on outputs).

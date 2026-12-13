@@ -253,10 +253,10 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 - [x] T14.6 XLSX output opens in Excel and LibreOffice (manual check, logged), and formula injection is escaped. *(`test_xlsx_export.py::test_formula_text_is_never_a_formula`; manual check 2026-12-08, logged in Session 37 (`session_log_archive.md`): `t14-6-check.xlsx`, 14 cases, **Excel 16.0** and **LibreOffice 26.8.3.1** each opened, re-saved and reopened 14/14 with no formula, DDE or OLE link; accepted by Developer A)*
 
 ## Phase 15 — Formats batch B (PDF, DOCX, PPTX, DOC)
-- [ ] T15.1 PDF: text PDF, scanned-only PDF (shows the "needs OCR" message), encrypted (rejected), 100 pages OK and 101 fail, malformed xref.
-- [ ] T15.2 DOCX: paragraphs, tables, RTL Arabic text order preserved, embedded objects ignored with a warning, macro-enabled `.docm` rejected.
-- [ ] T15.3 PPTX: slide text and tables, notes, lineage has slide numbers.
-- [ ] T15.4 DOC: per D5 (either the conversion path tests, or a clear "unsupported" error test).
+- [x] T15.1 PDF: text PDF, scanned-only PDF (shows the "needs OCR" message), encrypted (rejected), 100 pages OK and 101 fail, malformed xref. *(2026-12-12, `main` `00a05698`: `test_pdf_adapter.py` (`test_a_scanned_pdf_needs_ocr`, `test_100_pages_are_read_and_101_fail`, `test_a_broken_xref_is_rebuilt`), `test_detect_documents.py::test_a_password_protected_pdf_is_refused`; with T15.2–T15.4, `test_document_pipelines.py` and `test_text_lines.py`: **87 passed**; full suite on #272 `ab287354` 3405 passed, CI 6/6)*
+- [x] T15.2 DOCX: paragraphs, tables, RTL Arabic text order preserved, embedded objects ignored with a warning, macro-enabled `.docm` rejected. *(`test_docx_adapter.py` (`test_arabic_runs_keep_their_reading_order`, `test_embedded_objects_and_ignored_parts_are_warnings`), `test_detect_documents.py::test_docm_and_pptm_are_refused`)*
+- [x] T15.3 PPTX: slide text and tables, notes, lineage has slide numbers. *(`test_pptx_adapter.py::test_slides_come_in_show_order_with_title_texts_notes_and_tables` and the slide-named lineage tests; `test_document_pipelines.py::test_slides_and_their_notes_become_text_rows`)*
+- [x] T15.4 DOC: per D5 (either the conversion path tests, or a clear "unsupported" error test). *(`FILE_LEGACY_OFFICE`: `test_detect_documents.py::test_old_word_and_powerpoint_files_get_the_convert_guidance`, `test_document_pipelines.py::test_old_word_and_powerpoint_files_are_refused_at_upload`)*
 
 ## Phase 16 — Images and OCR
 - [ ] T16.1 Decompression bomb (> 20 MP) is rejected before decode. Truncated image gives a clean error.
