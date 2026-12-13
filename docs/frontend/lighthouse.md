@@ -55,3 +55,46 @@ Also on most signed-in screens: 14 KiB of legacy JavaScript and 30–160 ms of r
 | run-results | ar | mobile | 66 | 100 | 100 | 100 | 4.3 | 0.006 | 799 | 215 |
 | run-results | ar | desktop | 95 | 100 | 100 | 100 | 1.1 | 0.009 | 148 | 217 |
 
+## Mobile JavaScript weight (2026-12-08)
+
+One change: the confirm dialogs (review, cancel a run, save workflow) and the row-lineage sheet load when first opened.
+
+Before and after are two `pnpm lighthouse` runs each, same machine, mobile preset. Medians of 4 audits (2 runs, en and ar), with the range.
+
+| Screen | JS KB (Lighthouse) | First-load JS KB (build, gzip) | LCP s | Performance |
+|---|---|---|---|---|
+| new-run-describe | 230 → 231 | 220 → 221 | 3.95 (3.8–4.5) → 4.15 (3.9–4.4) | 78 (66–83) → 75 (69–82) |
+| run-review | 208 → 196–197 | 198 → 186 | 4.20 (3.8–4.9) → 4.10 (3.3–4.2) | 72 (56–83) → 76 (70–90) |
+| run-progress | 209 → 198 | 198 → 187 | 4.00 (3.9–4.6) → 3.90 (3.7–3.9) | 75 (63–78) → 82 (74–87) |
+| run-results | 215 → 207 | 205 → 197 | 4.05 (3.9–4.2) → 3.90 (3.8–4.3) | 71 (70–72) → 76 (68–80) |
+
+**Read the scores with care:** home, whose JavaScript did not change, ranged from 67 to 85 across these runs, so the score and LCP differences are inside the noise. The JS numbers are the real result. LCP < 2.5 s and performance ≥ 90 are still missed on all four. Describe is still over 200 KB, and results is too by Lighthouse's count.
+
+**First-load JS** is gzip of the `firstLoadChunkPaths` that `next build` writes to `.next/diagnostics/route-bundle-stats.json` (Next 16 no longer prints it). Contributors come from `pnpm exec next experimental-analyze --output`.
+
+### Top 10 first-load contributors before the change (gzip KB, analyzer)
+
+| # | describe | review | progress | results |
+|---|---|---|---|---|
+| 1 | next 89.1 | next 89.1 | next 89.1 | next 89.1 |
+| 2 | react-dom 64.0 | react-dom 64.0 | react-dom 64.0 | react-dom 64.0 |
+| 3 | query-core 13.5 | query-core 13.5 | query-core 13.5 | query-core 13.5 |
+| 4 | react-server-dom 7.7 | react-server-dom 7.7 | react-server-dom 7.7 | react-server-dom 7.7 |
+| 5 | react-select 6.4 | ICU parser 5.4 | ICU parser 5.4 | ICU parser 5.4 |
+| 6 | lucide-react 5.6 | next-intl 4.5 | lucide-react 4.9 | lucide-react 5.1 |
+| 7 | ICU parser 5.4 | react 3.2 | next-intl 4.5 | next-intl 4.5 |
+| 8 | next-intl 4.5 | use-intl 3.2 | react 3.2 | react 3.2 |
+| 9 | react 3.2 | lucide-react 3.1 | use-intl 3.2 | use-intl 3.2 |
+| 10 | use-intl 3.2 | react-remove-scroll 2.5 | react-remove-scroll 2.5 | react-collection 2.9 |
+
+Next, React and TanStack Query are about 175 KB of every screen; the app's own components are 1–2 KB each.
+
+### Tried or checked, not applied
+
+- **Loading Describe's Select when a template is picked** (committed, then reverted): `/new-run` first load went from 221 to 189 KB. But Tab pressed right after picking a template left the page, because the fields did not exist yet (the keyboard golden flow failed). Fetching the chunk on entering the step did not fix it. This is still the biggest saving open on any screen; it needs a loader that renders the fields at once when the code is there.
+- **next-intl `messages.precompile`** (built and measured, then reverted): another 9 KB off every screen, by dropping the ICU parser. Not applied: it is an experimental flag that swaps the formatter for the whole app, and it does not support `t.raw`. Worth its own PR with a check that every message renders the same.
+- **Icons one by one:** not changed. Imports are already tree-shaken (3–6 KB of lucide per screen).
+- **Legacy JavaScript** (Lighthouse estimates 14 KiB): not changed. It is inside Next's framework chunk; Next's own polyfill module is 0.6 KB gzip.
+- **Only the needed messages per screen:** not done. They travel in the HTML, not in the JS (about 10 KB en and 11 KB ar gzip). One provider serves every route, and components read keys across namespaces (`errors.*` by code), so splitting it is not clean.
+- **Results table body, tabs:** left as they are. They are the first paint of that screen.
+
