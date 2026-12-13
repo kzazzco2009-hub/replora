@@ -117,7 +117,8 @@ def test_a_reused_refresh_token_signs_everyone_out(client):
 
 
 @pytest.mark.parametrize(("env", "secure"), [("development", False), ("production", True)])
-def test_session_cookies_are_httponly_lax_on_root_and_secure_in_production(db_url, env, secure):
+def test_session_cookies_are_httponly_lax_on_root_and_secure_in_production(tmp_path, env, secure):
+    db_url = f"sqlite:///{(tmp_path / 'cookies.db').as_posix()}"  # S-46: no TLS-less Postgres
     extra = (
         {
             "openrouter_api_key": "k",
