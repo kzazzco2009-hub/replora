@@ -37,7 +37,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       href,
       label: t(item.id),
       icon: item.icon,
-      active: pathname === href,
+      // A page under a section (a run, a settings sub-page) keeps its section marked; Home only matches itself.
+      active:
+        pathname === href ||
+        (item.path !== "" && pathname.startsWith(`${href}/`)),
     };
   });
 
