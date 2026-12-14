@@ -9,6 +9,7 @@ const storageOrigin = parseStorageOrigin(process.env.STORAGE_ORIGIN);
 
 /** Pages reachable while signed out. */
 const PUBLIC_SEGMENTS = new Set([
+  "welcome",
   "sign-in",
   "sign-up",
   "verify-email",
