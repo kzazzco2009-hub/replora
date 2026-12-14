@@ -736,6 +736,7 @@
   },
   "settings": {
     "profile": "Profile",
+    "backToSettings": "Back to settings",
     "sections": "Settings sections",
     "loading": "Loading profile",
     "display_name": "Display name",

@@ -266,7 +266,7 @@ export default function SettingsPage() {
       {canStart && <GettingStarted />}
       <Link
         href={`/${locale}/settings/delete-account`}
-        className="mt-4 inline-flex items-center justify-self-start rounded-control border-t border-line text-missing underline [min-block-size:44px] [min-inline-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
+        className="mt-4 inline-flex items-center justify-self-start text-missing underline [min-block-size:44px] [min-inline-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
       >
         {t("account.heading")}
       </Link>
