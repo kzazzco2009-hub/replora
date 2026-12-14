@@ -647,7 +647,6 @@
     "createDraft": "Create draft",
     "creatingDraft": "Creating draft…",
     "draftCreatedHeading": "Draft created",
-    "draftId": "Draft ID",
     "review": "Review",
     "ai": {
       "modeLabel": "How do you want to build the plan?",

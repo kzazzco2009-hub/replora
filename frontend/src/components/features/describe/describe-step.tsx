@@ -322,10 +322,6 @@ export function DraftCreated({ wsId, draft }: { wsId: string; draft: Draft }) {
         {t("describe.draftCreatedHeading")}
       </FocusHeading>
       <PlannerExplanation draft={draft} />
-      <p className="text-xs text-ink-muted">
-        {t("describe.draftId")}{" "}
-        <bdi className="select-all font-mono">{draft.id}</bdi>
-      </p>
       <ReviewDraft wsId={wsId} draftId={draft.id} />
     </div>
   );
