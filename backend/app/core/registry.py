@@ -13,6 +13,8 @@ from app.core.operations import OperationContract
 
 FIELD_TYPES = {"string", "integer", "boolean", "array"}
 BANNED_KEYWORDS = {"oneOf", "anyOf", "allOf", "not", "$ref", "$defs", "if", "then", "else"}
+COLUMN_HINT = {"x-replora-widget": "column"}
+"""An array's items may carry it: the form then offers the input's columns to tick (#433)."""
 
 
 class RegistryError(LookupError):
@@ -73,7 +75,7 @@ def _field_ok(field: dict[str, Any]) -> bool:
     if field.get("type") not in FIELD_TYPES:
         return False
     if field["type"] == "array":
-        return field.get("items") == {"type": "string"}
+        return field.get("items") in ({"type": "string"}, {"type": "string", **COLUMN_HINT})
     return "enum" not in field or field["type"] == "string"
 
 
