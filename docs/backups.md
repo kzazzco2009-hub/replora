@@ -54,7 +54,7 @@ Target: a **new, empty** Supabase project, with the Data API off (`docs/rls_desi
    - `alembic current` is the backup's revision, and `alembic check` reports no changes;
    - `rls_check.py` reports `none` for every problem.
 6. Run the API against it: point a preview's `DATABASE_URL` (as `replora_app`) at the new project, then sign in and run a chain (`scripts/spike/run_checks.py`).
-7. Delete the decrypted dump and, after the drill, the temporary project.
+7. Delete the decrypted dump. The drill project is kept: it becomes the previews' own database (decision P18.1, S‑81), which P19.2 resets.
 
 **Rehearsal (local Postgres 17, 2026-12-11):**
 - Setup: a database at `0016` with three users, dumped as above and encrypted.
@@ -64,4 +64,4 @@ Target: a **new, empty** Supabase project, with the Data API off (`docs/rls_desi
 
 ## Free-plan note
 
-A Free account has two active projects. Run the staging drill **before** creating production (P18.1), or delete the drill project right after it.
+A Free account has two active projects: staging, promoted to production (decision P18.1), and `replora-preview`, the drill target that the previews then use. No third project is needed.
