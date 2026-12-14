@@ -24,6 +24,7 @@ from app.ops.docx_adapter import parse_docx
 from app.ops.filter import filter_rows
 from app.ops.json_adapter import parse_json
 from app.ops.normalize import normalize
+from app.ops.order import dedupe_rows, sort_rows
 from app.ops.pdf_adapter import parse_pdf
 from app.ops.pptx_adapter import parse_pptx
 from app.ops.presentation import Presentation, text_document
@@ -113,6 +114,10 @@ CONTRACTS = [
               ["column", "test"],
               column=COLUMN, test={"type": "string", "enum": FILTER_TESTS}, value=TEXT, values=LIST,
               upper=TEXT, **{"as": _enum("text", "number", "date")}),
+    _contract("sort_rows", [("table", T.TABULAR, True)], [("table", T.TABULAR)], ["by"],
+              by={**COLUMNS, "minItems": 1}, descending=COLUMNS, numbers=COLUMNS, dates=COLUMNS),
+    _contract("dedupe_rows", [("table", T.TABULAR, True)], [("table", T.TABULAR)],
+              columns=COLUMNS, keep=_enum("first", "last"), match=_enum("loose", "exact")),
 ]  # fmt: skip
 REGISTRY = OperationRegistry(CONTRACTS)
 
@@ -233,6 +238,14 @@ def _filter(inputs, params) -> Result:
     return _table("filter_rows", *filter_rows(Table.from_data(inputs["table"]), params))
 
 
+def _sort(inputs, params) -> Result:
+    return _table("sort_rows", *sort_rows(Table.from_data(inputs["table"]), params))
+
+
+def _dedupe(inputs, params) -> Result:
+    return _table("dedupe_rows", dedupe_rows(Table.from_data(inputs["table"]), params))
+
+
 def _compare(inputs, params) -> Result:
     report, warnings = compare(Table.from_data(inputs["left"]), Table.from_data(inputs["right"]),
                                params)  # fmt: skip
@@ -313,4 +326,6 @@ HANDLERS: dict[tuple[str, int], Handler] = {
     ("select_columns", 1): _select,
     ("clean_text", 1): _clean,
     ("filter_rows", 1): _filter,
+    ("sort_rows", 1): _sort,
+    ("dedupe_rows", 1): _dedupe,
 }  # fmt: skip
