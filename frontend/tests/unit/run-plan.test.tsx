@@ -39,6 +39,14 @@ const ids = [
   "presentation_table",
   "text_lines",
   "ocr",
+  "filter_rows",
+  "select_columns",
+  "sort_rows",
+  "dedupe_rows",
+  "clean_text",
+  "split_column",
+  "merge_columns",
+  "append_zip_tables",
 ] as const;
 
 it("has exactly the canonical operation labels in both locales", () => {
