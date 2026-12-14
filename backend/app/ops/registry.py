@@ -142,7 +142,7 @@ def _stamp(table: Table, op: str) -> Table:
 
 
 def _table(op: str, table: Table, warnings=()) -> Result:
-    return Result({"table": _stamp(table, op).to_data()}, list(warnings))
+    return Result({"table": _stamp(table, op).to_data()}, list(warnings), len(table.rows))
 
 
 def _report(data: Data) -> dict[str, Any]:
@@ -228,7 +228,7 @@ def _normalize(inputs, params) -> Result:
             raise
         params_ = {"column": error.params["column"], "available": table.columns}
         drift = Issue(code="SCHEMA_DRIFT", path="params", params=params_)
-        return Result({"table": table.to_data()}, [drift])
+        return Result({"table": table.to_data()}, [drift], len(table.rows))
     return _table("normalize", normalized, warnings)
 
 

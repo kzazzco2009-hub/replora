@@ -24,6 +24,7 @@ from uuid import UUID
 
 from pydantic import JsonValue
 
+from app.core.artifact_type import ArtifactType
 from app.core.artifacts import ArtifactLineage, ArtifactRef
 from app.core.engine.run import Run, check_approval, transition
 from app.core.engine.store import Data, Store
@@ -63,6 +64,8 @@ class Result:
 
     outputs: Mapping[str, Data]
     warnings: Sequence[Issue] = ()
+    rows: int | None = None
+    """Rows in the table it outputs, if it outputs one."""
 
 
 @dataclass(frozen=True)
@@ -73,6 +76,9 @@ class Done:
     warnings: Sequence[Issue]
     seconds: float = 0.0
     """How long the handler took, retries included."""
+    rows_in: int | None = None
+    """Rows in its table inputs together, from the steps that made them."""
+    rows_out: int | None = None
 
 
 Handler = Callable[[Mapping[str, Data], Mapping[str, JsonValue]], Result]
@@ -170,6 +176,8 @@ class _Runner:
     checkpoint: Callable[[Run], None]
     timer: Callable[[], float]
     produced: dict[Slot, ArtifactRef] = field(default_factory=dict)
+    rows: dict[UUID, int] = field(default_factory=dict)
+    """Rows by table artifact, for the next steps' `rows_in`."""
     issues: list[Issue] = field(default_factory=list)
 
     def run(self, inputs: Mapping[str, ArtifactRef]) -> Execution:
@@ -210,6 +218,9 @@ class _Runner:
                 return True
         done = self.ledger[key]
         self.produced |= {(node.id, port): ref for port, ref in done.outputs.items()}
+        if done.rows_out is not None:
+            self.rows |= {ref.id: done.rows_out for ref in done.outputs.values()
+                          if ref.type == ArtifactType.TABULAR}  # fmt: skip
         review = self.run_.definition.review_policy.on_warning == "review"
         open_ = [w for w in done.warnings if review and w.code not in node.accepted_warnings]
         for warning in done.warnings:
@@ -241,7 +252,9 @@ class _Runner:
                                   parents=[ref.id for _, ref in sorted(bound.items())])  # fmt: skip
         outputs = {p.name: self.store.put(result.outputs[p.name], p.artifact_type, lineage)
                    for p in ports}  # fmt: skip
-        return Done(outputs, result.warnings, self.timer() - began)
+        tables = [self.rows[ref.id] for ref in bound.values() if ref.id in self.rows]
+        return Done(outputs, result.warnings, self.timer() - began,
+                    sum(tables) if tables else None, result.rows)  # fmt: skip
 
     def _in_time(self, began: float, attempt: int) -> None:
         """S-13: a node past `node_timeout_seconds` fails as NODE_TIMEOUT, with no output kept and

@@ -171,6 +171,8 @@ class RunNode(IdMixin, Base):
     started_at: Mapped[datetime | None]
     finished_at: Mapped[datetime | None]
     error_code: Mapped[str | None] = mapped_column(String(64))
+    rows_in: Mapped[int | None]
+    rows_out: Mapped[int | None]
 
 
 class PlannerUsage(IdMixin, Base):
