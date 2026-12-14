@@ -22,11 +22,11 @@ PPTX_TYPES = (
 MACRO_DOCX_TYPES = DOCX_TYPES.replace(b"document.main+xml", b"document.macroEnabled.main+xml")
 
 
-def pdf(password: str | None = None) -> bytes:
+def pdf(password: str | None = None, owner: str | None = None) -> bytes:
     writer = PdfWriter()
     writer.add_blank_page(width=200, height=200)
-    if password:
-        writer.encrypt(password, algorithm="AES-256")
+    if password is not None:
+        writer.encrypt(password, owner, algorithm="AES-256")
     buffer = io.BytesIO()
     writer.write(buffer)
     return buffer.getvalue()
@@ -60,6 +60,11 @@ def test_any_pypdf_failure_on_a_damaged_pdf_is_corrupt(monkeypatch, error):
 
 def test_a_password_protected_pdf_is_refused():
     assert detect(pdf(password="secret")) == "FILE_ENCRYPTED"
+
+
+def test_a_pdf_locked_only_by_an_owner_password_opens_as_pdf():
+    """It opens without a password (it only limits printing or copying), like many statements."""
+    assert detect(pdf(password="", owner="owner secret")) == "pdf"
 
 
 def test_word_and_powerpoint_packages_are_docx_and_pptx():
