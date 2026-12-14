@@ -16,7 +16,7 @@ from app.core.registry import OperationRegistry
 from app.core.validation import Issue
 from app.ops import outputs
 from app.ops.clean import clean_text
-from app.ops.columns import select_columns
+from app.ops.columns import merge_columns, select_columns, split_column
 from app.ops.compare import compare
 from app.ops.csv_adapter import parse_csv
 from app.ops.document import Document, lines_of, table_of
@@ -118,6 +118,15 @@ CONTRACTS = [
               by={**COLUMNS, "minItems": 1}, descending=COLUMNS, numbers=COLUMNS, dates=COLUMNS),
     _contract("dedupe_rows", [("table", T.TABULAR, True)], [("table", T.TABULAR)],
               columns=COLUMNS, keep=_enum("first", "last"), match=_enum("loose", "exact")),
+    _contract("split_column", [("table", T.TABULAR, True)], [("table", T.TABULAR)],
+              ["column", "separator", "into"], column=COLUMN,
+              separator={**TEXT, "minLength": 1, "maxLength": 10},
+              into={**LIST, "minItems": 2, "maxItems": 10}, **{"from": _enum("start", "end")},
+              keep_original=_flag(False)),
+    _contract("merge_columns", [("table", T.TABULAR, True)], [("table", T.TABULAR)],
+              ["columns", "into"], columns={**COLUMNS, "minItems": 2, "maxItems": 10}, into=TEXT,
+              separator={**TEXT, "default": " ", "maxLength": 10}, skip_empty=_flag(True),
+              keep_originals=_flag(False)),
 ]  # fmt: skip
 REGISTRY = OperationRegistry(CONTRACTS)
 
@@ -246,6 +255,14 @@ def _dedupe(inputs, params) -> Result:
     return _table("dedupe_rows", dedupe_rows(Table.from_data(inputs["table"]), params))
 
 
+def _split(inputs, params) -> Result:
+    return _table("split_column", split_column(Table.from_data(inputs["table"]), params))
+
+
+def _merge(inputs, params) -> Result:
+    return _table("merge_columns", merge_columns(Table.from_data(inputs["table"]), params))
+
+
 def _compare(inputs, params) -> Result:
     report, warnings = compare(Table.from_data(inputs["left"]), Table.from_data(inputs["right"]),
                                params)  # fmt: skip
@@ -328,4 +345,6 @@ HANDLERS: dict[tuple[str, int], Handler] = {
     ("filter_rows", 1): _filter,
     ("sort_rows", 1): _sort,
     ("dedupe_rows", 1): _dedupe,
+    ("split_column", 1): _split,
+    ("merge_columns", 1): _merge,
 }  # fmt: skip
