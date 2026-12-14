@@ -22,7 +22,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 ## Current status
 *State after Session 47 (2026-12-14). Start the next session here.*
 
-**Progress (this branch's `plan.md`, which merges the open docs PRs #474 and #470 so Developer A can follow; `main` has 121):** **123 / 143 steps = 86.0 %** (Phase 15 ticked via #454). Backend 86/93, frontend 20/23 master (the frontend reconciles `docs/frontend/plan.md` in #421 → #427), shared (0, 17, 19) 15/27. Script: count `- [x] P<n>.<m>` lines per phase.
+**Progress (this branch's `plan.md`, which merges the open docs PRs #474, #470, #478 and #479 so Developer A can follow; `main` has 121; rechecked 2026-12-15, session 47):** **123 / 143 steps = 86.0 %** (Phase 15 ticked via #454). Backend 86/93, frontend 20/23 master (the frontend reconciles `docs/frontend/plan.md` in #421 → #427), shared (0, 17, 19) 15/27. Script: count `- [x] P<n>.<m>` lines per phase. Not steps: the §4 production-compatibility checklist is 6/7 here (#479; box 4 follows #478).
 
 | Item | Value |
 |---|---|
