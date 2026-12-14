@@ -109,9 +109,19 @@ def test_low_confidence_lines_name_their_pages():
     """D6: any line below 0.80 sends the run to review, which shows the whole page."""
     read = reader([Line("ok", 0.95)], [Line("blur", 0.61), Line("ok", 0.9), Line("smudge", 0.7)])
 
-    _, warnings = ocr(scan(2), "pdf", SOURCE, "ar", read)
+    _, warnings = ocr(scan(2), "pdf", SOURCE, "en", read)
 
     assert codes(warnings) == {"OCR_LOW_CONFIDENCE": {"pages": [2], "count": 2}}
+
+
+def test_arabic_text_always_goes_to_review_whatever_its_confidence():
+    """D6 (2026-12-14): Arabic lines lose Latin words and numbers at confidence >= 0.80."""
+    read = reader([Line("فاتورة 7", 0.99)], [], [Line("المجموع", 0.95)])
+
+    _, warnings = ocr(scan(3), "pdf", SOURCE, "ar", read)
+
+    assert codes(warnings) == {"OCR_ARABIC_REVIEW": {"pages": [1, 3], "count": 2},
+                               "OCR_PAGES_WITHOUT_TEXT": {"pages": [2], "count": 1}}  # fmt: skip
 
 
 def test_pages_without_text_are_named_and_no_text_at_all_fails():
