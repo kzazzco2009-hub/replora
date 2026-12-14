@@ -14,8 +14,11 @@ from app.ops.registry import HANDLERS
 SOURCE = {"file": "report.pdf", "file_id": "f-1"}
 
 
-def text_pdf(pages: list[str], catalog_extra: str = "") -> bytes:
-    """A real PDF, built by hand: one Helvetica line per page; an empty string is a blank page."""
+def text_pdf(pages: list[str], catalog_extra: str = "", encoding: str = "") -> bytes:
+    """A real PDF, built by hand: one Helvetica line per page; an empty string is a blank page.
+
+    `encoding` is the font's /Encoding, e.g. a /Differences array that maps codes to other glyphs.
+    """
     count = len(pages)
     kids = " ".join(f"{3 + 2 * i} 0 R" for i in range(count))
     font = 3 + 2 * count
@@ -26,7 +29,7 @@ def text_pdf(pages: list[str], catalog_extra: str = "") -> bytes:
         objects += [f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents {4 + 2 * i}"
                     f" 0 R /Resources << /Font << /F1 {font} 0 R >> >> >>",
                     f"<< /Length {len(stream)} >>\nstream\n{stream}\nendstream"]  # fmt: skip
-    objects.append("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+    objects.append(f"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica {encoding}>>")
     out, offsets = bytearray(b"%PDF-1.7\n"), []
     for number, body in enumerate(objects, 1):
         offsets.append(len(out))
@@ -65,6 +68,39 @@ def test_pages_without_text_are_named_and_skipped():
         "PDF_PAGES_WITHOUT_TEXT",
         {"pages": [2, 4], "count": 2},
     )
+
+
+GARBLED = "/Encoding << /Differences [65 /uogonek /Zcaron /scaron /eogonek /lslash /cacute] >> "
+"""An old Arabic font without a character map: its glyphs come out as Latin Extended letters."""
+
+
+def test_a_page_of_garbled_glyphs_is_named_and_skipped_like_a_page_without_text():
+    document, [warning] = parse_pdf(
+        text_pdf(["Cover", "ABCDEF FEDCBA", "Terms"], encoding=GARBLED), SOURCE
+    )
+
+    assert [b["page"] for b in document.blocks] == [1, 3]
+    assert (warning.code, warning.params) == (
+        "PDF_PAGES_WITHOUT_TEXT",
+        {"pages": [2], "count": 1},
+    )
+
+
+def test_a_pdf_of_only_garbled_glyphs_needs_ocr():
+    with pytest.raises(OperationError) as error:
+        parse_pdf(text_pdf(["ABCDEF", "FEDCBA ABC"], encoding=GARBLED), SOURCE)
+
+    assert error.value.code == "PDF_NEEDS_OCR"
+
+
+def test_polish_text_with_some_latin_extended_letters_is_still_read():
+    polish = "/Encoding << /Differences [128 /zdotaccent /lslash] >> "
+    text = "Faktura za \\201adowanie, termin p\\201atno\\200ci 14 dni"  # about 1 letter in 12
+
+    document, warnings = parse_pdf(text_pdf([text], encoding=polish), SOURCE)
+
+    assert document.blocks[0]["text"] == "Faktura za ładowanie, termin płatnożci 14 dni"
+    assert warnings == []
 
 
 def test_100_pages_are_read_and_101_fail():
