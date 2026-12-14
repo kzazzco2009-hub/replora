@@ -4,8 +4,9 @@ One block per line: `{"page", "line", "text", "confidence"}`; an image is page 1
 turned upright from its EXIF orientation first. A PDF is never rendered: each page's largest
 embedded image is read, and its stated size is checked against 20 MP before it is decoded
 (S-43). At most `MAX_PAGES` pages (checked before reading) and `MAX_SECONDS` (checked between
-pages, under the 120 s node limit, S-13). A line below 0.80 confidence, or a page that gave no
-text, is a warning, so the run stops for review (D6: the review shows the whole page).
+pages, under the 120 s node limit, S-13). A line below 0.80 confidence, a page that gave no text,
+or any Arabic text (D6, 2026-12-14: Arabic lines lose Latin words and numbers at high confidence)
+is a warning, so the run stops for review (D6: the review shows the whole page).
 """
 
 import io
@@ -40,13 +41,12 @@ def ocr(
     clock: Clock = time.monotonic,
 ) -> tuple[Document, list[Issue]]:
     began = clock()
-    blocks, empty, low = [], [], {}
+    blocks, read_pages, empty, low = [], [], [], {}
     for number, image in _pages(data, kind):
         if clock() - began > MAX_SECONDS:
             raise OperationError("OCR_TIMEOUT", seconds=MAX_SECONDS)
         lines = read(image, language) if image is not None else []
-        if not lines:
-            empty.append(number)
+        (read_pages if lines else empty).append(number)
         blocks += [{"page": number, "line": index, "text": line.text,
                     "confidence": round(line.confidence, 3)}
                    for index, line in enumerate(lines, 1)]  # fmt: skip
@@ -55,7 +55,8 @@ def ocr(
             low[number] = below
     if not blocks:
         raise OperationError("OCR_NO_TEXT")
-    return Document(blocks, source=source), _warnings(low, empty)
+    arabic = read_pages if language == "ar" else []
+    return Document(blocks, source=source), _warnings(low, arabic, empty)
 
 
 def _pages(data: bytes, kind: str) -> Iterator[tuple[int, Image.Image | None]]:
@@ -88,12 +89,15 @@ def _largest_image(page, number: int) -> Image.Image | None:
         raise OperationError("OCR_INVALID", page=number) from error
 
 
-def _warnings(low: dict[int, int], empty: list[int]) -> list[Issue]:
+def _warnings(low: dict[int, int], arabic: list[int], empty: list[int]) -> list[Issue]:
     warnings = []
     if low:
         warnings.append(Issue(code="OCR_LOW_CONFIDENCE", path="file",
                               params={"pages": list(low)[:LISTED],
                                       "count": sum(low.values())}))  # fmt: skip
+    if arabic:
+        warnings.append(Issue(code="OCR_ARABIC_REVIEW", path="file",
+                              params={"pages": arabic[:LISTED], "count": len(arabic)}))  # fmt: skip
     if empty:
         warnings.append(Issue(code="OCR_PAGES_WITHOUT_TEXT", path="file",
                               params={"pages": empty[:LISTED], "count": len(empty)}))  # fmt: skip
