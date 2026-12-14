@@ -20,7 +20,7 @@ export type FileType = NonNullable<
  * here fails typecheck; add its icon here and `fileTypes.<value>` to both
  * message files.
  */
-const FILE_TYPE_ICONS: { readonly [K in FileType]: LucideIcon } = {
+export const FILE_TYPE_ICONS: { readonly [K in FileType]: LucideIcon } = {
   csv: FileSpreadsheet,
   json: FileJson,
   zip: FileArchive,
@@ -34,6 +34,22 @@ const FILE_TYPE_ICONS: { readonly [K in FileType]: LucideIcon } = {
 };
 
 export const FILE_TYPES = Object.keys(FILE_TYPE_ICONS) as FileType[];
+
+/**
+ * The file picker's filter: every supported type, plus the old Office and macro
+ * formats, which the server refuses with a message that says what to do. The
+ * server still checks the content, never the extension.
+ */
+export const UPLOAD_ACCEPT = [
+  ...FILE_TYPES,
+  "doc",
+  "ppt",
+  "xlsm",
+  "docm",
+  "pptm",
+]
+  .map((extension) => `.${extension}`)
+  .join(",");
 
 export function isFileType(value: unknown): value is FileType {
   return typeof value === "string" && Object.hasOwn(FILE_TYPE_ICONS, value);

@@ -25,7 +25,35 @@ Also on most signed-in screens: 14 KiB of legacy JavaScript and 30–160 ms of r
 
 **Met:** sign-in on every target; accessibility, best practices and SEO are 100 on every screen; desktop performance is 95–100 with LCP ≤ 1.2 s.
 
-**Not covered:** `testing.md` T17.3 names upload and settings among its 5 screens, and they are not audited here. P17.4's bundle analysis, image and font work and cache headers are not done.
+**Not covered:** `testing.md` T17.3 names upload and settings among its 5 screens, and they are not audited here. P17.4's image and font work is not done (bundle budgets and cache headers: next section).
+
+## Budgets and cache headers (2026-12-12, `main` `4c034de`)
+
+```
+pnpm build && pnpm budgets   # initial JS per page, gzip, from .next/diagnostics/route-bundle-stats.json
+pnpm analyze                 # next experimental-analyze --output; writes .next/diagnostics/analyze
+```
+
+`pnpm budgets` sums the gzip size (default level, 1 KB = 1024 bytes) of each route's first-load chunks and exits 1 when a signed-in page is at or over 200 KB (NFR‑8). It is **not a CI step**: six pages are over today, and the check must not turn CI red until they are fixed. Sign-in, sign-up and the other pre-login pages are listed but not held to the budget.
+
+| Signed-in page | JS KB (gzip) |
+|---|---|
+| new-run | 227.9 **over** |
+| workflows/[id] | 218.9 **over** |
+| settings/members | 218.6 **over** |
+| runs/[id]/results | 209.8 **over** |
+| runs/[id] (progress) | 201.7 **over** |
+| runs/[id]/review | 200.7 **over** |
+| files | 197.3 |
+| settings/delete-account | 193.1 |
+| home | 184.1 |
+| runs, workflows, settings, settings/security, settings/data | 178.7–183.7 |
+
+This is the `next build` number (what the browser needs for that route), not Lighthouse's "JS KB", which counts every script fetched while loading. #385 takes about 11 KB off review, progress and results; it is not on `main` yet.
+
+**Lighthouse budgets (NFR‑4, NFR‑5, NFR‑8):** the targets were already in `pnpm lighthouse`'s report ("Below target"). The run now also adds each miss as a `budget warning` annotation of the Playwright test. It stays green; nothing fails on a score.
+
+**Cache headers:** already right, nothing changed. `e2e/cache-headers.spec.ts` on a production build (6 passed): `/_next/static/*` is `public, max-age=31536000, immutable`; pages are never `public` or `max-age`; `/api` user data is `private, no-cache` with an ETag; the operation registry is `public, max-age=3600`.
 
 ## Scores (second run)
 | Screen | Lang | Preset | Perf | A11y | Best | SEO | LCP s | CLS | TBT ms | JS KB |

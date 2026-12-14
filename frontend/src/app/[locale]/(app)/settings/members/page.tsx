@@ -186,9 +186,9 @@ function MembersTable({
   const rows: TableRowData<ColumnKey>[] = (members.data ?? []).map((member) => {
     const manage = manageable(member);
     const cells: Record<ColumnKey, ReactNode> = {
-      name: <bdi className="wrap-anywhere">{member.display_name}</bdi>,
+      name: <bdi>{member.display_name}</bdi>,
       email: (
-        <bdi dir="ltr" className="wrap-anywhere">
+        <bdi dir="ltr" className="whitespace-nowrap">
           {member.email}
         </bdi>
       ),
@@ -414,7 +414,7 @@ function InvitationsSection({ workspaceId }: { workspaceId: string }) {
     id: invitation.id,
     cells: {
       email: (
-        <bdi dir="ltr" className="wrap-anywhere">
+        <bdi dir="ltr" className="whitespace-nowrap">
           {invitation.email}
         </bdi>
       ),

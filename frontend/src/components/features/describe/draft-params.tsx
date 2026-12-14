@@ -21,6 +21,7 @@ import { useFormatters } from "@/lib/use-formatters";
 import { ParamControl } from "./param-control";
 import {
   applyEdits,
+  feedingColumns,
   fieldId,
   paramKind,
   toEdit,
@@ -32,7 +33,7 @@ import {
 type Operations = NonNullable<ReturnType<typeof useOperations>["data"]>;
 
 function paramFields(draft: Draft, operations: Operations): ParamField[] {
-  return draft.definition.nodes.flatMap((node) => {
+  return draft.definition.nodes.flatMap<ParamField>((node) => {
     const schema = operations.find(
       (item) =>
         item.id === node.operation.id &&
@@ -40,10 +41,18 @@ function paramFields(draft: Draft, operations: Operations): ParamField[] {
     )?.params_schema as
       | { properties?: Record<string, ParamSpec>; required?: string[] }
       | undefined;
-    return Object.entries(schema?.properties ?? {}).flatMap(([name, spec]) => {
+    const entries = Object.entries(schema?.properties ?? {});
+    return entries.flatMap<ParamField>(([name, spec]) => {
       const kind = paramKind(spec);
+      if (!kind) return [];
       const required = schema?.required?.includes(name) ?? false;
-      return kind ? [{ nodeId: node.id, name, spec, kind, required }] : [];
+      const field = { nodeId: node.id, name, spec, kind, required };
+      if (kind !== "columns") return [field];
+      // With no columns to pick from, the names are typed.
+      const columns = feedingColumns(draft.definition, node.id);
+      return [
+        columns.length ? { ...field, columns } : { ...field, kind: "list" },
+      ];
     });
   });
 }

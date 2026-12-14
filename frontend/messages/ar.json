@@ -619,6 +619,7 @@
       "invalid": "هذه القيمة غير مسموح بها.",
       "default": "الافتراضي",
       "pickColumn": "اختر عمودًا",
+      "pickColumns": "حدّد كل الأعمدة المطلوبة.",
       "onePerLine": "عنصر في كل سطر.",
       "fields": {
         "key": "عمود المفتاح",
@@ -647,7 +648,6 @@
     "createDraft": "إنشاء المسودة",
     "creatingDraft": "جارٍ إنشاء المسودة…",
     "draftCreatedHeading": "تم إنشاء المسودة",
-    "draftId": "رقم المسودة",
     "review": "مراجعة",
     "ai": {
       "modeLabel": "كيف تريد بناء الخطة؟",
@@ -736,6 +736,7 @@
   },
   "settings": {
     "profile": "الملف الشخصي",
+    "backToSettings": "العودة إلى الإعدادات",
     "sections": "أقسام الإعدادات",
     "loading": "جارٍ تحميل الملف الشخصي",
     "display_name": "الاسم المعروض",

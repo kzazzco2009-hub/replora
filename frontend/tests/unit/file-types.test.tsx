@@ -8,6 +8,7 @@ import { FileRow } from "../../src/components/features/upload/file-row";
 import type { UploadItem } from "../../src/components/features/upload/use-upload-queue";
 import {
   FILE_TYPES,
+  UPLOAD_ACCEPT,
   fileTypeIcon,
   isFileType,
 } from "../../src/lib/files/types";
@@ -26,16 +27,22 @@ describe("file types from the schema", () => {
     expect(Object.keys(ar.fileTypes)).toEqual(Object.keys(en.fileTypes));
   });
 
-  it("is ready, with names in both locales, for the types the contract drafts add", () => {
-    // #253 (Phase 14), #273 (Phase 15) and #390 (Phase 16): remove this once they are on main
-    // and `FILE_TYPES` lists them with icons.
-    const ahead = ["xlsx", "xls", "xml", "txt", "pdf", "docx", "pptx"];
-    for (const type of [...ahead, "png", "jpg", "webp"]) {
+  it("names the image types the contract does not list yet", () => {
+    for (const type of ["png", "jpg", "webp"]) {
       for (const messages of [en, ar]) {
         const names: Record<string, string> = messages.fileTypes;
         expect(names[type]?.trim(), type).toBeTruthy();
       }
     }
+  });
+
+  it("filters the file picker by every supported type, and by the old Office and macro formats the server explains", () => {
+    const accepted = UPLOAD_ACCEPT.split(",");
+    for (const type of FILE_TYPES) expect(accepted).toContain(`.${type}`);
+    for (const extension of [".pdf", ".docx", ".pptx", ".xls", ".xml"])
+      expect(accepted).toContain(extension);
+    for (const extension of [".doc", ".ppt", ".xlsm", ".docm", ".pptm"])
+      expect(accepted).toContain(extension);
   });
 
   it("knows only schema types", () => {
@@ -103,4 +110,38 @@ describe.each([
     const text = screen.getByText(/payload\.bin/).closest("li")?.textContent;
     expect(text).toContain(messages.errors.rejection[rejectionCode]);
   });
+});
+
+describe.each([
+  { dir: "ltr", locale: "en", messages: en },
+  { dir: "rtl", locale: "ar", messages: ar },
+] as const)("a ready document ($dir)", ({ dir, locale, messages }) => {
+  it.each(["pdf", "docx", "pptx"] as const)(
+    "shows the icon and the localized name of %s",
+    (detectedType) => {
+      const item: UploadItem = {
+        id: "item-1",
+        file: new File(["x"], "memo.bin"),
+        status: "ready",
+        progress: 1,
+        detectedType,
+      };
+      render(
+        <div dir={dir}>
+          <NextIntlClientProvider locale={locale} messages={messages}>
+            <QueryClientProvider client={new QueryClient()}>
+              <ul>
+                <FileRow item={item} onRemove={() => {}} onRetry={() => {}} />
+              </ul>
+            </QueryClientProvider>
+          </NextIntlClientProvider>
+        </div>,
+      );
+      const row = screen.getByText(/memo\.bin/).closest("li");
+      expect(
+        row?.querySelector(`[data-file-type="${detectedType}"]`),
+      ).not.toBeNull();
+      expect(row?.textContent).toContain(messages.fileTypes[detectedType]);
+    },
+  );
 });

@@ -619,6 +619,7 @@
       "invalid": "This value isn't allowed.",
       "default": "Default",
       "pickColumn": "Pick a column",
+      "pickColumns": "Tick every column that applies.",
       "onePerLine": "One per line.",
       "fields": {
         "key": "Key column",
@@ -647,7 +648,6 @@
     "createDraft": "Create draft",
     "creatingDraft": "Creating draft…",
     "draftCreatedHeading": "Draft created",
-    "draftId": "Draft ID",
     "review": "Review",
     "ai": {
       "modeLabel": "How do you want to build the plan?",
@@ -736,6 +736,7 @@
   },
   "settings": {
     "profile": "Profile",
+    "backToSettings": "Back to settings",
     "sections": "Settings sections",
     "loading": "Loading profile",
     "display_name": "Display name",
