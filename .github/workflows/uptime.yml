@@ -1,0 +1,36 @@
+# P19.5 / T19.7 / T19.8: an uptime check from outside Vercel (Hobby has no alerts; decision
+# 2026-12-15). Every 5 minutes it checks `vars.UPTIME_URL` (the production health URL); it does
+# nothing until that variable is set. `workflow_dispatch` takes a URL to drill the alert.
+name: Uptime
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Health URL to check (default vars.UPTIME_URL)
+        required: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Health check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: inputs.url != '' || vars.UPTIME_URL != ''
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+      - run: bash .github/scripts/uptime.sh "${{ inputs.url || vars.UPTIME_URL }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
