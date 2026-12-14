@@ -44,19 +44,20 @@ Sources: `plan.md` P16.1–P16.4; `testing.md` T16.1–T16.4; `security.md` S‑
    - **Function duration:** the worker step's `maxDuration` goes from 60 s to **300 s** (`vercel.json`). That is the Hobby maximum with Fluid Compute, so a 100 s node fits one step. The 900 s run limit is unchanged.
 4. **No silent loss** (as P14.5, P15.5). Each of these is a warning, so under the default review policy the run stops at `NEEDS_REVIEW`:
    - **`OCR_LOW_CONFIDENCE`**: some lines scored below **0.80** (D6). Params `pages` (the first 20) and `count` (lines). **The review shows the whole page**, not only the low lines, because most wrong words on the two worst stress pages sat in lines scored ≥ 0.80 (`decisions.md` D6, 2026-12-08). Every block carries its `confidence`, so the review UI (P16.4) can mark the low lines on the page.
+   - **`OCR_ARABIC_REVIEW`**: Arabic text is always reviewed, whatever its confidence (D6, 2026-12-14): on real pages the Arabic recognizer drops Latin words and numbers inside Arabic lines, and misses Arabic-Indic numbers, at confidence ≥ 0.80. Params `pages` (the first 20 with text) and `count` (pages). Every Arabic run stops at review until the mixed-script fix (D6 option (a)) and an Arabic-Indic number check land after G16. The review shows the page image beside the text (P16.4).
    - **`OCR_PAGES_WITHOUT_TEXT`**: some pages gave no text (`pages`, `count`).
 5. **Failures** (operation codes): `OCR_NO_TEXT` (nothing was read on any page), `OCR_TOO_MANY_PAGES`, `OCR_TIMEOUT`, `OCR_IMAGE_TOO_LARGE`, and `OCR_INVALID` (an image inside a PDF that can't be decoded).
 6. **`text_lines` on OCR output:** columns `page`, `line`, `text` and `confidence`, with one row per line. Lineage per row is `{file, file_id, page, line}`.
 7. **Templates and drafts:** `POST /drafts` accepts `png`, `jpg` and `webp`. A new template, **"Read a scan or photo to CSV"**: `ocr` → `text_lines` → `export_csv`, for an image or a scanned PDF, with the language as its one choice.
 8. **Image outputs (S‑43, T16.2):** no operation writes an image in v1. OCR outputs text, and every writer produces CSV, XLSX, JSON or a ZIP of them, so EXIF (GPS included) can't reach an output. A test asserts that no operation has an `ImageArtifact` output and that every writer's format is one of those. If an image output is ever added, that test fails until it strips the metadata.
-9. **P16.4 (review UI) is the frontend's.** The backend gives it what it needs: the warning with its `pages`, and each line's `page`, `line` and `confidence` in the output.
+9. **P16.4 (review UI) is the frontend's.** The backend gives it what it needs: the warning with its `pages` (for Arabic, every page with text), and each line's `page`, `line` and `confidence` in the output.
 10. **P16.3 holdout set (done, #387):** the spike's 80 + 80 pages are the set. **T16.3** runs `measure.py` on them before G16, a manual check logged like T14.6, because the pages need Windows fonts to rebuild. CI uses two committed sample pages instead, one Arabic and one English (≤ 150 KB each, made by `stress_holdout.py`), to check the text read and the `NEEDS_REVIEW` path. Before launch, real scans are measured too (D6 condition).
 
 ## Contract change (Change Request, `api_contract.md` §9)
 Needs both developers and the `contract-change` label. The frontend gets:
 - `DetectedType` gains `png`, `jpg` and `webp`.
 - `rejection_codes` gains `FILE_IMAGE_TOO_LARGE`.
-- `operation_codes` gains `OCR_LOW_CONFIDENCE`, `OCR_PAGES_WITHOUT_TEXT`, `OCR_NO_TEXT`, `OCR_TOO_MANY_PAGES`, `OCR_TIMEOUT`, `OCR_IMAGE_TOO_LARGE` and `OCR_INVALID`.
+- `operation_codes` gains `OCR_LOW_CONFIDENCE`, `OCR_ARABIC_REVIEW`, `OCR_PAGES_WITHOUT_TEXT`, `OCR_NO_TEXT`, `OCR_TOO_MANY_PAGES`, `OCR_TIMEOUT`, `OCR_IMAGE_TOO_LARGE` and `OCR_INVALID`.
 - `IssueCode` gains `LIMIT_OCR_NODES`.
 - A new operation id, `ocr`, and a new template. The frontend translates the titles, the `language` labels (Arabic, English) and the template copy.
 
