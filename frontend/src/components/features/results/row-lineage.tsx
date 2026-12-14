@@ -42,7 +42,7 @@ export function RowLineage({
       }}
     >
       <p>
-        {t("results.row")} <bdi dir="ltr">{row}</bdi>
+        {t("results.row")} <bdi dir="ltr">{row === null ? null : row + 1}</bdi>
       </p>
       {query.isPending ? (
         <Skeleton variant="card" aria-label={t("results.lineage.loading")} />
