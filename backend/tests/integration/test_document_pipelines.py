@@ -112,13 +112,20 @@ def scanned_pdf(jpeg: bytes) -> bytes:
 @pytest.mark.parametrize(("name", "data"), [("receipt.jpg", RECEIPT),
                                             ("receipt.pdf", scanned_pdf(RECEIPT))])  # fmt: skip
 def test_a_photo_or_a_scan_becomes_one_csv_row_per_line(web, name, data):
-    """P16.2 (ocr_design.md decisions 6, 7): `ocr` → `text_lines` → `export_csv`."""
-    run = run_template(web, [(name, data)], "read_scan")
+    """P16.2 (ocr_design.md decisions 6, 7): `ocr` → `text_lines` → `export_csv`, in English."""
+    run = run_template(web, [(name, data)], "read_scan", params={"ocr": {"language": "en"}})
 
     assert run["state"] == "SUCCEEDED"
     first = csv_rows(web, run)[0]
     assert first[:2] == ["1", "1"] and first[2].startswith("Payment Receipt")
     assert 0.8 <= float(first[3]) <= 1
+
+
+def test_a_scan_read_as_arabic_always_stops_for_review(web):
+    """D6 (2026-12-14): Arabic, the template's default, is reviewed whatever its confidence."""
+    run = run_template(web, [("receipt.jpg", RECEIPT)], "read_scan")
+
+    assert (run["state"], warnings(run)) == ("NEEDS_REVIEW", {"OCR_ARABIC_REVIEW"})
 
 
 def test_reading_a_scan_needs_an_image_or_a_scanned_pdf(web):
