@@ -35,6 +35,7 @@ from app.ops.xlsx_adapter import parse_xlsx
 from app.ops.xlsx_writer import removed_params, write_xlsx
 from app.ops.xml_adapter import parse_xml
 from app.ops.zip_adapter import extract_member
+from app.ops.zip_tables import append_zip_tables
 
 TEXT, LIST = {"type": "string"}, {"type": "array", "items": {"type": "string"}}
 COLUMN = {"type": "string", "x-replora-widget": "column"}  # the form offers the input's columns
@@ -127,6 +128,8 @@ CONTRACTS = [
               ["columns", "into"], columns={**COLUMNS, "minItems": 2, "maxItems": 10}, into=TEXT,
               separator={**TEXT, "default": " ", "maxLength": 10}, skip_empty=_flag(True),
               keep_originals=_flag(False)),
+    _contract("append_zip_tables", [("archive", T.RAW_FILE, True)], [("table", T.TABULAR)],
+              pattern=TEXT, sheet=TEXT),
 ]  # fmt: skip
 REGISTRY = OperationRegistry(CONTRACTS)
 
@@ -263,6 +266,15 @@ def _merge(inputs, params) -> Result:
     return _table("merge_columns", merge_columns(Table.from_data(inputs["table"]), params))
 
 
+def _append_zip(inputs, params) -> Result:
+    archive = inputs["archive"]
+    source = {k: v for k, v in archive.source.items() if k != "ops"}
+    table, warnings = append_zip_tables(archive.content, source, params)
+    ops = archive.source.get("ops", [])
+    table = Table(table.columns, table.rows, [{**row, "ops": list(ops)} for row in table.lineage])
+    return _table("append_zip_tables", table, warnings)
+
+
 def _compare(inputs, params) -> Result:
     report, warnings = compare(Table.from_data(inputs["left"]), Table.from_data(inputs["right"]),
                                params)  # fmt: skip
@@ -347,4 +359,5 @@ HANDLERS: dict[tuple[str, int], Handler] = {
     ("dedupe_rows", 1): _dedupe,
     ("split_column", 1): _split,
     ("merge_columns", 1): _merge,
+    ("append_zip_tables", 1): _append_zip,
 }  # fmt: skip
