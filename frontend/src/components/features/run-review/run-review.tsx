@@ -97,6 +97,9 @@ export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
     approve.mutate(attempt.current);
   }
 
+  // On a phone the approve bar stays above the tab bar (design.md §6, P11 C-03).
+  const stickyOnPhone = run.state === "AWAITING_APPROVAL" && mayApprove;
+
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-xl font-semibold">{t("runReview.heading")}</h1>
@@ -109,7 +112,9 @@ export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
           reload={async () => (await query.refetch()).isSuccess}
         />
       )}
-      <section className="flex flex-col items-start gap-3 border-t border-line pt-4">
+      <section
+        className={`flex flex-col items-start gap-3 border-t border-line pt-4 ${stickyOnPhone ? "max-sm:sticky max-sm:bottom-12 max-sm:z-10 max-sm:bg-bg max-sm:pb-3" : ""}`}
+      >
         <p>
           {t("runReview.planHash")}{" "}
           <bdi className="font-mono">{run.plan_hash.slice(0, 8)}</bdi>
