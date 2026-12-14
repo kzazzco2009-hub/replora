@@ -158,13 +158,13 @@ The same-origin rewrite means cookies are first-party. There are no cross-site c
 ---
 
 ## 4. Production compatibility checklist (check at every step)
-- [ ] Only portable SQLAlchemy types are used (`Uuid`, `JSON` with a `JSONB` variant, `DateTime(timezone=True)`, `String(n)`, `Numeric`). No SQLite-only SQL.
-- [ ] No local-disk assumptions outside `storage/` (Vercel's filesystem is read-only except `/tmp`).
-- [ ] No in-process state that must survive between requests (no global caches, schedulers or in-memory queues in the API).
+- [x] Only portable SQLAlchemy types are used (`Uuid`, `JSON` with a `JSONB` variant, `DateTime(timezone=True)`, `String(n)`, `Numeric`). No SQLite-only SQL. *(verified 2026-12-15 on `main` `b7a84172`: models use `Uuid`, `UtcDateTime` = `DateTime(timezone=True)`, `JsonDocument` = `JSON` with a `JSONB` variant, `String`, `Text`, `LargeBinary`; the two upserts pick the Postgres or SQLite `insert` by dialect, and the partial index sets both `postgresql_where` and `sqlite_where`)*
+- [x] No local-disk assumptions outside `storage/` (Vercel's filesystem is read-only except `/tmp`). *(verified 2026-12-15: outside `storage/`, writes are only in dev tools `dev.py`, `export_openapi.py`, `export_schemas.py`; ZIP members are read in memory; uploads and downloads use Supabase signed URLs)*
+- [x] No in-process state that must survive between requests (no global caches, schedulers or in-memory queues in the API). *(verified 2026-12-15: the only module caches are two read-only `@cache`s, a dummy password hash and the breached-password set; no schedulers, background tasks or in-memory queues; jobs live in the DB, D9)*
 - [ ] Each request or node finishes within the function duration budget. No request body above 4 MB.
-- [ ] All config comes from environment variables (`pydantic-settings`), and secrets are never committed.
-- [ ] Native binaries are not required on the Vercel path.
-- [ ] Every new table has indexes for its foreign keys and query filters, and the migration runs on SQLite **and** Postgres.
+- [x] All config comes from environment variables (`pydantic-settings`), and secrets are never committed. *(verified 2026-12-15: `pydantic-settings` in `config.py`; outside it only Vercel's own `VERCEL_URL` and `VERCEL_AUTOMATION_BYPASS_SECRET` are read; production refuses to start without its secrets, with debug on, or without `sslmode=require`; gitleaks scans the full history in CI)*
+- [x] Native binaries are not required on the Vercel path. *(verified 2026-12-15: runtime dependencies are pure Python or self-contained wheels (`psycopg[binary]` bundles libpq); no `subprocess`/`ctypes` outside `dev.py`; staging deploys and runs, D9)*
+- [x] Every new table has indexes for its foreign keys and query filters, and the migration runs on SQLite **and** Postgres. *(verified 2026-12-15: `test_every_foreign_key_column_leads_an_index` and `test_upgrade_downgrade_and_upgrade_again` pass, 63 passed locally on SQLite; CI run 49345280931 on `b7a84172`: Backend on Postgres 17 3455 passed incl. `test_migrations.py`, SQLite 3435 passed)*
 
 ---
 
