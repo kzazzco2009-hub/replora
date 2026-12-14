@@ -21,6 +21,7 @@ from app.ops.compare import compare
 from app.ops.csv_adapter import parse_csv
 from app.ops.document import Document, lines_of, table_of
 from app.ops.docx_adapter import parse_docx
+from app.ops.filter import filter_rows
 from app.ops.json_adapter import parse_json
 from app.ops.normalize import normalize
 from app.ops.pdf_adapter import parse_pdf
@@ -39,6 +40,9 @@ COLUMN = {"type": "string", "x-replora-widget": "column"}  # the form offers the
 # Several of them, ticked. Not map_columns: its source and target pair up by position.
 COLUMNS = {"type": "array", "items": COLUMN}
 AS_IS = "as_is"
+FILTER_TESTS = ["equals", "not_equals", "contains", "not_contains", "starts_with", "ends_with",
+                "one_of", "empty", "not_empty", "greater", "greater_or_equal", "less",
+                "less_or_equal", "between"]  # fmt: skip
 
 
 def _enum(*values: str) -> dict:
@@ -105,6 +109,10 @@ CONTRACTS = [
               columns={**COLUMNS, "minItems": 1}, spaces=_flag(True), invisible=_flag(True),
               case=_enum(AS_IS, "upper", "lower"), digits=_enum(AS_IS, "latin"),
               arabic_marks=_flag(False), arabic_letters=_enum(AS_IS, "fold")),
+    _contract("filter_rows", [("table", T.TABULAR, True)], [("table", T.TABULAR)],
+              ["column", "test"],
+              column=COLUMN, test={"type": "string", "enum": FILTER_TESTS}, value=TEXT, values=LIST,
+              upper=TEXT, **{"as": _enum("text", "number", "date")}),
 ]  # fmt: skip
 REGISTRY = OperationRegistry(CONTRACTS)
 
@@ -221,6 +229,10 @@ def _clean(inputs, params) -> Result:
     return _table("clean_text", *clean_text(Table.from_data(inputs["table"]), params))
 
 
+def _filter(inputs, params) -> Result:
+    return _table("filter_rows", *filter_rows(Table.from_data(inputs["table"]), params))
+
+
 def _compare(inputs, params) -> Result:
     report, warnings = compare(Table.from_data(inputs["left"]), Table.from_data(inputs["right"]),
                                params)  # fmt: skip
@@ -300,4 +312,5 @@ HANDLERS: dict[tuple[str, int], Handler] = {
     ("export_xlsx", 1): _export_xlsx,
     ("select_columns", 1): _select,
     ("clean_text", 1): _clean,
+    ("filter_rows", 1): _filter,
 }  # fmt: skip
