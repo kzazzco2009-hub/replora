@@ -257,11 +257,11 @@ Not a member gives 404 `NOT_FOUND`. A member without the permission gives 403 `P
 | S‑80 | Security headers | CSP (S‑61), `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`, nosniff, Referrer-Policy, a Permissions-Policy that disables unused features, and COOP. | T19.4 |
 | S‑81 | Environment separation | Separate Supabase projects and secrets for preview, staging and production. Previews never use production data. Preview deployments are protected (Vercel deployment protection). | review |
 | S‑82 | TLS | HTTPS only, HSTS, Secure cookies, and a TLS 1.2 minimum. | T19.4 |
-| S‑83 | Monitoring and alerting | Error tracking (PII scrubbed), alerts on 5xx, auth failure spikes, failed-run spikes and rate-limit spikes. | T19.7 |
+| S‑83 | Monitoring and alerting | On Vercel Hobby (decision 2026-12-15): an external uptime check, and a daily manual check of the housekeeping log and failed runs. Error tracking (PII scrubbed) and alerts on 5xx, auth failure spikes, failed-run spikes and rate-limit spikes come with Pro at commercial launch; **accepted risk until then**. | T19.7 |
 | S‑84 | Debug off | No debug, docs or OpenAPI UI publicly in production (the OpenAPI UI is disabled or behind auth). | smoke check |
 | S‑85 | Release integrity | Deploys come from protected `main` only, through required checks. Rollback is tested. A dependency audit runs before release. | T19.6 |
 | S‑86 | SBOM | A CycloneDX SBOM is generated per release for the backend (uv) and the frontend (pnpm) and attached to the GitHub release. | CI artifact |
-| S‑87 | Log retention and PII | Logs are kept 30 days. Passwords, tokens, cookies, file contents and raw emails are scrubbed (from P0.11). IPs are hashed. The access-log format is reviewed. | T0.7, review |
+| S‑87 | Log retention and PII | Logs are kept as long as the plan allows: about 1 hour of runtime logs on Vercel Hobby (decision 2026-12-15), 30 days once on Pro; we keep no log copy of our own. Passwords, tokens, cookies, file contents and raw emails are scrubbed (from P0.11). IPs are hashed. The access-log format is reviewed. | T0.7, review |
 
 ---
 

@@ -290,5 +290,5 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 - [ ] T19.4 Security headers scan (securityheaders-style check) gets grade A. TLS and HSTS are verified.
 - [ ] T19.5 Cache headers: static assets are immutable, the API is private and no-cache, and the operations endpoint is public.
 - [ ] T19.6 Rollback drill: deploy the previous build in under 5 minutes. A migration downgrade is tested on staging.
-- [ ] T19.7 Alerts fire for a synthetic 5xx spike and for a failed-run spike.
-- [ ] T19.8 The uptime monitor and cost alerts are configured and tested (NFR‑9, NFR‑12).
+- [ ] T19.7 The uptime check fires: with the health URL pointed at a 404 path, two scheduled runs in a row open an issue, and the next good run closes it. (The 5xx and failed-run alerts are drilled when production moves to Pro; decision 2026-12-15.)
+- [ ] T19.8 The uptime check runs every 5 minutes on the production URL, and the OpenRouter credit limit and its email are set and tested (NFR‑9, NFR‑12).
