@@ -111,3 +111,23 @@ def test_column_parameters_ask_the_form_for_a_column_picker(client, operation_id
     schema = contracts[operation_id]["params_schema"]["properties"][param]
 
     assert schema == {"type": "string", "x-replora-widget": "column"}
+
+
+@pytest.mark.parametrize("param", ["numbers", "dates"])
+def test_column_lists_ask_the_form_for_a_picker_of_several_columns(client, param):
+    """The hint on the items (#433): tick the input's columns instead of typing their names."""
+    contracts = {c["id"]: c for c in client.get("/api/v1/operations").json()}
+
+    schema = contracts["normalize"]["params_schema"]["properties"][param]
+
+    assert schema == {"type": "array", "items": {"type": "string", "x-replora-widget": "column"}}
+
+
+def test_map_columns_keeps_typed_lists_since_source_pairs_with_target_by_position(client):
+    contracts = {c["id"]: c for c in client.get("/api/v1/operations").json()}
+
+    properties = contracts["map_columns"]["params_schema"]["properties"]
+
+    assert properties["source"] == properties["target"] == {
+        "type": "array", "items": {"type": "string"},
+    }  # fmt: skip

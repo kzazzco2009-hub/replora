@@ -34,6 +34,8 @@ from app.ops.zip_adapter import extract_member
 
 TEXT, LIST = {"type": "string"}, {"type": "array", "items": {"type": "string"}}
 COLUMN = {"type": "string", "x-replora-widget": "column"}  # the form offers the input's columns
+# Several of them, ticked. Not map_columns: its source and target pair up by position.
+COLUMNS = {"type": "array", "items": COLUMN}
 
 
 def _contract(op_id, inputs, outputs_, required=(), **properties) -> OperationContract:
@@ -69,8 +71,8 @@ CONTRACTS = [
               slide={"type": "integer", "minimum": 1}, table={"type": "integer", "minimum": 1}),
     _contract("text_lines", [("text", T.TEXT_DOCUMENT, True)], [("table", T.TABULAR)]),
     _contract("normalize", [("table", T.TABULAR, True)], [("table", T.TABULAR)], key=COLUMN,
-              key_case={"type": "string", "enum": ["upper", "lower", "as_is"]}, numbers=LIST,
-              dates=LIST, date_order={"type": "string", "enum": ["DMY", "MDY"]}),
+              key_case={"type": "string", "enum": ["upper", "lower", "as_is"]}, numbers=COLUMNS,
+              dates=COLUMNS, date_order={"type": "string", "enum": ["DMY", "MDY"]}),
     _contract("map_columns", [("table", T.TABULAR, True)], [("table", T.TABULAR)],
               ["source", "target"], source=LIST, target=LIST),
     _contract("compare", [("left", T.TABULAR, True), ("right", T.TABULAR, True)],
