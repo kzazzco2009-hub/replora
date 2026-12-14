@@ -161,7 +161,7 @@ The same-origin rewrite means cookies are first-party. There are no cross-site c
 - [ ] Only portable SQLAlchemy types are used (`Uuid`, `JSON` with a `JSONB` variant, `DateTime(timezone=True)`, `String(n)`, `Numeric`). No SQLite-only SQL.
 - [ ] No local-disk assumptions outside `storage/` (Vercel's filesystem is read-only except `/tmp`).
 - [ ] No in-process state that must survive between requests (no global caches, schedulers or in-memory queues in the API).
-- [ ] Each request or node finishes within the function duration budget. No request body above 4 MB.
+- [x] Each request or node finishes within the function duration budget. No request body above 4 MB. *(verified 2026-12-15 with this PR: a node is capped at 120 s (`node_timeout_seconds` ≤ 120) under a 300 s `maxDuration`, and a run is a chain of node-sized invocations (D9); JSON bodies are capped at 1 MiB (`body_cap.py`, 413 `BODY_TOO_LARGE`); files go straight to storage through signed URLs, and previews are paged (≤ 100 rows))*
 - [ ] All config comes from environment variables (`pydantic-settings`), and secrets are never committed.
 - [ ] Native binaries are not required on the Vercel path.
 - [ ] Every new table has indexes for its foreign keys and query filters, and the migration runs on SQLite **and** Postgres.
