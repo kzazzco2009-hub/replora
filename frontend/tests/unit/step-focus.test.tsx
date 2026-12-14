@@ -45,6 +45,24 @@ function wrap(
 describe.each(locales)("new run steps (dir=$dir)", (setup) => {
   const { messages } = setup;
 
+  // An ltr isolate puts the period to the right of the digit, which Arabic reads as ".1".
+  it("leaves the step numbers in the line's direction", async () => {
+    setScenario("files_complete", "ready");
+    wrap(<NewRunWizard wsId="ws-1" />, setup);
+    const steps = await screen.findByRole("list", {
+      name: messages.newRunWizard.stepsLabel,
+    });
+    expect(
+      [...steps.querySelectorAll("li:not([aria-hidden])")].map(
+        (item) => item.textContent,
+      ),
+    ).toEqual([
+      `1. ${messages.newRunWizard.stepUpload}`,
+      `2. ${messages.newRunWizard.stepDescribe}`,
+    ]);
+    expect(steps.querySelector('bdi, [dir="ltr"]')).toBeNull();
+  });
+
   it("titles each step, keeps the first load unfocused and moves focus to the new title", async () => {
     setScenario("files_complete", "ready");
     wrap(<NewRunWizard wsId="ws-1" />, setup);
@@ -53,12 +71,6 @@ describe.each(locales)("new run steps (dir=$dir)", (setup) => {
       name: messages.upload.heading,
     });
     expect(document.activeElement).toBe(document.body);
-    const steps = screen.getByRole("list", {
-      name: messages.newRunWizard.stepsLabel,
-    });
-    expect(
-      [...steps.querySelectorAll('bdi[dir="ltr"]')].map((n) => n.textContent),
-    ).toEqual(["1.", "2."]);
 
     const input = document.querySelector('input[type="file"]')!;
     fireEvent.change(input, {

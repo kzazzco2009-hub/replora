@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from app.files.service import MAX_FILE_SIZE
 from app.storage import supabase
 from app.storage.supabase import SupabaseStorage
 
@@ -100,3 +101,21 @@ def test_a_legacy_service_role_jwt_also_goes_in_authorization(fake):
 def test_only_an_https_url_is_accepted():
     with pytest.raises(ValueError, match="https"):
         SupabaseStorage("file:///etc", "k", "b")
+
+
+def test_the_bucket_is_private_and_limited_to_the_upload_size():
+    settings = supabase.BUCKET_SETTINGS
+
+    assert settings["public"] is False
+    assert settings["file_size_limit"] == MAX_FILE_SIZE
+
+
+def test_every_type_the_storage_sends_is_one_the_bucket_allows(fake):
+    """The bucket refuses other types, so nobody can store a file Supabase would serve as HTML."""
+    stub = fake(json.dumps({"url": "/object/upload/sign/replora-files/w/f?token=t"}).encode())
+
+    upload = storage().create_upload_url("w/f", 10, NOW)
+    storage().put("w/f", b"bytes")
+
+    sent = {upload.headers["Content-Type"], stub.requests[-1].get_header("Content-type")}
+    assert sent == set(supabase.BUCKET_SETTINGS["allowed_mime_types"])

@@ -341,12 +341,12 @@ Goal: frozen domain models that both developers rely on.
 - [x] Tests T14.* pass · Security S‑38, S‑39 verified · **Gate G14** *(approved by Developer A, 2026-12-10)*
 
 ### Phase 15 — Formats batch B: PDF text, DOCX, PPTX (+ DOC decision) (L)
-- [ ] P15.1 PDF text extraction (`pypdf`, or `pdfplumber` for tables), ≤ 100 pages, encrypted PDFs rejected with a clear message.
-- [ ] P15.2 DOCX (`python-docx`): paragraphs and tables produce TextDocumentArtifact and TabularArtifact.
-- [ ] P15.3 PPTX (`python-pptx`): slides, text and tables produce PresentationArtifact.
-- [ ] P15.4 DOC: implement per decision D5 (container worker with LibreOffice, or "unsupported, convert to DOCX" guidance).
-- [ ] P15.5 Low-confidence extraction makes the run NEEDS_REVIEW, and lineage includes page and slide numbers.
-- [ ] Tests T15.* pass · Security S‑41, S‑42 verified · **Gate G15**
+- [x] P15.1 PDF text extraction (`pypdf`, or `pdfplumber` for tables), ≤ 100 pages, encrypted PDFs rejected with a clear message. *(#276 in #272, `main` `00a05698`: `test_pdf_adapter.py`; `pypdf` text only, one block per page; encrypted → `FILE_ENCRYPTED` at upload, `test_detect_documents.py`)*
+- [x] P15.2 DOCX (`python-docx`): paragraphs and tables produce TextDocumentArtifact and TabularArtifact. *(#278 in #272: `test_docx_adapter.py`; XML parts capped at 20 MiB → `DOCUMENT_TOO_LARGE`)*
+- [x] P15.3 PPTX (`python-pptx`): slides, text and tables produce PresentationArtifact. *(#279 in #272: `test_pptx_adapter.py`; at most 500 slides → `PPTX_TOO_MANY_SLIDES`)*
+- [x] P15.4 DOC: implement per decision D5 (container worker with LibreOffice, or "unsupported, convert to DOCX" guidance). *(D5 = guidance: `.doc` and `.ppt` refused at upload as `FILE_LEGACY_OFFICE` with "convert to DOCX/PPTX" copy, #274 in #272: `test_detect_documents.py::test_old_word_and_powerpoint_files_get_the_convert_guidance`, `test_document_pipelines.py::test_old_word_and_powerpoint_files_are_refused_at_upload`)*
+- [x] P15.5 Low-confidence extraction makes the run NEEDS_REVIEW, and lineage includes page and slide numbers. *(#281 in #272: `test_document_pipelines.py::test_a_lossy_document_stops_for_review_with_its_loss_named`, `test_pdf_adapter.py::test_arabic_text_is_flagged_for_review`; lineage `test_text_lines.py::test_each_block_is_a_row_named_by_where_it_came_from`, `test_pdf_adapter.py::test_the_operation_gives_a_text_document_with_its_lineage`, `test_pptx_adapter.py::test_presentation_table_takes_the_first_slide_with_a_table_and_names_the_slide`)*
+- [x] Tests T15.* pass · Security S‑41, S‑42 verified · **Gate G15** *(approved by Developer A, 2026-12-12)*
 
 ### Phase 16 — Formats batch C: JPG, PNG, WEBP plus OCR (L, decision gate D6 first)
 - [ ] P16.1 Image adapter (Pillow, 20 MP limit, EXIF stripped on outputs).
@@ -369,9 +369,9 @@ Goal: frozen domain models that both developers rely on.
 ### Phase 18 — Production I: Supabase (M)
 - [ ] P18.1 Create the Supabase project (region near users). Separate staging and production projects.
 - [x] P18.2 Connect via the **transaction pooler** (port 6543) for serverless with `NullPool` and prepared statements disabled. Use a direct connection for migrations. *(2026-12-10: `app/db/engine.py`, `NullPool` and `prepare_threshold=None` (#191), `test_db_engine.py`; run live in the P8.8 spike on staging: login through 6543 in 0.51 s, a 6-node run through the pooler, migrations over 5432 to `0008`. Concurrency under load is T18.3.)*
-- [ ] P18.3 Run Alembic migrations on staging. Verify the schema and indexes.
+- [x] P18.3 Run Alembic migrations on staging. Verify the schema and indexes. *(2026-12-11: staging `0008` → `alembic upgrade head` over the session pooler (5432) → `alembic current` = `0014 (head)`; `alembic check` against staging: "No new upgrade operations detected" (columns, indexes incl. `ix_runs_awaiting_since`, FKs). Its SAWarning about the `runs`↔`workflow_versions`↔`workflows` FK cycle only affects table sort order: with `fk_workflows_run_id` removed, the same compare reports `add_fk`. Live after: sign-in 401 for an unknown account (was 500 on `0008`), a 6-node run SUCCEEDED in 24.8 s.)*
 - [x] P18.4 RLS enabled on every table, no anon or authenticated policies, a dedicated DB role for the backend, and the app schema not exposed through the Data API. *(2026-12-11, staging: `scripts/staging/db_role.py` made `replora_app` and handed it all 22 tables; `0015` applied; `rls_check.py` as `replora_app`: `without_rls: none`, `other_owner: none`, `api_grants: none`; the app runs as `replora_app` on 6543 (`run_checks.py`: login 200, 6-node run SUCCEEDED, 50 MiB upload ready); Data API switched off in the dashboard (before that: 0 of 22 tables exposed, "Automatically expose new tables" off). CI Postgres: `test_rls.py` 8 and `test_staging_role.py` 4 passed.)*
-- [ ] P18.5 `SupabaseStorage` implementation: private bucket, signed upload and download URLs (short TTL), a size limit on the bucket, and an allowed MIME list.
+- [x] P18.5 `SupabaseStorage` implementation: private bucket, signed upload and download URLs (short TTL), a size limit on the bucket, and an allowed MIME list. *(2026-12-11, staging, `scripts/staging/storage_check.py --apply`: bucket `{public: False, file_size_limit: 52428800, allowed_mime_types: [application/octet-stream]}` = `BUCKET_SETTINGS`; download URLs 300 s. **Accepted limit:** Supabase fixes signed upload URLs at 7200 s, and the API can't shorten them. Each is single-use for one key, capped by the bucket (50 MiB, octet-stream), and `complete()` still checks the size and the real type.)*
 - [ ] P18.6 Backups and point-in-time recovery reviewed. A data retention job is scheduled.
 - [ ] P18.7 Full test suite against staging Supabase (integration and E2E).
 - [ ] P18.8 Load test against **staging** (Vercel + Supabase, real cold starts and pooler) for NFR‑1, NFR‑2 and NFR‑7. Compare with the localhost results, then tune or escalate D9.

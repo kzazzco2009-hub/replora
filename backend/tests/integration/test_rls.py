@@ -17,6 +17,7 @@ from app.config import REPO_ROOT
 from app.db.engine import make_engine
 
 API_ROLES = ("anon", "authenticated")
+APP = "replora_app"
 
 
 @pytest.fixture
@@ -32,6 +33,8 @@ def url(db_url) -> str:
             connection.execute(text(f"GRANT USAGE ON SCHEMA public TO {role}"))
             connection.execute(text(f"ALTER DEFAULT PRIVILEGES IN SCHEMA public "
                                     f"GRANT ALL ON TABLES TO {role}"))  # fmt: skip
+        if not connection.scalar(text("SELECT 1 FROM pg_roles WHERE rolname = :r"), {"r": APP}):
+            connection.execute(text(f"CREATE ROLE {APP} NOLOGIN"))
     return db_url
 
 
@@ -77,20 +80,62 @@ def test_a_grant_given_later_still_shows_no_rows(url, role):
     assert read_as(url, role, "users") == []
 
 
-def test_the_backend_role_still_reads_its_tables(url):
-    """The backend connects as the tables' owner, which RLS without FORCE doesn't restrict."""
+def as_app(url: str, *statements: str) -> list:
+    """Run `statements` as the backend's DML-only role; the last one's rows."""
+    with make_engine(url).begin() as connection:
+        connection.execute(text(f"SET LOCAL ROLE {APP}"))
+        for statement in statements:
+            result = connection.execute(text(statement))
+        return result.all() if result.returns_rows else []
+
+
+def test_the_app_role_reads_and_writes_the_tables(url):
+    """S-44: the backend isn't the owner; its policy lets it use every row."""
     command.upgrade(alembic(url), "head")
     with make_engine(url).begin() as connection:
+        connection.execute(text(f"SET LOCAL ROLE {APP}"))
         connection.execute(INSERT, {"id": "0" * 32, "email": "a@example.com"})
-        connection.execute(text("CREATE ROLE rls_owner_check NOLOGIN"))
-        connection.execute(text("GRANT USAGE ON SCHEMA public TO rls_owner_check"))
-        connection.execute(text("ALTER TABLE users OWNER TO rls_owner_check"))
-    try:
-        assert len(read_as(url, "rls_owner_check", "users")) == 1
-    finally:
-        with make_engine(url).begin() as connection:
-            connection.execute(text("DROP OWNED BY rls_owner_check CASCADE"))
-            connection.execute(text("DROP ROLE rls_owner_check"))
+
+    rows = as_app(url, "UPDATE users SET locale = 'ar'", "SELECT locale FROM users")
+    assert rows == [("ar",)]
+    assert as_app(url, "DELETE FROM users", "SELECT count(*) FROM users") == [(0,)]
+
+
+def test_the_app_role_claims_jobs_with_a_row_lock(url):
+    """`app/db/jobs.py` claims with FOR UPDATE SKIP LOCKED, which RLS checks as an update."""
+    command.upgrade(alembic(url), "head")
+
+    assert as_app(url, "SELECT id FROM jobs FOR UPDATE SKIP LOCKED") == []
+
+
+@pytest.mark.parametrize("statement", [
+    "CREATE TABLE extra (id int)",
+    "DROP TABLE users",
+    "TRUNCATE users",
+    "ALTER TABLE users ADD COLUMN extra int",
+    "ALTER TABLE users DISABLE ROW LEVEL SECURITY",
+    "SELECT * FROM alembic_version",
+])  # fmt: skip
+def test_the_app_role_cannot_change_the_schema(url, statement):
+    """S-44: only DML; migrations run as the owner role."""
+    command.upgrade(alembic(url), "head")
+
+    with pytest.raises(ProgrammingError, match="permission denied|must be owner"):
+        as_app(url, statement)
+
+
+def test_every_table_has_the_app_policy(url):
+    """A new table fails this until its migration adds the `backend` policy (security.md)."""
+    command.upgrade(alembic(url), "head")
+    with make_engine(url).connect() as connection:
+        missing = connection.scalars(text(
+            "SELECT relname FROM pg_class WHERE relkind = 'r' "
+            "AND relnamespace = 'public'::regnamespace AND relname <> 'alembic_version' "
+            "AND relname NOT IN (SELECT tablename FROM pg_policies WHERE :app = ANY(roles)) "
+            "ORDER BY relname"
+        ), {"app": APP}).all()  # fmt: skip
+
+    assert missing == []
 
 
 def staging_check():
@@ -109,6 +154,7 @@ def test_the_staging_check_flags_a_schema_before_rls(url):
 
     assert found["without_rls"] == found["tables"] != []
     assert {"anon:users", "authenticated:users"} <= set(found["api_grants"])
+    assert "users" in found["app_missing"]
 
 
 def test_the_staging_check_passes_at_head(url):
@@ -116,7 +162,8 @@ def test_the_staging_check_passes_at_head(url):
     with make_engine(url).connect() as connection:
         found = staging_check().db_findings(connection, owner(connection))
 
-    assert (found["without_rls"], found["other_owner"], found["api_grants"]) == ([], [], [])
+    problems = ("without_rls", "other_owner", "api_grants", "app_missing", "app_extra")
+    assert {problem: found[problem] for problem in problems} == dict.fromkeys(problems, [])
 
 
 def owner(connection) -> str:

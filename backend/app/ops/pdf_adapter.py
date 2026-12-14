@@ -1,0 +1,68 @@
+"""The PDF adapter (P15.1, S-41): the text of each page, read with `pypdf`.
+
+Nothing in the file is run: JavaScript, actions, forms and attachments are never touched, only
+the page text. At most `MAX_PAGES` pages (checked before reading) and `MAX_SECONDS` of reading
+(checked between pages). A page without text is probably scanned; if no page has text the PDF
+needs OCR (Phase 16). Arabic text is flagged for review, since PDFs store glyphs in visual order.
+"""
+
+import io
+import re
+import time
+from collections.abc import Callable
+from typing import Any
+
+from pypdf import PdfReader
+
+from app.core.engine.executor import OperationError
+from app.core.validation import Issue
+from app.ops.document import Document
+
+MAX_PAGES = 100
+MAX_SECONDS = 60
+LISTED = 20
+ARABIC = re.compile("[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]")
+
+
+Clock = Callable[[], float]
+
+
+def parse_pdf(
+    data: bytes, source: dict[str, Any], clock: Clock = time.monotonic
+) -> tuple[Document, list[Issue]]:
+    began = clock()
+    try:
+        reader = PdfReader(io.BytesIO(data))
+        if reader.is_encrypted:
+            raise OperationError("PDF_INVALID")
+        pages = len(reader.pages)
+        if pages > MAX_PAGES:
+            raise OperationError("PDF_TOO_MANY_PAGES", pages=pages, limit=MAX_PAGES)
+        blocks, empty = [], []
+        for number, page in enumerate(reader.pages, 1):
+            if clock() - began > MAX_SECONDS:
+                raise OperationError("PDF_TIMEOUT", seconds=MAX_SECONDS)
+            text = page.extract_text().strip()
+            if text:
+                blocks.append({"page": number, "text": text})
+            else:
+                empty.append(number)
+    except OperationError:
+        raise
+    except Exception as error:  # pypdf raises more than PyPdfError on damaged input
+        raise OperationError("PDF_INVALID") from error
+    if not blocks:
+        raise OperationError("PDF_NEEDS_OCR")
+    return Document(blocks, source=source), _warnings(blocks, empty)
+
+
+def _warnings(blocks: list[dict], empty: list[int]) -> list[Issue]:
+    warnings = []
+    if empty:
+        warnings.append(Issue(code="PDF_PAGES_WITHOUT_TEXT", path="file",
+                              params={"pages": empty[:LISTED], "count": len(empty)}))  # fmt: skip
+    arabic = [block["page"] for block in blocks if ARABIC.search(block["text"])]
+    if arabic:
+        warnings.append(Issue(code="PDF_TEXT_ORDER_UNCERTAIN", path="file",
+                              params={"pages": arabic[:LISTED]}))  # fmt: skip
+    return warnings

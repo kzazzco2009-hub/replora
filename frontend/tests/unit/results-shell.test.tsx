@@ -88,6 +88,8 @@ describe.each([
       selector: "dt > span",
     });
     expect(chip.closest("dl > div")?.className).not.toContain("border");
+    // Sizes read like every other screen: "2.0 KB", not "2,048 byte" (P11 C-07).
+    expect(screen.getByText("2.0 KB")).toBeTruthy();
     expect(request).not.toHaveBeenCalled();
     fireEvent.click(button);
     await waitFor(() =>

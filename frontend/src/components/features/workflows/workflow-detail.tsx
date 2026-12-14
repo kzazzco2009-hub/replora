@@ -17,6 +17,7 @@ import {
   type WorkflowDetail as Detail,
 } from "@/lib/api/workflows";
 import { workflowsPath } from "@/lib/routes";
+import { useCan } from "@/lib/use-can";
 import { RunAgain } from "./run-again";
 import { DateTime } from "@/components/ui/date-time";
 
@@ -135,6 +136,8 @@ export function WorkflowDetail({
   const locale = useLocale();
   const query = useWorkflow(wsId, workflowId);
   const [deleting, setDeleting] = useState(false);
+  const mayRun = useCan("runs.create", wsId);
+  const maySave = useCan("workflows.save", wsId);
   const workflow = query.data;
 
   if (!workflow && query.isPending) {
@@ -183,14 +186,16 @@ export function WorkflowDetail({
           </div>
         </dl>
         <div className="flex flex-wrap gap-2">
-          <RunAgain wsId={wsId} workflow={workflow} />
-          <Button
-            variant="secondary"
-            className="motion-reduce:transition-none"
-            onClick={() => setDeleting(true)}
-          >
-            {t("delete")}
-          </Button>
+          {mayRun && <RunAgain wsId={wsId} workflow={workflow} />}
+          {maySave && (
+            <Button
+              variant="secondary"
+              className="motion-reduce:transition-none"
+              onClick={() => setDeleting(true)}
+            >
+              {t("delete")}
+            </Button>
+          )}
         </div>
       </header>
       <VersionHistory workflow={workflow} />

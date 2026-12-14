@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { LazyDialog as Dialog } from "@/components/ui/lazy-overlays";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isApiError } from "@/lib/api/problem";
@@ -16,6 +16,7 @@ import {
   useRun,
   type Run,
 } from "@/lib/api/runs";
+import { useCan } from "@/lib/use-can";
 import { RunPlan } from "./run-plan";
 import { RunResolve } from "./run-resolve";
 
@@ -24,6 +25,7 @@ export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
   const locale = useLocale();
   const query = useRun(wsId, runId);
   const operations = useOperations();
+  const mayApprove = useCan("runs.approve", wsId);
   const [confirmHash, setConfirmHash] = useState<string | null>(null);
   const attempt = useRef<{ hash: string; key: string } | null>(null);
   const approve = useMutation({
@@ -95,11 +97,14 @@ export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
     approve.mutate(attempt.current);
   }
 
+  // On a phone the approve bar stays above the tab bar (design.md §6, P11 C-03).
+  const stickyOnPhone = run.state === "AWAITING_APPROVAL" && mayApprove;
+
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-xl font-semibold">{t("runReview.heading")}</h1>
       <RunPlan run={run} />
-      {run.state === "NEEDS_REVIEW" && (
+      {run.state === "NEEDS_REVIEW" && mayApprove && (
         <RunResolve
           key={JSON.stringify([run.id, run.plan_hash, run.review_issues])}
           wsId={wsId}
@@ -107,7 +112,9 @@ export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
           reload={async () => (await query.refetch()).isSuccess}
         />
       )}
-      <section className="flex flex-col items-start gap-3 border-t border-line pt-4">
+      <section
+        className={`flex flex-col items-start gap-3 border-t border-line pt-4 ${stickyOnPhone ? "max-sm:sticky max-sm:bottom-12 max-sm:z-10 max-sm:bg-bg max-sm:pb-3" : ""}`}
+      >
         <p>
           {t("runReview.planHash")}{" "}
           <bdi className="font-mono">{run.plan_hash.slice(0, 8)}</bdi>
@@ -133,7 +140,10 @@ export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
             {t("runReview.openRun")}
           </Link>
         )}
-        {run.state === "AWAITING_APPROVAL" && (
+        {!mayApprove &&
+          (run.state === "AWAITING_APPROVAL" ||
+            run.state === "NEEDS_REVIEW") && <p>{t("viewer.approve")}</p>}
+        {run.state === "AWAITING_APPROVAL" && mayApprove && (
           <>
             {approve.isError && (
               <ul role="alert">

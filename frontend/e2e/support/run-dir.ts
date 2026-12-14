@@ -19,8 +19,8 @@ export const backendDir = path.resolve(import.meta.dirname, "../../../backend");
 
 const posix = (file: string) => file.replaceAll("\\", "/");
 
-/** The backend's env: a fresh SQLite DB and data folder for every run. */
+/** The backend's env: a fresh SQLite DB and data folder for every run, unless `E2E_DATABASE_URL` is set. */
 export const backendEnv = () => ({
-  DATABASE_URL: `sqlite:///${posix(dbPath())}`,
+  DATABASE_URL: process.env.E2E_DATABASE_URL ?? `sqlite:///${posix(dbPath())}`,
   DATA_DIR: posix(path.join(runDir(), "data")),
 });

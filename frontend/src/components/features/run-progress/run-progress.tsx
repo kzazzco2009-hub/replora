@@ -15,7 +15,10 @@ import {
   orderedNodes,
   useIssueParams,
 } from "@/components/features/run-review/run-plan";
-import { operationTitleKey } from "@/components/features/run-review/operation-labels";
+import {
+  nodeFileName,
+  operationTitleKey,
+} from "@/components/features/run-review/operation-labels";
 import { Button } from "@/components/ui/button";
 import { DateTime } from "@/components/ui/date-time";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -145,6 +148,7 @@ function Pipeline({
                       ? "active"
                       : "waiting";
             const Icon = stationIcons[status];
+            const fileName = nodeFileName(run, node.id);
             return (
               <li
                 key={node.id}
@@ -163,12 +167,11 @@ function Pipeline({
                           number: formatNumber(index + 1),
                         })}
                   </h3>
-                  <bdi
-                    dir="ltr"
-                    className="block wrap-anywhere font-mono text-sm"
-                  >
-                    {node.id}
-                  </bdi>
+                  {fileName && (
+                    <p className="text-sm text-ink-muted wrap-anywhere">
+                      <bdi>{fileName}</bdi>
+                    </p>
+                  )}
                   <p className="text-sm">
                     {t(`runProgress.station.${status}`)}
                   </p>
@@ -282,7 +285,7 @@ export function RunProgress({ wsId, runId }: { wsId: string; runId: string }) {
         events={events.data?.events ?? []}
         running={state === "RUNNING"}
       />
-      <RunActions runId={runId} state={state} cancel={cancel} />
+      <RunActions wsId={wsId} runId={runId} state={state} cancel={cancel} />
     </div>
   );
 }

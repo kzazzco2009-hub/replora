@@ -43,6 +43,7 @@ import {
 } from "@/lib/api/members";
 import { isApiError } from "@/lib/api/problem";
 import { useMe } from "@/lib/api/use-me";
+import { useCan } from "@/lib/use-can";
 import MembersLoading from "./loading";
 import { DateTime } from "@/components/ui/date-time";
 
@@ -185,9 +186,9 @@ function MembersTable({
   const rows: TableRowData<ColumnKey>[] = (members.data ?? []).map((member) => {
     const manage = manageable(member);
     const cells: Record<ColumnKey, ReactNode> = {
-      name: <bdi className="wrap-anywhere">{member.display_name}</bdi>,
+      name: <bdi>{member.display_name}</bdi>,
       email: (
-        <bdi dir="ltr" className="wrap-anywhere">
+        <bdi dir="ltr" className="whitespace-nowrap">
           {member.email}
         </bdi>
       ),
@@ -413,7 +414,7 @@ function InvitationsSection({ workspaceId }: { workspaceId: string }) {
     id: invitation.id,
     cells: {
       email: (
-        <bdi dir="ltr" className="wrap-anywhere">
+        <bdi dir="ltr" className="whitespace-nowrap">
           {invitation.email}
         </bdi>
       ),
@@ -586,8 +587,7 @@ export default function MembersPage() {
   const me = useMe();
   const membership = me.data?.memberships[0];
   const workspaceId = membership?.id;
-  const canManage =
-    membership?.role === "owner" || membership?.role === "admin";
+  const canManage = useCan("members.manage", workspaceId);
 
   if (me.isPending) return <MembersLoading />;
 

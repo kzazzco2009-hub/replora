@@ -8,11 +8,13 @@ starting point. Inputs are many tiny cells, the most memory per input byte.
 import io
 import sys
 import time
+import zipfile
 
 import psutil
 
 from app.core.engine.executor import OperationError
 from app.ops.csv_adapter import parse_csv
+from app.ops.docx_adapter import parse_docx
 from app.ops.json_adapter import parse_json
 from app.ops.txt_adapter import parse_txt
 from app.ops.xls_adapter import parse_xls
@@ -82,6 +84,21 @@ def xls_bytes(size: int) -> bytes:
     return out.getvalue()
 
 
+def docx_bytes(size: int, paragraph: str = "<w:p><w:r><w:t>1</w:t></w:r></w:p>") -> bytes:
+    """Stored, not deflated: repeated XML deflates past the ZIP ratio limit and is refused."""
+    head = '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+    body = paragraph * (size // len(paragraph))
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_STORED) as archive:
+        archive.writestr("word/document.xml", f"{head}<w:body>{body}</w:body></w:document>")
+    return out.getvalue()
+
+
+def docx_empty_bytes(size: int) -> bytes:
+    """Empty paragraphs: one element per `<`, the most tree per byte."""
+    return docx_bytes(size, "<w:p/>")
+
+
 CASES = {
     "csv": (csv_bytes, parse_csv),
     "txt": (txt_bytes, parse_txt),
@@ -89,6 +106,8 @@ CASES = {
     "xml": (xml_bytes, parse_xml),
     "xlsx": (xlsx_bytes, parse_xlsx),
     "xls": (xls_bytes, parse_xls),
+    "docx": (docx_bytes, parse_docx),
+    "docx-empty": (docx_empty_bytes, parse_docx),
 }
 
 
@@ -99,8 +118,9 @@ def main(kind: str, mib: float) -> None:
     before = process.memory_info().rss
     started = time.monotonic()
     try:
-        table, _ = parse(data, SOURCE)
-        result = f"cells={sum(len(row) for row in table.rows):,}"
+        parsed, _ = parse(data, SOURCE)
+        result = (f"cells={sum(len(row) for row in parsed.rows):,}" if hasattr(parsed, "rows")
+                  else f"blocks={len(parsed.blocks):,}")  # fmt: skip
     except OperationError as error:  # the cap: what matters is the memory spent before it
         result = f"refused={error.code}"
     info = process.memory_info()

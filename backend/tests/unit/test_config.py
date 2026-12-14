@@ -135,3 +135,23 @@ def test_api_docs_are_served_in_development():
     client = TestClient(create_app(make_settings(app_env="development")))
 
     assert client.get("/docs").status_code == 200
+
+
+SUPABASE = "postgresql://replora_app.ref:pw@aws-0-eu-central-1.pooler.supabase.com:6543/postgres"
+SECRETS = {"jwt_secret": FAKE_JWT, "mfa_key": "x" * 44}
+
+
+@pytest.mark.parametrize(
+    "url", [SUPABASE, SUPABASE + "?sslmode=prefer", SUPABASE + "?sslmode=disable"]
+)
+def test_production_refuses_a_postgres_url_without_tls(url):
+    """S-46: TLS to the database is required in production, not left to how the URL was pasted."""
+    with pytest.raises(ValidationError, match="sslmode"):
+        make_settings(app_env="production", database_url=url, **SECRETS)
+
+
+@pytest.mark.parametrize("mode", ["require", "verify-ca", "verify-full"])
+def test_production_accepts_a_postgres_url_with_tls(mode):
+    settings = make_settings(app_env="production", database_url=f"{SUPABASE}?sslmode={mode}",
+                             **SECRETS)  # fmt: skip
+    assert settings.database_url.endswith(mode)

@@ -68,11 +68,11 @@ describe.each([
         </NextIntlClientProvider>
       </div>,
     );
-    await screen.findByText(first.display_name);
+    await screen.findByRole("rowheader", { name: first.display_name });
   }
 
   function ask() {
-    const button = screen.getByRole("button", {
+    const button = within(screen.getByRole("table")).getByRole("button", {
       name: named(first.display_name),
     });
     button.focus();

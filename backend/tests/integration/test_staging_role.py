@@ -10,8 +10,8 @@ import uuid
 import pytest
 from alembic import command
 from sqlalchemy import make_url, text
-from sqlalchemy.exc import OperationalError
-from test_migrations import alembic
+from sqlalchemy.exc import OperationalError, ProgrammingError
+from test_migrations import INSERT, alembic
 
 from app.config import REPO_ROOT
 from app.db.engine import make_engine
@@ -19,6 +19,8 @@ from app.db.engine import make_engine
 SPEC = importlib.util.spec_from_file_location(
     "db_role", REPO_ROOT / "backend" / "scripts" / "staging" / "db_role.py"
 )
+LOCAL = ("localhost", "127.0.0.1")
+"""CI's throwaway Postgres (P18.7 runs the suite on the staging server, where these skip)."""
 db_role = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(db_role)
 
@@ -27,6 +29,8 @@ SPEC.loader.exec_module(db_role)
 def url(db_url) -> str:
     if not db_url.startswith("postgresql"):
         pytest.skip("roles are Postgres only (CI's Postgres job)")
+    if make_url(db_url).host not in LOCAL:
+        pytest.skip("roles are server-wide: never set `replora_app`'s password on a shared server")
     return db_url
 
 
@@ -64,18 +68,30 @@ def test_the_role_logs_in_with_its_password_only(url, role):
         login(url, role, "wrong-password-123")
 
 
-def test_the_role_owns_every_table_and_can_migrate(url, role):
+def as_login(url: str, role: str, password: str) -> str:
+    return make_url(url).set(username=role, password=password).render_as_string(hide_password=False)
+
+
+def test_the_owner_migrates_and_the_app_only_uses_rows(url, role):
+    """S-44: `role` stands in for `replora_owner`; the backend logs in as `replora_app`."""
     command.upgrade(alembic(url), "0014")
     with make_engine(url).begin() as connection:
-        db_role.make_role(connection, role, "right-password-123")
+        db_role.make_role(connection, role, "owner-password-123")
+        db_role.make_role(connection, db_role.APP, "app-password-123")
+        db_role.schema_rights(connection, role, db_role.APP)
         db_role.hand_over_tables(connection, role)
         owners = set(connection.scalars(text(
             "SELECT tableowner FROM pg_tables WHERE schemaname = 'public'"
         )))  # fmt: skip
 
     assert owners == {role}
-    as_role = make_url(url).set(username=role, password="right-password-123")
-    command.upgrade(alembic(as_role.render_as_string(hide_password=False)), "head")
+    command.upgrade(alembic(as_login(url, role, "owner-password-123")), "head")
+    with make_engine(as_login(url, db_role.APP, "app-password-123")).begin() as connection:
+        connection.execute(INSERT, {"id": "0" * 32, "email": "a@example.com"})
+        assert connection.scalar(text("SELECT count(*) FROM users")) == 1
+    app = make_engine(as_login(url, db_role.APP, "app-password-123"))
+    with app.begin() as connection, pytest.raises(ProgrammingError, match="permission denied"):
+        connection.execute(text("CREATE TABLE extra (id int)"))
 
 
 def test_running_it_twice_changes_nothing(url, role):

@@ -74,6 +74,22 @@ describe.each([
     expect(await download()).toBeTruthy();
   });
 
+  // The real API calls every column text. `<bdi>` gives the value its own direction
+  // (left to right with no letters in it), so Arabic does not show -5.00 as 5.00-.
+  it("isolates a negative value from the page's direction", async () => {
+    show({ ...artifact, row_count: null }, () =>
+      HttpResponse.json({
+        columns: [{ name: "difference", type: "string", nullable: true }],
+        rows: [{ row: 0, status: "value_diff", cells: ["-5.00"] }],
+        total: 1,
+        offset: 0,
+      }),
+    );
+    const value = await screen.findByText("-5.00");
+    expect(value.tagName).toBe("BDI");
+    expect(value.getAttribute("dir")).toBeNull();
+  });
+
   it("offers only the download for a non-CSV output, with no preview request or error", async () => {
     const preview = vi.fn(() => HttpResponse.json({}));
     show({ ...artifact, name: "report.xlsx", format: "xlsx" }, preview);

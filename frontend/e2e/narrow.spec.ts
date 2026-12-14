@@ -24,14 +24,7 @@ interface KnownIssue extends Finding {
   screen: string;
   note: string;
 }
-const KNOWN_ISSUES: KnownIssue[] = [
-  {
-    screen: "settings",
-    check: "scroll",
-    element: "page",
-    note: "The profile form is 381 px wide, en and ar. Fixed by #345 (open); remove this entry when it merges.",
-  },
-];
+const KNOWN_ISSUES: KnownIssue[] = [];
 
 const measure = (page: Page) =>
   page.evaluate(() => {

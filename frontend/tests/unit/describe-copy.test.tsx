@@ -86,6 +86,31 @@ describe.each([
     expect(texts.filter((text) => rawKey.test(text))).toEqual([]);
   });
 
+  it("does not show the draft's id on the created screen (P11 C-13)", async () => {
+    setScenario("drafts_create", "ok");
+    const { container } = render(
+      wrap(<DescribeStep wsId="ws-1" files={files} onBack={vi.fn()} />),
+    );
+    const template = messages.templates.reconcile;
+    fireEvent.click(
+      await screen.findByRole("radio", { name: new RegExp(template.title) }),
+    );
+    for (const [index, file] of files.entries()) {
+      fireEvent.click(
+        screen.getByLabelText(template.inputs[`${index}` as "0" | "1"]),
+      );
+      fireEvent.click(screen.getByRole("option", { name: file.displayName }));
+    }
+    fireEvent.click(
+      screen.getByRole("button", { name: messages.describe.createDraft }),
+    );
+    await screen.findByRole("heading", {
+      name: messages.describe.draftCreatedHeading,
+    });
+    expect(container.textContent).not.toContain("000000000301");
+    expect(container.querySelector(".font-mono")).toBeNull();
+  });
+
   it("explains the reconcile and merge template plans", () => {
     const draft = (explanation: Draft["explanation"]) =>
       ({

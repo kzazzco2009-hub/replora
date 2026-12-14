@@ -101,10 +101,10 @@ Each project runs in `ar` and `en` and in `light` and `dark`, through the test p
 - [ ] T10.U2 Role-based UI: a viewer sees no upload, approve or delete actions. A direct URL to an admin page shows the 403/404 state (the API is still the authority).
 
 ## F8 — UX iteration and accessibility (Phase 11)
-- [ ] T11.1 axe: zero serious or critical violations on all screens × AR and EN × light and dark.
+- [x] T11.1 axe: zero serious or critical violations on all screens × AR and EN × light and dark. *(2026-12-10, `main` `02c17d3`: `playwright test a11y reduced-motion`, 226 passed on a production build; 25 screens × phone and laptop × 2 themes × 2 languages, no known issues)*
 - [ ] T11.2 Keyboard-only run of the full wizard. The focus order is logical in both LTR and RTL. The rail is navigable with the arrow keys.
-- [ ] T11.3 Every token text/background pair passes WCAG AA in both themes (automated).
-- [ ] T11.4 With `reducedMotion: 'reduce'`, no non-essential animation runs and skeletons are static.
+- [x] T11.3 Every token text/background pair passes WCAG AA in both themes (automated). *(2026-12-10: `vitest run contrast`, 42 passed)*
+- [x] T11.4 With `reducedMotion: 'reduce'`, no non-essential animation runs and skeletons are static. *(2026-12-10: the same 226-pass run, `reduced-motion.spec.ts` on all 25 screens in English, light; skeletons use `motion-reduce:animate-none`)*
 - [ ] T11.5 Screen-reader smoke test (NVDA on Windows, VoiceOver on iOS) for the wizard and results. Run state changes are announced politely.
 - [ ] T11.6 Visual regression baselines are committed for the 12-shot matrix of every screen.
 - [ ] T11.7 Usability sessions (≥ 3 people): task success ≥ 90 % for "reconcile two files" without help.

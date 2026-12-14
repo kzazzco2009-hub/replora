@@ -37,6 +37,17 @@ export function ParamControl(props: ParamControlProps) {
       </label>
     );
   }
+  if (Array.isArray(value)) {
+    return (
+      <ColumnsControl
+        label={label}
+        columns={field.columns ?? []}
+        value={value}
+        error={error}
+        onChange={onChange}
+      />
+    );
+  }
   if (kind === "enum" || kind === "column") {
     const choices =
       kind === "enum" ? spec.enum! : [...new Set([...columns, value])];
@@ -120,5 +131,55 @@ function ListControl({
         {error ?? t("onePerLine")}
       </p>
     </div>
+  );
+}
+
+/** A list of column names, picked from the files; a name the files lack stays until unticked. */
+function ColumnsControl({
+  label,
+  columns,
+  value,
+  error,
+  onChange,
+}: {
+  label: string;
+  columns: string[];
+  value: string[];
+  error?: string;
+  onChange: (value: string[]) => void;
+}) {
+  const t = useTranslations("describe.params");
+  const id = useId();
+  return (
+    <fieldset aria-describedby={`${id}-hint`} className="min-w-0">
+      <legend className="text-sm font-medium text-ink">{label}</legend>
+      <div className="flex flex-wrap gap-x-4">
+        {[...new Set([...columns, ...value])].map((column) => (
+          <label
+            key={column}
+            className="flex min-h-11 min-w-0 items-center gap-2"
+          >
+            <input
+              type="checkbox"
+              checked={value.includes(column)}
+              onChange={(event) =>
+                onChange(
+                  event.target.checked
+                    ? [...value, column]
+                    : value.filter((item) => item !== column),
+                )
+              }
+            />
+            <bdi className="whitespace-pre-wrap wrap-anywhere">{column}</bdi>
+          </label>
+        ))}
+      </div>
+      <p id={`${id}-hint`} className="flex items-center gap-1 text-ink-muted">
+        {error ? (
+          <AlertCircle aria-hidden="true" size={16} className="text-missing" />
+        ) : null}
+        {error ?? t("pickColumns")}
+      </p>
+    </fieldset>
   );
 }
