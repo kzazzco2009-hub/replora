@@ -523,6 +523,9 @@
     "OCR_LOW_CONFIDENCE": {
       "description": "Warning: some lines were read with low confidence (below 0.80); check the whole page (params.pages, params.count: lines)."
     },
+    "OCR_ARABIC_REVIEW": {
+      "description": "Warning: Arabic text from OCR is always reviewed, whatever its confidence (D6); check the pages against the original (params.pages, params.count: pages)."
+    },
     "OCR_PAGES_WITHOUT_TEXT": {
       "description": "Warning: some pages gave no text (params.pages, params.count)."
     },
