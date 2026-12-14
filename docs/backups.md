@@ -36,10 +36,10 @@ Remove-Item D:\Backups\replora\$name.dump
 
 ## Restore (the drill, T18.7)
 
-Target: a **new, empty** Supabase project, with the Data API off (`docs/rls_design.md`). Time it from the decrypt to the last check. NFR‑10 sets the RTO at 4 h or less.
+Target: a **new, empty** database. There is one Supabase project (decision P18.1), so the drill uses `replora_drill` in it, like `replora_test`; after a real loss of the project, create a new one first (Frankfurt, Data API off, `docs/rls_design.md`). Time it from the decrypt to the last check. NFR‑10 sets the RTO at 4 h or less.
 
 1. Decrypt: `& "C:\Program Files\7-Zip\7z.exe" x D:\Backups\replora\<name>.7z -oD:\Backups\replora\restore`.
-2. Make the roles: run `db_role.py` as `postgres` on the new project. The tables' policies and grants name `replora_app`, so the roles must exist before the restore.
+2. Make the roles before the restore, because the tables' policies and grants name `replora_app`. Roles belong to the whole project, so in the same project they already exist; in a new project, run `db_role.py` as `postgres` first.
 3. Restore as `postgres`, skipping the dump's `CREATE SCHEMA public` (a new database already has one):
 
    ```powershell
@@ -53,8 +53,8 @@ Target: a **new, empty** Supabase project, with the Data API off (`docs/rls_desi
 5. Check, as `replora_owner`:
    - `alembic current` is the backup's revision, and `alembic check` reports no changes;
    - `rls_check.py` reports `none` for every problem.
-6. Run the API against it: point a preview's `DATABASE_URL` (as `replora_app`) at the new project, then sign in and run a chain (`scripts/spike/run_checks.py`).
-7. Delete the decrypted dump. The drill project is kept: it becomes the previews' own database (decision P18.1, S‑81), which P19.2 resets.
+6. Run the API against it: `uv run python -m app.dev` with `DATABASE_URL` set to `replora_app` on the restored database, then sign in and run a chain (`scripts/spike/run_checks.py http://127.0.0.1:8000 --chain-only`).
+7. Delete the decrypted dump and drop `replora_drill`.
 
 **Rehearsal (local Postgres 17, 2026-12-11):**
 - Setup: a database at `0016` with three users, dumped as above and encrypted.
@@ -64,4 +64,4 @@ Target: a **new, empty** Supabase project, with the Data API off (`docs/rls_desi
 
 ## Free-plan note
 
-A Free account has two active projects: staging, promoted to production (decision P18.1), and `replora-preview`, the drill target that the previews then use. No third project is needed.
+Replora uses one Free project: staging, promoted to production (decision P18.1). The drill and the test suite use their own databases in it (`replora_drill`, `replora_test`), dropped before go-live.
