@@ -49,24 +49,28 @@ def file_facts(label: str, format_: FileFormat, content: bytes) -> FileFacts:
 
     An image, or a PDF without a text layer, gives the columns OCR will give (`reads` is `scan`).
     """
+    read = read_table(format_, content)
+    if read is None:
+        return FileFacts(label=label[:MAX_LABEL], format=format_, columns=SCAN_COLUMNS,
+                         reads="scan")  # fmt: skip
+    return facts_of(label, format_, *read)
+
+
+def read_table(format_: FileFormat, content: bytes) -> tuple[Table, Reads] | None:
+    """The table a workflow starts from, or None for a scan, which only OCR reads.
+
+    A DOCX or PPTX gives its first table, or, without one, its text lines (`reads` says which, so
+    the planner picks the matching chain). A PDF gives its text lines; an image, or a PDF without
+    a text layer, is a scan.
+    """
     if format_ in IMAGES:
-        return _scan(label, format_)
+        return None
     try:
-        table, reads = read_table(format_, content)
+        parsed, _ = PARSERS[format_](content, {})
     except OperationError as error:
         if error.code != "PDF_NEEDS_OCR":
             raise
-        return _scan(label, format_)
-    return facts_of(label, format_, table, reads)
-
-
-def read_table(format_: FileFormat, content: bytes) -> tuple[Table, Reads]:
-    """The table a workflow starts from.
-
-    A DOCX or PPTX gives its first table, or, without one, its text lines (`reads` says which, so
-    the planner picks the matching chain). A PDF always gives its text lines.
-    """
-    parsed, _ = PARSERS[format_](content, {})
+        return None
     return _table(format_, parsed)
 
 
@@ -78,10 +82,6 @@ def facts_of(label: str, format_: FileFormat, table: Table, reads: Reads) -> Fil
         columns.append(Column(name=name, kind=_kind(values),
                               unique=bool(values) and len(set(values)) == len(values)))  # fmt: skip
     return FileFacts(label=label[:MAX_LABEL], format=format_, columns=columns, reads=reads)
-
-
-def _scan(label: str, format_: FileFormat) -> FileFacts:
-    return FileFacts(label=label[:MAX_LABEL], format=format_, columns=SCAN_COLUMNS, reads="scan")
 
 
 def _table(format_: FileFormat, parsed) -> tuple[Table, Reads]:
