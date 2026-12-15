@@ -12,8 +12,16 @@ export interface SheetProps {
   closeLabel: string;
   description?: string;
   onCloseAutoFocus?: (event: Event) => void;
+  /** Below `sm`, rise from the bottom edge instead of sliding in from the side. */
+  bottomOnPhone?: boolean;
   children: ReactNode;
 }
+
+const sidePanel =
+  "inset-y-0 end-0 w-[90vw] max-w-sm data-[state=open]:animate-[sheet-slide-in_var(--duration-base)_ease-out] data-[state=closed]:animate-[sheet-slide-out_var(--duration-base)_ease-in]";
+
+const bottomSheet =
+  "max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[80dvh] max-sm:rounded-t-panel max-sm:data-[state=open]:animate-[sheet-rise_var(--duration-base)_ease-out] max-sm:data-[state=closed]:animate-[sheet-sink_var(--duration-base)_ease-in] sm:inset-y-0 sm:end-0 sm:w-[90vw] sm:max-w-sm sm:data-[state=open]:animate-[sheet-slide-in_var(--duration-base)_ease-out] sm:data-[state=closed]:animate-[sheet-slide-out_var(--duration-base)_ease-in]";
 
 /**
  * A side panel that slides in from the inline-end edge (right in EN/LTR,
@@ -31,6 +39,7 @@ export function Sheet({
   closeLabel,
   description,
   onCloseAutoFocus,
+  bottomOnPhone,
   children,
 }: SheetProps) {
   return (
@@ -42,7 +51,7 @@ export function Sheet({
         <RadixDialog.Content
           onCloseAutoFocus={onCloseAutoFocus}
           aria-describedby={undefined}
-          className="fixed inset-y-0 end-0 flex w-[90vw] max-w-sm flex-col gap-3 overflow-y-auto bg-surface-raised p-6 text-ink outline-none data-[state=open]:animate-[sheet-slide-in_var(--duration-base)_ease-out] data-[state=closed]:animate-[sheet-slide-out_var(--duration-base)_ease-in]"
+          className={`fixed flex flex-col gap-3 overflow-y-auto bg-surface-raised p-6 text-ink outline-none ${bottomOnPhone ? bottomSheet : sidePanel}`}
         >
           <div className="flex items-start justify-between gap-4">
             <RadixDialog.Title className="text-lg font-semibold">
