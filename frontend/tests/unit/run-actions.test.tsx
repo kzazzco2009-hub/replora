@@ -54,7 +54,9 @@ describe.each([
 
   async function confirmCancel() {
     fireEvent.click(await screen.findByRole("button", { name: labels.cancel }));
-    const dialog = screen.getByRole("dialog", { name: labels.confirmCancel });
+    const dialog = await screen.findByRole("dialog", {
+      name: labels.confirmCancel,
+    });
     expect(dialog.closest("[dir]")?.getAttribute("dir")).toBe(dir);
     fireEvent.click(
       within(dialog).getByRole("button", { name: labels.cancel }),

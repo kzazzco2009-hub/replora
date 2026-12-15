@@ -68,6 +68,9 @@ def test_a_version_below_one_cannot_be_registered(version):
     assert caught.value.code == "OP_VERSION_INVALID"
 
 
+STRING, ENUM, FILE_HINT = {"type": "string"}, {"enum": ["a"]}, {"x-replora-widget": "file"}
+
+
 @pytest.mark.parametrize(
     "params_schema",
     [
@@ -76,6 +79,8 @@ def test_a_version_below_one_cannot_be_registered(version):
         {"type": "object", "properties": {"x": {"$ref": "#/$defs/y"}}},
         {"type": "object", "properties": {"x": {"type": "number"}}},
         {"type": "object", "properties": {"x": {"type": "array", "items": {"type": "integer"}}}},
+        {"type": "object", "properties": {"x": {"type": "array", "items": STRING | ENUM}}},
+        {"type": "object", "properties": {"x": {"type": "array", "items": STRING | FILE_HINT}}},
         {"type": "string"},
         {"type": "object", "properties": {"x": {"type": "strng"}}},
     ],
@@ -98,6 +103,7 @@ def test_the_supported_subset_is_accepted():
             "strict": {"type": "boolean", "default": False},
             "mode": {"type": "string", "enum": ["exact", "fuzzy"]},
             "columns": {"type": "array", "items": {"type": "string"}},
+            "picked": {"type": "array", "items": STRING | {"x-replora-widget": "column"}},
         },
     }
     registry = OperationRegistry([contract(params_schema=schema)])

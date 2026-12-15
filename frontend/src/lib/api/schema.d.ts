@@ -2118,6 +2118,16 @@ export interface components {
              * @default []
              */
             warnings: components["schemas"]["Issue"][];
+            /**
+             * Rows In
+             * @description Rows in the step's table inputs, together; null when it reads no table
+             */
+            rows_in?: number | null;
+            /**
+             * Rows Out
+             * @description Rows in the step's table output; null when it outputs none
+             */
+            rows_out?: number | null;
         };
         /**
          * RunState

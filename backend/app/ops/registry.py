@@ -16,6 +16,8 @@ from app.core.registry import OperationRegistry
 from app.core.validation import Issue
 from app.ocr import engine as ocr_engine
 from app.ops import outputs
+from app.ops.clean import clean_text
+from app.ops.columns import select_columns
 from app.ops.compare import compare
 from app.ops.csv_adapter import parse_csv
 from app.ops.document import Document, lines_of, table_of
@@ -36,6 +38,17 @@ from app.ops.zip_adapter import extract_member
 
 TEXT, LIST = {"type": "string"}, {"type": "array", "items": {"type": "string"}}
 COLUMN = {"type": "string", "x-replora-widget": "column"}  # the form offers the input's columns
+# Several of them, ticked. Not map_columns: its source and target pair up by position.
+COLUMNS = {"type": "array", "items": COLUMN}
+AS_IS = "as_is"
+
+
+def _enum(*values: str) -> dict:
+    return {"type": "string", "enum": list(values), "default": values[0]}
+
+
+def _flag(default: bool) -> dict:
+    return {"type": "boolean", "default": default}
 
 
 def _contract(op_id, inputs, outputs_, required=(), **properties) -> OperationContract:
@@ -73,8 +86,8 @@ CONTRACTS = [
     _contract("ocr", [("file", T.RAW_FILE, True)], [("text", T.TEXT_DOCUMENT)],
               language={"type": "string", "enum": ["ar", "en"]}),
     _contract("normalize", [("table", T.TABULAR, True)], [("table", T.TABULAR)], key=COLUMN,
-              key_case={"type": "string", "enum": ["upper", "lower", "as_is"]}, numbers=LIST,
-              dates=LIST, date_order={"type": "string", "enum": ["DMY", "MDY"]}),
+              key_case={"type": "string", "enum": ["upper", "lower", "as_is"]}, numbers=COLUMNS,
+              dates=COLUMNS, date_order={"type": "string", "enum": ["DMY", "MDY"]}),
     _contract("map_columns", [("table", T.TABULAR, True)], [("table", T.TABULAR)],
               ["source", "target"], source=LIST, target=LIST),
     _contract("compare", [("left", T.TABULAR, True), ("right", T.TABULAR, True)],
@@ -90,6 +103,12 @@ CONTRACTS = [
     _contract("export_csv", [("table", T.TABULAR, True)], [("file", T.OUTPUT_FILE)],
               encoding={"type": "string", "enum": ["utf-8-sig", "utf-8"]}),
     _contract("export_xlsx", [("table", T.TABULAR, True)], [("file", T.OUTPUT_FILE)]),
+    _contract("select_columns", [("table", T.TABULAR, True)], [("table", T.TABULAR)], ["columns"],
+              columns={**COLUMNS, "minItems": 1}, mode=_enum("keep", "drop")),
+    _contract("clean_text", [("table", T.TABULAR, True)], [("table", T.TABULAR)], ["columns"],
+              columns={**COLUMNS, "minItems": 1}, spaces=_flag(True), invisible=_flag(True),
+              case=_enum(AS_IS, "upper", "lower"), digits=_enum(AS_IS, "latin"),
+              arabic_marks=_flag(False), arabic_letters=_enum(AS_IS, "fold")),
 ]  # fmt: skip
 REGISTRY = OperationRegistry(CONTRACTS)
 
@@ -207,6 +226,14 @@ def _map(inputs, params) -> Result:
                                                       {"mapping": mapping}))  # fmt: skip
 
 
+def _select(inputs, params) -> Result:
+    return _table("select_columns", select_columns(Table.from_data(inputs["table"]), params))
+
+
+def _clean(inputs, params) -> Result:
+    return _table("clean_text", *clean_text(Table.from_data(inputs["table"]), params))
+
+
 def _compare(inputs, params) -> Result:
     report, warnings = compare(Table.from_data(inputs["left"]), Table.from_data(inputs["right"]),
                                params)  # fmt: skip
@@ -285,4 +312,6 @@ HANDLERS: dict[tuple[str, int], Handler] = {
     ("append_rows", 1): _append,
     ("export_csv", 1): _export,
     ("export_xlsx", 1): _export_xlsx,
+    ("select_columns", 1): _select,
+    ("clean_text", 1): _clean,
 }  # fmt: skip

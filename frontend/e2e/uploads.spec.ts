@@ -2,6 +2,7 @@ import { truncateSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import contract from "../../contracts/openapi.json" with { type: "json" };
+import { sampleDocx } from "./support/docx";
 import { translator, type Locale } from "./support/messages";
 
 /** T10.2: upload edge cases on the new-run screen, EN and AR. */
@@ -78,6 +79,21 @@ for (const locale of ["en", "ar"] as const) {
         t("errors.rejection.FILE_TYPE_UNSUPPORTED", { types }),
       );
       await expect(next).toBeDisabled();
+    });
+
+    test("a Word document shows its type name and icon", async ({ page }) => {
+      const { browse, row } = await open(page);
+      await browse.setInputFiles({
+        name: "memo.docx",
+        mimeType:
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        buffer: sampleDocx(),
+      });
+      const memo = row("memo.docx");
+      await expect(memo).toContainText(
+        t("upload.ready", { type: t("fileTypes.docx") }),
+      );
+      await expect(memo.locator('[data-file-type="docx"]')).toBeVisible();
     });
 
     test("one byte over the size limit is blocked before any request", async ({

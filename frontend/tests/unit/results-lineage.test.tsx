@@ -59,7 +59,9 @@ describe.each([
     );
     const region = await screen.findByRole("region", { name: labels.preview });
     expect(within(region).getAllByRole("row")).toHaveLength(101);
-    const name = labels.lineage.openRow.replace("{row}", "107");
+    // The API counts rows from 0 (the first mock row of this page is 107); the table and the sheet count from 1.
+    expect(within(region).getAllByRole("rowheader")[0].textContent).toBe("108");
+    const name = labels.lineage.openRow.replace("{row}", "108");
     const opener = screen.getByRole("button", { name });
     expect(request).not.toHaveBeenCalled();
     fireEvent.click(opener.closest("tr")!);
@@ -69,6 +71,7 @@ describe.each([
     expect(dialog.className).toContain("end-0");
     expect(dialog.closest("[dir]")?.getAttribute("dir")).toBe(dir);
     expect(await within(dialog).findByText(member)).toBeTruthy();
+    expect(within(dialog).getByText("108")).toBeTruthy();
     expect(dialog.querySelector("em")).toBeNull();
     expect(
       within(dialog).getByText(messages.operations.compare.title, {

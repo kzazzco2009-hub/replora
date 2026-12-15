@@ -141,21 +141,23 @@ frontend/
 ### F6 — App pages, settings, onboarding (P10.7, P10.9, P10.10)
 - [x] P10.7 Home (recent runs), Files, Runs history. Settings: profile, language, theme, timezone; Security (MFA enroll with QR and recovery codes shown once, disable MFA); Members and invitations (by role); Export my data; Delete account (danger zone with typed confirmation). An invitation-accept page.
   - Status (2026-12-05): done (#204 and #205 merged). "Saved workflows" on the workspace home moved to P13.4 (agreed with Developer A).
-- [ ] P10.9 First-run onboarding: "Try it with sample files" runs the sample reconciliation once. It can be dismissed and reopened from settings ("show getting started again").
-  - Status (2026-12-05): card and dismiss done; the "show getting started again" action in settings is next.
+- [x] P10.9 First-run onboarding: "Try it with sample files" runs the sample reconciliation once. It can be dismissed and reopened from settings ("show getting started again").
+  - Status (2026-12-11): done (#287, merged `17389b1`; per browser, `localStorage`). "Try it with sample files" loads the bilingual sample orders and payments files and walks through the wizard once.
 - [x] P10.10 Dates in the user's timezone and locale via `Intl`. Western digits by default, with Arabic-Indic digits as a display-only option. The first zone comes from the browser (`Intl.DateTimeFormat().resolvedOptions().timeZone`), sent in the sign-up request when non-empty (UTC when omitted); it is editable in Settings.
 
 ### F7 — Real API integration (P10.8) · Gate G10
-- [ ] P10.8 Turn MSW off and run the full suite against the local backend (`uv run python -m app.seed` creates the demo data). Fix mismatches through Change Requests only.
-  - Status (2026-12-05): Playwright harness (#280) and the golden flow in English and Arabic (#283) are merged; #285 fixes the three frontend bugs it found. Next: auth/MFA/members flows, then use `app.seed` and `app.dev` (#284) to simplify the web servers.
+- [x] P10.8 Turn MSW off and run the full suite against the local backend (`uv run python -m app.seed` creates the demo data). Fix mismatches through Change Requests only.
+  - Status (2026-12-11): done (#280, #283–#285, #317–#320): the Playwright suite runs the app against the real backend, 253 passed on `1bcb87d`, 2026-12-07; the mismatches it found were frontend bugs, fixed in #285.
 - [ ] Tests T10.* · Security S‑65, S‑66 · **I3 → Gate G10 (joint)**
 
 ### F8 — UX iteration and accessibility (Phase 11) · Gate G11
-- [ ] P11.1 Screenshot matrix for every screen: 390, 820 and 1440 px × light and dark × AR and EN (12 shots each).
-- [ ] P11.2 Critique every shot with the design.md §10 checklist and log the findings (high, medium, low) in session_log.
+- [x] P11.1 Screenshot matrix for every screen: 390, 820 and 1440 px × light and dark × AR and EN (12 shots each).
+  - Done (2026-12-10, `main` `02c17d3`): `pnpm e2e:shots`, 26 passed, 25 screens × 12 shots.
+- [x] P11.2 Critique every shot with the design.md §10 checklist and log the findings (high, medium, low) in session_log.
+  - Done (2026-12-10): all 25 screens reviewed; findings in `p11-findings.md` (rounds 1 and 2) and `p11-critique.md` (#421). Claude's review, not a person's. The open medium findings belong to P11.3.
 - [ ] P11.3 Fix, re-shoot and re-critique. At least 2 rounds, until no high or medium findings remain.
-- [ ] P11.4 Accessibility: zero serious or critical axe violations, the full flow works by keyboard, focus is visible, contrast is AA, reduced motion is respected, and screen-reader labels exist in both languages.
-  - Status (2026-12-05): axe audit of every screen (#241) and upload label (#244) merged, no dedicated keyboard/contrast pass yet.
+- [x] P11.4 Accessibility: zero serious or critical axe violations, the full flow works by keyboard, focus is visible, contrast is AA, reduced motion is respected, and screen-reader labels exist in both languages.
+  - Done (2026-12-10, `main` `6646f87`): `playwright test a11y keyboard reduced-motion`, 250 passed on a production build (the keyboard spec runs the whole flow in AR and EN and checks the focus ring at each stop; no known issues); `vitest run contrast`, 42 passed. A real screen reader is still untested (T11.5).
 - [ ] P11.5 Usability sessions with 3 or more people (Arabic and English). Fix the issues found.
 - [ ] Tests T11.* · **Gate G11**
 

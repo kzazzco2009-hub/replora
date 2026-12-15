@@ -71,6 +71,30 @@
     },
     "ocr": {
       "title": "Read text from an image or a scan"
+    },
+    "filter_rows": {
+      "title": "Keep matching rows"
+    },
+    "select_columns": {
+      "title": "Choose columns"
+    },
+    "sort_rows": {
+      "title": "Sort rows"
+    },
+    "dedupe_rows": {
+      "title": "Remove duplicate rows"
+    },
+    "clean_text": {
+      "title": "Clean up text"
+    },
+    "split_column": {
+      "title": "Split a column"
+    },
+    "merge_columns": {
+      "title": "Merge columns"
+    },
+    "append_zip_tables": {
+      "title": "Combine the tables in a ZIP"
     }
   },
   "results": {
@@ -322,6 +346,7 @@
     "loadingPlan": "Loading plan",
     "retry": "Try again",
     "pipeline": "Plan steps",
+    "stepOf": "Step {position} of {total}",
     "emptyPlan": "This plan has no steps.",
     "unknownOperation": "Workflow step",
     "inputs": "Inputs",
@@ -499,7 +524,15 @@
       "TABLE_NOT_FOUND": "There is no table {tableText} here. Tables in this document or slide: {tablesText}. Check the table number, or upload the right file.",
       "TABLE_DUPLICATE_HEADER": "Some table columns have the same name: {columnsText}. Give each column its own name, then upload the file again.",
       "TABLE_MERGED_CELLS": "Merged table cells keep their value only in the first cell. Cells to check (R is the row, C the column) include {cellsText}.",
-      "TABLES_IGNORED": "Only one table was read. {count, plural, one {One other table was not.} other {{countText} other tables were not.}} Check that it is the table you need."
+      "TABLES_IGNORED": "Only one table was read. {count, plural, one {One other table was not.} other {{countText} other tables were not.}} Check that it is the table you need.",
+      "FILTER_VALUE_INVALID": "The filter value can't be read as the chosen type: a number, or a date written YYYY-MM-DD.",
+      "FILTER_UNREADABLE": "Some cells couldn't be read as the chosen type, so their rows were left out. Check them before you continue.",
+      "SORT_UNREADABLE": "Some cells couldn't be read as numbers or dates, so they were sorted last. Check them.",
+      "COLUMNS_NONE_LEFT": "This step would remove every column. Keep at least one.",
+      "COLUMN_EXISTS": "A column with this name already exists. Choose another name.",
+      "CLEAN_EMPTIED": "Cleaning left some cells empty that had text before. Check them.",
+      "ZIP_MEMBERS_SKIPPED": "Some files in the ZIP aren't tables, so they were skipped. Check that you don't need them.",
+      "ZIP_NO_TABLES": "The ZIP has no table files (CSV, Excel, JSON or XML) to combine."
     },
     "run": {
       "RUN_TIMEOUT": "The run took longer than its time limit of {seconds, plural, one {{secondsText} second} other {{secondsText} seconds}}, so it was stopped.",
@@ -636,6 +669,7 @@
       "invalid": "This value isn't allowed.",
       "default": "Default",
       "pickColumn": "Pick a column",
+      "pickColumns": "Tick every column that applies.",
       "onePerLine": "One per line.",
       "fields": {
         "key": "Key column",
@@ -648,7 +682,32 @@
         "key_case": "Key letter case",
         "numbers": "Number columns",
         "dates": "Date columns",
-        "date_order": "Date order"
+        "date_order": "Date order",
+        "column": "Column",
+        "test": "Condition",
+        "values": "Any of these values",
+        "upper": "Up to (for “between”)",
+        "as": "Read the cells as",
+        "columns": "Columns",
+        "mode": "Keep or remove",
+        "by": "Sort by",
+        "descending": "Largest or latest first",
+        "keep": "Which row to keep",
+        "match": "How to compare",
+        "spaces": "Tidy spaces",
+        "invisible": "Remove invisible characters",
+        "case": "Letter case",
+        "digits": "Digits",
+        "arabic_marks": "Remove Arabic diacritics and tatweel",
+        "arabic_letters": "Arabic letter forms",
+        "separator": "Separator",
+        "into": "Put the result in",
+        "from": "Split from",
+        "keep_original": "Keep the original column",
+        "keep_originals": "Keep the original columns",
+        "skip_empty": "Skip empty cells",
+        "pattern": "Files to use, e.g. *.csv",
+        "sheet": "Sheet"
       },
       "options": {
         "utf-8-sig": "UTF-8 (opens correctly in Excel)",
@@ -657,14 +716,40 @@
         "lower": "Lower case",
         "as_is": "As written",
         "DMY": "Day, month, year",
-        "MDY": "Month, day, year"
+        "MDY": "Month, day, year",
+        "equals": "Equals",
+        "not_equals": "Doesn't equal",
+        "contains": "Contains",
+        "not_contains": "Doesn't contain",
+        "starts_with": "Starts with",
+        "ends_with": "Ends with",
+        "one_of": "Is one of",
+        "empty": "Is empty",
+        "not_empty": "Isn't empty",
+        "greater": "Greater than",
+        "greater_or_equal": "At least",
+        "less": "Less than",
+        "less_or_equal": "At most",
+        "between": "Between (both ends included)",
+        "text": "Text",
+        "number": "Number",
+        "date": "Date (YYYY-MM-DD)",
+        "keep": "Keep these columns",
+        "drop": "Remove these columns",
+        "first": "The first one",
+        "last": "The last one",
+        "exact": "Exactly as written",
+        "loose": "Ignoring spaces and letter case",
+        "start": "The start (the rest goes in the last column)",
+        "end": "The end (the rest goes in the first column)",
+        "latin": "Western digits (0–9)",
+        "fold": "Unify for matching (أ إ آ → ا, ة → ه, ى → ي)"
       }
     },
     "back": "Back",
     "createDraft": "Create draft",
     "creatingDraft": "Creating draft…",
     "draftCreatedHeading": "Draft created",
-    "draftId": "Draft ID",
     "review": "Review",
     "ai": {
       "modeLabel": "How do you want to build the plan?",
@@ -753,6 +838,7 @@
   },
   "settings": {
     "profile": "Profile",
+    "backToSettings": "Back to settings",
     "sections": "Settings sections",
     "loading": "Loading profile",
     "display_name": "Display name",
