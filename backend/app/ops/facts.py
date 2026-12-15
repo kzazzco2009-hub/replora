@@ -39,6 +39,7 @@ SCAN_COLUMNS = [
     Column(name="confidence", kind="number"),
 ]
 """What OCR gives (ocr_design.md decision 6). A draft never runs OCR: it is too slow there."""
+Reads = Literal["table", "text"]
 MAX_LABEL = 100
 """A file name can be 255 characters; a label in a plan can't."""
 
@@ -46,19 +47,31 @@ MAX_LABEL = 100
 def file_facts(label: str, format_: FileFormat, content: bytes) -> FileFacts:
     """Parse the file with its adapter. An unreadable file raises its `OperationError`.
 
-    A DOCX or PPTX gives the columns of its first table, or, without one, its text lines (`reads`
-    says which, so the planner picks the matching chain). A PDF gives its text lines; an image,
-    or a PDF without a text layer, gives the columns OCR will give (`reads` is `scan`).
+    An image, or a PDF without a text layer, gives the columns OCR will give (`reads` is `scan`).
     """
     if format_ in IMAGES:
         return _scan(label, format_)
     try:
-        parsed, _ = PARSERS[format_](content, {})
+        table, reads = read_table(format_, content)
     except OperationError as error:
         if error.code != "PDF_NEEDS_OCR":
             raise
         return _scan(label, format_)
-    table, reads = _table(format_, parsed)
+    return facts_of(label, format_, table, reads)
+
+
+def read_table(format_: FileFormat, content: bytes) -> tuple[Table, Reads]:
+    """The table a workflow starts from.
+
+    A DOCX or PPTX gives its first table, or, without one, its text lines (`reads` says which, so
+    the planner picks the matching chain). A PDF always gives its text lines.
+    """
+    parsed, _ = PARSERS[format_](content, {})
+    return _table(format_, parsed)
+
+
+def facts_of(label: str, format_: FileFormat, table: Table, reads: Reads) -> FileFacts:
+    """Column names, kinds and uniqueness; never the rows."""
     columns = []
     for index, name in enumerate(table.columns):
         values = [row[index] for row in table.rows if row[index].strip()]
@@ -71,7 +84,7 @@ def _scan(label: str, format_: FileFormat) -> FileFacts:
     return FileFacts(label=label[:MAX_LABEL], format=format_, columns=SCAN_COLUMNS, reads="scan")
 
 
-def _table(format_: FileFormat, parsed) -> tuple[Table, Literal["table", "text"]]:
+def _table(format_: FileFormat, parsed) -> tuple[Table, Reads]:
     if format_ == "pdf":
         return lines_of(parsed), "text"
     if format_ == "docx":
