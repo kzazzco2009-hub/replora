@@ -20,9 +20,9 @@ Add one entry per session, newest at the top. For each step, record what was don
 ---
 
 ## Current status
-*State at the end of Session 47 (2026-12-15, closed by Developer A). **Start the next session here.** Nothing is running locally; the P17.7 run and the cold-start sampling were stopped by Claude Code (low memory) and are not restarted.*
+*State in Session 48 (2026-12-15). **Start the next session here.** Nothing is running locally.*
 
-**Progress (this branch, which merges the open docs PRs #474, #470, #478 and #479; `main` has 121 steps):**
+**Progress (this branch, which merges the open docs PRs #478 and #469; `main` has 123 steps):**
 
 | | Done | Total | % |
 |---|---|---|---|
@@ -41,23 +41,23 @@ Plus the §4 production compatibility checklist: **7/7** (box 4 on 2026-12-15).
 | 9 | Steps 8/8, tests 6/9 (frontend: T9.4, T9.5, T9.8) |
 | 10 | Steps 10/10, tests 6/11 (frontend) |
 | 11 | Steps 2/5, tests 5/7 (frontend: P11.2, P11.3, P11.5) |
-| 16 | Steps 1/4, tests 0/4. **G16 approved by Developer A**; the ticks follow the merge of #389 → #394 |
+| 16 | Steps 1/4, tests 0/4. **G16 approved by Developer A**; #389 merged; the ticks follow the merge of **#390** (holds #391–#394) |
 | 17 | Steps 4/8, tests 4/8. **G17: Developer A approved; the frontend's approval is pending** |
 | 18 | Steps 6/8, tests 4/7 |
 | 19 | Steps 0/8, tests 0/8 (Hobby until commercial launch, #478) |
 
 | Item | Value |
 |---|---|
-| `main` | `b7a84172` |
-| **Open PRs (backend), for the frontend's review** | Step 1 stack, CI 6/6 each: **#476** (contract change) → **#477** → **#485** → **#486** → **#487** → **#488** → **#489** (rows_in/rows_out, **migration 0017**: take a D12 backup before production). Docs: **#473** (Step 1 design), **#474** (P18.1), **#478** (Hobby), **#479** (§4 checklist), **#470**, **#469**. Code: **#471** (T5.11), **#472** (owner-password PDFs), **#475** (spike script), **#484** (uptime check), Phase 16 **#389 → #394**. Tests: **#491** (P17.7 harness, draft) |
-| **Open PRs (frontend)** | #431 (approved; theirs to merge); drafts #432, #217, #218 → #219 → #370 (P17.8; D14 review posted 7717446216: 2 stale sentences) |
+| `main` | `2217f2ec` |
+| **Open PRs (backend), for the frontend's re-approval** | **#485** = all of Step 1 (b–f: filter, sort/dedupe, split/merge, append_zip_tables, rows_in/rows_out, **migration 0017**: D12 backup before production), `2ec92e86`. **#390** = all of Phase 16 (contract, detection, engine, OCR, pipelines), `3edaef3b`; after #485 merges it needs one more `main` merge (code lists). Docs: **#478** (Hobby + OCR deploy step + §4 box 4) `7c7d8328`, **#469** (D6) `3183c1b7`. CI: **#493** (uptime URL via env). Tests: **#491** (P17.7 harness, draft) |
+| **Open PRs (frontend)** | #432 (for our review); drafts #217, #218 → #219 → #370 (P17.8; D14 review posted 7717446216: 2 stale sentences) |
 | **Issues for the frontend** | **#490** (`check-build.test.ts` fails on Windows: path separators); **#473 7717401657** (the AI planner can't plan `append_zip_tables` yet; a `SharedFile` CR is proposed as the first item of Step 2) |
 | **P17.7 (#491)** | Harness: 3 browsers × 3 shards (one shared refresh token dies after 15 min, S‑24). Results: Chromium 469/470, Firefox 457/470, WebKit 281/323 (stopped: low memory). Failures listed in #491 for the frontend; rerun with more free memory or on CI |
 | **NFR‑13 cold starts** (preview `q06sh7n8w`, `vercel curl`, after ≥ 10 min idle) | 2.70, 2.38, **3.61**, 2.48, 2.28 s; warm 0.28–0.86 s. Five samples, one above 3 s, so p95 < 3 s is **not shown**. The P8.8 spike had p95 2.64 s. Redo as part of part E |
 | **Production (Vercel)** | `hfkuqlezg` is 13 days old. **Production has no env vars** (all 16 are Preview only), and `vercel crons ls` shows housekeep **not deployed**. P19.2 → P19.3 → P19.4 to P19.7 all start from the production env vars |
 | **Waiting on Developer A** (secrets: `Read-Secret` only) | (1) **Load test**, `D:\Projects\18.7.md` part E (E1 accounts, E2 Locust 50 users, E3 10k rows, E4 cold starts) **from a fast connection**: P18.8, T18.3, T18.6. (2) Tests against the live DB: P18.7, T18.5. (3) **Production env vars** (P19.2), then a prod deploy. (4) OpenRouter credit limit (T19.8). (5) Rollback drill and a migration downgrade (T19.6), after (3). SMTP: already proven (archive) |
 | **Waiting on the frontend** | Reviews of everything above; G17 approval; #490; the #491 failures; P17.4 / T17.3 (Lighthouse); P17.8 legal open items; P11.x and the T9/T10/T11 tests |
-| **Next step** | 1) Read #1 after **7718961331** (session 47 report: progress, needs, bottlenecks) and the reviews. Run `check-reviews-before-push`. 2) Merge in order as approvals come: #474/#478 (conflict resolution as on this branch), #479 (+ box 4), Step 1 stack top-down, Phase 16 (then tick G16's items), #484 (then the T19.7 drill in Actions). 3) Developer A's part E and production env vars. 4) Rerun `pnpm e2e:browsers:full` when memory allows |
+| **Next step** | 1) Read #1 after **7727146558** and the reviews; run `check-reviews-before-push`. 2) Merges as approvals come (the frontend merges with squash): #485 first, then merge `main` into #390 (code-list conflicts only) for its re-approval; #478, #469, #493 any order. After #390: tick P16.1, P16.2, P16.4, T16.1–T16.4, S‑43, G16. After #493: the T19.7 `workflow_dispatch` drill in Actions. 3) Developer A's part E and production env vars. 4) Rerun `pnpm e2e:browsers:full` when memory allows |
 | Branches | Session 47 deleted 4 superseded remote branches (#377, #447, #448, #449). Every other branch is an open PR, this log branch, or `spike/d6-rapidocr` (cited in D6 and P16.3) |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
@@ -119,6 +119,18 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 **Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 19–41 are in the archive too.
 
 ---
+
+## Session 48 — 2026-12-15 (`D:\Projects\replora`, `.wt-s1b`, `.wt-p16`, `.wt-hobby`, `.wt-d6`, `.wt-uptime`): frontend replies, stacks collapsed, conflicts resolved
+Developer A: "check all frontend replies from the last one we send", then "ok go ahead".
+- **Read** (after 7718961331): #1 **7723968875** (review round: everything approved except #474/#478 held for the owner; #473 Q1–Q4 all yes; row counts on the run screen after #489; `SharedFile` CR first in Step 2; keep #472; nits: #484 input via `env`, #392 OCR models in P19.1 + go-live checklist; Arabic copy nits they fix themselves) and **7724218158** (owner agreed to #474 and #478; **squash-merged** #431, #474, #470, #479, #475, #471, #472, #473, #476, #484, #389, #477 → `main` `2217f2ec`; asked us to merge `main` into #478, #469, #485, #390 and retarget the stacks one by one).
+- **Stacks collapsed top-down** (instead of one re-approval per PR): fast-forward pushes `feat/ops-step1-{e,d,c,b}` → `657c7669` marked #489, #488, #487, #486 merged; `feat/p16-{5,4,3,2}-*` → `3907a77a` marked #394, #393, #392, #391 merged. All were approved at those heads.
+- **#485** `2ec92e86`: `main` merged in; `columns.py` (AA) and `registry.py` conflicts = #477's squash, identical to `5c8b23ee`, so ours kept. `git diff origin/main HEAD` is **byte-identical** (minus index lines) to the approved `5c8b23ee..657c7669`. Local full backend suite **3531 passed, 32 skipped** (19 min).
+- **#390** `3edaef3b`: `main` merged in; 4 conflicts, all keep-both (`codes.py`, `error-codes.json`, `operation-messages.ts`: Step 1 codes then OCR codes; `detect.py`: `_image`/`_decode` and `unlocked`). Same +/− lines and stat (48 files, +1376/−41) as the approved `95595e09..3907a77a`; only hunk offsets differ. ruff clean, drift 0, backend `-k "detect or pdf or ocr or code or contract or registry or message"` **629 passed**; frontend typecheck clean, vitest 1888 passed, 19 failed = 18 `check-build` (#490, Windows) + 1 `save-run-workflow` timing flake under load (42/42 alone; file untouched).
+- **#478** `7c7d8328`: conflict-only merge `205f7387` (decisions: #474 row then Hobby row; plan: P19.2 from `main`, P19.3 Hobby), then `docs(plan)`: **P19.1** OCR models step (`uv run python -m app.ocr.models` before every backend deploy, ship `models/ocr/`, check the CLI uploads the git-ignored folder on the first deploy), **P19.8** checks it, **§4 box 4 ticked** (evidence checked: `node_timeout_seconds` le=120, `body_cap.py` 1 MiB, `maxDuration` 300).
+- **#469** `3183c1b7`: D6 row placed before the P18.1 row, so #469 and #478 merge cleanly in either order (`git merge-tree` clean).
+- **#493** `ci/uptime-env` `8ecffa30`: `UPTIME_URL` through `env:` (#484 nit); gitleaks clean.
+- Log branch: merged `main`, then #469 and #478 (their `plan.md`/`decisions.md` taken), so it tracks the open PRs.
+- **CI 6/6** on #485 (run 49486177069), #390, #478, #469, #493. **Posted #1 7727146558** (collapse, identity proofs, merge order #485 first, re-approvals asked).
 
 ## Session 47 — 2026-12-14 (`D:\Projects\replora`, `.wt-p181`): P18.1 decision, staging becomes production
 Developer A: overview, then "I want to use replora staging for production, not creating new one"; then "draft the docs PR and post on #1; tick what it clears".
