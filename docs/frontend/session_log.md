@@ -538,3 +538,10 @@ Evidence: `playwright test narrow` twice, 49 passed each, against a warm `pnpm d
 - The API doesn't link a run to the workflow saved from it, so the browser keeps the id (`localStorage`) and offers saving again if that workflow answers 404. Another browser offers it again.
 - Fixed in the shared dialog: `autoFocus` lost the opener, so focus didn't return to the button.
 - Checks: `vitest run` on 19 touched and dialog files 260 passed; typecheck, lint, format:check clean. Playwright (new `save-run`, golden flow, and a11y, keyboard, reduced motion for results and the plan step) 26 passed, twice. Nothing ticked.
+
+---
+
+## Frontend — 2026-12-15: Arabic copy wording (`fix/ar-copy-wording`)
+- `messages/ar.json` only: the filter operator `one_of` was "أحد القيم", now "إحدى هذه القيم" (the only place the phrase appeared; no filter_rows error copy had it). `en.json` untouched, keys identical. OCR_* not touched.
+- `ZIP_MEMBERS_SKIPPED` had no plural at all ("بعض الملفات ..."). It now has `one`/`two`/`few`/`many`/`other` forms using `count` and `countText`, as `TABLES_IGNORED` does; `docs/ops_step1_design.md` says the issue carries `count` (and `names`). The backend does not emit this code yet. Rendered for 1, 2, 3, 10, 11, 99, 100, 101 with next-intl: reads correctly for each. English still has the count-free sentence (not changed on request).
+- Checks: vitest on parity, operation, error-messages, run-plan, filter 360 passed; typecheck, lint, format:check clean. Nothing ticked.
