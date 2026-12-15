@@ -361,7 +361,8 @@ def to_run(session: Session, ws_id: UUID, row: m.Run, request: Request) -> api.R
         draft_id=row.draft_id,
         nodes=[api.RunNode(node_id=n.node_id, operation_id=operations[n.node_id], state=n.state,
                            attempt=n.attempt, started_at=n.started_at, finished_at=n.finished_at,
-                           error_code=n.error_code, warnings=n.warnings) for n in nodes]
+                           error_code=n.error_code, warnings=n.warnings, rows_in=n.rows_in,
+                           rows_out=n.rows_out) for n in nodes]
         + _unfinished(row.issues or [], operations),
         summary=summary(session, ws_id, row.id, request.app.state.storage),
         approved_by=row.approved_by, approved_at=row.approved_at,

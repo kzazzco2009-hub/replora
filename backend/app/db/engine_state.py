@@ -57,7 +57,8 @@ class DbLedger:
         if row is None:
             raise KeyError(key)
         outputs = {port: ArtifactRef.model_validate(ref) for port, ref in row.outputs.items()}
-        return Done(outputs, [Issue.model_validate(w) for w in row.warnings])
+        warnings = [Issue.model_validate(w) for w in row.warnings]
+        return Done(outputs, warnings, rows_in=row.rows_in, rows_out=row.rows_out)
 
     def __setitem__(self, key: NodeKey, done: Done) -> None:
         with self.sessions.begin() as session:
@@ -74,6 +75,7 @@ class DbLedger:
         row.attempt += 1
         row.outputs = {port: ref.model_dump(mode="json") for port, ref in done.outputs.items()}
         row.warnings = [warning.model_dump(mode="json") for warning in done.warnings]
+        row.rows_in, row.rows_out = done.rows_in, done.rows_out
 
 
 class DbArtifactStore:
