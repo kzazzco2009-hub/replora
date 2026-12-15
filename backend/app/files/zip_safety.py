@@ -38,7 +38,7 @@ WORKBOOK = ZipLimits(max_members=1000)
 """A workbook, document or presentation is a ZIP of many small XML parts; the byte limits are the
 same (formats_design.md, formats_b_design.md)."""
 PACKAGE_TYPES = {"xlsx", "docx", "pptx"}
-MEMBER_TYPES = {"csv", "json", "txt", "xml", "xls", "pdf", *PACKAGE_TYPES}
+MEMBER_TYPES = {"csv", "json", "txt", "xml", "xls", "pdf", "png", "jpg", "webp", *PACKAGE_TYPES}
 
 
 def inspect(data: bytes, limits: ZipLimits = ZipLimits()) -> list[dict] | str:

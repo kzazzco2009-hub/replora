@@ -1,8 +1,11 @@
 """P7.2 the real operation registry: contracts, handlers, lineage, and the operation_codes."""
 
 import ast
+import io
 import json
 from pathlib import Path
+
+from PIL import Image
 
 from app.config import REPO_ROOT
 from app.core.engine.executor import Result
@@ -76,3 +79,46 @@ def test_append_rows_stacks_tables_with_the_same_columns():
     b = Table(["id"], [["2"]], [{"file": "b", "row": 2}]).to_data()
     merged = Table.from_data(run("append_rows", {"in_0": a, "in_1": b}).outputs["table"])
     assert (merged.rows, [r["file"] for r in merged.lineage]) == ([["1"], ["2"]], ["a", "b"])
+
+
+def test_ocr_reads_an_image_into_a_document_and_records_itself(monkeypatch):
+    """P16.2: the detected type (`Data.format`) says image or PDF; `language` defaults to ar."""
+    from app.ocr import engine
+    from app.ocr.lines import Line
+    from app.ops.document import Document
+
+    seen = []
+
+    def read(image, language):
+        seen.append(language)
+        return [Line("نص", 0.9)]
+
+    monkeypatch.setattr(engine, "read", read)
+    contract = REGISTRY.get("ocr", 1)
+    image = io.BytesIO()
+    Image.new("L", (20, 10), 255).save(image, "PNG")
+
+    result = run("ocr", {"file": Data(image.getvalue(), "png", {"file": "a.png"})})
+
+    document = Document.from_data(result.outputs["text"])
+    assert document.blocks == [{"page": 1, "line": 1, "text": "نص", "confidence": 0.9}]
+    assert document.source == {"file": "a.png", "ops": ["ocr@1"]}
+    assert seen == ["ar"]
+    assert contract.params_schema["properties"]["language"]["enum"] == ["ar", "en"]
+
+
+WRITERS = {"report_csv", "summary_json", "bundle_zip", "export_csv", "export_xlsx"}
+
+
+def test_no_operation_writes_an_image():
+    """T16.2, S-43: EXIF (GPS included) can't reach an output, because no output is an image.
+
+    Every writer produces CSV, XLSX, JSON or a ZIP of them. A new writer fails this test until it
+    is checked; an image output must strip the metadata first.
+    """
+    contracts = REGISTRY.list()
+    outputs = {port.artifact_type for c in contracts for port in c.outputs}
+    writers = {c.id for c in contracts if any(p.artifact_type == "OutputFile" for p in c.outputs)}
+
+    assert "ImageArtifact" not in outputs
+    assert writers == WRITERS

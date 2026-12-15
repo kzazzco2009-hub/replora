@@ -25,16 +25,23 @@ def web(db_url, tmp_path):
 
 
 def run_template(
-    client, files: list[tuple[str, bytes]], template: str, on_warning: str = "review"
+    client,
+    files: list[tuple[str, bytes]],
+    template: str,
+    on_warning: str = "review",
+    params: dict[str, dict] | None = None,
 ) -> dict:
+    """Uploads, drafts, approves and runs; `params` are set on the nodes of each operation id."""
     found = [upload(client, name, data) for name, data in files]
     assert [f["status"] for f in found] == ["ready"] * len(files)
     body = {"file_ids": [f["id"] for f in found], "planner": "template", "template_id": template}
     draft = client.post(f"/api/v1/workspaces/{client.ws}/drafts", json=body)
     assert draft.status_code == 201, draft.json()
     draft = draft.json()
-    if on_warning != "review":
+    if on_warning != "review" or params:
         definition = draft["definition"] | {"review_policy": {"on_warning": on_warning}}
+        for node in definition["nodes"]:
+            node["params"] |= (params or {}).get(node["operation"]["id"], {})
         draft = client.patch(f"/api/v1/workspaces/{client.ws}/drafts/{draft['id']}",
                              json={"definition": definition},
                              headers={"If-Match": draft_etag(client, draft)}).json()  # fmt: skip

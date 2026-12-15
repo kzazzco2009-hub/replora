@@ -4,7 +4,7 @@ from collections import Counter, defaultdict, deque
 from collections.abc import Sequence
 
 from app.core.issue_codes import IssueCode
-from app.core.limits import MAX_DEPTH, MAX_FAN_IN, MAX_FAN_OUT, MAX_NODES
+from app.core.limits import MAX_DEPTH, MAX_FAN_IN, MAX_FAN_OUT, MAX_NODES, MAX_OCR_NODES
 from app.core.validation import Issue
 from app.core.validator.graph import Graph, issue
 
@@ -18,7 +18,10 @@ def _over(code: IssueCode, path: str, limit: int, actual: int, node: str | None 
 
 
 def _shape(graph: Graph) -> list[Issue]:
-    found = _over(IssueCode.LIMIT_NODES, "nodes", MAX_NODES, len(graph.definition.nodes))
+    nodes = graph.definition.nodes
+    found = _over(IssueCode.LIMIT_NODES, "nodes", MAX_NODES, len(nodes))
+    ocr = sum(node.operation.id == "ocr" for node in nodes)
+    found += _over(IssueCode.LIMIT_OCR_NODES, "nodes", MAX_OCR_NODES, ocr)
     depth = _depth(graph)
     if depth is not None:
         found += _over(IssueCode.LIMIT_DEPTH, "edges", MAX_DEPTH, depth)
