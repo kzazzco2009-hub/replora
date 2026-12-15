@@ -20,30 +20,51 @@ Add one entry per session, newest at the top. For each step, record what was don
 ---
 
 ## Current status
-*State after Session 47 (2026-12-14). Start the next session here.*
+*State after Session 47 (2026-12-15). **Start the next session here.***
 
-**Progress (this branch's `plan.md`, which merges the open docs PRs #474, #470, #478 and #479 so Developer A can follow; `main` has 121; rechecked 2026-12-15, session 47):** **123 / 143 steps = 86.0 %** (Phase 15 ticked via #454). Backend 86/93, frontend 20/23 master (the frontend reconciles `docs/frontend/plan.md` in #421 → #427), shared (0, 17, 19) 15/27. Script: count `- [x] P<n>.<m>` lines per phase. Not steps: the §4 production-compatibility checklist is 6/7 here (#479; box 4 follows #478).
+**Progress (this branch, which merges the open docs PRs #474, #470, #478 and #479; `main` has 121 steps):**
+
+| | Done | Total | % |
+|---|---|---|---|
+| Plan steps (`plan.md`) | 123 | 143 | **86.0 %** |
+| Tests (`testing.md`) | 132 | 161 | **82.0 %** |
+| Security (`security.md`) | 64 | 71 | **90.1 %** |
+| **All** | **319** | **375** | **85.1 %** |
+
+Plus the §4 production compatibility checklist: **7/7** (box 4 on 2026-12-15).
+
+**By phase (steps / tests):**
+
+| Phases | State |
+|---|---|
+| 0–8, 12–15 | **Done** |
+| 9 | Steps 8/8, tests 6/9 (frontend: T9.4, T9.5, T9.8) |
+| 10 | Steps 10/10, tests 6/11 (frontend) |
+| 11 | Steps 2/5, tests 5/7 (frontend: P11.2, P11.3, P11.5) |
+| 16 | Steps 1/4, tests 0/4. **G16 approved by Developer A**; the ticks follow the merge of #389 → #394 |
+| 17 | Steps 4/8, tests 4/8. **G17: Developer A approved; the frontend's approval is pending** |
+| 18 | Steps 6/8, tests 4/7 |
+| 19 | Steps 0/8, tests 0/8 (Hobby until commercial launch, #478) |
 
 | Item | Value |
 |---|---|
-| Phase | **0–8, 12, 13, 14 done. 15 done: G15 approved by Developer A 2026-12-12** (code on `main` `00a05698`; ticks in #454, approved). **9–11 (frontend):** gates open. **16:** drafts #389 → #394 (rebase on `main` now that Phase 15 is in). **17:** P17.6 ticked. **18:** P18.2–P18.5 ticked; S‑44 code merged (#445), **staging run = Developer A's part A**; S‑46 staging URL confirmed (step C), code in #444 (approved); P18.6 waits #443 (#410 merged); P18.7 waits part B; P18.8 waits part E; **P18.1: staging is promoted to production (no second project), ticked in #474, waiting for the frontend's agreement.** **19:** cron route merged (#410). |
-| Last full runs | #444 fix `4ad7647a` on local Postgres 17: **3320 passed**, 12 skipped (33 min); after `main` merge `e837dcde`: role/RLS/config/seed/auth/migrations 63 passed, drift 0; CI 6/6. `main` `00a05698`: Phase 15 tests 87 passed. #272 `ab287354`: 3405 passed. |
-| `main` | **`4c034dec`**. Session 44 merged #272 (Phase 15), #439, #441, #445, #446, #410 on Developer A's go; the frontend merged #452, #450, #451, #430, #424, #434, #435, #453 (all approved by Developer A) and closed #377. |
-| **Merged in Session 45** | #454 `ed30c54b`, #444 `b5f70efe` (Developer A's go). **#443** conflicted after #454 (`decisions.md`, both appended a row; kept D12 then G15), pushed **`31688c43`**: **needs the frontend's re-approval**, then merge (Developer A already said go). `.wt-run187` kept for parts A–B (recreate from `main` if needed). |
-| Open PRs (backend) | **#443 merged** `a9a729df` (Session 46). **Merged (Session 46):** #465, #466, #467, #468. **For the frontend's review:** #471 (T5.11 fix), #472 (owner-password PDFs), #473 (Step 1 design), #469 (D6 row), #470 (P18.6 tick), **#474 (P18.1 decision: staging = production)**, Phase 16 #389 → #394 (now with `OCR_ARABIC_REVIEW`; top `db98609d`). |
-| Open PRs (frontend) | **For our review, in their order:** **#385** `0fe60411` (lazy dialogs), **#426** `b417ae33` (Arabic negative numbers), **#425** `3cb74f1e` (coverage gate 80 %, `@vitest/coverage-v8` 5.1.2), **#418** `f808cb99` (production build output check, S‑01/S‑74/S‑84), **#421** `674aba02` (P11.2 self-review) then **#427** `644ca9f4` (ticks P10.8, P10.9, P11.1, P11.2, P11.4; after #421). Drafts: #455 (upload accepts PDF/DOCX/PPTX), #456 (`pnpm budgets`), #431–#433, #370, #217–#219 (legal chain needs Developer A's operator facts, sent privately, and a `pnpm audit` fix). Dependabot #384. |
-| **NFR‑8 heads-up (frontend, #1 7649155971)** | Initial JS (gzip) over 200 KB on: new-run 227.9, workflows 218.9, members 218.6, results 209.8, progress 201.7, review 200.7 KB (files 197.3, home 184.1 under). #385 should help; they re-measure after it merges. Frontend track; watch for G17/G19. |
-| Frontend replies | Read up to #1 **7691608385** (all handled; our latest **7712044035** (#474)). #385, #426, #425, #421, #427 approved by Developer A (theirs to merge). **Our posts:** #1 7648792490 (batch done), **7649206564** (#443 head, #444/#454 thanks, six PRs noted); #444 7648792000, 7649177721 (step C). |
-| Waiting on frontend | **#474 (owner decision)**, #469, #470, #471, #472, #473, the `OCR_ARABIC_REVIEW` copy in #390, the Phase 16 stack review; real requests to check request set v0. |
-| Waiting on Developer A | **Go** to merge #444 and #454. **`D:\Projects\18.7.md`** (step C done): **A** S‑44 on staging: A1 new `replora_owner` password; A2 `db_role.py` as `postgres`; **A2b backup first (D12)**; A3 `alembic upgrade head` as `replora_owner` → `0016 (head)`; A4 `rls_check.py` → `app_missing: none`, `app_extra: none`; A5 redeploy + `run_checks.py`. Send the `RESULT` lines of A2, A4, A5 and A3's output. Then **B** P18.7 suite on `replora_test`, **D** T18.7 restore drill, **E** P18.8 load test (`.wt-p188`). **`D:\Projects\18.1.md`**: becomes the "promote staging" checklist (rotate, previews lose `DATABASE_URL`, wipe) after #474 merges; the clean-up runs only after T5.11, P18.7, P18.8 and T18.7. Operator facts for the legal drafts (privately to the frontend). |
-| Next step | **(after Session 47)** 0) **#474 (P18.1: staging = production)**: merge when the frontend approves; then 122/143. **T18.7 drill PASSED (59 min), recorded in #474; #475 script fix.** Next for Developer A: approve nothing yet (frontend reviews #474, #475); part E load test from a fast connection. 1) Read #1 and reviews after 7712044035. 2) #465–#468 merged, #431 approved (frontend merges). #471 (T5.11) for the frontend's review; after merge re-run T5.11 on staging (`test_auth_tokens_api.py` on `replora_test`) and tick P18.7. 3) Merge #469, #470 when approved. 4) Phase 16: when #389–#394 are approved, collapse top-down, then T16.1–T16.4 on `main`, P16.4 (frontend), G16; then D6 option (a) + Arabic-Indic number check as the first follow-up. 5) Step 1: #473 design for review; after agreement the CR PR, then code PRs (a)–(f) per its Delivery section. 6) Staging parts D (T18.7 restore drill) and E (P18.8 load test); S‑46 ticks with T18.5 + T18.7. 7) After T5.11, P18.7, P18.8 and T18.7: the #474 clean-up (P19.2 rotation, P19.8 wipe). #472 (owner-password PDFs) for review. |
-| Blockers | Developer A's staging runs (part A first). |
+| `main` | `b7a84172` |
+| **Open PRs (backend), for the frontend's review** | Step 1 stack, CI 6/6 each: **#476** (contract change) → **#477** → **#485** → **#486** → **#487** → **#488** → **#489** (rows_in/rows_out, **migration 0017**: take a D12 backup before production). Docs: **#473** (Step 1 design), **#474** (P18.1), **#478** (Hobby), **#479** (§4 checklist), **#470**, **#469**. Code: **#471** (T5.11), **#472** (owner-password PDFs), **#475** (spike script), **#484** (uptime check), Phase 16 **#389 → #394**. Tests: **#491** (P17.7 harness, draft) |
+| **Open PRs (frontend)** | #431 (approved; theirs to merge); drafts #432, #217, #218 → #219 → #370 (P17.8; D14 review posted 7717446216: 2 stale sentences) |
+| **Issues for the frontend** | **#490** (`check-build.test.ts` fails on Windows: path separators); **#473 7717401657** (the AI planner can't plan `append_zip_tables` yet; a `SharedFile` CR is proposed as the first item of Step 2) |
+| **P17.7 (#491)** | Harness: 3 browsers × 3 shards (one shared refresh token dies after 15 min, S‑24). Results: Chromium 469/470, Firefox 457/470, WebKit 281/323 (stopped: low memory). Failures listed in #491 for the frontend; rerun with more free memory or on CI |
+| **NFR‑13 cold starts** (preview `q06sh7n8w`, `vercel curl`, after ≥ 10 min idle) | 2.70, 2.38, **3.61**, 2.48, 2.28 s; warm 0.28–0.86 s. Five samples, one above 3 s, so p95 < 3 s is **not shown**. The P8.8 spike had p95 2.64 s. Redo as part of part E |
+| **Production (Vercel)** | `hfkuqlezg` is 13 days old. **Production has no env vars** (all 16 are Preview only), and `vercel crons ls` shows housekeep **not deployed**. P19.2 → P19.3 → P19.4 to P19.7 all start from the production env vars |
+| **Waiting on Developer A** (secrets: `Read-Secret` only) | (1) **Load test**, `D:\Projects\18.7.md` part E (E1 accounts, E2 Locust 50 users, E3 10k rows, E4 cold starts) **from a fast connection**: P18.8, T18.3, T18.6. (2) Tests against the live DB: P18.7, T18.5. (3) **Production env vars** (P19.2), then a prod deploy. (4) OpenRouter credit limit (T19.8). (5) Rollback drill and a migration downgrade (T19.6), after (3). SMTP: already proven (archive) |
+| **Waiting on the frontend** | Reviews of everything above; G17 approval; #490; the #491 failures; P17.4 / T17.3 (Lighthouse); P17.8 legal open items; P11.x and the T9/T10/T11 tests |
+| **Next step** | 1) Read #1 and the reviews. Run `check-reviews-before-push`. 2) Merge in order as approvals come: #474/#478 (conflict resolution as on this branch), #479 (+ box 4), Step 1 stack top-down, Phase 16 (then tick G16's items), #484 (then the T19.7 drill in Actions). 3) Developer A's part E and production env vars. 4) Rerun `pnpm e2e:browsers:full` when memory allows |
+| Branches | Session 47 deleted 4 superseded remote branches (#377, #447, #448, #449). Every other branch is an open PR, this log branch, or `spike/d6-rapidocr` (cited in D6 and P16.3) |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
 2. Code: `git switch main; git pull --ff-only`. `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run python -m app.ocr.models` (only on a Phase 16 branch); `uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
 3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the #1 comments after 7649206564.
-4. Worktrees (all clean, all pushed): `.wt-d12` (#443 `1bca5ec6`), `.wt-g15` (#454; remove after merge), `.wt-p187` (#444; remove after merge), `.wt-p188` (#446 merged; **kept**: Locust installed, used by `D:\Projects\18.7.md` part E), **`.wt-run187`** (detached: `main` + #444 + #445, used by `D:\Projects\18.7.md` parts A–B; remove after #444 merges), `.wt-p16b` (Phase 16, detached), `.wt-ocr` (spike/d6-rapidocr, keep). Removed in Session 44: `.wt-p15`, `.wt-p183`, `.wt-p185`, `.wt-s44`, `.wt-cron` and their local branches (all in `main`). On another machine, recreate with `git worktree add .wt-x <branch>`. Folders that are not worktrees, first machine only: `.wt-t14-6-check`, `.wt-ocr-real`.
+4. Worktrees (all clean, all pushed; recreate on another machine with `git worktree add .wt-x <branch>`): one per open PR: `.wt-s1` #476, `.wt-s1a` #477, `.wt-s1b` #485, `.wt-s1c` #486, `.wt-s1d` #487, `.wt-s1e` #488, `.wt-s1f` #489, `.wt-cr1` #473, `.wt-p181` #474, `.wt-hobby` #478, `.wt-compat` #479, `.wt-uptime` #484, `.wt-d6` #470, `.wt-t511` #471, `.wt-pdfpw` #472, `.wt-spk` #475, `.wt-p16` #394, `.wt-p177` #491; `.wt-ocr` (`spike/d6-rapidocr`, keep). Remove each after its PR merges (`git worktree remove <dir>`).
 5. Docker Desktop is used for local Postgres 17 (`replora-pg17`, port 55432, stopped; `docker start replora-pg17`; `TEST_DATABASE_URL=postgresql://replora:replora@127.0.0.1:55432/replora_test`), for `pg_dump`/`pg_restore` 17 (`postgres:17` image, `docs/backups.md`), and for ZAP/semgrep. Developer A's step files (outside git): `D:\Projects\18.7.md` (parts A–E), `D:\Projects\18.1.md`.
 
 ## P8.8 spike: results (2026-12-01/02)
