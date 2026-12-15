@@ -153,3 +153,19 @@ jobs:
       - name: Build output check (S-01, S-74, S-84)
         run: pnpm -C frontend run check:build
       - run: pnpm audit --audit-level=high
+
+  semgrep:
+    name: Semgrep (frontend)
+    needs: detect
+    if: needs.detect.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    container:
+      # semgrep 1.189.0, published 2026-12-09, pinned by digest.
+      image: semgrep/semgrep:1.189.0@sha256:5884bd496a9a72a5f30c6660970c19ee1925b2ef9df24b677ca579e8e2de6b8f
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Scan frontend (S-60..S-66; as at P17.5, docs/security.md)
+        run: >-
+          semgrep scan --metrics=off --severity ERROR --error
+          --config p/typescript --config p/react --config p/nextjs --config p/secrets
+          frontend

@@ -538,3 +538,15 @@ Evidence: `playwright test narrow` twice, 49 passed each, against a warm `pnpm d
 - The API doesn't link a run to the workflow saved from it, so the browser keeps the id (`localStorage`) and offers saving again if that workflow answers 404. Another browser offers it again.
 - Fixed in the shared dialog: `autoFocus` lost the opener, so focus didn't return to the button.
 - Checks: `vitest run` on 19 touched and dialog files 260 passed; typecheck, lint, format:check clean. Playwright (new `save-run`, golden flow, and a11y, keyboard, reduced motion for results and the plan step) 26 passed, twice. Nothing ticked.
+
+---
+
+## Frontend — 2026-12-15: security gaps G1, G2, G3, G7 and the S-F2 text (`fix/frontend-security-gaps`)
+Source: `docs/frontend/security-review.md` (P17.5). Nothing ticked.
+- G1 and S-F2: `docs/frontend/security.md` S-61 now says `style-src 'unsafe-inline'` (accepted exception, as in `docs/security.md`); S-F2 says delete account asks for the password, delete workspace is not offered in v1 (no screen, no API), delete file and cancel run have a confirm dialog.
+- G2: `e2e/storage-security.spec.ts` allows the `replora.new-run.` prefix in `sessionStorage` and opens `/new-run` with `orders.csv` before the check. Not run here (needs the e2e stack); typecheck and lint only.
+- G3: `tests/unit/safe-download-url.test.ts`, a table test (17 cases).
+- G7: CI job `Semgrep (frontend)` in `.github/workflows/ci.yml` (shared file, needs Developer A's review), semgrep 1.189.0 pinned by digest, `p/typescript p/react p/nextjs p/secrets`, `--severity ERROR --error`; `frontend/.semgrepignore`. Same command run by hand in Docker: 0 findings, 244 files.
+- Skipped (not frontend-only or not XS): G4 (Vercel settings, Developer A), G5 (error-tracking SDK, M), G6 (#418 is Developer B's PR), G8 (e2e in CI, M).
+- Checks: vitest on the new test 17 passed; typecheck, lint, format:check clean.
+- Follow-up on the same branch: `.github/rulesets/main.json` now requires `Semgrep (frontend)`. `backend/tests/unit/test_repo_rules.py` 2 passed (the required checks equal the CI job names). The live ruleset does not change on merge: the admin runs the `gh api -X PUT` in `.github/rulesets/README.md`.
