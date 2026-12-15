@@ -538,3 +538,10 @@ Evidence: `playwright test narrow` twice, 49 passed each, against a warm `pnpm d
 - The API doesn't link a run to the workflow saved from it, so the browser keeps the id (`localStorage`) and offers saving again if that workflow answers 404. Another browser offers it again.
 - Fixed in the shared dialog: `autoFocus` lost the opener, so focus didn't return to the button.
 - Checks: `vitest run` on 19 touched and dialog files 260 passed; typecheck, lint, format:check clean. Playwright (new `save-run`, golden flow, and a11y, keyboard, reduced motion for results and the plan step) 26 passed, twice. Nothing ticked.
+
+---
+
+## Frontend — 2026-12-15: `/new-run` under the NFR-8 budget (`perf/new-run-bundle-nfr8`)
+- `components/features/describe/lazy-describe.tsx`: the Describe step (Select, draft screens, AI prompt) loads on demand; the wizard starts the fetch once there is a ready file, and renders the step in the first frame when the code is there (the first attempt, a lazy Select, broke Tab after picking a template).
+- `pnpm build && pnpm budgets`: `/new-run` **228.0 → 185.4 KB**. Unchanged and not touched: workflows/[id] 219.8 → 220.0, settings/members 220.1 → 219.7, runs/[id] 205.3, review 203.8, results 202.7. `messages.precompile` not applied (under budget without it).
+- Checks: vitest on new-run, describe, draft, wizard and lazy-describe 89 passed; Playwright (production build) wizard, golden-flow, keyboard 41 passed; typecheck, lint, format:check clean. Nothing ticked.
