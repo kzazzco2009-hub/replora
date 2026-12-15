@@ -30,7 +30,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: .github/scripts
-      - run: bash .github/scripts/uptime.sh "${{ inputs.url || vars.UPTIME_URL }}"
+      # The URL goes through env, never into the shell line, so a dispatch input can't be shell text.
+      - run: bash .github/scripts/uptime.sh "$UPTIME_URL"
         env:
+          UPTIME_URL: ${{ inputs.url || vars.UPTIME_URL }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
