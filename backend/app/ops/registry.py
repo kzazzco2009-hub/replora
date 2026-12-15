@@ -14,7 +14,6 @@ from app.core.engine.store import Data
 from app.core.operations import OperationContract, Port
 from app.core.registry import OperationRegistry
 from app.core.validation import Issue
-from app.ocr import engine as ocr_engine
 from app.ops import outputs
 from app.ops.clean import clean_text
 from app.ops.columns import select_columns
@@ -166,7 +165,7 @@ def _ocr(inputs, params) -> Result:
     """An image or a scanned PDF (the detected type is `Data.format`) to a document (P16.2)."""
     data = inputs["file"]
     source = {k: v for k, v in data.source.items() if k != "ops"}
-    document, warnings = ocr(data.content, data.format, source, read=ocr_engine.read, **params)
+    document, warnings = ocr(data.content, data.format, source, **params)
     document.source = {**source, "ops": [*data.source.get("ops", []), "ocr@1"]}
     return Result({"text": document.to_data()}, warnings)
 

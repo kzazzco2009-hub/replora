@@ -20,8 +20,7 @@ from pypdf import PdfReader
 from app.core.engine.executor import OperationError
 from app.core.validation import Issue
 from app.files.detect import MAX_PIXELS
-from app.ocr import engine
-from app.ocr.engine import LOW_CONFIDENCE, Language, Line
+from app.ocr.lines import LOW_CONFIDENCE, Language, Line
 from app.ops.document import Document
 
 MAX_PAGES = 20
@@ -32,12 +31,19 @@ Reader = Callable[[Image.Image, Language], list[Line]]
 Clock = Callable[[], float]
 
 
+def engine_read(image: Image.Image, language: Language) -> list[Line]:
+    """RapidOCR's reading, imported here: the OCR stack loads only for an ocr step (NFR-13)."""
+    from app.ocr import engine
+
+    return engine.read(image, language)
+
+
 def ocr(
     data: bytes,
     kind: str,
     source: dict[str, Any],
     language: Language = "ar",
-    read: Reader = engine.read,
+    read: Reader = engine_read,
     clock: Clock = time.monotonic,
 ) -> tuple[Document, list[Issue]]:
     began = clock()

@@ -10,30 +10,19 @@
 """
 
 import re
-from dataclasses import dataclass
-from typing import Literal
 
 import numpy as np
 from PIL import Image
 from rapidocr import LangRec, RapidOCR
 from rapidocr.utils.process_img import ResizeImgError
 
+from app.ocr.lines import Language, Line
 from app.ocr.models import FOLDER
 
-LOW_CONFIDENCE = 0.80
-"""D6: a line below this goes to review."""
 NO_CLS = {"Global.use_cls": False, "Rec.rec_batch_num": 1}
 """No angle classifier (D6 finding 1), and one line per recognition batch (S-13): a batch is padded
 to its widest line, so thin page-wide lines took 2.1 GB in batches of 6 and 358 MB one by one."""
 DIGITS = re.compile(r"[0-9][0-9.\-/:,]*[0-9]|[0-9]")
-
-Language = Literal["ar", "en"]
-
-
-@dataclass(frozen=True)
-class Line:
-    text: str
-    confidence: float
 
 
 def _arabic() -> RapidOCR:

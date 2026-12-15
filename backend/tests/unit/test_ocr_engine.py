@@ -12,7 +12,8 @@ import pytest
 from PIL import Image
 
 from app.ocr import engine
-from app.ocr.engine import LOW_CONFIDENCE, read
+from app.ocr.engine import read
+from app.ocr.lines import LOW_CONFIDENCE
 
 PAGES = Path(__file__).parents[1] / "fixtures" / "ocr"
 

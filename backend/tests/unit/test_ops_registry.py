@@ -83,8 +83,8 @@ def test_append_rows_stacks_tables_with_the_same_columns():
 
 def test_ocr_reads_an_image_into_a_document_and_records_itself(monkeypatch):
     """P16.2: the detected type (`Data.format`) says image or PDF; `language` defaults to ar."""
-    from app.ocr.engine import Line
-    from app.ops import ocr_adapter
+    from app.ocr import engine
+    from app.ocr.lines import Line
     from app.ops.document import Document
 
     seen = []
@@ -93,7 +93,7 @@ def test_ocr_reads_an_image_into_a_document_and_records_itself(monkeypatch):
         seen.append(language)
         return [Line("نص", 0.9)]
 
-    monkeypatch.setattr(ocr_adapter.engine, "read", read)
+    monkeypatch.setattr(engine, "read", read)
     contract = REGISTRY.get("ocr", 1)
     image = io.BytesIO()
     Image.new("L", (20, 10), 255).save(image, "PNG")
