@@ -28,6 +28,14 @@ def after(**period) -> datetime:
     return datetime.now(UTC) + timedelta(**period)
 
 
+def made_at(web, model, *where) -> tuple[datetime, datetime]:
+    """The oldest and newest `created_at`: a period is measured from these, not from the clock,
+    so a slow setup (a remote database) cannot age a record past the margin."""
+    with web.app.state.sessions() as session:
+        stamps = session.scalars(select(model.created_at).where(*where)).all()
+    return min(stamps), max(stamps)
+
+
 def keys(web, *where) -> list[str]:
     with web.app.state.sessions() as session:
         return list(session.scalars(select(m.Artifact.storage_key).where(*where)))
@@ -45,10 +53,11 @@ def test_outputs_are_deleted_after_90_days(web):
     reconciled(web)
     made = keys(web, m.Artifact.node_id.is_not(None))
     assert made
+    oldest, newest = made_at(web, m.Artifact, m.Artifact.node_id.is_not(None))
 
-    sweep(web, after(days=90) - MINUTE)
+    sweep(web, oldest + timedelta(days=90) - MINUTE)
     assert left(web, made) == made
-    sweep(web, after(days=90))
+    sweep(web, newest + timedelta(days=90))
 
     assert left(web, made) == []
     assert keys(web) == []
@@ -98,10 +107,11 @@ def test_reading_a_deleted_artifact_is_a_file_integrity_error(web):
 
 def test_an_export_is_deleted_after_90_days(web):
     url, key = exported(web)
+    made, _ = made_at(web, m.Export)
 
-    sweep(web, after(days=90) - MINUTE)
+    sweep(web, made + timedelta(days=90) - MINUTE)
     assert left(web, [key])
-    sweep(web, after(days=90))
+    sweep(web, made + timedelta(days=90))
 
     assert left(web, [key]) == []
     assert web.get(url).status_code == 404
@@ -151,11 +161,12 @@ def test_another_workspaces_bytes_stay(web):
 
 
 def test_audit_events_are_deleted_after_a_year(web):
-    sweep(web, after(days=365) - MINUTE)
+    oldest, newest = made_at(web, m.AuditEvent)
+    sweep(web, oldest + timedelta(days=365) - MINUTE)
     with web.app.state.sessions() as session:
         assert session.scalars(select(m.AuditEvent)).all() != []
 
-    sweep(web, after(days=365))
+    sweep(web, newest + timedelta(days=365))
 
     with web.app.state.sessions() as session:
         assert session.scalars(select(m.AuditEvent)).all() == []
