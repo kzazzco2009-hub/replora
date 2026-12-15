@@ -16,6 +16,7 @@
     "test:e2e:ui": "playwright test --ui",
     "e2e:shots": "playwright test -c e2e/shots/playwright.shots.config.ts",
     "e2e:browsers": "playwright test -c e2e/cross-browser/playwright.cross-browser.config.ts",
+    "e2e:browsers:full": "node e2e/cross-browser/run-full.ts",
     "budgets": "node scripts/budgets.ts",
     "analyze": "next experimental-analyze --output",
     "lighthouse": "playwright test -c e2e/lighthouse/playwright.lighthouse.config.ts",
