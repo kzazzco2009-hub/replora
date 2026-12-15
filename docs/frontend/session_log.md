@@ -549,3 +549,4 @@ Source: `docs/frontend/security-review.md` (P17.5). Nothing ticked.
 - G7: CI job `Semgrep (frontend)` in `.github/workflows/ci.yml` (shared file, needs Developer A's review), semgrep 1.189.0 pinned by digest, `p/typescript p/react p/nextjs p/secrets`, `--severity ERROR --error`; `frontend/.semgrepignore`. Same command run by hand in Docker: 0 findings, 244 files.
 - Skipped (not frontend-only or not XS): G4 (Vercel settings, Developer A), G5 (error-tracking SDK, M), G6 (#418 is Developer B's PR), G8 (e2e in CI, M).
 - Checks: vitest on the new test 17 passed; typecheck, lint, format:check clean.
+- Follow-up on the same branch: `.github/rulesets/main.json` now requires `Semgrep (frontend)`. `backend/tests/unit/test_repo_rules.py` 2 passed (the required checks equal the CI job names). The live ruleset does not change on merge: the admin runs the `gh api -X PUT` in `.github/rulesets/README.md`.
