@@ -20,9 +20,9 @@ Add one entry per session, newest at the top. For each step, record what was don
 ---
 
 ## Current status
-*State in Session 48 (2026-12-15). **Start the next session here.** Nothing is running locally.*
+*State at the end of Session 48 (2026-12-15, about 11:00 UTC). **Start the next session here.** Nothing is running locally (cold-start sampling finished).*
 
-**Progress (this branch, which merges the open docs PRs #478 and #469; `main` has 123 steps):**
+**Progress (`main` `ed4b5cb1`, which now holds #478 and #469):**
 
 | | Done | Total | % |
 |---|---|---|---|
@@ -31,7 +31,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 | Security (`security.md`) | 64 | 71 | **90.1 %** |
 | **All** | **319** | **375** | **85.1 %** |
 
-Plus the §4 production compatibility checklist: **7/7** (box 4 on 2026-12-15).
+Plus the §4 production compatibility checklist: **7/7**.
 
 **By phase (steps / tests):**
 
@@ -41,30 +41,29 @@ Plus the §4 production compatibility checklist: **7/7** (box 4 on 2026-12-15).
 | 9 | Steps 8/8, tests 6/9 (frontend: T9.4, T9.5, T9.8) |
 | 10 | Steps 10/10, tests 6/11 (frontend) |
 | 11 | Steps 2/5, tests 5/7 (frontend: P11.2, P11.3, P11.5) |
-| 16 | Steps 1/4, tests 0/4. **G16 approved by Developer A**; #389 merged; the ticks follow the merge of **#390** (holds #391–#394) |
+| 16 | Steps 1/4, tests 0/4. **G16 approved by Developer A**; the ticks follow the merge of **#390** |
 | 17 | Steps 4/8, tests 4/8. **G17: Developer A approved; the frontend's approval is pending** |
 | 18 | Steps 6/8, tests 4/7 |
-| 19 | Steps 0/8, tests 0/8 (Hobby until commercial launch, #478) |
+| 19 | Steps 0/8, tests 0/8 (Hobby until commercial launch). **T19.7 dispatch drill passed** (runs 49509396853 / 49509649027, issue #500 opened and closed); the scheduled trigger is checked when `UPTIME_URL` is set at go-live |
 
 | Item | Value |
 |---|---|
-| `main` | `2217f2ec` |
-| **Open PRs (backend), for the frontend's re-approval** | **#485** = all of Step 1 (b–f: filter, sort/dedupe, split/merge, append_zip_tables, rows_in/rows_out, **migration 0017**: D12 backup before production), `2ec92e86`. **#390** = all of Phase 16 (contract, detection, engine, OCR, pipelines), `3edaef3b`; after #485 merges it needs one more `main` merge (code lists). Fix: **#497** (AI draft 500 for non-CSV/JSON files, CI 6/6). Design: **#498** (Step 2a). Proposal: **#499** (NFR‑13 → 500 MB, with #390 `7e09c429` lazy OCR import). Docs: **#496** (Step 2 design, item 1), **#495** (go-live runbook, P19.2), **#478** (Hobby + OCR deploy step + §4 box 4) `7c7d8328`, **#469** (D6) `3183c1b7`. CI: **#493** (uptime URL via env). Tests: **#491** (P17.7 harness, draft) |
-| **Open PRs (frontend)** | #432, #492 (approved by us; theirs to merge); #494 (changes requested: ruleset line for `Semgrep (frontend)`); drafts #217, #218 → #219 → #370 (P17.8; D14 review posted 7717446216: 2 stale sentences) |
-| **Issues for the frontend** | **#490** (`check-build.test.ts` fails on Windows: path separators); **#473 7717401657** (the AI planner can't plan `append_zip_tables` yet; a `SharedFile` CR is proposed as the first item of Step 2) |
-| **P17.7 (#491)** | Harness: 3 browsers × 3 shards (one shared refresh token dies after 15 min, S‑24). Results: Chromium 469/470, Firefox 457/470, WebKit 281/323 (stopped: low memory). Failures listed in #491 for the frontend; rerun with more free memory or on CI |
-| **NFR‑13 cold starts** (preview `q06sh7n8w`, `vercel curl`, after ≥ 10 min idle) | 2.70, 2.38, **3.61**, 2.48, 2.28 s; warm 0.28–0.86 s. Five samples, one above 3 s, so p95 < 3 s is **not shown**. The P8.8 spike had p95 2.64 s. Redo as part of part E |
-| **Production (Vercel)** | `hfkuqlezg` is 13 days old. **Production has no env vars** (all 16 are Preview only), and `vercel crons ls` shows housekeep **not deployed**. P19.2 → P19.3 → P19.4 to P19.7 all start from the production env vars |
-| **Waiting on Developer A** (secrets: `Read-Secret` only) | (1) **Load test**, `D:\Projects\18.7.md` part E (E1 accounts, E2 Locust 50 users, E3 10k rows, E4 cold starts) **from a fast connection**: P18.8, T18.3, T18.6. (2) Tests against the live DB: P18.7, T18.5. (3) **Production env vars** (P19.2), then a prod deploy. (4) OpenRouter credit limit (T19.8). (5) Rollback drill and a migration downgrade (T19.6), after (3). SMTP: already proven (archive) |
-| **Waiting on the frontend** | Reviews of everything above; G17 approval; #490; the #491 failures; P17.4 / T17.3 (Lighthouse); P17.8 legal open items; P11.x and the T9/T10/T11 tests |
-| **Next step** | 1) Read #1 after **7727146558** and the reviews; run `check-reviews-before-push`. 2) Merges as approvals come (the frontend merges with squash): #485 first, then merge `main` into #390 (code-list conflicts only) for its re-approval; #478, #469, #493 any order. After #390: tick P16.1, P16.2, P16.4, T16.1–T16.4, S‑43, G16. After #493: the T19.7 `workflow_dispatch` drill in Actions. 3) Developer A's part E and production env vars. 4) Rerun `pnpm e2e:browsers:full` when memory allows |
-| Branches | Session 47 deleted 4 superseded remote branches (#377, #447, #448, #449). Every other branch is an open PR, this log branch, or `spike/d6-rapidocr` (cited in D6 and P16.3) |
+| `main` | `ed4b5cb1`. Merged in Session 48: #485 (all of Step 1, **migration 0017**: D12 backup before production), #497 (SharedFile fix), #469 (D6), #478 (Hobby), #493 (uptime env), #495 (runbook), #496 (Step 2 design), #498 (Step 2a design) |
+| **Open PRs (backend)** | **#390** = all of Phase 16, `777dc20c`: `main` merged (conflict-only `e527e959`) + scan fix `777dc20c` (AI draft with an image or scanned PDF gave 500; now `reads: "scan"`, `row_count: null`). Full suite 3614 passed, 32 skipped. **Needs the frontend's re-approval** (dismissed by the push). **#501** = Step 2 PR 2, a ZIP reads as one table, `d8201828`, **stacked on #390** (base `feat/p16-2-contract`); 5 new tests; full suite green with the OCR models. **#499** = NFR‑13 → Vercel's Python 500 MB (proposal, **needs the frontend's owner**); `ddb3b223`. **#491** = P17.7 harness (draft) |
+| **Open PRs (frontend)** | **New, not yet reviewed by us: #502** (load the Describe step on demand, `/new-run` 228.0 → 185.4 KB, NFR‑8) and **#503** (Arabic wording for `one_of` and the `ZIP_MEMBERS_SKIPPED` plural). #432, #492 approved by us (theirs to merge). #494: our changes requested (ruleset line for `Semgrep (frontend)`; fix announced). #384 dependabot. Drafts #217, #218 → #219 → #370 (P17.8) |
+| **Frontend answers (#1 7729670723)** | #496: one appended table per ZIP, member names OK, every template takes a ZIP. #498: fixed names `amount (sum)` + `map_columns`; `LOOKUP_UNMATCHED` stops for review; 100 pivot columns OK. **#498 Q1 open (owner's product decision): template-only production users can't reach the Step 1/2a operations, so "do not code more operations that no user can reach" until Q1 is answered.** #495: change "under 250 MB" in step 3.2 once #499 is settled. Production origin (`<FRONTEND>`) still unconfirmed |
+| **NFR‑13** | **Bundle:** Linux production deps `main` 67 MB, Phase 16 **436 MB** (opencv 172, onnxruntime 73, numpy 53, rapidocr 32) → #499. **Cold start** (preview `q06sh7n8w`, before Phase 16, 12 samples): **p50 2.66 s, p95 3.32 s**, max 3.43 s, 3/12 over 3 s; warm p50 0.38 s. Not met even before Phase 16. **Startup profile** (`python -X importtime -c "import app.main"`, `.wt-zip`, local 2.10–2.63 s): fastapi 0.56 s, **openpyxl 0.35 s** (it imports numpy when installed: 0.10 s, which Phase 16 brings), sqlalchemy 0.30 s, **pypdf 0.09 s**. Proposed next PR: load the format libraries only when a step needs them (like #390's lazy OCR), about −0.45 s locally |
+| **Production (Vercel)** | `hfkuqlezg` is 15 days old. **Production has no env vars** (all 16 are Preview only), housekeep cron not deployed. The go-live order is in `docs/runbook.md` (#495): P19.2 → P19.3 → P19.4–P19.7 |
+| **Waiting on Developer A** (secrets: `Read-Secret` only) | (1) **Load test**, `D:\Projects\18.7.md` part E (E1 accounts, E2 Locust 50 users, E3 10k rows, E4 cold starts) from a fast connection: P18.8, T18.3, T18.6. (2) Tests against the live DB: P18.7, T18.5. (3) **Production env vars** (P19.2, runbook), then a prod deploy. (4) OpenRouter credit limit (T19.8). (5) Rollback drill and a migration downgrade (T19.6), after (3). (6) Decide: start the startup-import trim PR? |
+| **Waiting on the frontend** | Re-approval of **#390**; reviews of **#501**, **#499** (owner); #498 Q1 (owner); production origin; #494 fix; G17 approval; #490; the #491 failures; P17.4 / T17.3; P17.8 legal open items; P11.x and the T9/T10/T11 tests |
+| **Next step** | 1) Read #1 after **7730167943** (our last post) and the reviews; run `check-reviews-before-push`. Review the frontend's **#502** and **#503**. 2) When #390 is approved at head with CI green: merge it (merge commit, `--match-head-commit` full SHA), then tick P16.1, P16.2, P16.4, T16.1–T16.4, S‑43 and G16 with evidence; #501 retargets to `main` (its approval is then dismissed: ask again). 3) When #499 is agreed: merge it, then fix "under 250 MB" in `runbook.md` step 3.2. 4) With Developer A's go: the startup-import trim PR (test: `import app.main` loads no `openpyxl`, `pypdf`, `numpy`). 5) Step 2 PR 3 (ZIP member names for the AI) only after #498 Q1, since the AI is off in production. 6) Developer A's part E and production env vars |
+| Branches | Auto-delete is on; every remote branch is an open PR, this log branch, or `spike/d6-rapidocr` (cited in D6 and P16.3) |
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
 2. Code: `git switch main; git pull --ff-only`. `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run python -m app.ocr.models` (only on a Phase 16 branch); `uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
-3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the #1 comments after 7649206564.
-4. Worktrees (all clean, all pushed; recreate on another machine with `git worktree add .wt-x <branch>`): one per open PR: `.wt-s1` #476, `.wt-s1a` #477, `.wt-s1b` #485, `.wt-s1c` #486, `.wt-s1d` #487, `.wt-s1e` #488, `.wt-s1f` #489, `.wt-cr1` #473, `.wt-p181` #474, `.wt-hobby` #478, `.wt-compat` #479, `.wt-uptime` #484, `.wt-d6` #470, `.wt-t511` #471, `.wt-pdfpw` #472, `.wt-spk` #475, `.wt-p16` #394, `.wt-p177` #491; `.wt-ocr` (`spike/d6-rapidocr`, keep). Remove each after its PR merges (`git worktree remove <dir>`).
+3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the #1 comments after 7730167943.
+4. Worktrees (all clean, all pushed; recreate on another machine with `git worktree add .wt-x <branch>`; **a new worktree needs `uv run python -m app.ocr.models` or a copy of `backend/models/` before the full suite**, or 7 production-start/OCR tests fail): `.wt-p16` #390, `.wt-zip` #501, `.wt-nfr` #499, `.wt-p177` #491; `.wt-ocr` (`spike/d6-rapidocr`, keep). Session 48 removed the 20 worktrees of merged PRs. Remove each after its PR merges (`git worktree remove <dir>`).
 5. Docker Desktop is used for local Postgres 17 (`replora-pg17`, port 55432, stopped; `docker start replora-pg17`; `TEST_DATABASE_URL=postgresql://replora:replora@127.0.0.1:55432/replora_test`), for `pg_dump`/`pg_restore` 17 (`postgres:17` image, `docs/backups.md`), and for ZAP/semgrep. Developer A's step files (outside git): `D:\Projects\18.7.md` (parts A–E), `D:\Projects\18.1.md`.
 
 ## P8.8 spike: results (2026-12-01/02)
@@ -153,6 +152,8 @@ Developer A: "check all frontend replies from the last one we send", then "ok go
 - **#501** opened (base `feat/p16-2-contract`, `d8201828`). Full suite on `.wt-zip`: 3612 passed, 32 skipped, **7 failed**. Root cause: the new worktree had no git-ignored `backend/models/` (`ValueError: production needs the OCR models`). After copying the models from `.wt-p16`, the 7 passed (14 across their files). **New worktrees need `uv run python -m app.ocr.models` (or a copy of `models/`) before the full suite.**
 
 - **Cold-start sampling done (NFR‑13 baseline, T18.6 input; not a tick).** Preview `q06sh7n8w` (built 12-13, **before Phase 16**, 39.01 MB), `GET /api/v1/health` via `vercel curl --deployment` (protection bypass; TTFB includes TLS and the bypass), one cold request after ≥ 10 min idle, then one warm. Script `cold.ps1`, 12 samples 600 s apart from 08:39 UTC; sample 12 (10:31) failed `code=000` (local network down, curl exit 6) and was replaced at 10:46 after 25 min idle. Sample 0 (after 2 days idle, 3.23 s) not counted. **12 cold TTFBs (s):** 2.41, 2.48, 2.50, 2.52, 2.60, 2.65, 2.66, 2.67, 2.71, 3.07, 3.24, 3.43 → **p50 2.66 s, p95 3.32 s (linear interpolation), max 3.43 s; 3 of 12 over 3 s.** Warm: p50 0.38 s, p95 1.07 s, max 1.85 s (one outlier). **Cold start p95 < 3 s is not met on this preview even before Phase 16.** #390's lazy OCR import keeps Phase 16 from adding to it. The binding measurement is production (T18.6), after go-live; if it misses too, look at what `app.main` imports at start (the registry import was 0.82–1.56 s locally) before moving OCR out.
+
+- **Developer A: "is there any other steps", then "save the last state … push … send the frontend the last state".** Startup profile (`uv run python -X importtime -c "import app.main"` in `.wt-zip`; `import app.main` 2.63/2.10/2.16 s locally): fastapi 0.56 s, openpyxl 0.35 s (imports numpy when installed: 0.10 s), sqlalchemy 0.30 s, pypdf 0.09 s; proposed a lazy-adapter PR, not started (awaiting Developer A). Cold-start baseline posted on #499 (7732223390). Removed the 20 worktrees of merged PRs (each checked clean, head in `main` or the PR merged at that head). Current status rewritten as the handover; last state and requirements sent to the frontend on #1.
 
 ## Session 47 — 2026-12-14 (`D:\Projects\replora`, `.wt-p181`): P18.1 decision, staging becomes production
 Developer A: overview, then "I want to use replora staging for production, not creating new one"; then "draft the docs PR and post on #1; tick what it clears".
