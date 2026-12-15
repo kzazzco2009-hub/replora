@@ -63,7 +63,9 @@ class Workflow(IdMixin, CreatedMixin, Base):
     """The `Idempotency-Key` of the save, so a retried save answers the same workflow."""
     draft_id: Mapped[UUID | None] = mapped_column(ForeignKey("drafts.id", ondelete="SET NULL"))
     """The draft it was saved from; a retry with the same key must name it again."""
-    run_id: Mapped[UUID | None] = mapped_column(ForeignKey("runs.id", ondelete="SET NULL"))
+    run_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("runs.id", ondelete="SET NULL", use_alter=True)
+    )
     """The run whose definition was saved, if any; a retry with the same key must name it again."""
 
 

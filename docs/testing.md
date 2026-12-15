@@ -34,7 +34,7 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 | NFR‑7 | Error rate < 0.5 % under load. No data leaks between workspaces under concurrency |
 | NFR‑8 | Initial JS for an authenticated page < 200 KB gzip |
 | NFR‑9 | Availability ≥ 99.5 % per month (uptime check on health plus a synthetic login) |
-| NFR‑10 | Recovery: RPO ≤ 24 h (daily backup), or ≤ 5 min with PITR; RTO ≤ 4 h (restore drill) |
+| NFR‑10 | Recovery (D12, Supabase Free plan): RPO ≤ 7 days from our own `pg_dump` backups (weekly, and before every migration); RTO ≤ 4 h (restore drill). On Pro: RPO ≤ 24 h (daily backup), or ≤ 5 min with PITR |
 | NFR‑11 | Browsers: last 2 versions of Chrome, Edge, Firefox and Safari; iOS Safari 17+; Android Chrome. Playwright runs Chromium, WebKit and Firefox |
 | NFR‑12 | Monthly infrastructure plus AI cost within the owner-approved budget. Alert at 80 %. AI cost per planned run is measured |
 | NFR‑13 | Backend function bundle < 250 MB unzipped. Cold start p95 < 3 s |
@@ -253,10 +253,10 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 - [x] T14.6 XLSX output opens in Excel and LibreOffice (manual check, logged), and formula injection is escaped. *(`test_xlsx_export.py::test_formula_text_is_never_a_formula`; manual check 2026-12-08, logged in Session 37 (`session_log_archive.md`): `t14-6-check.xlsx`, 14 cases, **Excel 16.0** and **LibreOffice 26.8.3.1** each opened, re-saved and reopened 14/14 with no formula, DDE or OLE link; accepted by Developer A)*
 
 ## Phase 15 — Formats batch B (PDF, DOCX, PPTX, DOC)
-- [ ] T15.1 PDF: text PDF, scanned-only PDF (shows the "needs OCR" message), encrypted (rejected), 100 pages OK and 101 fail, malformed xref.
-- [ ] T15.2 DOCX: paragraphs, tables, RTL Arabic text order preserved, embedded objects ignored with a warning, macro-enabled `.docm` rejected.
-- [ ] T15.3 PPTX: slide text and tables, notes, lineage has slide numbers.
-- [ ] T15.4 DOC: per D5 (either the conversion path tests, or a clear "unsupported" error test).
+- [x] T15.1 PDF: text PDF, scanned-only PDF (shows the "needs OCR" message), encrypted (rejected), 100 pages OK and 101 fail, malformed xref. *(2026-12-12, `main` `00a05698`: `test_pdf_adapter.py` (`test_a_scanned_pdf_needs_ocr`, `test_100_pages_are_read_and_101_fail`, `test_a_broken_xref_is_rebuilt`), `test_detect_documents.py::test_a_password_protected_pdf_is_refused`; with T15.2–T15.4, `test_document_pipelines.py` and `test_text_lines.py`: **87 passed**; full suite on #272 `ab287354` 3405 passed, CI 6/6)*
+- [x] T15.2 DOCX: paragraphs, tables, RTL Arabic text order preserved, embedded objects ignored with a warning, macro-enabled `.docm` rejected. *(`test_docx_adapter.py` (`test_arabic_runs_keep_their_reading_order`, `test_embedded_objects_and_ignored_parts_are_warnings`), `test_detect_documents.py::test_docm_and_pptm_are_refused`)*
+- [x] T15.3 PPTX: slide text and tables, notes, lineage has slide numbers. *(`test_pptx_adapter.py::test_slides_come_in_show_order_with_title_texts_notes_and_tables` and the slide-named lineage tests; `test_document_pipelines.py::test_slides_and_their_notes_become_text_rows`)*
+- [x] T15.4 DOC: per D5 (either the conversion path tests, or a clear "unsupported" error test). *(`FILE_LEGACY_OFFICE`: `test_detect_documents.py::test_old_word_and_powerpoint_files_get_the_convert_guidance`, `test_document_pipelines.py::test_old_word_and_powerpoint_files_are_refused_at_upload`)*
 
 ## Phase 16 — Images and OCR
 - [ ] T16.1 Decompression bomb (> 20 MP) is rejected before decode. Truncated image gives a clean error.
@@ -275,13 +275,13 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 - [ ] T17.8 The privacy, terms and landing pages exist in AR and EN, are linked from the footer and sign-up, and pass axe.
 
 ## Phase 18 — Supabase
-- [ ] T18.1 Migrations apply cleanly to staging Supabase. Autogenerate diff is empty.
-- [ ] T18.2 **RLS test:** using the anon key, the PostgREST endpoint returns no rows or a permission error for every table.
+- [x] T18.1 Migrations apply cleanly to staging Supabase. Autogenerate diff is empty. *(2026-12-11: `alembic upgrade head` 0008 → 0014, then `0015` with #395; `alembic current` = head; `alembic check` against staging: "No new upgrade operations detected". Evidence with P18.3 and P18.4.)*
+- [x] T18.2 **RLS test:** using the anon key, the PostgREST endpoint returns no rows or a permission error for every table. *(2026-12-11, `rls_check.py` on staging with the Data API still on: 401 `42501 permission denied` for all 22 tables, rows readable: []; then the Data API was switched off.)*
 - [ ] T18.3 The pooler connection works under 50 concurrent function invocations (no "prepared statement" errors, no connection exhaustion).
-- [ ] T18.4 Storage: the bucket is private (an unsigned GET is denied), a signed URL expires, the size limit is enforced by the bucket, and the MIME restriction is enforced.
+- [x] T18.4 Storage: the bucket is private (an unsigned GET is denied), a signed URL expires, the size limit is enforced by the bucket, and the MIME restriction is enforced. *(2026-12-11, `storage_check.py` on staging, all PASS: public URL 400, unsigned GET 400; a 2 s signed URL 200, then 400 `InvalidJWT` "exp"; 52,428,801 bytes 413 "Payload too large"; `text/html` 415 `invalid_mime_type`; `octet-stream` 200.)*
 - [ ] T18.5 The full integration and E2E suite passes against staging.
 - [ ] T18.6 The staging load test meets NFR‑1, NFR‑2, NFR‑7 and NFR‑13 (cold starts included). The report is in `docs/reports/`.
-- [ ] T18.7 Restore drill: restore the staging backup into a new project within the RTO (NFR‑10).
+- [x] T18.7 Restore drill: restore the latest staging `pg_dump` backup (D12) into an empty database within the RTO (NFR‑10), then run the API against it. With one project (decision P18.1) that is `replora_drill` in the same project, dropped afterwards. *(2026-12-14, Developer A: `staging-2026-12-14-0016` restored into `replora_drill`: `RESTORE_OK`, row counts equal to staging, `0016 (head)`, `alembic check` clean, every `rls_check` problem `none`, the local API on it: login 200 and a 6-node run `SUCCEEDED`; **recovery 59 min 14 s** (RTO 4 h); then dropped. Details and the three faults fixed in `backups.md`.)*
 
 ## Phase 19 — Vercel production
 - [ ] T19.1 Smoke: health, sign up, upload, run and download on the production URL.

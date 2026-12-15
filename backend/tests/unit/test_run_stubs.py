@@ -137,8 +137,12 @@ def test_run_schemas_match_contract(schemas):
     assert set(schemas["ReviewChoice"]["properties"]) == {"code", "path", "value"}
     assert set(schemas["RunNode"]["properties"]) == {
         "node_id", "operation_id", "state", "attempt", "started_at", "finished_at", "error_code",
-        "warnings",
+        "warnings", "rows_in", "rows_out",
     }  # fmt: skip
+    for name in ("rows_in", "rows_out"):  # Step 1 CR: additive, so optional and nullable
+        kinds = {kind.get("type") for kind in schemas["RunNode"]["properties"][name]["anyOf"]}
+        assert kinds == {"integer", "null"}
+        assert name not in schemas["RunNode"].get("required", [])
     assert set(schemas["RunCounts"]["properties"]) == {
         "matched", "value_diff", "missing_left", "missing_right",
     }  # fmt: skip

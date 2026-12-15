@@ -1,9 +1,12 @@
 """P8.8 D3–D5 on a Vercel preview: pooler, a 6-node run chained step by step, a 50 MiB upload.
 
-uv run python scripts/spike/run_checks.py https://<preview>.vercel.app [--chain-only]
+uv run python scripts/spike/run_checks.py https://<preview>.vercel.app [--chain-only] [--rows N]
+
+`--rows N` (P18.8, NFR-2) sends N orders and N payments, one in seven with a different amount.
 """
 
 import copy
+import json
 import sys
 import time
 import uuid
@@ -36,10 +39,17 @@ def six_nodes(definition: dict) -> dict:
     return six
 
 
-def six_node_run(client: Client, worker_secret: str) -> None:
+def inputs(rows: int) -> tuple[bytes, bytes]:
+    """`rows` orders as CSV and the matching payments as JSON."""
+    orders = "order_id,amount\n" + "".join(f"O-{i},{i}\n" for i in range(rows))
+    payments = [{"order_id": f"O-{i}", "amount": i + (i % 7 == 0)} for i in range(rows)]
+    return orders.encode(), json.dumps(payments).encode()
+
+
+def six_node_run(client: Client, worker_secret: str, orders: bytes, payments: bytes) -> None:
     ws = f"/api/v1/workspaces/{client.ws}"
-    ids = [upload(client, "orders.csv", ORDERS)["id"],
-           upload(client, "payments.json", PAYMENTS)["id"]]  # fmt: skip
+    ids = [upload(client, "orders.csv", orders)["id"],
+           upload(client, "payments.json", payments)["id"]]  # fmt: skip
     body = {"file_ids": ids, "planner": "template", "template_id": "reconcile"}
     status, draft, _ = client.call("POST", f"{ws}/drafts", body)
     assert status == 201, draft
@@ -87,7 +97,10 @@ def big_upload(client: Client) -> None:
 def main() -> None:
     client = signed_in(sys.argv[1])
     worker_secret = secret("P88_WORKER_SECRET")
-    six_node_run(client, worker_secret)
+    files = (ORDERS, PAYMENTS)
+    if "--rows" in sys.argv:
+        files = inputs(int(sys.argv[sys.argv.index("--rows") + 1]))
+    six_node_run(client, worker_secret, *files)
     if "--chain-only" not in sys.argv:
         big_upload(client)
 

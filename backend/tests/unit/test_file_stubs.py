@@ -133,5 +133,14 @@ def test_phase_14_formats_are_detected_types(schemas):
     detected = schemas["File"]["properties"]["detected_type"]["anyOf"][0]["enum"]
     rejection = schemas["File"]["properties"]["rejection_code"]["anyOf"][0]["enum"]
 
-    assert set(detected) == {"csv", "json", "zip", "xlsx", "xls", "xml", "txt"}
+    assert {"csv", "json", "zip", "xlsx", "xls", "xml", "txt"} <= set(detected)
     assert {"FILE_MACROS", "FILE_ENCRYPTED", "FILE_UNSAFE"} <= set(rejection)
+
+
+def test_phase_15_formats_are_detected_types(schemas):
+    """P15 CR (docs/formats_b_design.md): PDF, DOCX, PPTX, and DOC/PPT refused per D5."""
+    detected = schemas["File"]["properties"]["detected_type"]["anyOf"][0]["enum"]
+    rejection = schemas["File"]["properties"]["rejection_code"]["anyOf"][0]["enum"]
+
+    assert {"pdf", "docx", "pptx"} <= set(detected)
+    assert "FILE_LEGACY_OFFICE" in rejection

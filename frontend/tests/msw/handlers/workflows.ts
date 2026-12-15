@@ -114,8 +114,9 @@ export const workflowsHandlers = [
     const q = searchParams.get("q")?.toLowerCase() ?? "";
     const cursor = searchParams.get("cursor");
     const limit = Number(searchParams.get("limit") ?? 2);
+    // No run has been saved here, so `run_id` matches nothing.
     const matching =
-      scenario === "EMPTY"
+      scenario === "EMPTY" || searchParams.has("run_id")
         ? []
         : listedWorkflows.filter(({ name }) => name.toLowerCase().includes(q));
     return HttpResponse.json({

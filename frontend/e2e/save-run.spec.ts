@@ -87,7 +87,8 @@ for (const locale of ["en", "ar"] as const) {
     const action = page.getByRole("button", {
       name: t("saveWorkflow.action"),
     });
-    await expect(action).toBeVisible();
+    // Disabled, and so skipped by Tab, until the API says the run is not saved yet.
+    await expect(action).toBeEnabled();
     await tabTo(page, action);
     expect(await missingFocusIndicator(page)).toBeNull();
 

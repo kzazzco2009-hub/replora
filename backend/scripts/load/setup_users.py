@@ -2,11 +2,13 @@
 
 Usage: `uv run python scripts/load/setup_users.py <database_url> <data_dir> <count>`. Run it on the
 database and data dir the server under test uses. Each user registers from its own address, so the
-register limit (3 per hour per IP) is not hit.
+register limit (3 per hour per IP) is not hit. For staging (P18.8), set `SUPABASE_URL` and
+`SUPABASE_SECRET_KEY` too: the files then go to the bucket the staging server reads.
 """
 
 import json
 import sys
+import urllib.request
 from pathlib import Path
 from uuid import uuid4
 
@@ -47,7 +49,13 @@ def upload(client: TestClient, name: str, data: bytes) -> str:
     body = {"display_name": name, "size": len(data), "content_type": "application/octet-stream"}
     intent = client.post(f"{client.base}/files/upload-intent", json=body).json()
     target = intent["upload"]
-    client.request(target["method"], target["url"], content=data, headers=target["headers"])
+    if target["url"].startswith("https://"):  # a Supabase signed URL, outside the in-process app
+        put = urllib.request.Request(
+            target["url"], data, target["headers"], method=target["method"]
+        )
+        urllib.request.urlopen(put, timeout=60).close()  # noqa: S310 (our storage's https URL)
+    else:
+        client.request(target["method"], target["url"], content=data, headers=target["headers"])
     return client.post(f"{client.base}/files/{intent['file_id']}/complete").json()["id"]
 
 

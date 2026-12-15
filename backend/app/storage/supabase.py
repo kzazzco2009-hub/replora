@@ -10,8 +10,18 @@ import urllib.request
 from datetime import datetime, timedelta
 from urllib.parse import quote
 
+from app.files.service import MAX_FILE_SIZE
 from app.storage.local import DOWNLOAD_TTL, Upload
 
+CONTENT_TYPE = "application/octet-stream"
+"""Every object is stored as plain bytes: its type comes from its content (`detect`)."""
+BUCKET_SETTINGS = {
+    "public": False,
+    "file_size_limit": MAX_FILE_SIZE,
+    "allowed_mime_types": [CONTENT_TYPE],
+}
+"""What `scripts/staging/storage_check.py --apply` sets on the bucket (P18.5, S-45). The size
+limit is the only bound on what a signed upload URL accepts, so it equals the upload limit."""
 UPLOAD_TTL = timedelta(hours=2)
 """Supabase's signed upload URLs last 2 hours and can't be shortened (local ones: 10 minutes)."""
 
@@ -42,7 +52,7 @@ class SupabaseStorage:
     def create_upload_url(self, key: str, size: int, now: datetime) -> Upload:
         """A single-use signed PUT straight to Supabase (it refuses a second upload to a key)."""
         signed = self._json("POST", f"/object/upload/sign/{self.bucket}/{quote(key)}", {})
-        headers = {"Content-Type": "application/octet-stream"}
+        headers = {"Content-Type": CONTENT_TYPE}
         return Upload(url=self.base + signed["url"], method="PUT", headers=headers,
                       expires_at=now + UPLOAD_TTL)  # fmt: skip
 
@@ -54,7 +64,7 @@ class SupabaseStorage:
 
     def put(self, key: str, data: bytes) -> None:
         self._call("POST", self._object(key), data,
-                   **{"Content-Type": "application/octet-stream", "x-upsert": "true"})  # fmt: skip
+                   **{"Content-Type": CONTENT_TYPE, "x-upsert": "true"})  # fmt: skip
 
     def open(self, key: str) -> bytes:
         return self._call("GET", self._object(key))

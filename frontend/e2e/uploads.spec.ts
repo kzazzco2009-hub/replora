@@ -1,6 +1,8 @@
 import { truncateSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import contract from "../../contracts/openapi.json" with { type: "json" };
+import { sampleDocx } from "./support/docx";
 import { translator, type Locale } from "./support/messages";
 
 /** T10.2: upload edge cases on the new-run screen, EN and AR. */
@@ -22,6 +24,12 @@ async function recordIntentBodies(page: Page) {
   return () =>
     page.evaluate(() => (window as unknown as Recording).intentBodies);
 }
+
+/** The types the API can detect; the messages also name types that are not supported yet. */
+const supported =
+  contract.components.schemas.File.properties.detected_type.anyOf.flatMap(
+    (option) => option.enum ?? [],
+  );
 
 const orders = path.join(import.meta.dirname, "fixtures", "orders.csv");
 const png = {
@@ -65,12 +73,27 @@ for (const locale of ["en", "ar"] as const) {
       const { browse, next, row } = await open(page);
       await browse.setInputFiles(png);
       const types = new Intl.ListFormat(locale, { type: "conjunction" }).format(
-        ["CSV", "JSON", "ZIP"],
+        supported.map((type) => t(`fileTypes.${type}`)),
       );
       await expect(row(png.name)).toContainText(
         t("errors.rejection.FILE_TYPE_UNSUPPORTED", { types }),
       );
       await expect(next).toBeDisabled();
+    });
+
+    test("a Word document shows its type name and icon", async ({ page }) => {
+      const { browse, row } = await open(page);
+      await browse.setInputFiles({
+        name: "memo.docx",
+        mimeType:
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        buffer: sampleDocx(),
+      });
+      const memo = row("memo.docx");
+      await expect(memo).toContainText(
+        t("upload.ready", { type: t("fileTypes.docx") }),
+      );
+      await expect(memo.locator('[data-file-type="docx"]')).toBeVisible();
     });
 
     test("one byte over the size limit is blocked before any request", async ({

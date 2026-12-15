@@ -71,6 +71,30 @@
     },
     "ocr": {
       "title": "Read text from an image or a scan"
+    },
+    "filter_rows": {
+      "title": "Keep matching rows"
+    },
+    "select_columns": {
+      "title": "Choose columns"
+    },
+    "sort_rows": {
+      "title": "Sort rows"
+    },
+    "dedupe_rows": {
+      "title": "Remove duplicate rows"
+    },
+    "clean_text": {
+      "title": "Clean up text"
+    },
+    "split_column": {
+      "title": "Split a column"
+    },
+    "merge_columns": {
+      "title": "Merge columns"
+    },
+    "append_zip_tables": {
+      "title": "Combine the tables in a ZIP"
     }
   },
   "results": {
@@ -232,7 +256,16 @@
     "noWorkspace": "No workspace is available.",
     "emptyHint": "Files you upload appear here.",
     "emptyAction": "Upload files",
-    "noResults": "No files of this type."
+    "noResults": "No files of this type.",
+    "actions": "Actions",
+    "delete": "Delete",
+    "deleteNamed": "Delete {name}",
+    "deleteTitle": "Delete this file?",
+    "deleteBody": "The file and its stored data will be deleted. This can't be undone.",
+    "deleteConfirm": "Delete file",
+    "deleteCancel": "Cancel",
+    "deleteClose": "Close",
+    "deleted": "Deleted <name></name>."
   },
   "runHistory": {
     "heading": "Run history",
@@ -347,6 +380,11 @@
     "startNewRun": "Start a new run",
     "requestFailed": "The request failed. Please try again."
   },
+  "viewer": {
+    "newRunTitle": "You can't start a run",
+    "newRunBody": "Your role in this workspace can view runs, workflows and files, but not upload files or start runs.",
+    "approve": "Your role can view this plan but can't approve it."
+  },
   "theme": {
     "toggle": {
       "groupLabel": "Theme",
@@ -442,11 +480,13 @@
       "SCHEMA_DRIFT": "A column this workflow expects isn't in the file. Choose how to continue.",
       "FILE_INTEGRITY": "This file is missing or no longer matches what was uploaded. Upload it again and start a new run.",
       "NODE_TIMEOUT": "This step took longer than the allowed time ({seconds, plural, one {{secondsText} second} other {{secondsText} seconds}}), so it was stopped and nothing was kept from it. Try a smaller file, or split the file into parts.",
+      "OUTPUT_TOO_LARGE": "The result of this step is larger than the file size limit, so it couldn't be saved. Filter or split the data to make a smaller result, then run it again.",
       "TXT_EMPTY": "This text file has no content.",
       "SHEET_EMPTY": "The selected sheet has no data.",
       "SHEET_NOT_FOUND": "This workbook has no sheet with that name.",
       "SHEET_DUPLICATE_HEADER": "Two columns in this sheet have the same name.",
       "SHEET_TOO_LARGE": "This sheet has more cells than allowed.",
+      "TABLE_TOO_LARGE": "This file has more cells (rows × columns) than one table may hold. Split it into smaller files and upload them again.",
       "SHEET_FORMULAS": "Formulas were read as their last saved values; formulas that were never calculated are empty.",
       "SHEET_MERGED": "Merged cells keep their value only in the top-left cell.",
       "SHEETS_IGNORED": "Only one sheet was read. The other sheets, including hidden ones, were not.",
@@ -469,13 +509,23 @@
       "PDF_TEXT_ORDER_UNCERTAIN": "Arabic words in this PDF may have been read in the wrong order. Check the text. Page numbers to check include {pagesText}.",
       "DOCUMENT_EMPTY": "This document has no text. Check that you uploaded the right file.",
       "DOCUMENT_INVALID": "This document can't be read. It may be damaged or contain unsafe content. Save a new copy and upload it.",
+      "DOCUMENT_TOO_LARGE": "Part of this document (its text, or one slide) is larger than {limitText} MB. Split it into smaller files and upload them.",
       "DOCX_OBJECTS_IGNORED": "{count, plural, one {One image, chart or embedded object was skipped.} other {{countText} images, charts or embedded objects were skipped.}} Check that nothing you need was only there.",
       "DOCX_PARTS_IGNORED": "Headers, footers, footnotes, endnotes or comments were not read. If you need something from them, move it into the main text and upload the file again.",
       "PPTX_OBJECTS_IGNORED": "{count, plural, one {One image, chart, SmartArt or embedded object in the slides was skipped.} other {{countText} images, charts, SmartArt or embedded objects in the slides were skipped.}} Check that nothing you need was only there.",
+      "PPTX_TOO_MANY_SLIDES": "This presentation has {slidesText} slides and the limit is {limitText}. Split it into smaller files and upload them.",
       "TABLE_NOT_FOUND": "There is no table {tableText} here. Tables in this document or slide: {tablesText}. Check the table number, or upload the right file.",
       "TABLE_DUPLICATE_HEADER": "Some table columns have the same name: {columnsText}. Give each column its own name, then upload the file again.",
       "TABLE_MERGED_CELLS": "Merged table cells keep their value only in the first cell. Cells to check (R is the row, C the column) include {cellsText}.",
-      "TABLES_IGNORED": "Only one table was read. {count, plural, one {One other table was not.} other {{countText} other tables were not.}} Check that it is the table you need."
+      "TABLES_IGNORED": "Only one table was read. {count, plural, one {One other table was not.} other {{countText} other tables were not.}} Check that it is the table you need.",
+      "FILTER_VALUE_INVALID": "The filter value can't be read as the chosen type: a number, or a date written YYYY-MM-DD.",
+      "FILTER_UNREADABLE": "Some cells couldn't be read as the chosen type, so their rows were left out. Check them before you continue.",
+      "SORT_UNREADABLE": "Some cells couldn't be read as numbers or dates, so they were sorted last. Check them.",
+      "COLUMNS_NONE_LEFT": "This step would remove every column. Keep at least one.",
+      "COLUMN_EXISTS": "A column with this name already exists. Choose another name.",
+      "CLEAN_EMPTIED": "Cleaning left some cells empty that had text before. Check them.",
+      "ZIP_MEMBERS_SKIPPED": "Some files in the ZIP aren't tables, so they were skipped. Check that you don't need them.",
+      "ZIP_NO_TABLES": "The ZIP has no table files (CSV, Excel, JSON or XML) to combine."
     },
     "run": {
       "RUN_TIMEOUT": "The run took longer than its time limit of {seconds, plural, one {{secondsText} second} other {{secondsText} seconds}}, so it was stopped.",
@@ -567,17 +617,123 @@
         "0": "First file",
         "1": "Second file"
       }
+    },
+    "extract_text": {
+      "title": "Extract text to CSV",
+      "description": "Turn a PDF, Word or PowerPoint file into one row per page, paragraph or slide.",
+      "inputs": {
+        "0": "Document"
+      }
+    },
+    "extract_table": {
+      "title": "Extract a table to CSV",
+      "description": "Save the first table of a file as a CSV.",
+      "inputs": {
+        "0": "File with a table"
+      }
     }
   },
   "describe": {
     "zipUnsupported": "Files inside a ZIP can't be used as input yet. Upload them on their own.",
     "chooseTemplate": "Choose a template",
     "selectFile": "Select a file",
+    "params": {
+      "title": "Step settings",
+      "columns": "Columns in your files",
+      "step": "Step {number}: {step}",
+      "save": "Save settings",
+      "saved": "Settings saved.",
+      "savedInvalid": "Saved, but a setting still needs attention.",
+      "unsaved": "Unsaved changes. Save them before you review the plan.",
+      "conflict": "This plan changed in another tab. Reload to see the latest version.",
+      "reload": "Reload",
+      "loadError": "The step settings couldn't be loaded.",
+      "retry": "Try again",
+      "required": "This setting is required.",
+      "invalid": "This value isn't allowed.",
+      "default": "Default",
+      "pickColumn": "Pick a column",
+      "pickColumns": "Tick every column that applies.",
+      "onePerLine": "One per line.",
+      "fields": {
+        "key": "Key column",
+        "value": "Value column",
+        "tolerance": "Allowed difference",
+        "encoding": "File encoding",
+        "source": "Columns to rename",
+        "target": "New column names",
+        "path": "File inside the ZIP",
+        "key_case": "Key letter case",
+        "numbers": "Number columns",
+        "dates": "Date columns",
+        "date_order": "Date order",
+        "column": "Column",
+        "test": "Condition",
+        "values": "Any of these values",
+        "upper": "Up to (for “between”)",
+        "as": "Read the cells as",
+        "columns": "Columns",
+        "mode": "Keep or remove",
+        "by": "Sort by",
+        "descending": "Largest or latest first",
+        "keep": "Which row to keep",
+        "match": "How to compare",
+        "spaces": "Tidy spaces",
+        "invisible": "Remove invisible characters",
+        "case": "Letter case",
+        "digits": "Digits",
+        "arabic_marks": "Remove Arabic diacritics and tatweel",
+        "arabic_letters": "Arabic letter forms",
+        "separator": "Separator",
+        "into": "Put the result in",
+        "from": "Split from",
+        "keep_original": "Keep the original column",
+        "keep_originals": "Keep the original columns",
+        "skip_empty": "Skip empty cells",
+        "pattern": "Files to use, e.g. *.csv",
+        "sheet": "Sheet"
+      },
+      "options": {
+        "utf-8-sig": "UTF-8 (opens correctly in Excel)",
+        "utf-8": "UTF-8",
+        "upper": "Upper case",
+        "lower": "Lower case",
+        "as_is": "As written",
+        "DMY": "Day, month, year",
+        "MDY": "Month, day, year",
+        "equals": "Equals",
+        "not_equals": "Doesn't equal",
+        "contains": "Contains",
+        "not_contains": "Doesn't contain",
+        "starts_with": "Starts with",
+        "ends_with": "Ends with",
+        "one_of": "Is one of",
+        "empty": "Is empty",
+        "not_empty": "Isn't empty",
+        "greater": "Greater than",
+        "greater_or_equal": "At least",
+        "less": "Less than",
+        "less_or_equal": "At most",
+        "between": "Between (both ends included)",
+        "text": "Text",
+        "number": "Number",
+        "date": "Date (YYYY-MM-DD)",
+        "keep": "Keep these columns",
+        "drop": "Remove these columns",
+        "first": "The first one",
+        "last": "The last one",
+        "exact": "Exactly as written",
+        "loose": "Ignoring spaces and letter case",
+        "start": "The start (the rest goes in the last column)",
+        "end": "The end (the rest goes in the first column)",
+        "latin": "Western digits (0–9)",
+        "fold": "Unify for matching (أ إ آ → ا, ة → ه, ى → ي)"
+      }
+    },
     "back": "Back",
     "createDraft": "Create draft",
     "creatingDraft": "Creating draft…",
     "draftCreatedHeading": "Draft created",
-    "draftId": "Draft ID",
     "review": "Review",
     "ai": {
       "modeLabel": "How do you want to build the plan?",
@@ -615,6 +771,11 @@
       "budgetExceeded": "Today’s AI limit for this workspace is used. Use a template, or try again later.",
       "budgetExceededWait": "Today’s AI limit for this workspace is used. Use a template, or try again in about {wait}.",
       "unavailable": "The AI planner isn’t available right now. Use a template or try again later."
+    },
+    "issues": {
+      "errors": "This plan can't run yet",
+      "warnings": "Check before you continue",
+      "atStep": "{step}: {message}"
     }
   },
   "newRunWizard": {
@@ -661,6 +822,7 @@
   },
   "settings": {
     "profile": "Profile",
+    "backToSettings": "Back to settings",
     "sections": "Settings sections",
     "loading": "Loading profile",
     "display_name": "Display name",

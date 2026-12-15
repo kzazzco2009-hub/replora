@@ -3,11 +3,13 @@
 Usage: `uv run locust -f scripts/load/locustfile.py --host http://127.0.0.1:8010 --headless
 -u 50 -r 10 -t 5m --csv docs/reports/p17-2` after `setup_users.py`. Every user signs in as one
 seeded account and reads its own runs, files and outputs. One task asks for another account's
-run under its own workspace: anything but 404 is counted as a leak.
+run under its own workspace: anything but 404 is counted as a leak. On a protected Vercel
+preview (P18.8), set `VERCEL_PROTECTION_BYPASS`; every request then carries it.
 """
 
 import itertools
 import json
+import os
 import random
 from pathlib import Path
 
@@ -22,6 +24,8 @@ class Reader(HttpUser):
 
     def on_start(self) -> None:
         self.me = next(ACCOUNTS)
+        if bypass := os.environ.get("VERCEL_PROTECTION_BYPASS"):
+            self.client.headers["x-vercel-protection-bypass"] = bypass
         self.client.get("/api/v1/auth/csrf")
         self.client.headers["X-CSRF-Token"] = self.client.cookies["replora_csrf"]
         login = {"email": self.me["email"], "password": SEED["password"]}

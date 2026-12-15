@@ -9,7 +9,18 @@ import json
 from dataclasses import dataclass, field
 from typing import Any
 
+from app.core.engine.executor import OperationError
 from app.core.engine.store import Data
+
+MAX_CELLS = 1_000_000
+"""S-13 memory guard: a parsed table's cells (rows × columns), like a sheet's (`SHEET_TOO_LARGE`).
+Measured by `scripts/memory/peak.py`: the worst case at the cap stays near 300 MiB."""
+
+
+def within_cap(rows: int, columns: int) -> None:
+    """Fail as `TABLE_TOO_LARGE` when a table of this size would be over `MAX_CELLS`."""
+    if rows * max(columns, 1) > MAX_CELLS:
+        raise OperationError("TABLE_TOO_LARGE", limit=MAX_CELLS)
 
 
 @dataclass

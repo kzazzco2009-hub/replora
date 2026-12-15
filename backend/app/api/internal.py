@@ -3,7 +3,8 @@
 Vercel has no long-running worker, so each node is a request. `POST /api/internal/worker/step`
 runs one job (one node, P8.3) and, when it did one, starts the next step before it returns; the
 chain ends when no job is due. `GET /api/internal/boot` says whether this process is cold.
-`WORKER_SECRET` guards both; without it they answer 404.
+`WORKER_SECRET` guards both; without it they answer 404. `GET /api/internal/cron/housekeep` is
+Vercel's cron (P19.3), guarded the same way by `CRON_SECRET`.
 """
 
 import hmac
@@ -14,8 +15,10 @@ import urllib.request
 from typing import Annotated
 
 from fastapi import APIRouter, Header, Request
+from pydantic import SecretStr
 
 from app.api.problem import ProblemError
+from app.housekeeping import housekeep
 from app.worker import work_once
 
 logger = logging.getLogger(__name__)
@@ -27,7 +30,10 @@ Secret = Annotated[str | None, Header(alias="X-Worker-Secret")]
 
 
 def _guard(request: Request, secret: str | None) -> None:
-    expected = request.app.state.settings.worker_secret
+    _check(request.app.state.settings.worker_secret, secret)
+
+
+def _check(expected: SecretStr | None, secret: str | None) -> None:
     if (
         expected is None
         or secret is None
@@ -45,6 +51,20 @@ def step(request: Request, secret: Secret = None) -> dict:
     if worked:
         next_step(secret)
     return {"worked": worked}
+
+
+@router.get("/cron/housekeep")
+def cron(request: Request, authorization: Annotated[str | None, Header()] = None) -> dict:
+    """P19.3: the scheduled jobs, then the D9 safety net: kick the node chain in its own request
+    (a step with nothing due does nothing), so a stopped chain restarts."""
+    settings = request.app.state.settings
+    scheme, _, token = (authorization or "").partition(" ")
+    _check(settings.cron_secret, token if scheme == "Bearer" else None)
+    state = request.app.state
+    counts = housekeep(state.sessions, state.storage, settings, state.clock())
+    if settings.worker_secret is not None:
+        next_step(settings.worker_secret.get_secret_value())
+    return {"housekeeping": counts}
 
 
 @router.get("/boot")

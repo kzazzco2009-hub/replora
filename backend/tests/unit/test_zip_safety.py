@@ -2,13 +2,15 @@
 
 import io
 import json
+import os
 import stat
 import time
+import tracemalloc
 import zipfile
 
 import pytest
 
-from app.files.zip_safety import ZipLimits, inspect
+from app.files.zip_safety import ZipLimits, check_workbook, inspect
 
 MiB = 1024 * 1024
 
@@ -127,3 +129,18 @@ def test_damaged_archives_never_crash_the_upload_check():
         for _ in range(rng.randint(1, 6)):
             data[rng.randrange(len(data))] = rng.randrange(256)
         inspect(bytes(data))
+
+
+def test_checking_an_office_package_does_not_hold_its_members():
+    """`check_workbook` only counts sizes; a 20 MiB part must not be kept while it streams."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_STORED) as archive:
+        archive.writestr("word/document.xml", os.urandom(20 * 2**20))
+    data = out.getvalue()
+
+    tracemalloc.start()
+    assert check_workbook(data) is None
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+
+    assert peak < 2 * 2**20

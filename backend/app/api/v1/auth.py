@@ -1,6 +1,7 @@
 """§2 auth endpoints (docs/api_contract.md). Contract stubs: each one answers 501 until Phase 5."""
 
 import secrets
+import time
 from uuid import UUID, uuid7
 
 from fastapi import APIRouter, Request, Response
@@ -50,6 +51,13 @@ from app.auth.tokens import digest
 from app.db import models as m
 
 MFA_COOKIE = "replora_mfa_challenge"
+FORGOT_FLOOR = 1.5
+"""T5.11, S-26: forgot-password answers in at least this many seconds, known email or not.
+
+It covers the known path's extra work (reset token, audit row, the email's HTTPS call), so the
+answer time doesn't tell whether an account exists. Vercel has no `waitUntil` for Python, so the
+email can't safely be sent after the response.
+"""
 
 router = APIRouter(prefix="/auth", tags=["auth"], responses=ERROR_RESPONSES)
 
@@ -202,7 +210,7 @@ def verify_email(body: TokenRequest, request: Request) -> None:
 @router.post("/password/forgot", status_code=202, response_class=Response)
 def forgot_password(body: EmailRequest, request: Request) -> Response:
     """Send a reset email if the account exists. Always 202 (no enumeration)."""
-    ip, message = client_ip(request), None
+    began, ip, message = time.monotonic(), client_ip(request), None
     with database(request).begin() as session:
         if (limited := limits.over(session, limits.FORGOT, [ip], now(request))) is None:
             limits.hit(session, limits.FORGOT, ip, now(request))
@@ -216,6 +224,7 @@ def forgot_password(body: EmailRequest, request: Request) -> Response:
         raise limited
     if message is not None:
         request.app.state.mailer.send(message)
+    time.sleep(max(0.0, FORGOT_FLOOR - (time.monotonic() - began)))
     return Response(status_code=202)
 
 

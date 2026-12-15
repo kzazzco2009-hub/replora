@@ -158,13 +158,13 @@ The same-origin rewrite means cookies are first-party. There are no cross-site c
 ---
 
 ## 4. Production compatibility checklist (check at every step)
-- [ ] Only portable SQLAlchemy types are used (`Uuid`, `JSON` with a `JSONB` variant, `DateTime(timezone=True)`, `String(n)`, `Numeric`). No SQLite-only SQL.
-- [ ] No local-disk assumptions outside `storage/` (Vercel's filesystem is read-only except `/tmp`).
-- [ ] No in-process state that must survive between requests (no global caches, schedulers or in-memory queues in the API).
+- [x] Only portable SQLAlchemy types are used (`Uuid`, `JSON` with a `JSONB` variant, `DateTime(timezone=True)`, `String(n)`, `Numeric`). No SQLite-only SQL. *(verified 2026-12-15 on `main` `b7a84172`: models use `Uuid`, `UtcDateTime` = `DateTime(timezone=True)`, `JsonDocument` = `JSON` with a `JSONB` variant, `String`, `Text`, `LargeBinary`; the two upserts pick the Postgres or SQLite `insert` by dialect, and the partial index sets both `postgresql_where` and `sqlite_where`)*
+- [x] No local-disk assumptions outside `storage/` (Vercel's filesystem is read-only except `/tmp`). *(verified 2026-12-15: outside `storage/`, writes are only in dev tools `dev.py`, `export_openapi.py`, `export_schemas.py`; ZIP members are read in memory; uploads and downloads use Supabase signed URLs)*
+- [x] No in-process state that must survive between requests (no global caches, schedulers or in-memory queues in the API). *(verified 2026-12-15: the only module caches are two read-only `@cache`s, a dummy password hash and the breached-password set; no schedulers, background tasks or in-memory queues; jobs live in the DB, D9)*
 - [ ] Each request or node finishes within the function duration budget. No request body above 4 MB.
-- [ ] All config comes from environment variables (`pydantic-settings`), and secrets are never committed.
-- [ ] Native binaries are not required on the Vercel path.
-- [ ] Every new table has indexes for its foreign keys and query filters, and the migration runs on SQLite **and** Postgres.
+- [x] All config comes from environment variables (`pydantic-settings`), and secrets are never committed. *(verified 2026-12-15: `pydantic-settings` in `config.py`; outside it only Vercel's own `VERCEL_URL` and `VERCEL_AUTOMATION_BYPASS_SECRET` are read; production refuses to start without its secrets, with debug on, or without `sslmode=require`; gitleaks scans the full history in CI)*
+- [x] Native binaries are not required on the Vercel path. *(verified 2026-12-15: runtime dependencies are pure Python or self-contained wheels (`psycopg[binary]` bundles libpq); no `subprocess`/`ctypes` outside `dev.py`; staging deploys and runs, D9)*
+- [x] Every new table has indexes for its foreign keys and query filters, and the migration runs on SQLite **and** Postgres. *(verified 2026-12-15: `test_every_foreign_key_column_leads_an_index` and `test_upgrade_downgrade_and_upgrade_again` pass, 63 passed locally on SQLite; CI run 49345280931 on `b7a84172`: Backend on Postgres 17 3455 passed incl. `test_migrations.py`, SQLite 3435 passed)*
 
 ---
 
@@ -341,12 +341,12 @@ Goal: frozen domain models that both developers rely on.
 - [x] Tests T14.* pass · Security S‑38, S‑39 verified · **Gate G14** *(approved by Developer A, 2026-12-10)*
 
 ### Phase 15 — Formats batch B: PDF text, DOCX, PPTX (+ DOC decision) (L)
-- [ ] P15.1 PDF text extraction (`pypdf`, or `pdfplumber` for tables), ≤ 100 pages, encrypted PDFs rejected with a clear message.
-- [ ] P15.2 DOCX (`python-docx`): paragraphs and tables produce TextDocumentArtifact and TabularArtifact.
-- [ ] P15.3 PPTX (`python-pptx`): slides, text and tables produce PresentationArtifact.
-- [ ] P15.4 DOC: implement per decision D5 (container worker with LibreOffice, or "unsupported, convert to DOCX" guidance).
-- [ ] P15.5 Low-confidence extraction makes the run NEEDS_REVIEW, and lineage includes page and slide numbers.
-- [ ] Tests T15.* pass · Security S‑41, S‑42 verified · **Gate G15**
+- [x] P15.1 PDF text extraction (`pypdf`, or `pdfplumber` for tables), ≤ 100 pages, encrypted PDFs rejected with a clear message. *(#276 in #272, `main` `00a05698`: `test_pdf_adapter.py`; `pypdf` text only, one block per page; encrypted → `FILE_ENCRYPTED` at upload, `test_detect_documents.py`)*
+- [x] P15.2 DOCX (`python-docx`): paragraphs and tables produce TextDocumentArtifact and TabularArtifact. *(#278 in #272: `test_docx_adapter.py`; XML parts capped at 20 MiB → `DOCUMENT_TOO_LARGE`)*
+- [x] P15.3 PPTX (`python-pptx`): slides, text and tables produce PresentationArtifact. *(#279 in #272: `test_pptx_adapter.py`; at most 500 slides → `PPTX_TOO_MANY_SLIDES`)*
+- [x] P15.4 DOC: implement per decision D5 (container worker with LibreOffice, or "unsupported, convert to DOCX" guidance). *(D5 = guidance: `.doc` and `.ppt` refused at upload as `FILE_LEGACY_OFFICE` with "convert to DOCX/PPTX" copy, #274 in #272: `test_detect_documents.py::test_old_word_and_powerpoint_files_get_the_convert_guidance`, `test_document_pipelines.py::test_old_word_and_powerpoint_files_are_refused_at_upload`)*
+- [x] P15.5 Low-confidence extraction makes the run NEEDS_REVIEW, and lineage includes page and slide numbers. *(#281 in #272: `test_document_pipelines.py::test_a_lossy_document_stops_for_review_with_its_loss_named`, `test_pdf_adapter.py::test_arabic_text_is_flagged_for_review`; lineage `test_text_lines.py::test_each_block_is_a_row_named_by_where_it_came_from`, `test_pdf_adapter.py::test_the_operation_gives_a_text_document_with_its_lineage`, `test_pptx_adapter.py::test_presentation_table_takes_the_first_slide_with_a_table_and_names_the_slide`)*
+- [x] Tests T15.* pass · Security S‑41, S‑42 verified · **Gate G15** *(approved by Developer A, 2026-12-12)*
 
 ### Phase 16 — Formats batch C: JPG, PNG, WEBP plus OCR (L, decision gate D6 first)
 - [ ] P16.1 Image adapter (Pillow, 20 MP limit, EXIF stripped on outputs).
@@ -361,31 +361,31 @@ Goal: frozen domain models that both developers rely on.
 - [x] P17.3 Query review: `EXPLAIN` on the top 20 queries in Postgres to confirm index usage. Add missing indexes.
 - [ ] P17.4 Frontend performance: Lighthouse CI budgets, bundle analysis, image and font optimization, immutable caching for static assets.
 - [x] P17.5 Security audit: run the full security.md checklist, OWASP ZAP baseline scan, semgrep, dependency audit, and a manual IDOR sweep. *(2026-12-10: checklist run and IDOR sweep 2026-12-06; ZAP re-scan, semgrep and audits clean 2026-12-08 (T17.5); S‑63 e2e #402 merged `eb67354`; evidence in `security.md`, Phase 17 notes)*
-- [ ] P17.6 Fix all critical and high findings. Document any accepted residual risks.
+- [x] P17.6 Fix all critical and high findings. Document any accepted residual risks. *(2026-12-11: no critical or high finding open: ZAP re-scan 0 High (2026-12-08), semgrep and audits clean (T17.5); S‑13 closed: run time limit (#305), node time limit (2026-12-08), memory guard `TABLE_TOO_LARGE` (#415, merged `d7394db`); residual risks recorded in `security.md`, Phase 17 notes: a handler can't be stopped mid-node (ended by `maxDuration`), CSP `style-src 'unsafe-inline'` (S‑61). Phases 15/16 verify their own S‑items at G15/G16.)*
 - [ ] P17.7 Cross-browser: the Playwright suite passes on Chromium, WebKit (Safari/iOS) and Firefox (NFR‑11).
 - [ ] P17.8 Legal and public pages, bilingual: privacy policy, terms of use, and a minimal landing page (what Replora does, sign up). Content is reviewed against D14.
 - [ ] Tests T17.* pass · all security items re-verified · **Gate G17 (application complete on localhost)**
 
 ### Phase 18 — Production I: Supabase (M)
-- [ ] P18.1 Create the Supabase project (region near users). Separate staging and production projects.
+- [x] P18.1 Production Supabase project, in a region near users. **The staging project is promoted to production (decision P18.1, 2026-12-14); there is no second project.** It is the **only** Supabase project: no preview or drill project. Before go-live, secrets are rotated and backend previews lose their database (P19.2), and the test data is wiped (P19.8). *(2026-12-14: `replora-staging`, eu-central-1 (Frankfurt), created at P8.8 on 2026-12-01. P18.2–P18.5 and S‑44 are verified on it: pooler 6543/5432, migrations at `0016 (head)`, RLS on all 22 tables with `replora_owner`/`replora_app`, Data API off, a private bucket, and D12 backups proven.)*
 - [x] P18.2 Connect via the **transaction pooler** (port 6543) for serverless with `NullPool` and prepared statements disabled. Use a direct connection for migrations. *(2026-12-10: `app/db/engine.py`, `NullPool` and `prepare_threshold=None` (#191), `test_db_engine.py`; run live in the P8.8 spike on staging: login through 6543 in 0.51 s, a 6-node run through the pooler, migrations over 5432 to `0008`. Concurrency under load is T18.3.)*
-- [ ] P18.3 Run Alembic migrations on staging. Verify the schema and indexes.
-- [ ] P18.4 RLS enabled on every table, no anon or authenticated policies, a dedicated DB role for the backend, and the app schema not exposed through the Data API.
-- [ ] P18.5 `SupabaseStorage` implementation: private bucket, signed upload and download URLs (short TTL), a size limit on the bucket, and an allowed MIME list.
-- [ ] P18.6 Backups and point-in-time recovery reviewed. A data retention job is scheduled.
+- [x] P18.3 Run Alembic migrations on staging. Verify the schema and indexes. *(2026-12-11: staging `0008` → `alembic upgrade head` over the session pooler (5432) → `alembic current` = `0014 (head)`; `alembic check` against staging: "No new upgrade operations detected" (columns, indexes incl. `ix_runs_awaiting_since`, FKs). Its SAWarning about the `runs`↔`workflow_versions`↔`workflows` FK cycle only affects table sort order: with `fk_workflows_run_id` removed, the same compare reports `add_fk`. Live after: sign-in 401 for an unknown account (was 500 on `0008`), a 6-node run SUCCEEDED in 24.8 s.)*
+- [x] P18.4 RLS enabled on every table, no anon or authenticated policies, a dedicated DB role for the backend, and the app schema not exposed through the Data API. *(2026-12-11, staging: `scripts/staging/db_role.py` made `replora_app` and handed it all 22 tables; `0015` applied; `rls_check.py` as `replora_app`: `without_rls: none`, `other_owner: none`, `api_grants: none`; the app runs as `replora_app` on 6543 (`run_checks.py`: login 200, 6-node run SUCCEEDED, 50 MiB upload ready); Data API switched off in the dashboard (before that: 0 of 22 tables exposed, "Automatically expose new tables" off). CI Postgres: `test_rls.py` 8 and `test_staging_role.py` 4 passed.)*
+- [x] P18.5 `SupabaseStorage` implementation: private bucket, signed upload and download URLs (short TTL), a size limit on the bucket, and an allowed MIME list. *(2026-12-11, staging, `scripts/staging/storage_check.py --apply`: bucket `{public: False, file_size_limit: 52428800, allowed_mime_types: [application/octet-stream]}` = `BUCKET_SETTINGS`; download URLs 300 s. **Accepted limit:** Supabase fixes signed upload URLs at 7200 s, and the API can't shorten them. Each is single-use for one key, capped by the bucket (50 MiB, octet-stream), and `complete()` still checks the size and the real type.)*
+- [x] P18.6 Backups and point-in-time recovery reviewed (D12: Free plan, our own `pg_dump` backups). A data retention job is scheduled. *(2026-12-14: **reviewed:** staging is on the Free plan with no project backups and no PITR (Pro add-on); D12 agreed by both owners and merged (#443, `docs/backups.md`): our own encrypted `pg_dump` before every migration and at least weekly, last four kept, NFR‑10 recovery point ≤ 7 days, restore ≤ 4 h. **First backup** taken before `0016` (2026-12-13): `pg_dump` 17 exit 0, 102,492 bytes, `pg_restore --list` 22 tables, 7‑Zip AES‑256 `7z t` "Everything is Ok"; rehearsed restore into an empty DB in 5 s (Session 43). **Retention job:** `GET /api/internal/cron/housekeep` (#410, `CRON_SECRET`), `vercel.json` cron daily 03:00 UTC; proven on a staging preview: 200 with the housekeeping counts, then `/worker/step` 200 (the D9 kick); 404 without the secret. Vercel runs crons on production deployments only, so the first scheduled run is checked at go-live (P19.3). The restore drill itself is T18.7.)*
 - [ ] P18.7 Full test suite against staging Supabase (integration and E2E).
 - [ ] P18.8 Load test against **staging** (Vercel + Supabase, real cold starts and pooler) for NFR‑1, NFR‑2 and NFR‑7. Compare with the localhost results, then tune or escalate D9.
 - [ ] Tests T18.* pass · Security S‑40, S‑44…S‑46 verified · **Gate G18**
 
 ### Phase 19 — Production II: Vercel deployment and go-live (M)
 - [ ] P19.1 Vercel projects: `frontend` (Next.js) and `backend` (FastAPI Python function), or a single project with `/api` routing. Preview deployments are used for PRs.
-- [ ] P19.2 Environment variables per environment (development, preview, production). Secrets live only in Vercel and Supabase. Add the mailers (D4): SMTP (Gmail) until commercial launch, Resend (#263) after it, chosen by configuration. Pass the sender to `create_app` in `app/vercel.py`: since #212 production refuses to start without a real sender. First prove that a Vercel function can reach `smtp.gmail.com:587`; if it can't, D4 falls back to Resend on a bought domain.
+- [ ] P19.2 Environment variables per environment (development, preview, production). Secrets live only in Vercel and Supabase. Add the mailers (D4): SMTP (Gmail) until commercial launch, Resend (#263) after it, chosen by configuration. Pass the sender to `create_app` in `app/vercel.py`: since #212 production refuses to start without a real sender. First prove that a Vercel function can reach `smtp.gmail.com:587`; if it can't, D4 falls back to Resend on a bought domain. **Before go-live (decision P18.1):** secret rotation is **done as decided** (2026-12-15: the database passwords are new since 2026-12-13/14, `WORKER_SECRET` was rotated; Developer A keeps the other existing secrets as an accepted risk; a secret known or suspected to have leaked is rotated at once), and remove `DATABASE_URL` from the backend's preview environment, so a preview can never reach production data (there is one Supabase project; changes are tested locally and in CI).
 - [ ] P19.3 Worker in production per D9: job chaining via a background invocation or Vercel Queues, plus a cron for retention and expired runs. Verify that the 120 s node and 900 s run limits are enforced.
 - [ ] P19.4 Security headers and CSP verified on the production address. HSTS. Until commercial launch the address is Vercel's `*.vercel.app` (TLS by Vercel, no custom domain); a custom domain comes with the commercial launch (D4).
 - [ ] P19.5 Production observability (structured logs exist from P0.11): error tracking, uptime check, alerts on failed-run rate and 5xx rate, and **cost alerts** for Vercel, Supabase and OpenRouter (NFR‑12).
 - [ ] P19.6 Smoke tests and the E2E suite against the production URL (phone, tablet and laptop projects).
 - [ ] P19.7 Rollback plan tested (instant rollback in Vercel, migration downgrade path).
-- [ ] P19.8 Go-live checklist signed off by both owners.
+- [ ] P19.8 Go-live checklist signed off by both owners. It includes the P18.1 clean-up: drop the `replora_test` database; delete the staging accounts, runs, audit rows and bucket objects; take a D12 backup before every production migration and rehearse it first on local Postgres 17 restored from that backup.
 - [ ] Tests T19.* pass · Security S‑80…S‑85 verified · **Gate G19 (production release)**
 
 ---

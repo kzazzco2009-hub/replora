@@ -108,7 +108,7 @@ def run_step(sessions: sessionmaker[Session], storage, ws_id: UUID, run_id: UUID
                        checkpoint=lambda r: _save(sessions, ws_id, r))  # fmt: skip
     except _Stepped:
         return True
-    _record_issues(sessions, ws_id, done)
+    _finished(sessions, ws_id, done)
     return False
 
 
@@ -172,7 +172,7 @@ def _fail(sessions, ws_id: UUID, run: Run, issue: Issue, at: datetime) -> None:
         _save(sessions, ws_id, run)
     failed = transition(run, RunAction.FAIL, at)
     _save(sessions, ws_id, failed)
-    _record_issues(sessions, ws_id, Execution(failed, {}, {}, [issue]))
+    _finished(sessions, ws_id, Execution(failed, {}, {}, [issue]))
 
 
 def _crashed(sessions, ws_id: UUID, run_id: UUID, at: datetime) -> None:
@@ -185,10 +185,17 @@ def _crashed(sessions, ws_id: UUID, run_id: UUID, at: datetime) -> None:
         _fail(sessions, ws_id, run, issue, at)
 
 
-def _record_issues(sessions, ws_id: UUID, done: Execution) -> None:
+def _finished(sessions, ws_id: UUID, done: Execution) -> None:
+    """Save the run's issues, and write the one line the failed-run alert counts (P19.5)."""
     with sessions.begin() as session:
         row = get(session, m.Run, ws_id, done.run.id)
         row.issues = [issue.model_dump(mode="json") for issue in done.issues]
+    run = done.run
+    level = logging.WARNING if run.state in (RunState.FAILED, RunState.PARTIAL) else logging.INFO
+    logger.log(level, "run finished", extra={
+        "run_id": str(run.id), "workspace_id": str(ws_id), "state": run.state.value,
+        "issues": [issue.code for issue in done.issues],
+        "seconds": round((run.state_since - run.created_at).total_seconds(), 1)})  # fmt: skip
 
 
 def work_once(sessions: sessionmaker[Session], storage, clock=lambda: datetime.now(UTC)) -> bool:

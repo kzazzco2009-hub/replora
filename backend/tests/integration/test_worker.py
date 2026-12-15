@@ -14,6 +14,7 @@ from app import worker
 from app.api.v1.run_models import RunEvents
 from app.db import models as m
 from app.db.jobs import claim
+from app.observability import JsonFormatter
 from app.worker import LEASE, work_once
 
 ORDERS = b"order_id,amount\nO-101,100\nO-102,200\nO-103,300\n"
@@ -222,3 +223,41 @@ def test_a_run_past_its_time_limit_fails_instead_of_running_on(web):
     assert [(i["code"], i["params"]) for i in failed["failure_issues"]] == [
         ("RUN_TIMEOUT", {"seconds": limit})
     ]
+
+
+def finished(caplog) -> list:
+    return [r for r in caplog.records if r.name == "app.worker" and r.message == "run finished"]
+
+
+def test_a_finished_run_writes_one_log_line_for_the_alerts(web, caplog):
+    """P19.5: the failed-run alert counts these lines by `state` (5xx: the access log)."""
+    caplog.set_level("INFO", logger="app.worker")
+    run = approved_run(web)
+
+    drain(web)
+
+    [line] = finished(caplog)
+    assert line.levelname == "INFO"
+    assert (line.run_id, line.workspace_id, line.state, line.issues) == (
+        run["id"],
+        web.ws,
+        "SUCCEEDED",
+        [],
+    )
+    assert line.seconds >= 0
+
+
+def test_a_failed_run_logs_a_warning_with_its_issue_codes(web, caplog):
+    caplog.set_level("INFO", logger="app.worker")
+    approved_run(web)
+    after = crash(web, 3, datetime.now(UTC))
+
+    drain(web, clock=lambda: after)
+
+    [line] = finished(caplog)
+    logged = json.loads(JsonFormatter().format(line))
+    assert (logged["level"], logged["state"], logged["issues"]) == (
+        "WARNING",
+        "FAILED",
+        ["RUN_CRASHED"],
+    )

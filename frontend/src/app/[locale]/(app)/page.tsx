@@ -18,6 +18,7 @@ import { StatusChip } from "@/components/ui/status-chip";
 import { listRuns } from "@/lib/api/runs";
 import { useMe } from "@/lib/api/use-me";
 import { listWorkflows } from "@/lib/api/workflows";
+import { useCan } from "@/lib/use-can";
 import { workflowPath } from "@/lib/routes";
 import { DateTime } from "@/components/ui/date-time";
 
@@ -95,6 +96,7 @@ export default function Home() {
   const locale = useLocale();
   const me = useMe();
   const workspaceId = me.data?.memberships[0]?.id;
+  const canStart = useCan("runs.create", workspaceId);
   const runs = useQuery({
     queryKey: ["runs", workspaceId, { limit }],
     queryFn: workspaceId
@@ -115,18 +117,20 @@ export default function Home() {
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-semibold">{t("home.title")}</h1>
-        <Link
-          href={`/${locale}/new-run`}
-          className={`${linkClass} bg-petrol px-4 text-sm font-medium text-petrol-contrast hover:opacity-90`}
-        >
-          {t("home.newReconciliation")}
-        </Link>
+        {canStart && (
+          <Link
+            href={`/${locale}/new-run`}
+            className={`${linkClass} bg-petrol px-4 text-sm font-medium text-petrol-contrast hover:opacity-90`}
+          >
+            {t("home.newReconciliation")}
+          </Link>
+        )}
       </div>
       {deciding ? (
         <HomeSkeleton />
       ) : (
         <>
-          {workspaceId ? (
+          {workspaceId && canStart ? (
             <OnboardingCard
               wsId={workspaceId}
               show={runs.status === "success" && runs.data.items.length === 0}

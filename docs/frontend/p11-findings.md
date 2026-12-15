@@ -97,4 +97,6 @@ Unit tests on the merge: 1388 passed; lint, typecheck, format:check, gitleaks cl
 | F-15 | low | results empty area at 1440 | cosmetic, later |
 | Not looked at | — | sign-up, verify-email, forgot/reset password, mfa, invite-accept, workflows, runs, new-run-upload/files, settings-security/members/data/delete-account sheets (round 1 list) still need a human look; 320 px and the needs-review/failed states are still unreachable | next round |
 
+N-02: decided B (cards), PR #424.
+
 Counts after round 2 (if A, B, C merge): high 0, medium 3 (F-11b, F-11c, N-02), low 5.

@@ -6,7 +6,7 @@ import os
 import pytest
 from fastapi.testclient import TestClient
 from leaks import assert_no_leak
-from sqlalchemy import text
+from sqlalchemy import make_url, text
 
 from app.auth.access import authorize
 from app.config import Settings
@@ -27,7 +27,16 @@ def _scanned_request(self, *args, **kwargs):
 
 TestClient.request = _scanned_request
 
-TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
+
+def checked_test_url(url: str | None) -> str | None:
+    """The suite drops the `public` schema of this database, so it must be a `*_test` one (a
+    staging run points at `replora_test` on the Supabase server, never at its `postgres`)."""
+    if url is not None and not (make_url(url).database or "").endswith("_test"):
+        raise pytest.UsageError("TEST_DATABASE_URL must name a database ending in _test")
+    return url
+
+
+TEST_DATABASE_URL = checked_test_url(os.environ.get("TEST_DATABASE_URL"))
 """Set in CI's Postgres job. Unset, every database test uses a fresh SQLite file."""
 
 

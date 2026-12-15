@@ -236,6 +236,7 @@ class _Runner:
             except OperationError as error:
                 raise _Failed(error, attempt) from error
         self._in_time(began, attempt)
+        self._in_size(result, ports, attempt)
         lineage = ArtifactLineage(run_id=self.run_.id, node_id=node.id, operation=node.operation,
                                   parents=[ref.id for _, ref in sorted(bound.items())])  # fmt: skip
         outputs = {p.name: self.store.put(result.outputs[p.name], p.artifact_type, lineage)
@@ -249,6 +250,15 @@ class _Runner:
         limit = self.run_.definition.resource_policy.node_timeout_seconds
         if self.timer() - began > limit:
             raise _Failed(OperationError("NODE_TIMEOUT", seconds=limit), attempt)
+
+    def _in_size(self, result: Result, ports, attempt: int) -> None:
+        """An output over `max_file_size` fails as OUTPUT_TOO_LARGE before anything is stored:
+        the storage bucket refuses an object over the upload limit (P18.5)."""
+        limit = self.run_.definition.resource_policy.max_file_size
+        for port in ports:
+            size = len(result.outputs[port.name].content)
+            if size > limit:
+                raise _Failed(OperationError("OUTPUT_TOO_LARGE", limit=limit, size=size), attempt)
 
     def _outcome(self) -> RunAction:
         for index, out in enumerate(self.run_.definition.outputs):
