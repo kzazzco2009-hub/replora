@@ -15,7 +15,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 > gh pr list -R kzazzco2009-hub/replora --state open --limit 200
 > ```
 >
-> `git status --short` must print nothing (the stray `docs/plan.md` change was restored in Session 42). **This file is newest on `feat/p12-ai-planner`** (a log branch with no PR; land it on `main` with a docs PR when convenient). Worktrees: see step 4 of "Resume on any machine" below. Remove any you don't need with `git worktree remove <dir>`. Then read "Current status" and Session 44, and continue from "Next step".
+> `git status --short` must print nothing (the stray `docs/plan.md` change was restored in Session 42). **This file is newest on `feat/p12-ai-planner`** (a log branch with no PR; land it on `main` with a docs PR when convenient). Worktrees: see step 4 of "Resume on any machine" below. Remove any you don't need with `git worktree remove <dir>`. Then read "Current status" and Session 47, and continue from "Next step".
 
 ---
 
