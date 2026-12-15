@@ -66,7 +66,7 @@ export function checkBuild(root: string, env: Env): string[] {
   const values = secrets(env);
 
   return shipped.flatMap((file) => {
-    const name = path.relative(root, file);
+    const name = path.relative(root, file).split(path.sep).join("/");
     if (file.endsWith(".map")) return [`${name}: source map`];
     if (!TEXT_FILE.test(file)) return [];
     const text = readFileSync(file, "utf8");

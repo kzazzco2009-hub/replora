@@ -538,3 +538,9 @@ Evidence: `playwright test narrow` twice, 49 passed each, against a warm `pnpm d
 - The API doesn't link a run to the workflow saved from it, so the browser keeps the id (`localStorage`) and offers saving again if that workflow answers 404. Another browser offers it again.
 - Fixed in the shared dialog: `autoFocus` lost the opener, so focus didn't return to the button.
 - Checks: `vitest run` on 19 touched and dialog files 260 passed; typecheck, lint, format:check clean. Playwright (new `save-run`, golden flow, and a11y, keyboard, reduced motion for results and the plan step) 26 passed, twice. Nothing ticked.
+
+---
+
+## Frontend — 2026-12-15: check-build findings use `/` on every OS (`fix/check-build-posix-paths`, #490)
+- `scripts/check-build.ts`: a finding's name is now `path.relative(root, file).split(path.sep).join("/")`, so Windows no longer reports `\`. What the check finds is unchanged.
+- Checks (Linux): `vitest run tests/unit/check-build.test.ts` 23 passed; typecheck, lint, prettier clean. The 18 Windows failures were not rerun (no Windows machine here); Developer B should rerun them on Windows.
