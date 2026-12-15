@@ -37,7 +37,7 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 | NFR‑10 | Recovery (D12, Supabase Free plan): RPO ≤ 7 days from our own `pg_dump` backups (weekly, and before every migration); RTO ≤ 4 h (restore drill). On Pro: RPO ≤ 24 h (daily backup), or ≤ 5 min with PITR |
 | NFR‑11 | Browsers: last 2 versions of Chrome, Edge, Firefox and Safari; iOS Safari 17+; Android Chrome. Playwright runs Chromium, WebKit and Firefox |
 | NFR‑12 | Monthly infrastructure plus AI cost within the owner-approved budget. Alert at 80 %. AI cost per planned run is measured |
-| NFR‑13 | Backend function bundle < 250 MB unzipped. Cold start p95 < 3 s |
+| NFR‑13 | Backend function bundle within Vercel's Python limit, **500 MB unzipped** (about 450 MB with Phase 16's OCR stack, so every new native dependency is measured first). The OCR stack (RapidOCR, OpenCV, onnxruntime) loads only for an `ocr` step, never at an API cold start (`test_import_cost.py`). Cold start p95 < 3 s |
 | NFR‑14 | Maintainability: ruff and ESLint clean, functions ≤ ~40 lines as guidance, modules ≤ ~300 lines, no circular imports (import-linter) |
 
 ---
