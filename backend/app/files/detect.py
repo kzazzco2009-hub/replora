@@ -132,12 +132,21 @@ def _pdf(data: bytes) -> str:
     """
     try:
         reader = PdfReader(io.BytesIO(data))
-        if reader.is_encrypted:
+        if not unlocked(reader):
             return "FILE_ENCRYPTED"
         len(reader.pages)
     except Exception:
         return "FILE_CORRUPT"
     return "pdf"
+
+
+def unlocked(reader: PdfReader) -> bool:
+    """False if the PDF needs a password to open.
+
+    A PDF locked only by an owner password opens without one (it just limits printing or
+    copying, like many bank statements), so it is decrypted with the empty password.
+    """
+    return not reader.is_encrypted or bool(reader.decrypt(""))
 
 
 def _xml(text: str) -> str:
