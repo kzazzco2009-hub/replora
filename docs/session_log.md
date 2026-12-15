@@ -20,7 +20,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 ---
 
 ## Current status
-*State after Session 47 (2026-12-15). **Start the next session here.***
+*State at the end of Session 47 (2026-12-15, closed by Developer A). **Start the next session here.** Nothing is running locally; the P17.7 run and the cold-start sampling were stopped by Claude Code (low memory) and are not restarted.*
 
 **Progress (this branch, which merges the open docs PRs #474, #470, #478 and #479; `main` has 121 steps):**
 
@@ -144,6 +144,7 @@ Developer A: overview, then "I want to use replora staging for production, not c
 - **G16 approved by Developer A (2026-12-15): 'consider G16 approved'.** Phase 16 is the backend gate (approver: Developer A). The code is the stack #389 → #394 (design, contract, detection, engine, OCR, pipelines); its tests pass on those branches (T16.3 phone photos: Arabic CER mean 2.36 %, #1 7716679118). **Ticks follow the merge:** when #389–#394 merge with CI green, tick P16.1, P16.2, P16.4 (P16.3 already ticked), T16.1–T16.4 and S‑43, and mark G16 done. Also: duplicate log line (merge artifact) removed; the SMTP proof was already done (archive: Vercel probe reached `smtp.gmail.com:587`, test email arrived), so P19.2 now waits only on production env vars and the preview `DATABASE_URL` removal.
 - **G17: Developer A approves (2026-12-15): 'G17 approved'.** G17 is a **shared gate** (both developers), so it also needs the frontend's approval, which is requested in the session-47 report on #1. It completes when the open Phase 17 steps are ticked: **P17.1** (Phase 16 merged into the CI full regression), **P17.4** (frontend: Lighthouse budgets), **P17.7** (three-browser run in progress), **P17.8** (frontend drafts #218/#219/#370 plus legal open items), with T17.1, T17.3, T17.7 and T17.8.
 - **P17.7 draft #491** `e13c9f0b` (`pnpm e2e:browsers:full`, 3 browsers × 3 shards): Chromium 469/470, Firefox 457/470, WebKit 281/323 (shard 3 stopped by Claude Code: low memory); failures listed for the frontend. Not ticked. **NFR‑13 cold starts** (preview `q06sh7n8w`, `vercel curl`, ≥ 10 min idle): 2.70, 2.38, 3.61, 2.48, 2.28 s, so p95 < 3 s is not shown (sampling stopped by low memory); redo with part E. **Production has no env vars** (all 16 Preview-only), so P19.2 comes first. **Session 47 report posted to the frontend: #1 7718961331.** Status table rewritten. Remote branches deleted: 4 superseded.
+- **Session 47 closed (Developer A: 'save the last state and end the session').** All worktrees clean and pushed; no background runs. Next session: start at Current status → Next step; first read #1 after 7718961331 and the PR reviews.
 
 ## Session 46 — 2026-12-14 (`D:\Projects\replora`, `.wt-p16`, `.wt-d6`): frontend replies, #443 merged, D6 Arabic review coded, P18.6 tick
 Developer A: "check frontend replies and implement the required actions".
