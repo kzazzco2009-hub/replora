@@ -50,7 +50,7 @@ Plus the §4 production compatibility checklist: **7/7** (box 4 on 2026-12-15).
 |---|---|
 | `main` | `2217f2ec` |
 | **Open PRs (backend), for the frontend's re-approval** | **#485** = all of Step 1 (b–f: filter, sort/dedupe, split/merge, append_zip_tables, rows_in/rows_out, **migration 0017**: D12 backup before production), `2ec92e86`. **#390** = all of Phase 16 (contract, detection, engine, OCR, pipelines), `3edaef3b`; after #485 merges it needs one more `main` merge (code lists). Docs: **#478** (Hobby + OCR deploy step + §4 box 4) `7c7d8328`, **#469** (D6) `3183c1b7`. CI: **#493** (uptime URL via env). Tests: **#491** (P17.7 harness, draft) |
-| **Open PRs (frontend)** | #432 (for our review); drafts #217, #218 → #219 → #370 (P17.8; D14 review posted 7717446216: 2 stale sentences) |
+| **Open PRs (frontend)** | #432, #492 (approved by us; theirs to merge); #494 (changes requested: ruleset line for `Semgrep (frontend)`); drafts #217, #218 → #219 → #370 (P17.8; D14 review posted 7717446216: 2 stale sentences) |
 | **Issues for the frontend** | **#490** (`check-build.test.ts` fails on Windows: path separators); **#473 7717401657** (the AI planner can't plan `append_zip_tables` yet; a `SharedFile` CR is proposed as the first item of Step 2) |
 | **P17.7 (#491)** | Harness: 3 browsers × 3 shards (one shared refresh token dies after 15 min, S‑24). Results: Chromium 469/470, Firefox 457/470, WebKit 281/323 (stopped: low memory). Failures listed in #491 for the frontend; rerun with more free memory or on CI |
 | **NFR‑13 cold starts** (preview `q06sh7n8w`, `vercel curl`, after ≥ 10 min idle) | 2.70, 2.38, **3.61**, 2.48, 2.28 s; warm 0.28–0.86 s. Five samples, one above 3 s, so p95 < 3 s is **not shown**. The P8.8 spike had p95 2.64 s. Redo as part of part E |
@@ -131,6 +131,8 @@ Developer A: "check all frontend replies from the last one we send", then "ok go
 - **#493** `ci/uptime-env` `8ecffa30`: `UPTIME_URL` through `env:` (#484 nit); gitleaks clean.
 - Log branch: merged `main`, then #469 and #478 (their `plan.md`/`decisions.md` taken), so it tracks the open PRs.
 - **CI 6/6** on #485 (run 49486177069), #390, #478, #469, #493. **Posted #1 7727146558** (collapse, identity proofs, merge order #485 first, re-approvals asked).
+
+- **Developer A: "check frontend replies and implement actions".** No new #1 comment after 7727146558 and no reviews on our PRs yet (their window is 21:00 Cairo). New frontend PRs reviewed: **#492** (`check-build` posix paths, fixes #490) **approved** at `ad29442c` after a Windows run: `check-build.test.ts` **23 passed** (was 18 failed). **#432** (rail arrow keys, T11.2) **approved** at `f5532e7b` (2 non-blocking a11y notes). **#494** (security gaps G1/G2/G3/G7, S‑F2 text) **changes requested** at `90a49476`: backend CI red, root cause `test_repo_rules.py::test_required_checks_are_real_ci_jobs` (P0.8): the new CI job `Semgrep (frontend)` is missing from `.github/rulesets/main.json`; fix = add the context there, and the admin adds it to live ruleset 28143100 after merge. Note: semgrep `p/...` packs are fetched unpinned at run time.
 
 ## Session 47 — 2026-12-14 (`D:\Projects\replora`, `.wt-p181`): P18.1 decision, staging becomes production
 Developer A: overview, then "I want to use replora staging for production, not creating new one"; then "draft the docs PR and post on #1; tick what it clears".
