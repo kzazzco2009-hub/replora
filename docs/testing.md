@@ -281,7 +281,7 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 - [x] T18.4 Storage: the bucket is private (an unsigned GET is denied), a signed URL expires, the size limit is enforced by the bucket, and the MIME restriction is enforced. *(2026-12-11, `storage_check.py` on staging, all PASS: public URL 400, unsigned GET 400; a 2 s signed URL 200, then 400 `InvalidJWT` "exp"; 52,428,801 bytes 413 "Payload too large"; `text/html` 415 `invalid_mime_type`; `octet-stream` 200.)*
 - [ ] T18.5 The full integration and E2E suite passes against staging.
 - [ ] T18.6 The staging load test meets NFR‑1, NFR‑2, NFR‑7 and NFR‑13 (cold starts included). The report is in `docs/reports/`.
-- [ ] T18.7 Restore drill: restore the latest staging `pg_dump` backup (D12) into a new project within the RTO (NFR‑10), then run the API against it.
+- [x] T18.7 Restore drill: restore the latest staging `pg_dump` backup (D12) into an empty database within the RTO (NFR‑10), then run the API against it. With one project (decision P18.1) that is `replora_drill` in the same project, dropped afterwards. *(2026-12-14, Developer A: `staging-2026-12-14-0016` restored into `replora_drill`: `RESTORE_OK`, row counts equal to staging, `0016 (head)`, `alembic check` clean, every `rls_check` problem `none`, the local API on it: login 200 and a 6-node run `SUCCEEDED`; **recovery 59 min 14 s** (RTO 4 h); then dropped. Details and the three faults fixed in `backups.md`.)*
 
 ## Phase 19 — Vercel production
 - [ ] T19.1 Smoke: health, sign up, upload, run and download on the production URL.

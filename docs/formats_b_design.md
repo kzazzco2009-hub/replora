@@ -23,7 +23,7 @@ Checked on Python 3.14.10 in a spike.
 
 ## Decisions
 1. **Detection** (`detect.py`; the extension and the content type are still never trusted):
-   - `%PDF-` bytes give **`pdf`**. `pypdf` must open the file. A password-protected PDF is **`FILE_ENCRYPTED`**, and a file it can't read at all is `FILE_CORRUPT`. Moved out of `REFUSED_MAGIC`.
+   - `%PDF-` bytes give **`pdf`**. `pypdf` must open the file. A PDF that needs a password to open is **`FILE_ENCRYPTED`**; one locked only by an owner password (it opens without one, with printing or copying limited) is decrypted with the empty password and read (2026-12-14), and a file it can't read at all is `FILE_CORRUPT`. Moved out of `REFUSED_MAGIC`.
    - A ZIP holding `[Content_Types].xml` and `word/document.xml` is **`docx`**. One holding `ppt/presentation.xml` is **`pptx`**. A macro-enabled package (`vbaProject.bin` anywhere, or a `macroEnabled` content type: `.docm` and `.pptm`) is **`FILE_MACROS`** (S‑42). Both still pass the ZIP checks (total size, ratio, 1,000 parts).
    - An OLE file with a `WordDocument` or `PowerPoint Document` stream is **`FILE_LEGACY_OFFICE`**, a new rejection code. Its message (D5): *"Old Word and PowerPoint files (.doc, .ppt) aren't supported. Save the file as .docx or .pptx and upload it again."* An encrypted OOXML package stays `FILE_ENCRYPTED`, as in Phase 14.
    - A ZIP may contain `pdf`, `docx` and `pptx` members.
@@ -80,6 +80,6 @@ No route or schema shape changes beyond the enum values. Two decisions go to `de
 
 ## Tests
 - T15.1–T15.4 as in `testing.md`. Fixtures are built in the tests: DOCX and PPTX as small hand-written ZIPs of XML, and PDFs with `pypdf`'s writer or literal bytes. No binary fixtures are committed.
-- S‑41: an encrypted PDF is refused, a PDF with `/OpenAction` JavaScript is read as text only, 101 pages fail, and the timeout is reached with a fake clock.
+- S‑41: a PDF that needs a password to open is refused (an owner-password-only PDF is read), a PDF with `/OpenAction` JavaScript is read as text only, 101 pages fail, and the timeout is reached with a fake clock.
 - S‑42: `.docm` and `.pptm` are refused, and an embedded OLE object gives `DOCX_OBJECTS_IGNORED`.
 - S‑38 again: a DTD or entity inside `word/document.xml` is refused (`DOCUMENT_INVALID`).
