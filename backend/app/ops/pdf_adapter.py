@@ -18,6 +18,7 @@ from pypdf import PdfReader
 
 from app.core.engine.executor import OperationError
 from app.core.validation import Issue
+from app.files.detect import unlocked
 from app.ops.document import Document
 
 MAX_PAGES = 100
@@ -38,7 +39,7 @@ def parse_pdf(
     began = clock()
     try:
         reader = PdfReader(io.BytesIO(data))
-        if reader.is_encrypted:
+        if not unlocked(reader):
             raise OperationError("PDF_INVALID")
         pages = len(reader.pages)
         if pages > MAX_PAGES:
