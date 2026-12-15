@@ -86,6 +86,13 @@ class RunNode(ApiModel):
     finished_at: datetime | None = None
     error_code: str | None = None
     warnings: list[Issue] = []
+    rows_in: int | None = Field(
+        default=None,
+        description="Rows in the step's table inputs, together; null when it reads no table",
+    )
+    rows_out: int | None = Field(
+        default=None, description="Rows in the step's table output; null when it outputs none"
+    )
 
 
 class Run(ApiModel):

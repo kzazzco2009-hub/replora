@@ -1,9 +1,10 @@
 """P15.1 `parse_pdf` (T15.1, S-41, formats_b_design.md decisions 3–6): one text block per page."""
 
+import io
 import itertools
 
 import pytest
-from pypdf import PageObject
+from pypdf import PageObject, PdfReader, PdfWriter
 
 from app.core.engine.executor import OperationError
 from app.core.engine.store import Data
@@ -51,6 +52,27 @@ def test_each_page_is_a_block_with_its_page_number():
     ]  # fmt: skip
     assert document.source == SOURCE
     assert warnings == []
+
+
+def locked(data: bytes, password: str, owner: str = "owner secret") -> bytes:
+    writer = PdfWriter(clone_from=PdfReader(io.BytesIO(data)))
+    writer.encrypt(password, owner, algorithm="AES-256")
+    buffer = io.BytesIO()
+    writer.write(buffer)
+    return buffer.getvalue()
+
+
+def test_a_pdf_locked_only_by_an_owner_password_is_read():
+    document, _ = parse_pdf(locked(text_pdf(["Statement 7"]), password=""), SOURCE)
+
+    assert document.blocks[0]["text"] == "Statement 7"
+
+
+def test_a_pdf_that_needs_a_password_to_open_is_invalid():
+    with pytest.raises(OperationError) as error:
+        parse_pdf(locked(text_pdf(["Statement 7"]), password="secret"), SOURCE)
+
+    assert error.value.code == "PDF_INVALID"
 
 
 def test_a_scanned_pdf_needs_ocr():
