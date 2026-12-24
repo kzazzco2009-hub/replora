@@ -730,7 +730,7 @@
         "skip_empty": "Skip empty cells",
         "pattern": "Files to use, e.g. *.csv",
         "sheet": "Sheet",
-        "language": "Language of the text in the scan"
+        "language": "Language of the text in the image or scan"
       },
       "options": {
         "ar": "Arabic",
