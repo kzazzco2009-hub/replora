@@ -1,3 +1,4 @@
+import { isOperationCode, operationMessageKey } from "./operation-messages";
 import type { Problem } from "./problem";
 
 /** `validation_codes` from contracts/error-codes.json. Keep in sync; the parity test checks it. */
@@ -87,6 +88,11 @@ function toFieldError(
 ): FieldError {
   if (WORKFLOW_CODES.includes(code)) {
     return { messageKey: `errors.workflow.${code}`, params };
+  }
+  // A file that can't be read when the draft is made (`body.file_ids.<i>`). A code in both
+  // lists (`JSON_INVALID`) keeps its form meaning.
+  if (!isValidationCode(code) && isOperationCode(code)) {
+    return { messageKey: operationMessageKey(code), params };
   }
   return {
     messageKey: isValidationCode(code)
