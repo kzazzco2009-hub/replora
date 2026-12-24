@@ -15,7 +15,7 @@ Companion documents (all in `docs/` in the repo; the old OneDrive `Planning/` co
 | `api_contract.md` | The API contract that connects the two developer tracks. |
 | `backend_plan.md` | Developer A track (backend). |
 | `frontend_plan.md` | Pointer to the frontend package. |
-| `frontend/` | The agreed frontend package (README, plan, testing, security). Owned by Developer B. |
+| `frontend/` | The agreed frontend package (README, plan, testing, security). Maintained by Developer A since 2026-12-24. |
 | `session_log.md` | Progress log. Read it first at the start of every session. |
 | `plan_review.md` | Full review of plan v1 and the 24 fixes applied in v1.1. |
 | `decisions.md` | One line per final decision (decisions reached in Issues are recorded here). |
@@ -102,8 +102,8 @@ Billing and subscriptions, a public API with API keys, SSO/SAML, real-time colla
 - **Phase gate:** at the end of every phase, stop, report the results to the gate approver, and **ask for permission** before starting the next phase.
 - Before each step, check the **production compatibility checklist** (§4).
 - Record all progress in `session_log.md` (started, finished, blockers, decisions, next step).
-- **Owners (2026-11-25):** both developers are co-owners. Owner decisions (for example the `LICENSE`, changes to D1–D14, data retention, and which accounts production uses) need both. In a disagreement, each developer decides within their own track (backend or frontend), and a shared file (root files, `.github/`, `contracts/`, `docs/`) changes only when both agree.
-- **Gate approvals (agreed in issue #1):** backend gates are approved by Developer A, frontend gates by Developer B, and shared gates (0, 17, 18, 19) by both. Review time is 24 h for PRs and 48 h for gates (working days; a "working on it" reply counts).
+- **Owners (2026-11-25):** both developers are co-owners. Owner decisions (for example the `LICENSE`, changes to D1–D14, data retention, and which accounts production uses) need both. **Since 2026-12-24** Developer A writes all the code, and Developer B is the product owner and second reviewer (`decisions.md`). A shared file (root files, `.github/`, `contracts/`, `docs/`) changes only when both agree.
+- **Gate approvals (agreed in issue #1):** backend gates are approved by Developer A, and frontend gates (since 2026-12-24) and shared gates (0, 17, 18, 19) by both. Review time is 24 h for PRs and 48 h for gates (working days; a "working on it" reply counts).
 - **Gates with two developers working in parallel:** each track (backend phases B*, frontend phases F*) passes its own phase gates independently, but each track still needs its gate approver's permission before moving to its next phase. Integration milestones (I1–I6) and shared phases (0, 17, 18, 19) need **both** tracks green before the gate.
 
 ### MANDATORY code style
