@@ -24,14 +24,14 @@ Add one entry per session, newest at the top. For each step, record what was don
 
 **Who does what (since 2026-12-24, #1 8030221878 and 8030613113):** Developer A writes all code, frontend and backend. The other developer (`kzazzco2009-hub`, "the owner", the only repo admin) keeps product decisions, looks at each new screen before it merges, and is the second reviewer. Developer A told Claude to go ahead without asking, to submit Developer A's approvals, and to merge once a PR is approved at head with CI green. **Our own PRs always need the owner's approval** (ruleset 28143100); never work around it.
 
-**Progress (`main` `ca660004`, CI green):** boxes on this branch, gates included. Not on `main` yet: P17.7 and T17.7 (ticked here), and P16.4 and S‑43 (ticked in #530).
+**Progress (`main` `ca660004`, CI green):** boxes on this branch, gates included. Not on `main` yet: P17.7 and T17.7 (ticked here); P16.4, S‑43 and T16.U1 (built and tested; the same lines are in #530, which **still waits for the owner's look and approval**: untick if they ask for changes); and T0.2, T0.3, T0.5, T0.F1 in `docs/frontend/testing.md`.
 
 | | Done | Total | % |
 |---|---|---|---|
-| Plan steps (`plan.md`) | 148 | 170 | 87.1 % |
+| Plan steps (`plan.md`) | 149 | 170 | 87.6 % |
 | Tests (`testing.md`) | 146 | 161 | 90.7 % |
-| Security (`security.md`) | 64 | 71 | 90.1 % |
-| **All** | **358** | **402** | **89.1 %** |
+| Security (`security.md`) | 65 | 72 | 90.3 % |
+| **All** | **360** | **403** | **89.3 %** |
 
 ### Next step (in this order)
 **Merge rule (owner, #1, 2026-12-24 19:13 UTC):** Developer A may merge any PR approved at its head with CI green; no separate "merge" is needed. Ask the owner first for: money or account and admin settings, the legal pages' operator details (never on GitHub), going live, and real customer data.
@@ -73,7 +73,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
 2. Code: use a worktree, `git worktree add .wt-x <branch>`, then `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run python -m app.ocr.models`. Without the OCR models, 7 tests fail.
 3. Checks: `uv run pytest -q` and `uv run python -m app.export_openapi --check` in `backend/`; `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` in `frontend/`; for browser tests, `E2E_PRODUCTION=1` with `pnpm exec playwright test <names>` (ports 3000, 3001 and 8000 free).
-4. Worktrees on this PC (clean and pushed): **`.wt-tick`** #532 (current work), **`.wt-des`** #530 (also has the local #527 and #529 branches), `.wt-aud` (detached, old test merge), `.wt-ocr` (`spike/d6-rapidocr`, keep), `.wt-log` (old). On merged branches, free to reuse: `.wt-fe`, `.wt-p16`, `.wt-p177`, `.wt-own`, `.wt-nfr`, `.wt-zip`. #528 and #531 are on GitHub only as branches; add a worktree if they need a change.
+4. Worktrees on this PC (clean and pushed): **`.wt-tick`** #532 (current work), **`.wt-des`** #530 (also has the local #527 and #529 branches), `.wt-aud` (detached, old test merge), `.wt-ocr` (`spike/d6-rapidocr`, keep), `.wt-log` (old). Detached at merged work, free to reuse: `.wt-fe`, `.wt-p16`, `.wt-p177`, `.wt-own`, `.wt-nfr`, `.wt-zip`. #528 and #531 are on GitHub only as branches; add a worktree if they need a change.
 5. Docker Desktop is used for local Postgres 17 (`replora-pg17`, port 55432, stopped; `docker start replora-pg17`; `TEST_DATABASE_URL=postgresql://replora:replora@127.0.0.1:55432/replora_test`), for `pg_dump`/`pg_restore` 17 (`postgres:17` image, `docs/backups.md`), and for ZAP/semgrep. Developer A's step files (outside git): `D:\Projects\18.7.md` (parts A–E), `D:\Projects\18.1.md`.
 6. This PC is often short of memory: use 2–3 vitest workers, and don't trust timing tests while other projects run.
 
@@ -162,6 +162,7 @@ Developer A: "check session_log.md and continue work".
 - **Authority (2026-12-25):** Developer A says the owner gave them full authority. GitHub still needs one approval (`main` ruleset). Asked the owner on #1 (8048791730) to set it to 0 and to confirm in writing that Developer A may merge and close gates alone. **Until then, nothing changes.**
 - **The owner's scan label suggestion** (#1, 19:13 UTC) had been missed; now in #530 (`4e790e92`): fits 320 px, EN and AR, 470 unit tests and 9 browser tests passed.
 - **P17.4 baseline** (run 51681726776, median of 3): accessibility and best practices 100 on all 8 screens; desktop 99 to 100. **Phone misses:** LCP 3.2 to 3.9 s on 12 of 16 pages (target 2.5); performance 86 to 89 on describe, review and results EN; CLS 0.07 on describe. Cause, from the reports: the largest text appears only after hydration and the API reply. Where it is in the server's HTML, LCP is 0.9 s (sign-in, upload EN, results AR).
+- **Branch clean-up (2026-12-25):** 45 local branches deleted, each merged on GitHub; local `main` moved to `ca660004`. Kept: the open PRs' branches, this log branch, `spike/d6-rapidocr`, and the owner's four PR branches on GitHub. **Ticks:** T0.F1's test run again (352 tests in 5 files passed); T0.2, T0.3 and T0.5 were proven long ago and only the frontend copy was behind.
 - **Test speed:** the integration suite takes 9 minutes in one process; split over two processes beside the unit tests, all of it takes 6.
 
 ## Session 49 — 2026-12-24 (`D:\Projects\replora`, `.wt-fe`, `.wt-nfr`, `.wt-log`): frontend takeover proposed, #492 and #432 merged, frontend PRs collapsed

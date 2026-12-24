@@ -44,10 +44,10 @@ Each project runs in `ar` and `en` and in `light` and `dark`, through the test p
 ---
 
 ## F0 — Foundation
-- [ ] T0.2 The home page renders (Vitest smoke) and `pnpm build` succeeds.
-- [ ] T0.3 CI is green on a no-op PR. CI fails on an intentional lint or type error (prove the gate works, then revert).
-- [ ] T0.5 gitleaks blocks a commit that contains a fake secret.
-- [ ] T0.F1 The error boundary renders the `correlation_id` from a mocked 500 problem+json.
+- [x] T0.2 The home page renders (Vitest smoke) and `pnpm build` succeeds. *(`pnpm test home`, `pnpm build`; also ticked in `docs/testing.md`)*
+- [x] T0.3 CI is green on a no-op PR. CI fails on an intentional lint or type error (prove the gate works, then revert). *(proven in real CI, session 2 of `session_log.md` here; also ticked in `docs/testing.md`)*
+- [x] T0.5 gitleaks blocks a commit that contains a fake secret. *(`session_log_archive.md`; also ticked in `docs/testing.md`)*
+- [x] T0.F1 The error boundary renders the `correlation_id` from a mocked 500 problem+json. *(`error-view.test.tsx`, the component both error boundaries render; run again 2026-12-25)*
 
 ## F1–F3 — Foundation UI (Phase 9)
 **Unit (Vitest)**
@@ -119,7 +119,7 @@ Each project runs in `ar` and `en` and in `light` and `dark`, through the test p
 
 ## F11 — Formats UI (Phases 14–16)
 - [x] T14.U1 Every `detected_type` has an icon and a label, and every warning code has AR and EN copy (parity test). *(`file-types.test.tsx`, `error-messages-parity.test.ts`; 2026-12-24, `main` `d76a253d` plus the sign-out fix: 29 unit files, 656 passed)*
-- [ ] T16.U1 OCR review UI: low-confidence fields are highlighted, can be edited and confirmed by keyboard, and work in RTL.
+- [x] T16.U1 OCR review UI: low-confidence lines are marked in words, can be compared with the page and confirmed by keyboard, and work in RTL. (No editing in v1: owner, #518.) *(`e2e/scan-review.spec.ts`, `scan-review.test.tsx`, 2026-12-24)*
 
 ## Shared — Phase 17
 - [ ] T17.3 Lighthouse CI meets NFR‑4, NFR‑5 and NFR‑8 on 5 key screens (home, upload, review, results, settings).
