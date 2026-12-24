@@ -11,14 +11,14 @@ Replora is a bilingual (Arabic RTL and English) SaaS app for repetitive file wor
 | Path | Owner |
 |---|---|
 | `backend/` | Developer A (backend): FastAPI, Python 3.14, uv |
-| `frontend/` | Developer B (frontend): Next.js, TypeScript 6.0.3, Tailwind v4, pnpm |
-| `contracts/`, `docs/`, `.github/`, root files | both developers (a change needs the other developer's review) |
+| `frontend/` | Developer A (since 2026-12-24): Next.js, TypeScript 6.0.3, Tailwind v4, pnpm |
+| `contracts/`, `docs/`, `.github/`, root files | Developer A writes; a change needs Developer B's review |
 
 ## Process (mandatory)
 - Work incrementally in small steps, and validate each step before the next.
 - Mark a plan step `[x]` only after its tests pass and the evidence (command plus result) is in the session log.
-- **Phase gates:** a phase is done only when all its steps, tests (`testing.md`) and security items (`security.md`) are verified. Then stop, report, and **ask the gate approver for permission** before starting the next phase: Developer A for backend gates, Developer B for frontend gates, and both for the shared gates (0, 17, 18, 19).
-- **Owners:** both developers are co-owners (`docs/decisions.md`, 2026-11-25). Owner decisions need both of them. In a disagreement, each developer decides within their own track, and a shared file changes only when both agree.
+- **Phase gates:** a phase is done only when all its steps, tests (`testing.md`) and security items (`security.md`) are verified. Then stop, report, and **ask the gate approver for permission** before starting the next phase: Developer A for backend gates, and both for the frontend gates and the shared gates (0, 17, 18, 19).
+- **Roles (`docs/decisions.md`, 2026-12-24):** Developer A writes all the code, frontend and backend. Developer B is the product owner (what each screen does, the Arabic and English copy, priorities), looks at each new screen before it merges, and reviews Developer A's PRs. Both remain co-owners: owner decisions need both, and a shared file changes only when both agree.
 - Check the production compatibility checklist (`docs/plan.md` §4) at every step.
 - End of session: update the session log, commit and push. Never leave uncommitted work, because the next session may be on another machine.
 
