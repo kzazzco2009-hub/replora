@@ -18,6 +18,8 @@ export default defineConfig({
       name: browserName,
       testMatch: /.*\.spec\.ts/,
       dependencies: ["setup"],
+      // axe crashes Playwright's Firefox on about 1 in 8 settings pages; without axe it never did (0 of 80).
+      retries: browserName === "firefox" ? 2 : base.retries,
       use: { browserName, storageState: authStatePath() },
     })),
   ],
