@@ -149,6 +149,9 @@ Developer A: "we go all the project together with frontend and backend and finis
 - **#384** (lucide-react 1.88.0): checked on `main` `fe02230b` (typecheck, 224 related tests, audit), approved for Developer A, then merged (merge state on the PR).
 - **Dependabot #504–#512:** their CI was cancelled by rebases and needs a new run after #514 (the backend job fails on Pillow until then). Then review, approve and merge them one at a time (they share lockfiles).
 - **#501, #513, #515** are red only at `pip-audit`: merge `main` into them after #514.
+- **#519** `perf/nfr8-pages` `599cbfac` (base `main`): **all signed-in pages are under 200 KB (NFR‑8)**: workflows/[id] 220.1 → 184.6, members 219.8 → 186.7, progress 205.7 → 189.6, review 204.1 → 188.6, results 202.8 → 188.0. Dialogs and panels load when opened; `pnpm budgets` is a CI step after the build. vitest 1935 passed, 1 failed (`lazy-describe`, fixed in #515); Playwright on the production build 75 passed, 1 failed.
+  - **The failure, `results-large` (100k rows, "next page" < 1 s), is not from #519:** alternating runs on a computer busy with other projects gave 1536 and 1960 ms on `main`, 1568 and 1166 ms on the branch; 1027–1769 ms of it is the API request. **To do: run it again on a quiet computer; if it still fails, look at the preview endpoint.**
+  - #384 is merged (`dab1f737`).
 
 ## Session 48 — 2026-12-15 (`D:\Projects\replora`, `.wt-s1b`, `.wt-p16`, `.wt-hobby`, `.wt-d6`, `.wt-uptime`): frontend replies, stacks collapsed, conflicts resolved
 Developer A: "check all frontend replies from the last one we send", then "ok go ahead".
