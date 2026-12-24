@@ -208,7 +208,7 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 
 ## Phase 10 — Frontend core flow
 **E2E (mocked, then real backend at P10.8)**
-- [ ] T10.1 Full wizard: upload ZIP, describe, review plan, approve, run, results. The acceptance data shows 4 colored statuses. Tested on phone, tablet and laptop × AR and EN × light and dark.
+- [x] T10.1 Full wizard: upload ZIP, describe, review plan, approve, run, results. The acceptance data shows 4 colored statuses. Tested on phone, tablet and laptop × AR and EN × light and dark. *(`e2e/wizard.spec.ts`: the acceptance data at 3 sizes, EN and AR, light and dark; a ZIP of two tables from upload to its results, EN and AR; 15 passed, production build, real backend, 2026-12-24)*
 - [x] T10.2 Upload edge cases: wrong type, oversize, 11 files (over the limit), network drop mid-upload (retry), duplicate file. *(`e2e/uploads.spec.ts`, EN and AR, 17 passed; real backend, production build of `4380a809`, 2026-12-24)*
 - [x] T10.3 Validation errors are shown at the correct node in the pipeline rail. *(met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`)*
 - [x] T10.4 The approve button is disabled until review. A changed plan requires re-approval. *(met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`)*

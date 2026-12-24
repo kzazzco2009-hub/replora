@@ -37,10 +37,13 @@ export function UserMenu() {
 
   if (!me) return null;
 
+  const apiError = isApiError(mutation.error) ? mutation.error : null;
   const error =
-    isApiError(mutation.error) && mutation.error.problem.status !== 401
-      ? mapProblem(mutation.error.problem)
-      : null;
+    mutation.isError && !apiError
+      ? { messageKey: "errors.network", correlationId: null }
+      : apiError && apiError.problem.status !== 401
+        ? mapProblem(apiError.problem)
+        : null;
 
   return (
     <details className="relative">

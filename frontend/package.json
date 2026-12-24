@@ -16,6 +16,7 @@
     "test:e2e:ui": "playwright test --ui",
     "e2e:shots": "playwright test -c e2e/shots/playwright.shots.config.ts",
     "e2e:browsers": "playwright test -c e2e/cross-browser/playwright.cross-browser.config.ts",
+    "e2e:browsers:full": "node e2e/cross-browser/run-full.ts",
     "budgets": "node scripts/budgets.ts",
     "analyze": "next experimental-analyze --output",
     "lighthouse": "playwright test -c e2e/lighthouse/playwright.lighthouse.config.ts",
@@ -25,9 +26,9 @@
     "gen:api": "openapi-typescript ../contracts/openapi.json -o src/lib/api/schema.d.ts"
   },
   "dependencies": {
-    "@radix-ui/react-dialog": "1.3.2",
-    "@radix-ui/react-select": "2.4.2",
-    "@radix-ui/react-tabs": "1.2.2",
+    "@radix-ui/react-dialog": "1.3.6",
+    "@radix-ui/react-select": "2.5.1",
+    "@radix-ui/react-tabs": "1.2.6",
     "@tanstack/react-query": "5.108.5",
     "lucide-react": "1.88.0",
     "next": "16.5.3",

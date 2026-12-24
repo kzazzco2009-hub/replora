@@ -628,7 +628,10 @@
   },
   "plans": {
     "reconcile": "قارن بين {left} و{right} صفًا بصف، وبيّن ما يتطابق وما يختلف.",
-    "merge": "اجمع {files, plural, zero {# ملف} one {ملفًا واحدًا} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}} بنفس الأعمدة في نتيجة واحدة."
+    "merge": "اجمع {files, plural, zero {# ملف} one {ملفًا واحدًا} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}} بنفس الأعمدة في نتيجة واحدة.",
+    "extract_text": "اقرأ نص {file} إلى ملف CSV، صف لكل صفحة أو فقرة أو شريحة.",
+    "extract_table": "اقرأ {file} كجدول واحد واحفظه كملف CSV.",
+    "read_scan": "اقرأ النص في {file} إلى ملف CSV، صف لكل سطر."
   },
   "templates": {
     "reconcile": {
@@ -670,7 +673,6 @@
     }
   },
   "describe": {
-    "zipUnsupported": "لا يمكن استخدام الملفات التي داخل ملف ZIP كمدخلات حتى الآن. ارفعها منفردة.",
     "chooseTemplate": "اختر قالبًا",
     "selectFile": "اختر ملفًا",
     "params": {

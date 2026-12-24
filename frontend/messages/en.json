@@ -628,7 +628,10 @@
   },
   "plans": {
     "reconcile": "Compare {left} with {right} row by row and show what matches and what differs.",
-    "merge": "Stack {files, plural, one {# file} other {# files}} with the same columns into a single result."
+    "merge": "Stack {files, plural, one {# file} other {# files}} with the same columns into a single result.",
+    "extract_text": "Read the text of {file} into a CSV file, one row per page, paragraph or slide.",
+    "extract_table": "Read {file} as one table and save it as a CSV file.",
+    "read_scan": "Read the text in {file} into a CSV file, one row per line."
   },
   "templates": {
     "reconcile": {
@@ -670,7 +673,6 @@
     }
   },
   "describe": {
-    "zipUnsupported": "Files inside a ZIP can't be used as input yet. Upload them on their own.",
     "chooseTemplate": "Choose a template",
     "selectFile": "Select a file",
     "params": {

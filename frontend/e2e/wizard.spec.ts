@@ -67,42 +67,50 @@ for (const viewport of Object.keys(viewports) as (keyof typeof viewports)[]) {
   }
 }
 
-/** A ZIP uploads, but nothing can read inside it yet, so Describe never offers it as an input. */
+/** A ZIP is an input like any file: its tables are read as one (ops_step2_design.md). */
 for (const locale of ["en", "ar"] as const) {
-  test(`a ZIP is not offered as an input (${locale})`, async ({ page }) => {
+  test(`a ZIP of two tables runs to its results (${locale})`, async ({
+    page,
+  }) => {
     const t = translator(locale);
     const go = steps(page, locale);
     await go.open();
     await page
       .getByLabel(t("upload.browse"))
-      .setInputFiles(
-        ["orders-payments.zip", "orders.csv", "payments.csv"].map(fixture),
-      );
+      .setInputFiles(fixture("orders-payments.zip"));
     await expect(
       page.getByRole("listitem").filter({ hasText: "orders-payments.zip" }),
     ).toContainText(t("upload.ready", { type: "ZIP" }));
-    await expect(
-      page
-        .getByRole("listitem")
-        .filter({ hasText: t("upload.ready", { type: "CSV" }) }),
-    ).toHaveCount(2);
     await page.getByRole("button", { name: t("newRunWizard.next") }).click();
-    await expect(page.getByText(t("describe.zipUnsupported"))).toBeVisible();
     await page
-      .getByText(t("templates.reconcile.title"), { exact: true })
+      .getByText(t("templates.extract_table.title"), { exact: true })
       .click();
     await page
-      .getByRole("combobox", { name: t("templates.reconcile.inputs.0") })
+      .getByRole("combobox", { name: t("templates.extract_table.inputs.0") })
       .click();
-    await expect(page.getByRole("option")).toHaveText([
-      "orders.csv",
-      "payments.csv",
-    ]);
-    await page.getByRole("option", { name: "orders.csv" }).click();
-    await page
-      .getByRole("combobox", { name: t("templates.reconcile.inputs.1") })
-      .click();
-    await page.getByRole("option", { name: "payments.csv" }).click();
+    await page.getByRole("option", { name: "orders-payments.zip" }).click();
     await go.draft();
+    await expect(
+      page.getByText(t("plans.extract_table", { file: "orders-payments.zip" })),
+    ).toBeVisible();
+    await go.review();
+    await go.approve();
+    await go.results();
+    // Both files' rows, as one table.
+    const table = page.getByRole("table", { name: t("results.preview") });
+    await expect(table.getByRole("row")).toHaveCount(9);
+    for (const [index, cells] of [
+      ["O-1", "10.00"],
+      ["O-2", "20.00"],
+      ["O-3", "30.00"],
+      ["O-4", "40.00"],
+      ["O-1", "10.00"],
+      ["O-2", "25.00"],
+      ["O-3", "30.00"],
+      ["O-5", "50.00"],
+    ].entries()) {
+      const row = table.getByRole("row").nth(index + 1);
+      for (const cell of cells) await expect(row).toContainText(cell);
+    }
   });
 }

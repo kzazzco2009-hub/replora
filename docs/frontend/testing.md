@@ -69,7 +69,7 @@ Each project runs in `ar` and `en` and in `light` and `dark`, through the test p
 
 ## F4–F7 — Core flow (Phase 10)
 **E2E (mocked, then against the real backend at F7)**
-- [ ] T10.1 The full wizard (upload, describe, review, approve, run, results) with the acceptance data shows 4 statuses: matched, different, missing on each side. It runs on phone, tablet and laptop × AR and EN × light and dark.
+- [x] T10.1 The full wizard (upload, describe, review, approve, run, results) with the acceptance data shows 4 statuses: matched, different, missing on each side. It runs on phone, tablet and laptop × AR and EN × light and dark. *(`e2e/wizard.spec.ts`: the acceptance data at 3 sizes, EN and AR, light and dark; a ZIP of two tables from upload to its results, EN and AR; 15 passed, production build, real backend, 2026-12-24)*
 - [x] T10.2 Upload edge cases: *(`e2e/uploads.spec.ts`, 17 passed with #521; 2026-12-24, production build, real backend)*
   - wrong type gives a per-file error;
   - oversize (`max_file_size` + 1 byte, 50 MiB today) is blocked;

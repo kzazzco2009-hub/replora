@@ -18,6 +18,7 @@ import type { components } from "@/lib/api/schema";
 import { isAiPlannerEnabled } from "@/lib/features";
 import { clearWizardState, type WizardState } from "@/lib/wizard-state";
 import { FormAlert } from "@/components/features/auth/form-alert";
+import { useIssueParams } from "@/components/features/run-review/run-plan";
 import { SaveWorkflow } from "@/components/features/workflows/save-workflow";
 import { AiPrompt } from "./ai-prompt";
 import { PlannerExplanation } from "./planner-explanation";
@@ -51,6 +52,7 @@ export function DescribeStep({
 }: DescribeStepProps) {
   const t = useTranslations();
   const locale = useLocale();
+  const issueParams = useIssueParams();
   const { data: templates } = useTemplates();
   const [choices, setChoices] = useState<Choices>(
     () => saved ?? { templateId: null, assignments: {} },
@@ -62,8 +64,6 @@ export function DescribeStep({
   const aiEnabled = isAiPlannerEnabled();
 
   const template = templates?.find((item) => item.id === templateId);
-  // Neither planner can read inside a ZIP yet, so it is never sent as an input.
-  const inputs = files.filter((file) => file.detectedType !== "zip");
 
   function choose(next: Choices) {
     setChoices(next);
@@ -75,7 +75,7 @@ export function DescribeStep({
       if (mode === "ai") {
         return createDraft(
           {
-            file_ids: inputs.map((file) => file.id),
+            file_ids: files.map((file) => file.id),
             prompt: prompt.trim(),
             planner: "ai",
             share_samples: shareSamples,
@@ -112,6 +112,7 @@ export function DescribeStep({
     params?: Record<string, unknown>;
     correlationId?: string | null;
   } | null =
+    (mutation.isError && !apiError ? { messageKey: "errors.network" } : null) ??
     planner ??
     (apiError && apiError.problem.code !== "VALIDATION_FAILED"
       ? mapProblem(apiError.problem)
@@ -123,7 +124,7 @@ export function DescribeStep({
   const requiredInputs = template?.required_inputs ?? [];
   const isValid =
     mode === "ai"
-      ? prompt.trim().length > 0 && inputs.length > 0
+      ? prompt.trim().length > 0 && files.length > 0
       : template !== undefined &&
         requiredInputs.length > 0 &&
         requiredInputs.every((_, index) => assignments[index]);
@@ -171,13 +172,9 @@ export function DescribeStep({
         </div>
       ) : null}
 
-      {inputs.length < files.length ? (
-        <p className="text-sm text-ink-muted">{t("describe.zipUnsupported")}</p>
-      ) : null}
-
       {mode === "ai" ? (
         <AiPrompt
-          files={inputs}
+          files={files}
           prompt={prompt}
           onPrompt={setPrompt}
           shareSamples={shareSamples}
@@ -271,13 +268,10 @@ export function DescribeStep({
                 }
                 error={
                   fieldError
-                    ? t(
-                        fieldError.messageKey,
-                        fieldError.params as Record<string, string | number>,
-                      )
+                    ? t(fieldError.messageKey, issueParams(fieldError.params))
                     : undefined
                 }
-                options={inputs
+                options={files
                   .filter((file) => !usedElsewhere.has(file.id))
                   .map((file) => ({ value: file.id, label: file.displayName }))}
               />
