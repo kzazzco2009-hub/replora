@@ -327,6 +327,25 @@
     "requestFailed": "Run progress could not be loaded.",
     "unknownStep": "Step {number}"
   },
+  "scanReview": {
+    "heading": "Check the scan",
+    "intro": "Compare the text with the page. It can't be corrected here: if it has mistakes, upload a clearer scan, or correct the exported file after the run.",
+    "loading": "Loading the scan",
+    "retry": "Try again",
+    "textFailed": "The text of this scan couldn't be loaded.",
+    "pageOf": "Page {page} of {total}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "imageAlt": "Page {page} of the scan",
+    "imageLoading": "Loading the page image",
+    "imageGone": "The page image is no longer available: the file was deleted, or the page has no image.",
+    "imageFailed": "The page image couldn't be loaded.",
+    "enlarge": "Enlarge the page",
+    "close": "Close",
+    "textHeading": "The text we read",
+    "noText": "No text was found on this page.",
+    "lowConfidence": "Low confidence"
+  },
   "runReview": {
     "heading": "Review the plan",
     "planHash": "Plan fingerprint",
