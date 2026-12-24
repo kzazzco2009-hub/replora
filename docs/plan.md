@@ -349,8 +349,8 @@ Goal: frozen domain models that both developers rely on.
 - [x] Tests T15.* pass · Security S‑41, S‑42 verified · **Gate G15** *(approved by Developer A, 2026-12-12)*
 
 ### Phase 16 — Formats batch C: JPG, PNG, WEBP plus OCR (L, decision gate D6 first)
-- [ ] P16.1 Image adapter (Pillow, 20 MP limit, EXIF stripped on outputs).
-- [ ] P16.2 OCR per D6, ≤ 20 pages per run, Arabic and English.
+- [x] P16.1 Image adapter (Pillow, 20 MP limit, EXIF stripped on outputs). (2026-12-24, #390 `827d8e02`: `test_detect_images.py`; no operation writes an image, `test_ops_registry.py::test_no_operation_writes_an_image`.)
+- [x] P16.2 OCR per D6, ≤ 20 pages per run, Arabic and English. (2026-12-24, #390 `827d8e02`: `test_ocr_engine.py`, `test_ocr_operation.py`, `test_document_pipelines.py`.)
 - [x] P16.3 Holdout quality set (AR and EN) with measured accuracy thresholds agreed by both owners. (2026-12-08: 80 + 80 pages, `spike/d6-rapidocr` `scripts/spike/ocr`; thresholds final in `decisions.md`, with the real-scan condition.)
 - [ ] P16.4 Review UI for low-confidence OCR fields.
 - [ ] Tests T16.* pass · Security S‑43 verified · **Gate G16**

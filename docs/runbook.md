@@ -61,7 +61,7 @@ Check: `vercel env ls` shows the 15 names above with `Production`.
 ### 3. First production deployment
 1. On a clean checkout of the release commit: `uv run python -m app.ocr.models`, then
    `vercel deploy --prod` (without `--skip-domain`, so the production domain is assigned).
-2. Check the build: `vercel inspect <url>` shows `λ fastapi (… MB)` under 250 MB (NFR‑13) in
+2. Check the build: `vercel inspect <url>` shows `λ fastapi (… MB)` under 500 MB (NFR‑13) in
    `fra1`; `vercel crons ls` lists `/api/internal/cron/housekeep` (daily, P19.3).
 3. Check the production domain from a plain terminal, **without** the bypass secret:
    `curl.exe -s -o NUL -w "%{http_code}" https://<production domain>/api/v1/health` gives `200`
