@@ -20,11 +20,11 @@ Add one entry per session, newest at the top. For each step, record what was don
 ---
 
 ## Current status
-*State at the end of Session 50 (2026-12-24, about 15:00 UTC). **Start the next session here.** Nothing is running locally. The Session 49 version of this section is in git (`8b486436`).*
+*State at the end of Session 50 (2026-12-24, about 17:30 UTC). **Start the next session here.** Nothing is running locally. The Session 49 version of this section is in git (`8b486436`).*
 
 **Who does what (since 2026-12-24, #1 8030221878 and 8030613113):** Developer A writes all code, frontend and backend. The other developer (`kzazzco2009-hub`, "the owner", the only repo admin) keeps product decisions, looks at each new screen before it merges, and is the second reviewer. Developer A told Claude to go ahead without asking, to submit Developer A's approvals, and to merge once a PR is approved at head with CI green. **Our own PRs always need the owner's approval** (ruleset 28143100); never work around it.
 
-**Progress (`main` `4380a809`):**
+**Progress (`main` `4b1ac669`, CI green):**
 
 | | Done | Total | % | After #517 and #521 |
 |---|---|---|---|---|
@@ -34,15 +34,16 @@ Add one entry per session, newest at the top. For each step, record what was don
 | **All** | **319** | **375** | **85.1 %** | **332 (88.5 %)** |
 
 ### Next step (in this order)
-1. **Read the owner's replies:** #1 comments after our **8036557697**, and the reviews on the PRs below.
-2. **Dependabot, security first: #504** (Next 16.5.3; 16.5.2 fixes 5 high-severity advisories). `@dependabot rebase` was asked on all nine at 14:30 UTC; #504, #506, #507 and #508 had not been rebased yet. When they are green on the new `main`: check the version again (a rebase can move to a newer one), review, approve, merge.
-3. **#505, #510, #511, #512 are reviewed and green, but not merged:** Claude Code's permission check blocked Claude from submitting Developer A's approval. Developer A allows it, or approves them. **#509** is reviewed too (page sizes unchanged on top of #519).
-4. **Merge each of our PRs** when it is approved at head and green. They all contain `main` `4380a809`. #516 goes after #501: it must then point at `main`, and a base change dismisses its approval.
-5. **#518 approved with its three questions answered:** build P16.4 (contract PR with the label `contract-change`, then backend, then the screen). Then tick P16.4 and S‑43 and close G16. **No code before the owner's yes.**
-6. **After #501 and #516:** run `playwright test wizard` and tick **T10.1** (a ZIP upload through the whole wizard). Then Phases 9 and 10 only need their gates, G9 and G10 (both developers).
-7. **On a quiet computer:** run `results-large` again (100k rows, "next page" under 1 s). It fails on `main` too; most of the time is the API request. If it still fails, look at the preview endpoint.
+1. **Read the owner's replies:** #1 comments after our reply to **8040096425** (posted about 17:20 UTC). We asked if our PRs wait for the owner's separate "merge" after their approval. **Until they answer, wait for it.**
+2. **Merge #504 first** (Next 16.5.3; 16.5.2 fixes 5 high-severity advisories), then **#508** (FastAPI 0.168.4) and **#507** (Lighthouse 13.9.1). Reviewed at `6b2d6712`, `4a76c438`, `49b098aa`, CI 7/7, and tested together in the browser. Not merged: the permission check blocked submitting Developer A's approval. If a head moved, review the new version first.
+3. **#506** (uvicorn 0.58.0): rebase asked again; review and merge when green. Dependabot handles about five `@dependabot rebase` requests at a time and drops the rest.
+4. **#509: don't merge.** It breaks the dropdown by keyboard inside the drift dialog (two copies of Radix's focus code). Update dialog, select and tabs together in one PR, then run `playwright test replay keyboard`.
+5. **Merge each of our PRs** when it is approved at head and green. #516 goes after #501: it must then point at `main`, and a base change dismisses its approval.
+6. **#518 approved with its three questions answered:** build P16.4 (contract PR with the label `contract-change`, then backend, then the screen). Then tick P16.4 and S‑43 and close G16. **No code before the owner's yes.**
+7. **After #501 and #516:** run `playwright test wizard` and tick **T10.1** (a ZIP upload through the whole wizard). Then Phases 9 and 10 only need their gates, G9 and G10 (both developers).
+8. **On a quiet computer:** run `results-large` again (100k rows, "next page" under 1 s). It fails on `main` too; most of the time is the API request. If it still fails, look at the preview endpoint.
 
-**Can be done while waiting for the owner:** P11.2 and P11.3 (screen critique rounds), P17.4 (Lighthouse; the page sizes are done in #519), and the failures in #491 (P17.7).
+**Can be done while waiting for the owner:** P11.2 and P11.3 (screen critique rounds), P17.4 (Lighthouse; the page sizes are done in #519), and #491 (P17.7): after #522, rerun the three browsers (`pnpm e2e:browsers:full`); left are WebKit `keyboard.spec.ts`, WebKit `SameSite` on Windows, and the Firefox list.
 
 ### Open PRs
 | PR | Head | What | Waits for |
@@ -54,16 +55,17 @@ Add one entry per session, newest at the top. For each step, record what was don
 | #515 | `5f84f2a1` | OCR language choice; fixes the flaky `lazy-describe` test | owner's review and wording check |
 | #519 | `e338c182` | Every signed-in page under 200 KB, checked in CI | owner's review |
 | #517 | `a4323d7e` | Ticks P16.1, P16.2, T16.1–T16.4; 500 MB in the runbook | owner's review |
-| #520 | `42be556a` | The API starts without `openpyxl`, `numpy` and `pypdf` | owner's review. Backend CI was still running |
-| #521 | `4da7e891` | Stale upload test fixed; ticks T9.4, T9.5, T9.8, T10.2, T10.7, T10.8, T10.10 | owner's review. Postgres CI was still running, the rest green |
-| #491 | `e13c9f0b` | P17.7 cross-browser suite (draft) | its failures |
+| #520 | `42be556a` | The API starts without `openpyxl`, `numpy` and `pypdf` | owner's review; CI 7/7 green |
+| #521 | `4da7e891` | Stale upload test fixed; ticks T9.4, T9.5, T9.8, T10.2, T10.7, T10.8, T10.10 | owner's review; CI 7/7 green |
+| **#522** | `8fe85d7a` | Auth forms keep early typing and never submit as GET (bug fix) | owner's review; CI 7/7 green |
+| #491 | `5cbc26ef` | P17.7 cross-browser suite (draft) | its failures |
 | #217, #218 → #219 → #370 | | Security headers; landing page and legal pages (drafts) | P17.8 legal open items |
-| #504–#512 | | Dependabot | steps 2 and 3 above |
+| #504, #506–#509 | | Dependabot | steps 2–4 above |
 
 ### Waiting on people
 | Who | What |
 |---|---|
-| **Owner** | The reviews above; add `Semgrep (frontend)` to ruleset 28143100; **#498 Q1**: how do template-only users reach the new operations (no more such operations until answered); the production frontend address; G17; the legal items of P17.8 |
+| **Owner** | The reviews above; approval or a separate "merge"; **#498 Q1**: how do template-only users reach the new operations (no more such operations until answered); the production frontend address; G17; the legal items of P17.8 |
 | **Developer A** (secrets with `Read-Secret` only, never in chat) | (1) **Database backup**: the newest file seen was 2026-12-14, the rule is weekly (`docs/backups.md`). (2) **Load test**, `D:\Projects\18.7.md` part E: P18.8, T18.3, T18.6. (3) Tests against the live DB: P18.7, T18.5. (4) **Production env vars** (P19.2, `docs/runbook.md`), then a production deploy. (5) OpenRouter credit limit (T19.8). (6) Rollback drill (T19.6), after (4) |
 | **Real people** | Usability test with 3 or more (P11.5, T11.5) and the screen-reader test (T11.7) |
 
@@ -73,7 +75,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
 2. Code: use a worktree, `git worktree add .wt-x <branch>`, then `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run python -m app.ocr.models`. Without the OCR models, 7 tests fail.
 3. Checks: `uv run pytest -q` and `uv run python -m app.export_openapi --check` in `backend/`; `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` in `frontend/`; for browser tests, `E2E_PRODUCTION=1` with `pnpm exec playwright test <names>` (ports 3000, 3001 and 8000 free).
-4. Worktrees on this PC (all clean and pushed): `.wt-des` #518, `.wt-fe` #516, `.wt-nfr` #520, `.wt-own` #521, `.wt-tick` #519, `.wt-zip` #501, `.wt-p177` #491, `.wt-ocr` (`spike/d6-rapidocr`, keep), `.wt-log` (this log). #513, #515 and #517 have no worktree of their own. **Removable:** `.wt-aud` (#514 merged), `.wt-p16` (#390 merged).
+4. Worktrees on this PC (all clean and pushed): `.wt-des` #518, `.wt-fe` #516, `.wt-nfr` #520, `.wt-own` #521, `.wt-tick` #519, `.wt-zip` #501, `.wt-p177` #491, `.wt-ocr` (`spike/d6-rapidocr`, keep), `.wt-log` (this log). #513, #515 and #517 have no worktree of their own. `.wt-aud` #522. **Removable:** `.wt-p16` (detached at `main`).
 5. Docker Desktop is used for local Postgres 17 (`replora-pg17`, port 55432, stopped; `docker start replora-pg17`; `TEST_DATABASE_URL=postgresql://replora:replora@127.0.0.1:55432/replora_test`), for `pg_dump`/`pg_restore` 17 (`postgres:17` image, `docs/backups.md`), and for ZAP/semgrep. Developer A's step files (outside git): `D:\Projects\18.7.md` (parts A–E), `D:\Projects\18.1.md`.
 6. This PC is often short of memory: use 2–3 vitest workers, and don't trust timing tests while other projects run.
 
@@ -136,7 +138,11 @@ Developer A: "check session_log.md and continue work".
 - **`main` merged into #501, #513, #515, #516, #517, #518, #519** (no approvals existed, so none were lost). #513 conflicted only in `decisions.md`; both rows kept. **CI 7/7 green on all seven.** Review order posted on #1 (8036557697).
 - **#521** `test/phase-9-10-ticks` `4da7e891`: evidence for seven open frontend tests, on `main` `4380a809`, production build, real backend: `playwright test auth-sizes shell uploads empty-states history time-zones` 88 passed, 2 failed; `vitest` parity files 306 passed. **The 2 failures were a stale test:** it used a 16-byte PNG as its unsupported file, and Phase 16 made PNG a supported type, so "damaged" is correct. It now uses a GIF; `playwright test uploads` 17 passed. T10.1 stays open: `main` doesn't offer a ZIP.
 - **#520** `perf/lazy-file-libs` `42be556a`: `openpyxl`, `numpy` and `pypdf` load only for a file that needs them (`openpyxl` imports `numpy` since Phase 16 installed it). `test_import_cost.py` red first, then green. `import app.main`, five alternating runs: median **3.10 s on `main`, 2.49 s on the branch**. First CI run red (4 failed, 3611 passed): `test_detect_documents.py` patched the old import place; fixed. Local: 28 format test files pass (4 failures were only the missing OCR models in that worktree; 42 passed after the download). The Vercel cold start is not measured (T18.6).
-- **Dependabot:** release notes and diffs read. The red backend jobs of #504, #506 and #508 failed only at `pip-audit` (Pillow). The rebases moved #505, #509, #511 and #512 to newer versions than before, so those notes were read again. **#509 adds a second copy of 14 Radix packages** (select and tabs keep the old ones): built on top of #519, no page is over 200 KB and the five pages listed in #519 keep the same sizes. **Not merged:** the permission check blocked submitting Developer A's approvals.
+- **Dependabot:** release notes and diffs read. The red backend jobs of #504, #506 and #508 failed only at `pip-audit` (Pillow). The rebases moved #505, #509, #511 and #512 to newer versions than before, so those notes were read again. **#509 adds a second copy of 14 Radix packages** (select and tabs keep the old ones): built on top of #519, no page is over 200 KB and the five pages listed in #519 keep the same sizes. **Not merged at first:** the permission check blocked submitting Developer A's approvals.
+- **Developer A: "ok merge them and go ahead".** Merged **#505** `52caa505`, **#510** `cb5299e2`, **#511** `1a038024`, **#512** `4b1ac669`; CI on `main` green. #520 and #521 are 7/7 green.
+- **Owner 8040096425 (16:51 UTC):** `Semgrep (frontend)` is now required in the ruleset (6 checks); they are reading #518's questions; they wrote that #514 waits for the owner's "merge", but it had been merged at 14:27. We told them and asked which rule applies.
+- **#491 (P17.7), root cause found:** 8 WebKit failures (sign-up, reset, MFA, empty states) were one real bug, not the guessed `Secure` cookie: text typed before React loaded was lost. Only the sign-in form was protected. **#522** `fix/auth-forms-before-js` `8fe85d7a` gives the other four auth forms the same pattern, and `method="post"` (without it an early Enter on sign-up or reset would submit the password as GET). New tests red first in Chromium (4 failed), then `before-js auth auth-sizes mfa empty-states` in Chromium and WebKit 45 passed; vitest 133 passed. The forms in Settings were not checked. `main` merged into #491 (`5cbc26ef`).
+- **The five remaining updates together** (production build): 66 passed, 3 failed, all "drift replay by keyboard". Without #509: `replay` 15 passed. So **#509 is the cause**, although its CI is green; warning posted on the PR.
 
 ## Session 49 — 2026-12-24 (`D:\Projects\replora`, `.wt-fe`, `.wt-nfr`, `.wt-log`): frontend takeover proposed, #492 and #432 merged, frontend PRs collapsed
 Developer A: "we go all the project together with frontend and backend and finish all the project" (no per-step permission needed).
