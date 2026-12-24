@@ -53,7 +53,7 @@ Each project runs in `ar` and `en` and in `light` and `dark`, through the test p
 **Unit (Vitest)**
 - [x] T9.1 Every UI kit component renders, works with the keyboard and has an accessible name. Each is tested under both `dir="ltr"` and `dir="rtl"`. *(same test ticked in `docs/testing.md`)*
 - [x] T9.2 The theme toggle persists. The system preference is respected. The SSR HTML has the correct theme class before hydration (no flash). *(same test ticked in `docs/testing.md`)*
-- [ ] T9.3 i18n:
+- [x] T9.3 i18n: *(2026-12-24: `vitest run i18n-forms messages-parity format`, 344 passed)*
   - every key exists in both `ar.json` and `en.json` (key parity test);
   - Arabic plural forms (zero, one, two, few, many, other) render;
   - numbers and dates are formatted per locale.
@@ -125,7 +125,7 @@ Each project runs in `ar` and `en` and in `light` and `dark`, through the test p
 - [ ] T17.3 Lighthouse CI meets NFR‑4, NFR‑5 and NFR‑8 on 5 key screens (home, upload, review, results, settings).
 - [ ] T17.7 The full Playwright suite is green on Chromium, WebKit and Firefox.
 - [ ] T17.8 The landing, privacy and terms pages exist in AR and EN, are linked from the footer and the sign-up page, and pass axe.
-- [ ] T17.F1 XSS payloads (`<img src=x onerror=alert(1)>`) in file names, column names and cell values render as text everywhere.
+- [x] T17.F1 XSS payloads (`<img src=x onerror=alert(1)>`) in file names, column names and cell values render as text everywhere. *(`e2e/xss.spec.ts`, EN and AR, passed in Chromium, Firefox and WebKit on Linux, run 51638287702, 2026-12-24)*
 
 ## Shared — Phase 19 (production)
 - [ ] T19.F1 Smoke test on the production URL: sign up, upload, run, download.

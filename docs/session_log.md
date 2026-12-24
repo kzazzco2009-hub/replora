@@ -60,7 +60,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 | **#523** | `b07ff71f` | Radix dialog, select and tabs together; delete dialogs load when opened | owner's review; CI 7/7 green |
 | #491 | `6002f606` | P17.7: whole suite in three browsers, on Linux CI (draft) | its `Browsers` run |
 | #217, #218 → #219 → #370 | | Security headers; landing page and legal pages (drafts) | P17.8 legal open items |
-| **#524** | `d92154e7` | Signing out no longer says the session expired | owner's review; CI running |
+| **#524** | `d92154e7` | Signing out no longer says the session expired | owner's review; CI 7/7 green |
 | #509 | | Dependabot: Radix dialog alone. **Don't merge** | replaced by #523 |
 
 ### Waiting on people
@@ -149,7 +149,7 @@ Developer A: "check session_log.md and continue work".
 - **#491, Firefox:** the 9 axe failures were Playwright's Firefox crashing when axe checks the label of a file input (isolated rule by rule; the app itself works), so only Firefox leaves that input out. The layout-shift self-test runs in Chromium only (the others have no such API). MFA passes with #522. Rerun: 17 passed, 1 skipped. New workflow `browsers.yml`: 3 browsers × 3 shards on Linux, weekly, by hand, and on PRs that change it.
 - **First Linux run of #491:** Chromium, Firefox and WebKit each passed most of the suite; it found a real bug. After a sign-out the old page refetched, got a 401 and showed "session expired". **#524** `d92154e7`: test red first, then `playwright test sign-out auth-sizes mfa storage-security` 12 passed, 44 unit tests passed.
 - **WebKit on Windows:** `replay.spec.ts` 3 failed, 5 passed, 7 did not run: closing the dialog after a mouse click does not return the focus to "Run again" (line 277). Cause not proven yet.
-- **Developer A: "tick any finished steps on local plan.md".** 42 boxes ticked on this branch, each with its evidence: `docs/plan.md` P11.2, P16.1, P16.2; `docs/testing.md` 11 (the same lines as #517 and #521); `docs/frontend/plan.md` 6; `docs/frontend/testing.md` 22. Unit files behind the frontend ones: 29 files, 656 passed. Not ticked, a sub-point is unproven: frontend T9.3, T9.5, T9.U1, T10.2, T10.4, T10.U1, T10.U2, T17.F1, P17.5. **The frontend ticks and P11.2 are not on `main` and in no PR yet.**
+- **Developer A: "tick any finished steps on local plan.md".** 42 boxes ticked on this branch, each with its evidence: `docs/plan.md` P11.2, P16.1, P16.2; `docs/testing.md` 11 (the same lines as #517 and #521); `docs/frontend/plan.md` 6; `docs/frontend/testing.md` 22. Unit files behind the frontend ones: 29 files, 656 passed. Then 4 more: P17.1 and T17.1 (CI run 51636425521 on `main`: SQLite 3615, Postgres 3635 passed), frontend T9.3 and T17.F1. Not ticked, a sub-point is unproven: frontend T9.5, T9.U1, T10.2, T10.4, T10.U1, T10.U2, P17.5. **The frontend ticks and P11.2 are not on `main` and in no PR yet.**
 
 ## Session 49 — 2026-12-24 (`D:\Projects\replora`, `.wt-fe`, `.wt-nfr`, `.wt-log`): frontend takeover proposed, #492 and #432 merged, frontend PRs collapsed
 Developer A: "we go all the project together with frontend and backend and finish all the project" (no per-step permission needed).

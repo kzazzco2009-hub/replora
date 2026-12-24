@@ -356,7 +356,7 @@ Goal: frozen domain models that both developers rely on.
 - [ ] Tests T16.* pass · Security S‑43 verified · **Gate G16**
 
 ### Phase 17 — Hardening: performance, caching, regression, security audit (M)
-- [ ] P17.1 Full all-format regression suite in CI (SQLite and Postgres).
+- [x] P17.1 Full all-format regression suite in CI (SQLite and Postgres). *(2026-12-24, `main` `d76a253d`, CI run 51636425521, with every format including OCR (#390): SQLite 3615 passed, Postgres 17 3635 passed)*
 - [x] P17.2 Load test (Locust via `uv run locust`) against the agreed targets (testing.md NFR table).
 - [x] P17.3 Query review: `EXPLAIN` on the top 20 queries in Postgres to confirm index usage. Add missing indexes.
 - [ ] P17.4 Frontend performance: Lighthouse CI budgets, bundle analysis, image and font optimization, immutable caching for static assets.
