@@ -15,58 +15,69 @@ Add one entry per session, newest at the top. For each step, record what was don
 > gh pr list -R kzazzco2009-hub/replora --state open --limit 200
 > ```
 >
-> `git status --short` must print nothing (the stray `docs/plan.md` change was restored in Session 42). **This file is newest on `feat/p12-ai-planner`** (a log branch with no PR; land it on `main` with a docs PR when convenient). Worktrees: see step 4 of "Resume on any machine" below. Remove any you don't need with `git worktree remove <dir>`. Then read "Current status" and Session 47, and continue from "Next step".
+> `git status --short` may only print `?? Backups/` (encrypted database backups: never commit them, so stage files by name). **This file is newest on `feat/p12-ai-planner`** (a log branch with no PR; land it on `main` with a docs PR when convenient). Worktrees: see step 4 of "Resume on any machine" below. Remove any you don't need with `git worktree remove <dir>`. Then read "Current status" and Session 49, and continue from "Next step".
 
 ---
 
 ## Current status
-> **Newer than this table: read Session 49 (2026-12-24) first.**
+*State at the end of Session 49 (2026-12-24, about 13:10 UTC). **Start the next session here.** Nothing is running locally. The Session 48 version of this section is in git (`4c25e39f`).*
 
-*State at the end of Session 48 (2026-12-15, about 11:00 UTC). **Start the next session here.** Nothing is running locally (cold-start sampling finished).*
+**Who does what (since 2026-12-24, #1 8030221878 and 8030613113):** Developer A writes all code, frontend and backend. The other developer (`kzazzco2009-hub`, "the owner", the only repo admin) keeps product decisions, looks at each new screen before it merges, and is the second reviewer. Developer A told Claude to go ahead without asking, to submit Developer A's approvals, and to merge once a PR is approved at head with CI green. **Our own PRs always need the owner's approval** (ruleset 28143100); never work around it.
 
-**Progress (`main` `ed4b5cb1`, which now holds #478 and #469):**
+**Progress (`main` `dab1f737`):**
 
-| | Done | Total | % |
+| | Done | Total | % | After #517 |
+|---|---|---|---|---|
+| Plan steps (`plan.md`) | 123 | 143 | 86.0 % | 125 |
+| Tests (`testing.md`) | 132 | 161 | 82.0 % | 136 |
+| Security (`security.md`) | 64 | 71 | 90.1 % | 64 |
+| **All** | **319** | **375** | **85.1 %** | **325 (86.7 %)** |
+
+### Next step (in this order)
+1. **Read the owner's replies:** #1 comments after our **8032265887**, and the reviews on the PRs below. None had arrived when this was written.
+2. **Merge #514 first**, once approved. The backend audit step is red on `main` and on the other PRs without it (Pillow CVE‑2026‑137940).
+3. **Then merge `main` into #513, #515, #517, #518, #519 and #501** (and #501 into #516), check CI, and ask for the approvals. Such a push dismisses an approval, so do it before the owner reviews them. #513, #515 and #501 were announced on #1; the others were not.
+4. **Merge each one** when it is approved at head and green. #516 goes after #501: it must then point at `main`, and a base change dismisses its approval.
+5. **#518 approved with its three questions answered:** build P16.4 (contract PR with the label `contract-change`, then backend, then the screen). Then tick P16.4 and S‑43 and close G16. **No code before the owner's yes.**
+6. **Dependabot #504–#512:** re-run their CI after #514, review, merge one at a time (shared lockfiles). #504 is Next 16.4 → 16.5: read its release notes.
+7. **On a quiet computer:** run `results-large` again (100k rows, "next page" under 1 s). It fails on `main` too; most of the time is the API request. If it still fails, look at the preview endpoint.
+
+**Can be done while waiting for the owner:**
+- Check whether T9.4, T9.5, T9.8, T10.1, T10.2, T10.7, T10.8 and T10.10 can be ticked: many of their frontend PRs have merged. Not checked yet.
+- P11.2 and P11.3 (screen critique rounds), P17.4 (Lighthouse; the page sizes are done in #519), and the failures in #491 (P17.7).
+- The startup-import trim (`openpyxl` and `pypdf` load only when needed, about −0.45 s locally): cold start p95 is 3.32 s, the target is 3 s. Proposed in Session 48.
+
+### Open PRs
+| PR | Head | What | Waits for |
 |---|---|---|---|
-| Plan steps (`plan.md`) | 123 | 143 | **86.0 %** |
-| Tests (`testing.md`) | 132 | 161 | **82.0 %** |
-| Security (`security.md`) | 64 | 71 | **90.1 %** |
-| **All** | **319** | **375** | **85.1 %** |
+| **#514** | `396166f8` | CI: the Pillow audit exception | **owner's review, first**; CI green |
+| #518 | `7b63acd3` | P16.4 design: page image beside the text (Change Request) | owner: three questions |
+| #517 | `fb42b8a1` | Ticks P16.1, P16.2, T16.1–T16.4; 500 MB in the runbook | owner's review |
+| #501 | `0112ddfe` | A ZIP reads as one table (backend) | owner's review, after #514 |
+| #516 | `bb8ade65` | A ZIP can be picked; missing plan texts (**base #501**) | owner's review and wording check |
+| #515 | `5dc41aae` | OCR language choice; fixes the flaky `lazy-describe` test | owner's review and wording check, after #514 |
+| #513 | `aa43d334` | Ownership change | owner's review, after #514 |
+| #519 | `599cbfac` | Every signed-in page under 200 KB, checked in CI | owner's review. **CI was still running** |
+| #491 | `e13c9f0b` | P17.7 cross-browser suite (draft) | its failures |
+| #217, #218 → #219 → #370 | | Security headers; landing page and legal pages (drafts) | P17.8 legal open items |
+| #504–#512 | | Dependabot | #514, then a new CI run |
 
-Plus the §4 production compatibility checklist: **7/7**.
-
-**By phase (steps / tests):**
-
-| Phases | State |
+### Waiting on people
+| Who | What |
 |---|---|
-| 0–8, 12–15 | **Done** |
-| 9 | Steps 8/8, tests 6/9 (frontend: T9.4, T9.5, T9.8) |
-| 10 | Steps 10/10, tests 6/11 (frontend) |
-| 11 | Steps 2/5, tests 5/7 (frontend: P11.2, P11.3, P11.5) |
-| 16 | Steps 1/4, tests 0/4. **G16 approved by Developer A**; the ticks follow the merge of **#390** |
-| 17 | Steps 4/8, tests 4/8. **G17: Developer A approved; the frontend's approval is pending** |
-| 18 | Steps 6/8, tests 4/7 |
-| 19 | Steps 0/8, tests 0/8 (Hobby until commercial launch). **T19.7 dispatch drill passed** (runs 49509396853 / 49509649027, issue #500 opened and closed); the scheduled trigger is checked when `UPTIME_URL` is set at go-live |
+| **Owner** | The reviews above; add `Semgrep (frontend)` to ruleset 28143100; **#498 Q1**: how do template-only users reach the new operations (no more such operations until answered); the production frontend address; G17; the legal items of P17.8 |
+| **Developer A** (secrets with `Read-Secret` only, never in chat) | (1) **Database backup**: the newest file seen was 2026-12-14, the rule is weekly (`docs/backups.md`). (2) **Load test**, `D:\Projects\18.7.md` part E: P18.8, T18.3, T18.6. (3) Tests against the live DB: P18.7, T18.5. (4) **Production env vars** (P19.2, `docs/runbook.md`), then a production deploy. (5) OpenRouter credit limit (T19.8). (6) Rollback drill (T19.6), after (4) |
+| **Real people** | Usability test with 3 or more (P11.5, T11.5) and the screen-reader test (T11.7) |
 
-| Item | Value |
-|---|---|
-| `main` | `ed4b5cb1`. Merged in Session 48: #485 (all of Step 1, **migration 0017**: D12 backup before production), #497 (SharedFile fix), #469 (D6), #478 (Hobby), #493 (uptime env), #495 (runbook), #496 (Step 2 design), #498 (Step 2a design) |
-| **Open PRs (backend)** | **#390** = all of Phase 16, `777dc20c`: `main` merged (conflict-only `e527e959`) + scan fix `777dc20c` (AI draft with an image or scanned PDF gave 500; now `reads: "scan"`, `row_count: null`). Full suite 3614 passed, 32 skipped. **Needs the frontend's re-approval** (dismissed by the push). **#501** = Step 2 PR 2, a ZIP reads as one table, `d8201828`, **stacked on #390** (base `feat/p16-2-contract`); 5 new tests; full suite green with the OCR models. **#499** = NFR‑13 → Vercel's Python 500 MB (proposal, **needs the frontend's owner**); `ddb3b223`. **#491** = P17.7 harness (draft) |
-| **Open PRs (frontend)** | **New, not yet reviewed by us: #502** (load the Describe step on demand, `/new-run` 228.0 → 185.4 KB, NFR‑8) and **#503** (Arabic wording for `one_of` and the `ZIP_MEMBERS_SKIPPED` plural). #432, #492 approved by us (theirs to merge). #494: our changes requested (ruleset line for `Semgrep (frontend)`; fix announced). #384 dependabot. Drafts #217, #218 → #219 → #370 (P17.8) |
-| **Frontend answers (#1 7729670723)** | #496: one appended table per ZIP, member names OK, every template takes a ZIP. #498: fixed names `amount (sum)` + `map_columns`; `LOOKUP_UNMATCHED` stops for review; 100 pivot columns OK. **#498 Q1 open (owner's product decision): template-only production users can't reach the Step 1/2a operations, so "do not code more operations that no user can reach" until Q1 is answered.** #495: change "under 250 MB" in step 3.2 once #499 is settled. Production origin (`<FRONTEND>`) still unconfirmed |
-| **NFR‑13** | **Bundle:** Linux production deps `main` 67 MB, Phase 16 **436 MB** (opencv 172, onnxruntime 73, numpy 53, rapidocr 32) → #499. **Cold start** (preview `q06sh7n8w`, before Phase 16, 12 samples): **p50 2.66 s, p95 3.32 s**, max 3.43 s, 3/12 over 3 s; warm p50 0.38 s. Not met even before Phase 16. **Startup profile** (`python -X importtime -c "import app.main"`, `.wt-zip`, local 2.10–2.63 s): fastapi 0.56 s, **openpyxl 0.35 s** (it imports numpy when installed: 0.10 s, which Phase 16 brings), sqlalchemy 0.30 s, **pypdf 0.09 s**. Proposed next PR: load the format libraries only when a step needs them (like #390's lazy OCR), about −0.45 s locally |
-| **Production (Vercel)** | `hfkuqlezg` is 15 days old. **Production has no env vars** (all 16 are Preview only), housekeep cron not deployed. The go-live order is in `docs/runbook.md` (#495): P19.2 → P19.3 → P19.4–P19.7 |
-| **Waiting on Developer A** (secrets: `Read-Secret` only) | (1) **Load test**, `D:\Projects\18.7.md` part E (E1 accounts, E2 Locust 50 users, E3 10k rows, E4 cold starts) from a fast connection: P18.8, T18.3, T18.6. (2) Tests against the live DB: P18.7, T18.5. (3) **Production env vars** (P19.2, runbook), then a prod deploy. (4) OpenRouter credit limit (T19.8). (5) Rollback drill and a migration downgrade (T19.6), after (3). (6) Decide: start the startup-import trim PR? |
-| **Waiting on the frontend** | Re-approval of **#390**; reviews of **#501**, **#499** (owner); #498 Q1 (owner); production origin; #494 fix; G17 approval; #490; the #491 failures; P17.4 / T17.3; P17.8 legal open items; P11.x and the T9/T10/T11 tests |
-| **Next step** | 1) Read #1 after **7732481152** (our end-of-session post) and the reviews; run `check-reviews-before-push`. Review the frontend's **#502** and **#503**. 2) When #390 is approved at head with CI green: merge it (merge commit, `--match-head-commit` full SHA), then tick P16.1, P16.2, P16.4, T16.1–T16.4, S‑43 and G16 with evidence; #501 retargets to `main` (its approval is then dismissed: ask again). 3) When #499 is agreed: merge it, then fix "under 250 MB" in `runbook.md` step 3.2. 4) With Developer A's go: the startup-import trim PR (test: `import app.main` loads no `openpyxl`, `pypdf`, `numpy`). 5) Step 2 PR 3 (ZIP member names for the AI) only after #498 Q1, since the AI is off in production. 6) Developer A's part E and production env vars |
-| Branches | Auto-delete is on; every remote branch is an open PR, this log branch, or `spike/d6-rapidocr` (cited in D6 and P16.3) |
+**Production (Vercel):** not live. The deployment `hfkuqlezg` is old, production has no env vars, and the housekeeping cron is not deployed. Order: P19.2 → P19.3 → P19.4–P19.7 (`docs/runbook.md`).
 
 **Resume on any machine** (PowerShell, `D:\Projects\replora`):
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
-2. Code: `git switch main; git pull --ff-only`. `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run python -m app.ocr.models` (only on a Phase 16 branch); `uv run pytest -q; uv run python -m app.export_openapi --check; cd ..`
-3. `gh pr list -R kzazzco2009-hub/replora --state open --limit 200`, plus the #1 comments after 7732481152.
-4. Worktrees (all clean, all pushed; recreate on another machine with `git worktree add .wt-x <branch>`; **a new worktree needs `uv run python -m app.ocr.models` or a copy of `backend/models/` before the full suite**, or 7 production-start/OCR tests fail): `.wt-p16` #390, `.wt-zip` #501, `.wt-nfr` #499, `.wt-p177` #491; `.wt-ocr` (`spike/d6-rapidocr`, keep). Session 48 removed the 20 worktrees of merged PRs. Remove each after its PR merges (`git worktree remove <dir>`).
+2. Code: use a worktree, `git worktree add .wt-x <branch>`, then `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run python -m app.ocr.models`. Without the OCR models, 7 tests fail.
+3. Checks: `uv run pytest -q` and `uv run python -m app.export_openapi --check` in `backend/`; `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` in `frontend/`; for browser tests, `E2E_PRODUCTION=1` with `pnpm exec playwright test <names>` (ports 3000, 3001 and 8000 free).
+4. Worktrees on this PC (all clean and pushed): `.wt-aud` #514, `.wt-des` #518, `.wt-fe` #516 (the `feat/ocr-language` branch of #515 was worked on here too), `.wt-own` #513, `.wt-tick` #519 (`docs/phase16-ticks` of #517 too), `.wt-zip` #501, `.wt-p177` #491, `.wt-ocr` (`spike/d6-rapidocr`, keep), `.wt-log` (this log). **Removable:** `.wt-nfr` (#499 merged), `.wt-p16` (#390 merged).
 5. Docker Desktop is used for local Postgres 17 (`replora-pg17`, port 55432, stopped; `docker start replora-pg17`; `TEST_DATABASE_URL=postgresql://replora:replora@127.0.0.1:55432/replora_test`), for `pg_dump`/`pg_restore` 17 (`postgres:17` image, `docs/backups.md`), and for ZAP/semgrep. Developer A's step files (outside git): `D:\Projects\18.7.md` (parts A–E), `D:\Projects\18.1.md`.
+6. This PC is often short of memory: use 2–3 vitest workers, and don't trust timing tests while other projects run.
 
 ## P8.8 spike: results (2026-12-01/02)
 **All T8.10 items pass** (posted on #1, 7329903475): D1 bundle **36.01 MB**; D2 cold start (12 samples, 10 min apart, all cold) **p50 2.20 s, p95 2.64 s, max 2.71 s**, warm p50 0.27 s, p95 0.29 s; D3 login through 6543 **0.51 s**; D4 6-node run **SUCCEEDED in 14.9 s** from one kick (1 external + 14 self-chained `/worker/step`, all 200); D5 50 MiB raw-body PUT 200 to Supabase, `complete` → `ready`; D6 CORS preflight and PUT allow `http://localhost:3000`, `PUT`, `Content-Type` (`*`, no credentials).
@@ -111,7 +122,7 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 13 Replay | 4/4 | 4/4 (T13.4 #337) | — | ☑ G13 2026-12-08 (Developer A) |
 | 14 Formats A | 5/5 (#253 `b0fb9d4`) | 6/6 | S‑38, S‑39 | ☑ G14 2026-12-10 (Developer A; ticks #420) |
 | 15 Formats B | 5/5 (#272 `00a05698`; ticks #454) | 4/4 | S‑41, S‑42 | ☑ G15 2026-12-12 (Developer A) |
-| 16 Formats C | P16.3 ticked; P16.1, P16.2, P16.4 backend written (drafts #389–#394) | T16.1–T16.4 CI parts tested in drafts | S‑43 tested in drafts | ☐ |
+| 16 Formats C | On `main` (#390). P16.3 ticked; P16.1, P16.2 ticked in #517; P16.4 design in #518 | T16.1–T16.4 ticked in #517 | S‑43 with P16.4 | ☐ |
 | 17 Hardening | P17.2, P17.3 ticked; P17.5 backend part (#323); ZAP #335; P17.6 after #328/#333 | T17.2, T17.4 done | Phase 17 notes in `security.md` | ☐ |
 | 18 Supabase | 4/8 on `main` (P18.2–P18.5); P18.6 waits #443; P18.7 staging run done 2026-12-14 (3442 passed, 2 failed: #468 test fix, T5.11 timing finding open), P18.8 (#446 merged) waits the load test; P18.1 production | 3/7 (T18.1, T18.2, T18.4) | S‑40, S‑45 verified on staging; S‑44 merged (#445), staging run pending; S‑46 #444 | ☐ |
 | 19 Vercel | 0/8 (P19.2 mailer in #263) | 0/8 | 0/8 | ☐ |
