@@ -94,7 +94,7 @@ describe.each([
     expect(table.getByText(members[0].email)).toBeTruthy();
     expect(table.getByText(m.roles.owner)).toBeTruthy();
     expect(table.getByText(members[1].display_name)).toBeTruthy();
-    expect(table.getByText(m.roles.admin)).toBeTruthy();
+    expect(await table.findByText(m.roles.admin)).toBeTruthy();
   });
 
   it("keeps names and emails whole: the table scrolls, the words do not break (P11 C-04)", async () => {
@@ -139,7 +139,7 @@ describe.each([
     const nameCell = screen.getByText("Member Mona منى");
     const row = nameCell.closest("tr");
     if (!row) throw new Error("Row not found");
-    return within(row).getByRole("combobox", { name: m.changeRole });
+    return within(row).findByRole("combobox", { name: m.changeRole });
   }
 
   it("owners can change a member's role, sending the right PATCH body", async () => {
@@ -147,7 +147,7 @@ describe.each([
     renderPage(dir, messages);
     await screen.findByText("Member Mona منى");
 
-    fireEvent.click(memberRoleSelect());
+    fireEvent.click(await memberRoleSelect());
     fireEvent.click(
       await screen.findByRole("option", { name: m.roles.viewer }),
     );
@@ -167,7 +167,9 @@ describe.each([
     if (!row) throw new Error("Row not found");
     fireEvent.click(within(row).getByRole("button", { name: m.remove }));
 
-    expect(screen.getByRole("heading", { name: m.removeTitle })).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", { name: m.removeTitle }),
+    ).toBeTruthy();
     expect(screen.getByText("member@example.com")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: m.removeConfirm }));
@@ -188,7 +190,7 @@ describe.each([
     const row = nameCell.closest("tr");
     if (!row) throw new Error("Row not found");
     fireEvent.click(within(row).getByRole("button", { name: m.remove }));
-    fireEvent.click(screen.getByRole("button", { name: m.cancel }));
+    fireEvent.click(await screen.findByRole("button", { name: m.cancel }));
 
     expect(screen.queryByRole("heading", { name: m.removeTitle })).toBeNull();
     expect(
@@ -251,7 +253,7 @@ describe.each([
     renderPage(dir, messages);
     await screen.findByText("Member Mona منى");
 
-    fireEvent.click(memberRoleSelect());
+    fireEvent.click(await memberRoleSelect());
     fireEvent.click(
       await screen.findByRole("option", { name: m.roles.viewer }),
     );
@@ -265,7 +267,7 @@ describe.each([
     renderPage(dir, messages);
     await screen.findByText("Member Mona منى");
 
-    fireEvent.click(memberRoleSelect());
+    fireEvent.click(await memberRoleSelect());
     fireEvent.click(await screen.findByRole("option", { name: m.roles.admin }));
 
     await waitFor(() =>
@@ -294,11 +296,11 @@ describe.each([
     const row = screen.getByText("Member Mona منى").closest("tr");
     if (!row) throw new Error("Row not found");
     fireEvent.click(within(row).getByRole("button", { name: m.remove }));
-    return screen.getByRole("dialog");
+    return screen.findByRole("dialog");
   }
 
   async function changeRoleToViewer() {
-    fireEvent.click(memberRoleSelect());
+    fireEvent.click(await memberRoleSelect());
     fireEvent.click(
       await screen.findByRole("option", { name: m.roles.viewer }),
     );
@@ -309,7 +311,7 @@ describe.each([
     renderPage(dir, messages);
     await screen.findByText("Member Mona منى");
 
-    const dialog = openRemoveDialog();
+    const dialog = await openRemoveDialog();
     fireEvent.click(
       within(dialog).getByRole("button", { name: m.removeConfirm }),
     );
@@ -345,7 +347,7 @@ describe.each([
     await changeRoleToViewer();
     await screen.findByText(m.permissionDenied);
 
-    const dialog = openRemoveDialog();
+    const dialog = await openRemoveDialog();
     fireEvent.click(
       within(dialog).getByRole("button", { name: m.removeConfirm }),
     );
@@ -354,6 +356,8 @@ describe.each([
     expect(within(dialog).queryByText(m.permissionDenied)).toBeNull();
 
     fireEvent.click(within(dialog).getByRole("button", { name: m.cancel }));
-    expect(within(openRemoveDialog()).queryByText(rateLimited)).toBeNull();
+    expect(
+      within(await openRemoveDialog()).queryByText(rateLimited),
+    ).toBeNull();
   });
 });
