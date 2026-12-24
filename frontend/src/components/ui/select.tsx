@@ -2,6 +2,7 @@
 
 import * as RadixSelect from "@radix-ui/react-select";
 import { AlertCircle, Check, ChevronDown } from "lucide-react";
+import { useLocale } from "next-intl";
 import { useId } from "react";
 
 export interface SelectOption {
@@ -19,7 +20,6 @@ export interface SelectProps {
   disabled?: boolean;
   required?: boolean;
   name?: string;
-  dir?: "ltr" | "rtl";
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -35,13 +35,14 @@ export function Select({
   disabled,
   required,
   name,
-  dir,
   value,
   defaultValue,
   onValueChange,
   "aria-describedby": ariaDescribedBy,
 }: SelectProps) {
   const id = useId();
+  // Radix assumes ltr unless it is told, whatever the page says.
+  const dir = useLocale() === "ar" ? "rtl" : "ltr";
   const errorId = `${id}-error`;
   const describedBy =
     [ariaDescribedBy, error ? errorId : null].filter(Boolean).join(" ") ||

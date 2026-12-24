@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
 import { LazyDialog as Dialog } from "@/components/ui/lazy-overlays";
 import { isApiError } from "@/lib/api/problem";
 import {
@@ -118,7 +118,7 @@ export function RunActions({
           <div className="flex flex-wrap gap-2">
             {(state === "SUCCEEDED" || state === "PARTIAL") && (
               <Link
-                className={linkClass}
+                className={buttonClasses("primary")}
                 href={`/${locale}/runs/${encodeURIComponent(runId)}/results`}
               >
                 {t("runProgress.viewResults")}
@@ -134,7 +134,7 @@ export function RunActions({
       )}
       {reviewable && (
         <Link
-          className={linkClass}
+          className={buttonClasses("primary")}
           href={`/${locale}/runs/${encodeURIComponent(runId)}/review`}
         >
           {t("runReview.heading")}

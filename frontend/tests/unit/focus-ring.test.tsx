@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import tailwind from "@tailwindcss/postcss";
 import { render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
 import postcss, { type Root } from "postcss";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Dialog } from "../../src/components/ui/dialog";
@@ -65,14 +66,15 @@ function focusedOutline(element: HTMLElement) {
 describe.each(["ltr", "rtl"] as const)("focus ring (dir=%s)", (dir) => {
   it("shows a ring on the Select trigger", () => {
     render(
-      <div dir={dir}>
-        <Select
-          label="Orders"
-          options={[{ value: "a", label: "A" }]}
-          placeholder="Choose"
-          dir={dir}
-        />
-      </div>,
+      <NextIntlClientProvider locale={dir === "rtl" ? "ar" : "en"}>
+        <div dir={dir}>
+          <Select
+            label="Orders"
+            options={[{ value: "a", label: "A" }]}
+            placeholder="Choose"
+          />
+        </div>
+      </NextIntlClientProvider>,
     );
     expect(
       focusedOutline(screen.getByRole("combobox", { name: "Orders" })),

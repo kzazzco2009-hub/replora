@@ -157,5 +157,10 @@ describe.each([
         ? `/${locale}/runs/${RUN_ID}/results`
         : null,
     );
+    // The page's one primary action is to open the results.
+    if (results) expect(results.className).toContain("bg-petrol");
+    expect(
+      screen.getByRole("link", { name: messages.nav.newRun }).className,
+    ).not.toContain("bg-petrol");
   });
 });

@@ -51,3 +51,24 @@ High: none. Medium: 5. Low: 11 (3 carried over).
 
 ## Next
 P11.3 needs C-01 to C-05 fixed, then a new round of shots.
+
+# P11.3 round — 2026-12-25
+
+`main` `ca660004`, production build, `pnpm e2e:shots`: 25 screens × 12 shots, 26 passed. All 25 contact sheets by eye (Claude's review, not a person's), then the changed screens shot and looked at again.
+
+**Earlier findings:** C-01 to C-05, C-07, C-08, C-10, C-11 and C-13 are fixed and still right in the shots.
+
+| Id | Sev | Screen | Finding | Now |
+|---|---|---|---|---|
+| D-01 | medium | describe, members, ar | The app's own dropdown is not mirrored: text on the left, arrow on the right. Radix assumes `ltr` unless told, and no screen told it. | fixed: `Select` takes the direction from the locale |
+| D-02 | medium | run progress | After a run, "View results" looks the same as "New run", so the next step is not obvious. | fixed: it is the primary button, and so is "Review the plan" when a run waits |
+| C-12 | low | runs | The run's full id wraps over three lines. | fixed: its last 8 characters (ids start with a timestamp, so close runs begin alike) |
+| D-03 | low | workflows, settings, phone | The tab bar marks nothing: both live under "More". | open |
+| D-04 | low | home, 390 px | The status chip touches the date above it when it wraps. | open |
+| C-06, C-09, F-13b, F-14b, N-03 | low | | As before. | open |
+
+**High: none. Medium: none left. Low: 7 open.**
+
+**Not judged:** failed and needs-review runs, dialogs and sheets, empty lists, `error.tsx`, skeletons, the invitation screen. They are not in the matrix; tests cover their behaviour, and nobody has reviewed how they look in this round.
+
+**To do on Linux:** the baselines of `pnpm e2e:visual` for describe, run progress, runs and members must be made again; they can only be made there (`e2e/visual/README.md`).
