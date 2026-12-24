@@ -18,6 +18,7 @@ from app.ops.txt_adapter import parse_txt
 from app.ops.xls_adapter import parse_xls
 from app.ops.xlsx_adapter import parse_xlsx
 from app.ops.xml_adapter import parse_xml
+from app.ops.zip_tables import append_zip_tables
 
 PARSERS = {
     "csv": parse_csv,
@@ -31,7 +32,7 @@ PARSERS = {
     "pptx": parse_pptx,
 }
 IMAGES = ("png", "jpg", "webp")
-FORMATS = frozenset([*PARSERS, *IMAGES])
+FORMATS = frozenset([*PARSERS, *IMAGES, "zip"])
 SCAN_COLUMNS = [
     Column(name="page", kind="number"),
     Column(name="line", kind="number"),
@@ -61,10 +62,13 @@ def read_table(format_: FileFormat, content: bytes) -> tuple[Table, Reads] | Non
 
     A DOCX or PPTX gives its first table, or, without one, its text lines (`reads` says which, so
     the planner picks the matching chain). A PDF gives its text lines; an image, or a PDF without
-    a text layer, is a scan.
+    a text layer, is a scan. A ZIP gives its table members appended, as a run's first step does
+    (ops_step2_design.md decision 2); one that can't be one table raises that step's code.
     """
     if format_ in IMAGES:
         return None
+    if format_ == "zip":
+        return append_zip_tables(content, {}, {})[0], "table"
     try:
         parsed, _ = PARSERS[format_](content, {})
     except OperationError as error:

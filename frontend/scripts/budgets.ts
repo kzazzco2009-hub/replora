@@ -1,6 +1,6 @@
 /**
  * `pnpm budgets` (NFR-8): initial JavaScript of each page, gzip, from the last `pnpm build`.
- * Fails when a signed-in page is over the budget; not a CI step yet (see docs/frontend/lighthouse.md).
+ * Fails when a signed-in page is over the budget; a CI step (see docs/frontend/lighthouse.md).
  */
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";

@@ -3,11 +3,11 @@
 *            @khaledhagar @kzazzco2009-hub
 
 /backend/    @khaledhagar
-/frontend/   @kzazzco2009-hub
+/frontend/   @khaledhagar @kzazzco2009-hub
 
 /contracts/  @khaledhagar @kzazzco2009-hub
 /docs/       @khaledhagar @kzazzco2009-hub
 /.github/    @khaledhagar @kzazzco2009-hub
 
 # Frontend package (after /docs/ so it wins).
-/docs/frontend/  @kzazzco2009-hub
+/docs/frontend/  @khaledhagar @kzazzco2009-hub

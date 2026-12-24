@@ -9,7 +9,6 @@ import struct
 from typing import Any
 
 import xlrd
-from openpyxl.utils import get_column_letter
 from xlrd.compdoc import CompDocError
 
 from app.core.engine.executor import OperationError
@@ -96,6 +95,8 @@ def _formulas(book, index: int) -> list[tuple[int, int]]:
 
 
 def _ref(r: int, c: int) -> str:
+    from openpyxl.utils import get_column_letter  # loads only when needed (NFR-13)
+
     return f"{get_column_letter(c + 1)}{r + 1}"
 
 

@@ -1,15 +1,16 @@
-"""NFR-13: an API cold start doesn't load the OCR stack (RapidOCR, OpenCV, onnxruntime).
+"""NFR-13: an API cold start loads no OCR stack (RapidOCR, OpenCV, onnxruntime), openpyxl or pypdf.
 
-They add about 1-2 s to importing the app, so only an `ocr` step loads them.
+They are slow to import (openpyxl also loads numpy), so only the code that reads or writes such
+a file loads them.
 """
 
 import subprocess
 import sys
 
-HEAVY = ("rapidocr", "cv2", "onnxruntime")
+HEAVY = ("rapidocr", "cv2", "onnxruntime", "openpyxl", "numpy", "pypdf")
 
 
-def test_importing_the_app_leaves_the_ocr_stack_unloaded():
+def test_importing_the_app_leaves_the_heavy_libraries_unloaded():
     code = f"import sys, app.main; print(sorted(m for m in {HEAVY!r} if m in sys.modules))"
 
     command = [sys.executable, "-c", code]  # our own interpreter and code

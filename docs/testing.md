@@ -259,13 +259,13 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 - [x] T15.4 DOC: per D5 (either the conversion path tests, or a clear "unsupported" error test). *(`FILE_LEGACY_OFFICE`: `test_detect_documents.py::test_old_word_and_powerpoint_files_get_the_convert_guidance`, `test_document_pipelines.py::test_old_word_and_powerpoint_files_are_refused_at_upload`)*
 
 ## Phase 16 — Images and OCR
-- [ ] T16.1 Decompression bomb (> 20 MP) is rejected before decode. Truncated image gives a clean error.
-- [ ] T16.2 EXIF (GPS) is stripped from any image output.
-- [ ] T16.3 OCR holdout set: AR and EN accuracy ≥ the agreed thresholds. Low confidence gives NEEDS_REVIEW.
-- [ ] T16.4 OCR page limit: 20 pages OK, 21 fail.
+- [x] T16.1 Decompression bomb (> 20 MP) is rejected before decode. Truncated image gives a clean error. *(2026-12-24, `main` `827d8e02`: `test_detect_images.py::test_too_many_pixels_are_refused_before_decode`, `::test_a_truncated_jpeg_is_corrupt`; inside a PDF: `test_ocr_operation.py::test_a_page_image_over_20_megapixels_is_refused_before_decode`)*
+- [x] T16.2 EXIF (GPS) is stripped from any image output. *(No operation writes an image, so no EXIF can reach an output; the test fails if one is ever added: `test_ops_registry.py::test_no_operation_writes_an_image`)*
+- [x] T16.3 OCR holdout set: AR and EN accuracy ≥ the agreed thresholds. Low confidence gives NEEDS_REVIEW. *(Holdout on the shipping engine: CER AR 3.97 % (≤ 8 %), EN 0.03 % (≤ 3 %); 15 Arabic phone photos: mean 2.36 % (session log, Session 47, #1 7716679118). CI: `test_ocr_engine.py`, `test_ocr_operation.py::test_low_confidence_lines_name_their_pages`, `test_document_pipelines.py::test_a_scan_read_as_arabic_always_stops_for_review`. The real-page set of D6 stays a launch condition)*
+- [x] T16.4 OCR page limit: 20 pages OK, 21 fail. *(`test_ocr_operation.py::test_20_pages_pass_and_21_fail_before_any_is_read`; one `ocr` node per plan: `test_validator_limits.py::test_one_ocr_node_per_plan`)*
 
 ## Phase 17 — Hardening
-- [ ] T17.1 Full regression (all phases) is green on SQLite and Postgres.
+- [x] T17.1 Full regression (all phases) is green on SQLite and Postgres. *(2026-12-24, `main` `d76a253d`, CI run 51636425521, with every format including OCR (#390): SQLite 3615 passed, Postgres 17 3635 passed; the skips are Postgres-only tests on SQLite and 12 cases that would sign out a shared caller)*
 - [x] T17.2 Load test meets NFR‑1, NFR‑2, NFR‑3 and NFR‑7. The report is saved to `docs/reports/`.
 - [ ] T17.3 Lighthouse CI meets NFR‑4, NFR‑5 and NFR‑8 on the 5 key screens.
 - [x] T17.4 `EXPLAIN` shows index use (no sequential scans on large tables) for the top 20 queries. *(2026-12-06, Postgres 17.12, migration 0013: 30 queries incl. the Phase 13 workflow queries, **0 sequential scans**; the approvals sweep uses `ix_runs_awaiting_since`. Results in `backend/scripts/query_review/README.md`. Repeat on staging at P18.3.)*

@@ -5,7 +5,7 @@ import { operationTitleKey } from "@/components/features/run-review/operation-la
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
-import { LazySheet as Sheet } from "@/components/ui/lazy-overlays";
+import { Sheet } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   resultsErrorKey,
@@ -15,11 +15,13 @@ import {
 
 export function RowLineage({
   location,
+  open,
   row,
   onClose,
   restoreFocus,
 }: {
   location: OutputLocation;
+  open: boolean;
   row: number | null;
   onClose: () => void;
   restoreFocus: () => void;
@@ -30,9 +32,9 @@ export function RowLineage({
   const operations = query.data?.operations ?? [];
   return (
     <Sheet
-      open={row !== null}
-      onOpenChange={(open) => {
-        if (!open) onClose();
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
       }}
       title={t("results.lineage.title")}
       closeLabel={t("runReview.close")}
