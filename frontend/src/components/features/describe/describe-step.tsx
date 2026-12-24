@@ -112,6 +112,7 @@ export function DescribeStep({
     params?: Record<string, unknown>;
     correlationId?: string | null;
   } | null =
+    (mutation.isError && !apiError ? { messageKey: "errors.network" } : null) ??
     planner ??
     (apiError && apiError.problem.code !== "VALIDATION_FAILED"
       ? mapProblem(apiError.problem)

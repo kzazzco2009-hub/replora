@@ -78,6 +78,22 @@ describe("UserMenu behavior", () => {
     expect(clear).toHaveBeenCalled();
   });
 
+  it("says so when the sign-out never reaches the server, and stays signed in", async () => {
+    server.use(http.post("/api/v1/auth/logout", () => HttpResponse.error()));
+    const { container } = renderMenu();
+    await screen.findByText("سلمى");
+    openMenu(container);
+
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert").textContent).toContain(
+        "Can't reach the server",
+      );
+    });
+    expect(replace).not.toHaveBeenCalled();
+  });
+
   it("shows other errors via mapProblem, never raw `detail`, and stays signed in", async () => {
     server.use(
       http.post("/api/v1/auth/logout", () =>

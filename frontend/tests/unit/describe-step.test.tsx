@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { NextIntlClientProvider } from "next-intl";
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +8,7 @@ import { DescribeStep } from "../../src/components/features/describe/describe-st
 import messages from "../../messages/en.json";
 import { RUN_ID } from "../msw/handlers/runs";
 import { setScenario } from "../msw/scenarios";
+import { server } from "../msw/server";
 import { installSelectJsdomPolyfills } from "./select-jsdom-polyfills";
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
@@ -150,6 +152,21 @@ describe("DescribeStep behavior", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create draft" }));
 
     await waitFor(() => expect(screen.getByText(text)).toBeTruthy());
+  });
+
+  it("says so when creating the draft never reaches the server", async () => {
+    server.use(
+      http.post("/api/v1/workspaces/ws-1/drafts", () => HttpResponse.error()),
+    );
+    renderStep();
+    await chooseTemplateAndAssignBoth();
+    fireEvent.click(screen.getByRole("button", { name: "Create draft" }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert").textContent).toContain(
+        "Can't reach the server",
+      );
+    });
   });
 
   it("calls onBack", async () => {
