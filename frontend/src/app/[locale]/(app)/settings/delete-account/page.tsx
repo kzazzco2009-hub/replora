@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { deleteAccount } from "@/lib/api/account";
 import { mapProblem } from "@/lib/api/error-messages";
 import { isApiError } from "@/lib/api/problem";
+import { endSession } from "@/lib/api/session";
 
 const consequences = ["signedOut", "personal", "shared"] as const;
 const dangerButton = "border-missing text-missing";
@@ -27,6 +28,7 @@ export default function DeleteAccountPage() {
   const mutation = useMutation({
     mutationFn: () => deleteAccount(password),
     onSuccess: () => {
+      endSession();
       client.clear();
       router.replace(`/${locale}/sign-in?accountDeleted=1`);
     },

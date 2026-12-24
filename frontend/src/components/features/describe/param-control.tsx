@@ -66,7 +66,7 @@ export function ParamControl(props: ParamControlProps) {
         value={value}
         onValueChange={(next) => onChange(next === UNSET ? "" : next)}
         options={
-          required
+          required || spec.default !== undefined
             ? options
             : [{ value: UNSET, label: t("default") }, ...options]
         }

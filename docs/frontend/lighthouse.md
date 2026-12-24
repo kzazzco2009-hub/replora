@@ -34,7 +34,7 @@ pnpm build && pnpm budgets   # initial JS per page, gzip, from .next/diagnostics
 pnpm analyze                 # next experimental-analyze --output; writes .next/diagnostics/analyze
 ```
 
-`pnpm budgets` sums the gzip size (default level, 1 KB = 1024 bytes) of each route's first-load chunks and exits 1 when a signed-in page is at or over 200 KB (NFR‑8). It is **not a CI step**: six pages are over today, and the check must not turn CI red until they are fixed. Sign-in, sign-up and the other pre-login pages are listed but not held to the budget.
+`pnpm budgets` sums the gzip size (default level, 1 KB = 1024 bytes) of each route's first-load chunks and exits 1 when a signed-in page is at or over 200 KB (NFR‑8). It was not a CI step then, because six pages were over; it is one since 2026-12-24 (last section). Sign-in, sign-up and the other pre-login pages are listed but not held to the budget.
 
 | Signed-in page | JS KB (gzip) |
 |---|---|
@@ -131,3 +131,21 @@ Next, React and TanStack Query are about 175 KB of every screen; the app's own c
 `/new-run` first load: **228.0 → 185.4 KB** gzip (`pnpm build && pnpm budgets`, `main` `2217f2ec`). The Describe step (`describe-step.tsx`: the Select, the draft screens, AI prompt) is no longer in the page's first load: `components/features/describe/lazy-describe.tsx` imports it on demand. The wizard starts the fetch as soon as there is one ready file, and when the code is already there the step renders in the first frame, so there is no skeleton and a Tab right after "Next" finds the fields (the failure that reverted the first attempt). Without a file, or on a slow link, a skeleton shows until the code arrives.
 
 Other signed-in pages over budget, unchanged and not touched: workflows/[id] 220.0, settings/members 219.7, runs/[id] 205.3, review 203.8, results 202.7. `messages.precompile` (9 KB) was not applied: the page is under budget without it.
+
+## Every signed-in page under budget (2026-12-24)
+
+`pnpm build && pnpm budgets`, before (`main` `dab1f737`) and after, same machine:
+
+| Page | Before KB | After KB | What now loads later |
+|---|---|---|---|
+| workflows/[id] | 220.1 | 184.6 | the "Run again" form and the delete dialog, when opened |
+| settings/members | 219.8 | 186.7 | the role Select, only for people who can manage; both dialogs, when opened |
+| runs/[id] (progress) | 205.7 | 189.6 | the step's side panel, when opened |
+| runs/[id]/review | 204.1 | 188.6 | the step's side panel, when opened |
+| runs/[id]/results | 202.8 | 188.0 | the save dialog and the row's detail, when opened; the preview table, with the list of files |
+
+- **What this does and does not save:** the dialogs and panels are not downloaded until someone opens them. The members Select (for owners and admins) and the results table are still downloaded, but after the page's first load.
+- **The results table** was left alone on 2026-12-08 because it is the screen's first paint. It still only shows after two API replies, so its code is now fetched next to the second one.
+- **The save dialog and its form load as one piece**, so the name field is there to take the focus.
+- `pnpm budgets` is now a **CI step** after the build: a page at or over 200 KB fails the frontend job. The largest page is files, 197.2 KB.
+- Lighthouse was not run again, so this says nothing about LCP or the scores.

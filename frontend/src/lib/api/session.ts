@@ -16,6 +16,14 @@ export function onSessionExpired(handler: SessionExpiredHandler): () => void {
   return () => sessionExpiredHandlers.delete(handler);
 }
 
+/**
+ * The user is leaving on purpose (sign-out, account deleted): the 401s of the page
+ * still on screen are expected. The guard registers again after the next sign-in.
+ */
+export function endSession(): void {
+  sessionExpiredHandlers.clear();
+}
+
 let inFlight: Promise<boolean> | null = null;
 
 async function doRefresh(): Promise<boolean> {

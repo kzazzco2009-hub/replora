@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
 import DeleteAccountPage from "../../src/app/[locale]/(app)/settings/delete-account/page";
+import { onSessionExpired, refreshSession } from "../../src/lib/api/session";
 import { setScenario } from "../msw/scenarios";
 import { server } from "../msw/server";
 
@@ -90,6 +91,22 @@ describe.each([
     );
     expect(del).toHaveBeenCalledWith("test-token", { password: "pw-123456" });
     expect(client.getQueryData(["me"])).toBeUndefined();
+  });
+
+  it("does not report an expired session after the deletion", async () => {
+    server.use(
+      http.post("/api/v1/auth/refresh", () =>
+        HttpResponse.json({}, { status: 401 }),
+      ),
+    );
+    const expired = vi.fn();
+    onSessionExpired(expired);
+    show();
+    confirm(openDialog());
+    await vi.waitFor(() => expect(replace).toHaveBeenCalled());
+
+    expect(await refreshSession()).toBe(false);
+    expect(expired).not.toHaveBeenCalled();
   });
 
   it("stays open and signed in on a wrong password", async () => {

@@ -249,7 +249,7 @@ describe.each([
     renderPage(dir, messages);
     await screen.findByText("pending@example.com");
 
-    fireEvent.click(screen.getByLabelText(i.inviteRoleLabel));
+    fireEvent.click(await screen.findByLabelText(i.inviteRoleLabel));
     fireEvent.click(
       await screen.findByRole("option", {
         name: messages.members.roles.viewer,
@@ -282,7 +282,9 @@ describe.each([
 
     const opener = cancelButtonFor("pending@example.com");
     fireEvent.click(opener);
-    expect(screen.getByRole("heading", { name: i.cancelTitle })).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", { name: i.cancelTitle }),
+    ).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: i.keepInvitation }));
 
@@ -299,7 +301,9 @@ describe.each([
     await screen.findByText("pending@example.com");
 
     fireEvent.click(cancelButtonFor("pending@example.com"));
-    fireEvent.click(screen.getByRole("button", { name: i.cancelConfirm }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: i.cancelConfirm }),
+    );
 
     await screen.findByText(i.cancelled);
     await waitFor(() =>
@@ -317,7 +321,9 @@ describe.each([
     await screen.findByText("pending@example.com");
 
     fireEvent.click(cancelButtonFor("pending@example.com"));
-    fireEvent.click(screen.getByRole("button", { name: i.cancelConfirm }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: i.cancelConfirm }),
+    );
 
     await screen.findByText(i.cancelled);
     expect(screen.queryByRole("heading", { name: i.cancelTitle })).toBeNull();
@@ -330,10 +336,14 @@ describe.each([
     await screen.findByText("pending@example.com");
 
     fireEvent.click(cancelButtonFor("pending@example.com"));
-    fireEvent.click(screen.getByRole("button", { name: i.cancelConfirm }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: i.cancelConfirm }),
+    );
 
     expect(await screen.findByText(i.permissionDenied)).toBeTruthy();
-    expect(screen.getByRole("heading", { name: i.cancelTitle })).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", { name: i.cancelTitle }),
+    ).toBeTruthy();
     expect(screen.queryByText("internal detail")).toBeNull();
   });
 
@@ -344,12 +354,16 @@ describe.each([
     await screen.findByText("pending@example.com");
 
     fireEvent.click(cancelButtonFor("pending@example.com"));
-    fireEvent.click(screen.getByRole("button", { name: i.cancelConfirm }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: i.cancelConfirm }),
+    );
 
     expect(
       await screen.findByText(i.rateLimitedSeconds.replace("{seconds}", "30")),
     ).toBeTruthy();
-    expect(screen.getByRole("heading", { name: i.cancelTitle })).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", { name: i.cancelTitle }),
+    ).toBeTruthy();
     expect(screen.queryByText("internal detail")).toBeNull();
   });
 
@@ -360,10 +374,14 @@ describe.each([
     await screen.findByText("pending@example.com");
 
     fireEvent.click(cancelButtonFor("pending@example.com"));
-    fireEvent.click(screen.getByRole("button", { name: i.cancelConfirm }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: i.cancelConfirm }),
+    );
 
     expect(await screen.findByText(messages.errors.generic)).toBeTruthy();
-    expect(screen.getByRole("heading", { name: i.cancelTitle })).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", { name: i.cancelTitle }),
+    ).toBeTruthy();
   });
 
   it("clears a stale cancel error when the dialog reopens for a different invitation", async () => {
@@ -377,7 +395,9 @@ describe.each([
 
     setScenario("invitations_revoke", "PERMISSION_DENIED");
     fireEvent.click(cancelButtonFor("pending@example.com"));
-    fireEvent.click(screen.getByRole("button", { name: i.cancelConfirm }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: i.cancelConfirm }),
+    );
     expect(await screen.findByText(i.permissionDenied)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: i.keepInvitation }));

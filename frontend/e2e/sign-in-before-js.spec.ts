@@ -58,3 +58,76 @@ for (const locale of ["en", "ar"] as const) {
     await expect(page).toHaveURL(new RegExp(`/${locale}$`));
   });
 }
+
+/** The other signed-out forms: the fields to type, and the request they must reach. */
+const forms = {
+  "sign-up": {
+    query: "",
+    submit: "auth.signUp.submit",
+    endpoint: "/api/v1/auth/register",
+    fields: {
+      "auth.signUp.emailLabel": ["email", "early@example.com"],
+      "auth.signUp.displayNameLabel": ["display_name", "Early Typist"],
+      "auth.signUp.passwordLabel": ["password", "Correct-Horse-Battery-9"],
+    },
+  },
+  "forgot-password": {
+    query: "",
+    submit: "auth.forgotPassword.submit",
+    endpoint: "/api/v1/auth/password/forgot",
+    fields: {
+      "auth.forgotPassword.emailLabel": ["email", "early@example.com"],
+    },
+  },
+  "reset-password": {
+    query: "?token=not-a-real-token",
+    submit: "auth.resetPassword.submit",
+    endpoint: "/api/v1/auth/password/reset",
+    fields: {
+      "auth.resetPassword.passwordLabel": [
+        "password",
+        "Correct-Horse-Battery-9",
+      ],
+    },
+  },
+  mfa: {
+    query: "",
+    submit: "auth.mfa.submit",
+    endpoint: "/api/v1/auth/mfa/challenge",
+    fields: { "auth.mfa.codeLabel": ["code", "123456"] },
+  },
+} as const;
+
+for (const [name, form] of Object.entries(forms)) {
+  test(`${name}: text typed before the scripts load is kept and sent, never put in the URL`, async ({
+    page,
+  }) => {
+    const t = translator("en");
+    const scripts = gate();
+    await page.route("**/_next/**/*.js*", async (route) => {
+      await scripts.opened;
+      await route.continue();
+    });
+    const url = `/en/${name}${form.query}`;
+    await page.goto(url, { waitUntil: "commit" });
+    const entries = Object.entries(form.fields);
+    for (const [label, [, value]] of entries)
+      await page.getByLabel(t(label), { exact: true }).fill(value);
+    const submit = page.locator('form button[type="submit"]');
+    await expect(submit).toBeDisabled();
+    await expect(page.locator("form")).toHaveAttribute("method", "post");
+    await page
+      .getByLabel(t(entries.at(-1)![0]), { exact: true })
+      .press("Enter");
+    await expect(page).toHaveURL(new RegExp(`${RegExp.escape(url)}$`));
+
+    const sent = page.waitForRequest((request) =>
+      request.url().endsWith(form.endpoint),
+    );
+    scripts.release();
+    await submit.click();
+    expect((await sent).postDataJSON()).toMatchObject(
+      Object.fromEntries(entries.map(([, [key, value]]) => [key, value])),
+    );
+  });
+}
