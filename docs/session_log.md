@@ -20,7 +20,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 ---
 
 ## Current status
-*State at the end of Session 50 (2026-12-24, about 21:10 UTC). **Start the next session here.** Nothing is running locally. The Session 49 version of this section is in git (`8b486436`).*
+*State at the end of Session 50 (2026-12-24, about 21:35 UTC). **Start the next session here.** Nothing is running locally. The Session 49 version of this section is in git (`8b486436`).*
 
 **Who does what (since 2026-12-24, #1 8030221878 and 8030613113):** Developer A writes all code, frontend and backend. The other developer (`kzazzco2009-hub`, "the owner", the only repo admin) keeps product decisions, looks at each new screen before it merges, and is the second reviewer. Developer A told Claude to go ahead without asking, to submit Developer A's approvals, and to merge once a PR is approved at head with CI green. **Our own PRs always need the owner's approval** (ruleset 28143100); never work around it.
 
@@ -37,7 +37,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 **Merge rule (owner, #1, 2026-12-24 19:13 UTC):** Developer A may merge any PR approved at its head with CI green; no separate "merge" is needed. Ask the owner first for: money or account and admin settings, the legal pages' operator details (never on GitHub), going live, and real customer data.
 
 1. **P16.4 stack, bottom up: #527 → #529 → #530**, each when approved at its head with CI green. After one merges, point the next at `main` (that dismisses its approval) and ask the owner again on #1. The owner looks at the new screen in #530 first. **#528** (PDF bug) can merge any time; it touches `ocr_adapter.py` like #529, and the two merge cleanly.
-2. **Read the "Browsers" run 51666253277** on #530 (`gh run view`). Then gate **G16** is ready for both developers.
+2. Once #530 is merged, gate **G16** is ready for both developers. ("Browsers" run 51666253277 on #530: 9 of 9 jobs green.)
 3. **Gates G9 and G10** (both developers): #516 is in, T10.1 is ticked.
 4. **P17.4** (Lighthouse in CI) and **P11.3** (screen critique round). Both need a quiet computer.
 5. **On a quiet computer:** run `results-large` again (100k rows, "next page" under 1 s). It fails on `main` too; most of the time is the API request.
@@ -48,8 +48,9 @@ Add one entry per session, newest at the top. For each step, record what was don
 |---|---|---|---|
 | **#527** | `6c7f330b` | P16.4 Change Request: `GET …/scan` and `…/scan/pages/{page}/image` | owner's review |
 | **#529** | `cd37d147` | P16.4 backend (**base #527**) | owner's review, then again after #527 merges |
-| **#530** | `940b1608` | P16.4 screen (**base #529**), ticks P16.4, S‑43, T16.U1 | owner looks at the screen; the "Browsers" run |
+| **#530** | `940b1608` | P16.4 screen (**base #529**), ticks P16.4, S‑43, T16.U1 | owner looks at the screen (pictures: artifact `traces-chromium-3` of run 51666253277, until 2026-12-31) |
 | **#528** | `f4767295` | A colour PDF page of 18.75 to 20 MP crashed the `ocr` step | owner's review |
+| **#531** | `ff0de865` | `narrow.spec.ts` flake in Firefox (test only) | owner's review |
 | #217, #218 → #219 → #370 | | Security headers; landing page and legal pages (drafts) | P17.8 legal open items |
 
 ### Waiting on people
@@ -150,6 +151,7 @@ Developer A: "check session_log.md and continue work".
 - **Merged after testing them together** (1965 unit tests, 42 browser tests, build, budgets; `main` had the same tree): #523 `c112f9a6`, #516 `0cc3fbaa`, #526 `d374be6f`, #491 `ca660004`. #509 closed.
 - **P16.4 built, test first.** #527: 6 stub tests. #529: 11 red, then unit 2692 passed, integration 986 passed. #530: 1979 unit tests, `playwright test scan-review` 7 passed on a real Arabic page. Findings: Pillow writes a photo's comment back into a re-encoded JPEG (now stripped); a 20 MP page costs 153 MB and 0.4 s, not 60 MB; an `<img src>` would fail once the session needs a refresh, so the image is fetched through the API client; in the first screenshots the page scrolled away from the lower lines (now sticky).
 - **#528**, found while measuring: `pypdf` refuses a colour page over 18.75 MP although our limit is 20 MP. Red first, unit 2662 passed.
+- **"Browsers" run 51666253277 on #530:** 9 of 9 green, 2 Firefox retries. One is the known axe crash. The other, `narrow` "new-run-draft ar", is a test fault: it measured a button inside a closed `<details>`, whose layout Firefox keeps from before the resize (5 of 25 loads, off by 70 px). **#531** opens such panels first: Chromium 53 passed on every screen, Firefox 27 loads clean (then the limit of 30 drafts an hour stopped the repeats).
 - **Test speed:** the integration suite takes 9 minutes in one process; split over two processes beside the unit tests, all of it takes 6.
 
 ## Session 49 — 2026-12-24 (`D:\Projects\replora`, `.wt-fe`, `.wt-nfr`, `.wt-log`): frontend takeover proposed, #492 and #432 merged, frontend PRs collapsed
