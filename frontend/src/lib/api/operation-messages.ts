@@ -87,7 +87,7 @@ const OPERATION_MESSAGE_KEYS: {
   OPERATION_CODES.map((code) => [code, `errors.operation.${code}`]),
 ) as never;
 
-function isOperationCode(code: string): code is OperationCode {
+export function isOperationCode(code: string): code is OperationCode {
   return (OPERATION_CODES as readonly string[]).includes(code);
 }
 

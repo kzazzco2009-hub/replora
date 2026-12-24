@@ -61,7 +61,11 @@ export function OnboardingCard({ wsId, show }: OnboardingCardProps) {
   }
 
   const apiError = isApiError(mutation.error) ? mutation.error : null;
-  const alert = apiError ? mapProblem(apiError.problem) : null;
+  const alert = apiError
+    ? mapProblem(apiError.problem)
+    : mutation.isError
+      ? { messageKey: "errors.network", correlationId: null }
+      : null;
 
   return (
     <section

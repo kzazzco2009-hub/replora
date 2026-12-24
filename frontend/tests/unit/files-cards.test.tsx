@@ -124,7 +124,7 @@ describe.each([
     button.focus();
     fireEvent.click(button);
     fireEvent.click(
-      within(screen.getByRole("dialog")).getByRole("button", {
+      within(await screen.findByRole("dialog")).getByRole("button", {
         name: t.deleteConfirm,
       }),
     );

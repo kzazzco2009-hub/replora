@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { FormAlert } from "@/components/features/auth/form-alert";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { LazyDialog as Dialog } from "@/components/ui/lazy-overlays";
 import { mapProblem } from "@/lib/api/error-messages";
 import { useDeleteFile } from "@/lib/api/files";
 import { isApiError } from "@/lib/api/problem";

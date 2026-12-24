@@ -73,9 +73,11 @@ export function ResetPasswordForm() {
     params?: Record<string, unknown>;
     correlationId?: string | null;
   } | null =
-    apiError && apiError.problem.code !== "VALIDATION_FAILED"
-      ? mapProblem(apiError.problem)
-      : (fieldErrors?.form[0] ?? null);
+    mutation.isError && !apiError
+      ? { messageKey: "errors.network" }
+      : apiError && apiError.problem.code !== "VALIDATION_FAILED"
+        ? mapProblem(apiError.problem)
+        : (fieldErrors?.form[0] ?? null);
 
   function fieldMessage(name: string) {
     if (fieldChecks[name]) return t(fieldChecks[name]);
