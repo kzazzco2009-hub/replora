@@ -32,10 +32,10 @@ const supported =
   );
 
 const orders = path.join(import.meta.dirname, "fixtures", "orders.csv");
-const png = {
+const gif = {
   name: "photo.csv",
   mimeType: "text/csv",
-  buffer: Buffer.from("89504e470d0a1a0a0000000d49484452", "hex"),
+  buffer: Buffer.from("GIF89a"),
 };
 const csv = (count: number) =>
   Array.from({ length: count }, (_, i) => ({
@@ -71,11 +71,11 @@ for (const locale of ["en", "ar"] as const) {
       page,
     }) => {
       const { browse, next, row } = await open(page);
-      await browse.setInputFiles(png);
+      await browse.setInputFiles(gif);
       const types = new Intl.ListFormat(locale, { type: "conjunction" }).format(
         supported.map((type) => t(`fileTypes.${type}`)),
       );
-      await expect(row(png.name)).toContainText(
+      await expect(row(gif.name)).toContainText(
         t("errors.rejection.FILE_TYPE_UNSUPPORTED", { types }),
       );
       await expect(next).toBeDisabled();

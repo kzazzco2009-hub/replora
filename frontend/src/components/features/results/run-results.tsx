@@ -1,8 +1,9 @@
 "use client";
 
 import { Clock } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useFormatter, useTranslations } from "next-intl";
-import { Suspense } from "react";
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -19,8 +20,20 @@ import { useRun, type Run } from "@/lib/api/runs";
 import { useFormatters } from "@/lib/use-formatters";
 import { DownloadOutput } from "./download-output";
 import { ResultsFrame } from "./results-frame";
-import { ResultsBrowser } from "./results-browser";
 import { SaveRunWorkflow } from "./save-run-workflow";
+
+function Loading() {
+  return (
+    <Skeleton
+      variant="card"
+      aria-label={useTranslations("results")("loading")}
+    />
+  );
+}
+
+const loadBrowser = () =>
+  import("./results-browser").then((module) => module.ResultsBrowser);
+const ResultsBrowser = dynamic(loadBrowser, { ssr: false, loading: Loading });
 
 /** Outputs are kept for 90 days; an older run still opens but has none. */
 function ExpiredOutputs() {
@@ -46,8 +59,9 @@ function OutputFiles({
   const t = useTranslations();
   const { formatBytes } = useFormatters();
   const query = useOutputs({ wsId, runId });
-  if (query.isPending)
-    return <Skeleton variant="card" aria-label={t("results.loading")} />;
+  // Fetched next to the list of files, so the preview does not wait for its code afterwards.
+  useEffect(() => void loadBrowser(), []);
+  if (query.isPending) return <Loading />;
   if (query.isError)
     return (
       <ErrorState
@@ -89,13 +103,7 @@ function OutputFiles({
         ))}
       </ul>
       {previews.length > 0 && (
-        <Suspense
-          fallback={
-            <Skeleton variant="card" aria-label={t("results.loading")} />
-          }
-        >
-          <ResultsBrowser wsId={wsId} runId={runId} files={previews} />
-        </Suspense>
+        <ResultsBrowser wsId={wsId} runId={runId} files={previews} />
       )}
     </section>
   );

@@ -3,7 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/routing";
@@ -11,6 +11,7 @@ import { getApiClient } from "@/lib/api/client";
 import { mapProblem } from "@/lib/api/error-messages";
 import { mapFieldErrors } from "@/lib/api/field-errors";
 import { isApiError } from "@/lib/api/problem";
+import { useMounted } from "@/lib/use-mounted";
 import { AuthCard } from "./auth-card";
 import { FormAlert } from "./form-alert";
 import { useFormErrors } from "./use-form-errors";
@@ -19,9 +20,12 @@ export function SignUpForm() {
   const t = useTranslations();
   const locale = useLocale() as "ar" | "en";
 
-  const [email, setEmail] = useState("");
-  const [displayName, setDisplayName] = useState("");
-  const [password, setPassword] = useState("");
+  // Read from the DOM: text typed before React loads never reaches state.
+  const emailRef = useRef<HTMLInputElement>(null);
+  const displayNameRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  // Before React loads, a submit would only reload the page.
+  const ready = useMounted();
   const [submitted, setSubmitted] = useState(false);
 
   const mutation = useMutation({
@@ -30,9 +34,9 @@ export function SignUpForm() {
       const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       return getApiClient().POST("/api/v1/auth/register", {
         body: {
-          email,
-          password,
-          display_name: displayName,
+          email: emailRef.current!.value,
+          password: passwordRef.current!.value,
+          display_name: displayNameRef.current!.value,
           locale,
           timezone: zone && zone !== "Etc/Unknown" ? zone : undefined,
         },
@@ -87,6 +91,8 @@ export function SignUpForm() {
       <form
         ref={formRef}
         noValidate
+        // Never GET: what is typed must not be able to reach a URL.
+        method="post"
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
@@ -113,8 +119,7 @@ export function SignUpForm() {
           type="email"
           autoComplete="email"
           required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          ref={emailRef}
           error={fieldMessage("email")}
         />
         <Input
@@ -122,8 +127,7 @@ export function SignUpForm() {
           name="display_name"
           autoComplete="name"
           required
-          value={displayName}
-          onChange={(event) => setDisplayName(event.target.value)}
+          ref={displayNameRef}
           error={fieldMessage("display_name")}
         />
         <Input
@@ -132,14 +136,14 @@ export function SignUpForm() {
           type="password"
           autoComplete="new-password"
           required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          ref={passwordRef}
           error={fieldMessage("password")}
         />
         <Button
           type="submit"
+          className="transition-none"
           aria-busy={mutation.isPending}
-          disabled={mutation.isPending}
+          disabled={!ready || mutation.isPending}
         >
           {mutation.isPending ? (
             <Loader2

@@ -8,6 +8,7 @@ import { FormAlert } from "@/components/features/auth/form-alert";
 import { getApiClient } from "@/lib/api/client";
 import { mapProblem } from "@/lib/api/error-messages";
 import { isApiError } from "@/lib/api/problem";
+import { endSession } from "@/lib/api/session";
 import { useMe } from "@/lib/api/use-me";
 
 /** design.md §4: display name/email plus Sign out, behind the same native
@@ -29,6 +30,7 @@ export function UserMenu() {
   });
 
   function signOut() {
+    endSession();
     queryClient.clear();
     router.replace(`/${locale}/sign-in`);
   }

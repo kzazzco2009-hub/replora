@@ -15,7 +15,7 @@ Companion documents (all in `docs/` in the repo; the old OneDrive `Planning/` co
 | `api_contract.md` | The API contract that connects the two developer tracks. |
 | `backend_plan.md` | Developer A track (backend). |
 | `frontend_plan.md` | Pointer to the frontend package. |
-| `frontend/` | The agreed frontend package (README, plan, testing, security). Owned by Developer B. |
+| `frontend/` | The agreed frontend package (README, plan, testing, security). Maintained by Developer A since 2026-12-24. |
 | `session_log.md` | Progress log. Read it first at the start of every session. |
 | `plan_review.md` | Full review of plan v1 and the 24 fixes applied in v1.1. |
 | `decisions.md` | One line per final decision (decisions reached in Issues are recorded here). |
@@ -102,8 +102,8 @@ Billing and subscriptions, a public API with API keys, SSO/SAML, real-time colla
 - **Phase gate:** at the end of every phase, stop, report the results to the gate approver, and **ask for permission** before starting the next phase.
 - Before each step, check the **production compatibility checklist** (§4).
 - Record all progress in `session_log.md` (started, finished, blockers, decisions, next step).
-- **Owners (2026-11-25):** both developers are co-owners. Owner decisions (for example the `LICENSE`, changes to D1–D14, data retention, and which accounts production uses) need both. In a disagreement, each developer decides within their own track (backend or frontend), and a shared file (root files, `.github/`, `contracts/`, `docs/`) changes only when both agree.
-- **Gate approvals (agreed in issue #1):** backend gates are approved by Developer A, frontend gates by Developer B, and shared gates (0, 17, 18, 19) by both. Review time is 24 h for PRs and 48 h for gates (working days; a "working on it" reply counts).
+- **Owners (2026-11-25):** both developers are co-owners. Owner decisions (for example the `LICENSE`, changes to D1–D14, data retention, and which accounts production uses) need both. **Since 2026-12-24** Developer A writes all the code, and Developer B is the product owner and second reviewer (`decisions.md`). A shared file (root files, `.github/`, `contracts/`, `docs/`) changes only when both agree.
+- **Gate approvals (agreed in issue #1):** backend gates are approved by Developer A, and frontend gates (since 2026-12-24) and shared gates (0, 17, 18, 19) by both. Review time is 24 h for PRs and 48 h for gates (working days; a "working on it" reply counts).
 - **Gates with two developers working in parallel:** each track (backend phases B*, frontend phases F*) passes its own phase gates independently, but each track still needs its gate approver's permission before moving to its next phase. Integration milestones (I1–I6) and shared phases (0, 17, 18, 19) need **both** tracks green before the gate.
 
 ### MANDATORY code style
@@ -311,7 +311,7 @@ Goal: frozen domain models that both developers rely on.
 
 ### Phase 11 — UI/UX iteration and accessibility (S–M)
 - [x] P11.1 Screenshot matrix: 3 viewports (390, 820, 1440) × 2 themes × 2 languages for every screen (agent-browser or Playwright). *(#354 (workflow detail added to `screens.ts`; `pnpm e2e:shots` 26 passed, 300 shots), on #308)*
-- [ ] P11.2 Critique each screen against the design.md checklist. Record findings in session_log.
+- [x] P11.2 Critique each screen against the design.md checklist. Record findings in session_log. *(2026-12-10: all 25 screens reviewed by Claude, not a person; findings in `docs/frontend/p11-findings.md` and `p11-critique.md` (#421). The open medium findings belong to P11.3)*
 - [ ] P11.3 Iterate: fix, re-shoot, re-critique. At least 2 rounds, and continue until no high or medium findings remain.
 - [x] P11.4 Accessibility: axe has zero serious or critical violations, the whole flow works by keyboard, focus is visible, contrast is AA, `prefers-reduced-motion` is respected, and screen-reader labels exist in both languages. *(#354 (axe on every screen × 2 languages × 2 themes, keyboard, reduced motion: 250 passed, twice) after #332 (F-08); contrast: T11.3)*
 - [ ] P11.5 Usability test of the MVP flow with 3 or more people (AR and EN users). Record the issues and fix them.
@@ -349,14 +349,14 @@ Goal: frozen domain models that both developers rely on.
 - [x] Tests T15.* pass · Security S‑41, S‑42 verified · **Gate G15** *(approved by Developer A, 2026-12-12)*
 
 ### Phase 16 — Formats batch C: JPG, PNG, WEBP plus OCR (L, decision gate D6 first)
-- [ ] P16.1 Image adapter (Pillow, 20 MP limit, EXIF stripped on outputs).
-- [ ] P16.2 OCR per D6, ≤ 20 pages per run, Arabic and English.
+- [x] P16.1 Image adapter (Pillow, 20 MP limit, EXIF stripped on outputs). (2026-12-24, #390 `827d8e02`: `test_detect_images.py`; no operation writes an image, `test_ops_registry.py::test_no_operation_writes_an_image`.)
+- [x] P16.2 OCR per D6, ≤ 20 pages per run, Arabic and English. (2026-12-24, #390 `827d8e02`: `test_ocr_engine.py`, `test_ocr_operation.py`, `test_document_pipelines.py`.)
 - [x] P16.3 Holdout quality set (AR and EN) with measured accuracy thresholds agreed by both owners. (2026-12-08: 80 + 80 pages, `spike/d6-rapidocr` `scripts/spike/ocr`; thresholds final in `decisions.md`, with the real-scan condition.)
 - [ ] P16.4 Review UI for low-confidence OCR fields.
 - [ ] Tests T16.* pass · Security S‑43 verified · **Gate G16**
 
 ### Phase 17 — Hardening: performance, caching, regression, security audit (M)
-- [ ] P17.1 Full all-format regression suite in CI (SQLite and Postgres).
+- [x] P17.1 Full all-format regression suite in CI (SQLite and Postgres). *(2026-12-24, `main` `d76a253d`, CI run 51636425521, with every format including OCR (#390): SQLite 3615 passed, Postgres 17 3635 passed)*
 - [x] P17.2 Load test (Locust via `uv run locust`) against the agreed targets (testing.md NFR table).
 - [x] P17.3 Query review: `EXPLAIN` on the top 20 queries in Postgres to confirm index usage. Add missing indexes.
 - [ ] P17.4 Frontend performance: Lighthouse CI budgets, bundle analysis, image and font optimization, immutable caching for static assets.

@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { onSessionExpired, refreshSession } from "../../src/lib/api/session";
 import { UserMenu } from "../../src/components/shell/user-menu";
 import messages from "../../messages/en.json";
 import { server } from "../msw/server";
@@ -64,6 +65,24 @@ describe("UserMenu behavior", () => {
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/en/sign-in"));
     expect(clear).toHaveBeenCalled();
+  });
+
+  it("does not report an expired session after signing out", async () => {
+    server.use(
+      http.post("/api/v1/auth/refresh", () =>
+        HttpResponse.json({}, { status: 401 }),
+      ),
+    );
+    const expired = vi.fn();
+    onSessionExpired(expired);
+    const { container } = renderMenu();
+    await screen.findByText("سلمى");
+    openMenu(container);
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+
+    expect(await refreshSession()).toBe(false);
+    expect(expired).not.toHaveBeenCalled();
   });
 
   it("also goes to sign-in on a 401 (the session had already ended)", async () => {

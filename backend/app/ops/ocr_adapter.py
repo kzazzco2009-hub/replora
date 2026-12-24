@@ -15,7 +15,6 @@ from collections.abc import Callable, Iterator
 from typing import Any
 
 from PIL import Image, ImageOps
-from pypdf import PdfReader
 
 from app.core.engine.executor import OperationError
 from app.core.validation import Issue
@@ -69,6 +68,8 @@ def _pages(data: bytes, kind: str) -> Iterator[tuple[int, Image.Image | None]]:
     if kind != "pdf":
         yield 1, ImageOps.exif_transpose(Image.open(io.BytesIO(data)))
         return
+    from pypdf import PdfReader  # loads only for a PDF (NFR-13)
+
     reader = PdfReader(io.BytesIO(data))
     pages = len(reader.pages)
     if pages > MAX_PAGES:
