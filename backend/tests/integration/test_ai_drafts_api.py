@@ -1,7 +1,9 @@
 """Phase 12 at the API: AI drafts, the template fallback, the budget and consent (T12.1–T12.5)."""
 
 import json
+import sys
 from datetime import UTC, datetime
+from pathlib import Path
 from uuid import UUID
 
 import pytest
@@ -11,6 +13,9 @@ from web import signed_in, upload
 from app.db import models as m
 from app.planner import budget
 from app.planner.openrouter import Completion, PlannerFailed
+
+sys.path.insert(0, str(Path(__file__).parents[1] / "unit"))
+from test_pdf_adapter import text_pdf  # noqa: E402
 
 ORDERS = b"order_id,amount\nSECRET-1,9100.5\nSECRET-2,9200.5\n"
 PAYMENTS = b"order_id,amount\nSECRET-1,9100.5\n"
@@ -196,3 +201,29 @@ def test_editing_keeps_the_disclosure(web):
                        headers={"If-Match": response.headers["ETag"]})  # fmt: skip
 
     assert edited.json()["ai_disclosure"] == draft["ai_disclosure"]
+
+
+DOCUMENTS = [("notes.txt", b"first line\nsecond line\n"),
+             ("invoice.pdf", text_pdf(["Invoice 1001", "Total 250"]))]  # fmt: skip
+
+
+def sent_files(ai) -> list[dict]:
+    block = ai.seen[0][1]["content"].removeprefix("<data>").removesuffix("</data>")
+    return json.loads(block)["files"]
+
+
+@pytest.mark.parametrize("on", [False, True])
+def test_files_that_are_not_csv_or_json_still_make_a_draft(web, on):
+    web.app.state.planner = ai = FakeAI(PlannerFailed("down", 1)) if on else None
+    ids = [upload(web, name, data)["id"] for name, data in DOCUMENTS]
+    sent = {"file_ids": ids, "planner": "ai", "prompt": "compare them"}
+
+    response = web.post(f"/api/v1/workspaces/{web.ws}/drafts", json=sent)
+
+    assert (response.status_code, response.json()["planner"]) == (201, "template")
+    assert "AI_FALLBACK" in codes(response)
+    if on:
+        assert [(f["format"], f["reads"], f["row_count"]) for f in sent_files(ai)] == [
+            ("txt", "table", 2),
+            ("pdf", "text", 2),
+        ]
