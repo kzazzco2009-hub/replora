@@ -238,6 +238,9 @@
     },
     "FILE_LEGACY_OFFICE": {
       "description": "An old Word or PowerPoint file (.doc, .ppt); save it as .docx or .pptx (D5)."
+    },
+    "FILE_IMAGE_TOO_LARGE": {
+      "description": "The image has more than 20,000,000 pixels, checked before it is decoded (S-43)."
     }
   },
   "workflow_codes": {
@@ -276,6 +279,9 @@
     },
     "LIMIT_NODES": {
       "description": "The workflow has too many steps (params.limit, params.actual)."
+    },
+    "LIMIT_OCR_NODES": {
+      "description": "The workflow has more than one OCR step; one OCR step reads at most 20 pages, so a run reads at most 20 (params.limit: 1, params.actual)."
     },
     "LIMIT_DEPTH": {
       "description": "The longest chain of steps is too long (params.limit, params.actual: nodes on the longest path)."
@@ -513,6 +519,54 @@
     },
     "OUTPUT_TOO_LARGE": {
       "description": "A step's output is larger than the workflow's max_file_size (at most the 50 MiB upload limit), so it was failed and nothing was stored (P18.5; params.limit and params.size, in bytes)."
+    },
+    "FILTER_VALUE_INVALID": {
+      "description": "The filter value can't be read as the chosen type (operation failure)."
+    },
+    "FILTER_UNREADABLE": {
+      "description": "Cells of the filtered column couldn't be read as the chosen type; their rows were left out (warning)."
+    },
+    "SORT_UNREADABLE": {
+      "description": "Cells of a number or date sort key couldn't be read; they were sorted last (warning)."
+    },
+    "COLUMNS_NONE_LEFT": {
+      "description": "The step would remove every column (operation failure)."
+    },
+    "COLUMN_EXISTS": {
+      "description": "A new column's name is already taken (operation failure)."
+    },
+    "CLEAN_EMPTIED": {
+      "description": "Cleaning left cells empty that had text before (warning)."
+    },
+    "ZIP_MEMBERS_SKIPPED": {
+      "description": "Files in the ZIP that aren't tables were skipped (warning)."
+    },
+    "ZIP_NO_TABLES": {
+      "description": "The ZIP holds no table file to combine (operation failure)."
+    },
+    "OCR_LOW_CONFIDENCE": {
+      "description": "Warning: some lines were read with low confidence (below 0.80); check the whole page (params.pages, params.count: lines)."
+    },
+    "OCR_ARABIC_REVIEW": {
+      "description": "Warning: Arabic text from OCR is always reviewed, whatever its confidence (D6); check the pages against the original (params.pages, params.count: pages)."
+    },
+    "OCR_PAGES_WITHOUT_TEXT": {
+      "description": "Warning: some pages gave no text (params.pages, params.count)."
+    },
+    "OCR_NO_TEXT": {
+      "description": "No text was read on any page of the image or scan (operation failure)."
+    },
+    "OCR_TOO_MANY_PAGES": {
+      "description": "The scan has more pages than one OCR step reads (params.pages, params.limit: 20)."
+    },
+    "OCR_TIMEOUT": {
+      "description": "Reading the scan took too long and was stopped (params.seconds: 100)."
+    },
+    "OCR_IMAGE_TOO_LARGE": {
+      "description": "A page image in the PDF has more pixels than allowed (params.page, params.pixels, params.limit: 20,000,000)."
+    },
+    "OCR_INVALID": {
+      "description": "A page image in the PDF can't be decoded (params.page)."
     }
   }
 }

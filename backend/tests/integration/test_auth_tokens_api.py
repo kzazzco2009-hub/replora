@@ -112,12 +112,22 @@ def test_a_verify_token_does_not_reset_a_password(web):
     assert web.post("/api/v1/auth/password/reset", json=body).status_code == 400
 
 
+class SlowOutbox(Outbox):
+    """Stands in for Resend: production sends the reset email in the request, one HTTPS call."""
+
+    def send(self, message) -> None:
+        time.sleep(0.3)
+        super().send(message)
+
+
 def test_forgot_password_answers_the_same_for_known_and_unknown_emails(web):
+    """T5.11, S-26: the reset token, its audit row and the email cost the known path ~0.4 s."""
+    web.app.state.mailer = web.outbox = SlowOutbox()
     web.post("/api/v1/auth/register", json=SALMA)
     sent = len(web.outbox.sent)
     emails = ("salma@example.com", "nobody@example.com")
     samples, answers = {email: [] for email in emails}, {}
-    for k in range(15):
+    for k in range(8):
         # Alternate, so a slow moment on the machine hits both emails alike.
         for email in emails:
             # A fresh address each time, so the 3-per-hour limit doesn't answer instead.
@@ -128,7 +138,7 @@ def test_forgot_password_answers_the_same_for_known_and_unknown_emails(web):
             answers[email] = (response.status_code, response.content)
     known, unknown = (statistics.median(samples[email]) for email in emails)
     assert answers["salma@example.com"] == answers["nobody@example.com"] == (202, b"")
-    assert len(web.outbox.sent) == sent + 15
+    assert len(web.outbox.sent) == sent + 8
     assert abs(known - unknown) < 0.05
 
 

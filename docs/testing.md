@@ -37,7 +37,7 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 | NFR‑10 | Recovery (D12, Supabase Free plan): RPO ≤ 7 days from our own `pg_dump` backups (weekly, and before every migration); RTO ≤ 4 h (restore drill). On Pro: RPO ≤ 24 h (daily backup), or ≤ 5 min with PITR |
 | NFR‑11 | Browsers: last 2 versions of Chrome, Edge, Firefox and Safari; iOS Safari 17+; Android Chrome. Playwright runs Chromium, WebKit and Firefox |
 | NFR‑12 | Monthly infrastructure plus AI cost within the owner-approved budget. Alert at 80 %. AI cost per planned run is measured |
-| NFR‑13 | Backend function bundle < 250 MB unzipped. Cold start p95 < 3 s |
+| NFR‑13 | Backend function bundle within Vercel's Python limit, **500 MB unzipped** (about 450 MB with Phase 16's OCR stack, so every new native dependency is measured first). The OCR stack (RapidOCR, OpenCV, onnxruntime) loads only for an `ocr` step, never at an API cold start (`test_import_cost.py`). Cold start p95 < 3 s |
 | NFR‑14 | Maintainability: ruff and ESLint clean, functions ≤ ~40 lines as guidance, modules ≤ ~300 lines, no circular imports (import-linter) |
 
 ---
@@ -281,7 +281,7 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 - [x] T18.4 Storage: the bucket is private (an unsigned GET is denied), a signed URL expires, the size limit is enforced by the bucket, and the MIME restriction is enforced. *(2026-12-11, `storage_check.py` on staging, all PASS: public URL 400, unsigned GET 400; a 2 s signed URL 200, then 400 `InvalidJWT` "exp"; 52,428,801 bytes 413 "Payload too large"; `text/html` 415 `invalid_mime_type`; `octet-stream` 200.)*
 - [ ] T18.5 The full integration and E2E suite passes against staging.
 - [ ] T18.6 The staging load test meets NFR‑1, NFR‑2, NFR‑7 and NFR‑13 (cold starts included). The report is in `docs/reports/`.
-- [ ] T18.7 Restore drill: restore the latest staging `pg_dump` backup (D12) into a new project within the RTO (NFR‑10), then run the API against it.
+- [x] T18.7 Restore drill: restore the latest staging `pg_dump` backup (D12) into an empty database within the RTO (NFR‑10), then run the API against it. With one project (decision P18.1) that is `replora_drill` in the same project, dropped afterwards. *(2026-12-14, Developer A: `staging-2026-12-14-0016` restored into `replora_drill`: `RESTORE_OK`, row counts equal to staging, `0016 (head)`, `alembic check` clean, every `rls_check` problem `none`, the local API on it: login 200 and a 6-node run `SUCCEEDED`; **recovery 59 min 14 s** (RTO 4 h); then dropped. Details and the three faults fixed in `backups.md`.)*
 
 ## Phase 19 — Vercel production
 - [ ] T19.1 Smoke: health, sign up, upload, run and download on the production URL.
@@ -290,5 +290,5 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 - [ ] T19.4 Security headers scan (securityheaders-style check) gets grade A. TLS and HSTS are verified.
 - [ ] T19.5 Cache headers: static assets are immutable, the API is private and no-cache, and the operations endpoint is public.
 - [ ] T19.6 Rollback drill: deploy the previous build in under 5 minutes. A migration downgrade is tested on staging.
-- [ ] T19.7 Alerts fire for a synthetic 5xx spike and for a failed-run spike.
-- [ ] T19.8 The uptime monitor and cost alerts are configured and tested (NFR‑9, NFR‑12).
+- [ ] T19.7 The uptime check fires: with the health URL pointed at a 404 path, two scheduled runs in a row open an issue, and the next good run closes it. (The 5xx and failed-run alerts are drilled when production moves to Pro; decision 2026-12-15.)
+- [ ] T19.8 The uptime check runs every 5 minutes on the production URL, and the OpenRouter credit limit and its email are set and tested (NFR‑9, NFR‑12).

@@ -16,6 +16,7 @@ export const REJECTION_CODES = [
   "FILE_ENCRYPTED",
   "FILE_UNSAFE",
   "FILE_LEGACY_OFFICE",
+  "FILE_IMAGE_TOO_LARGE",
 ] as const;
 
 export type RejectionCode = (typeof REJECTION_CODES)[number];

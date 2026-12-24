@@ -538,3 +538,35 @@ Evidence: `playwright test narrow` twice, 49 passed each, against a warm `pnpm d
 - The API doesn't link a run to the workflow saved from it, so the browser keeps the id (`localStorage`) and offers saving again if that workflow answers 404. Another browser offers it again.
 - Fixed in the shared dialog: `autoFocus` lost the opener, so focus didn't return to the button.
 - Checks: `vitest run` on 19 touched and dialog files 260 passed; typecheck, lint, format:check clean. Playwright (new `save-run`, golden flow, and a11y, keyboard, reduced motion for results and the plan step) 26 passed, twice. Nothing ticked.
+
+---
+
+## Frontend — 2026-12-15: security gaps G1, G2, G3, G7 and the S-F2 text (`fix/frontend-security-gaps`)
+Source: `docs/frontend/security-review.md` (P17.5). Nothing ticked.
+- G1 and S-F2: `docs/frontend/security.md` S-61 now says `style-src 'unsafe-inline'` (accepted exception, as in `docs/security.md`); S-F2 says delete account asks for the password, delete workspace is not offered in v1 (no screen, no API), delete file and cancel run have a confirm dialog.
+- G2: `e2e/storage-security.spec.ts` allows the `replora.new-run.` prefix in `sessionStorage` and opens `/new-run` with `orders.csv` before the check. Not run here (needs the e2e stack); typecheck and lint only.
+- G3: `tests/unit/safe-download-url.test.ts`, a table test (17 cases).
+- G7: CI job `Semgrep (frontend)` in `.github/workflows/ci.yml` (shared file, needs Developer A's review), semgrep 1.189.0 pinned by digest, `p/typescript p/react p/nextjs p/secrets`, `--severity ERROR --error`; `frontend/.semgrepignore`. Same command run by hand in Docker: 0 findings, 244 files.
+- Skipped (not frontend-only or not XS): G4 (Vercel settings, Developer A), G5 (error-tracking SDK, M), G6 (#418 is Developer B's PR), G8 (e2e in CI, M).
+- Checks: vitest on the new test 17 passed; typecheck, lint, format:check clean.
+- Follow-up on the same branch: `.github/rulesets/main.json` now requires `Semgrep (frontend)`. `backend/tests/unit/test_repo_rules.py` 2 passed (the required checks equal the CI job names). The live ruleset does not change on merge: the admin runs the `gh api -X PUT` in `.github/rulesets/README.md`.
+
+---
+
+## Frontend — 2026-12-15: `/new-run` under the NFR-8 budget (`perf/new-run-bundle-nfr8`)
+- `components/features/describe/lazy-describe.tsx`: the Describe step (Select, draft screens, AI prompt) loads on demand; the wizard starts the fetch once there is a ready file, and renders the step in the first frame when the code is there (the first attempt, a lazy Select, broke Tab after picking a template).
+- `pnpm build && pnpm budgets`: `/new-run` **228.0 → 185.4 KB**. Unchanged and not touched: workflows/[id] 219.8 → 220.0, settings/members 220.1 → 219.7, runs/[id] 205.3, review 203.8, results 202.7. `messages.precompile` not applied (under budget without it).
+- Checks: vitest on new-run, describe, draft, wizard and lazy-describe 89 passed; Playwright (production build) wizard, golden-flow, keyboard 41 passed; typecheck, lint, format:check clean. Nothing ticked.
+
+---
+
+## Frontend — 2026-12-15: Arabic copy wording (`fix/ar-copy-wording`)
+- `messages/ar.json` only: the filter operator `one_of` was "أحد القيم", now "إحدى هذه القيم" (the only place the phrase appeared; no filter_rows error copy had it). OCR_* not touched.
+- `ZIP_MEMBERS_SKIPPED` had no plural at all ("بعض الملفات ..."). It now has `one`/`two`/`few`/`many`/`other` forms using `count` and `countText`, as `TABLES_IGNORED` does; `docs/ops_step1_design.md` says the issue carries `count` (and `names`). The backend does not emit this code yet. Rendered for 1, 2, 3, 10, 11, 99, 100, 101 with next-intl: reads correctly for each. English now has the same plural (`one`/`other`, with `countText`) because the Arabic plural made the parity test `T9.3 has the same plural messages in English` fail in CI on the first push; keys identical.
+- Checks: the first push's local run did not include `i18n-forms.test.ts`; the English fix was made from the CI log without a local run (Codespaces hours used up), so CI is the check. Nothing ticked.
+
+---
+
+## Frontend — 2026-12-15: check-build findings use `/` on every OS (`fix/check-build-posix-paths`, #490)
+- `scripts/check-build.ts`: a finding's name is now `path.relative(root, file).split(path.sep).join("/")`, so Windows no longer reports `\`. What the check finds is unchanged.
+- Checks (Linux): `vitest run tests/unit/check-build.test.ts` 23 passed; typecheck, lint, prettier clean. The 18 Windows failures were not rerun (no Windows machine here); Developer B should rerun them on Windows.

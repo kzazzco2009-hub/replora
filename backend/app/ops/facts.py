@@ -2,6 +2,7 @@
 
 from typing import Literal
 
+from app.core.engine.executor import OperationError
 from app.core.planner.template import Column, FileFacts, FileFormat
 from app.ops.csv_adapter import parse_csv
 from app.ops.dates import read_dates
@@ -29,6 +30,16 @@ PARSERS = {
     "docx": parse_docx,
     "pptx": parse_pptx,
 }
+IMAGES = ("png", "jpg", "webp")
+FORMATS = frozenset([*PARSERS, *IMAGES])
+SCAN_COLUMNS = [
+    Column(name="page", kind="number"),
+    Column(name="line", kind="number"),
+    Column(name="text", kind="text"),
+    Column(name="confidence", kind="number"),
+]
+"""What OCR gives (ocr_design.md decision 6). A draft never runs OCR: it is too slow there."""
+Reads = Literal["table", "text"]
 MAX_LABEL = 100
 """A file name can be 255 characters; a label in a plan can't."""
 
@@ -36,11 +47,35 @@ MAX_LABEL = 100
 def file_facts(label: str, format_: FileFormat, content: bytes) -> FileFacts:
     """Parse the file with its adapter. An unreadable file raises its `OperationError`.
 
-    A DOCX or PPTX gives the columns of its first table, or, without one, its text lines (`reads`
-    says which, so the planner picks the matching chain). A PDF always gives its text lines.
+    An image, or a PDF without a text layer, gives the columns OCR will give (`reads` is `scan`).
     """
-    parsed, _ = PARSERS[format_](content, {})
-    table, reads = _table(format_, parsed)
+    read = read_table(format_, content)
+    if read is None:
+        return FileFacts(label=label[:MAX_LABEL], format=format_, columns=SCAN_COLUMNS,
+                         reads="scan")  # fmt: skip
+    return facts_of(label, format_, *read)
+
+
+def read_table(format_: FileFormat, content: bytes) -> tuple[Table, Reads] | None:
+    """The table a workflow starts from, or None for a scan, which only OCR reads.
+
+    A DOCX or PPTX gives its first table, or, without one, its text lines (`reads` says which, so
+    the planner picks the matching chain). A PDF gives its text lines; an image, or a PDF without
+    a text layer, is a scan.
+    """
+    if format_ in IMAGES:
+        return None
+    try:
+        parsed, _ = PARSERS[format_](content, {})
+    except OperationError as error:
+        if error.code != "PDF_NEEDS_OCR":
+            raise
+        return None
+    return _table(format_, parsed)
+
+
+def facts_of(label: str, format_: FileFormat, table: Table, reads: Reads) -> FileFacts:
+    """Column names, kinds and uniqueness; never the rows."""
     columns = []
     for index, name in enumerate(table.columns):
         values = [row[index] for row in table.rows if row[index].strip()]
@@ -49,7 +84,7 @@ def file_facts(label: str, format_: FileFormat, content: bytes) -> FileFacts:
     return FileFacts(label=label[:MAX_LABEL], format=format_, columns=columns, reads=reads)
 
 
-def _table(format_: FileFormat, parsed) -> tuple[Table, Literal["table", "text"]]:
+def _table(format_: FileFormat, parsed) -> tuple[Table, Reads]:
     if format_ == "pdf":
         return lines_of(parsed), "text"
     if format_ == "docx":

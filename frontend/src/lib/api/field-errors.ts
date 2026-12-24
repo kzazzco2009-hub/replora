@@ -44,6 +44,7 @@ export const WORKFLOW_CODES: readonly string[] = [
   "LIMIT_FAN_OUT",
   "LIMIT_FILES",
   "LIMIT_FILE_SIZE",
+  "LIMIT_OCR_NODES",
 ];
 
 export type ValidationCode = (typeof VALIDATION_CODES)[number];

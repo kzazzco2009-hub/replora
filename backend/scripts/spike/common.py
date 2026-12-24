@@ -12,6 +12,7 @@ import json
 import os
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 
@@ -77,13 +78,14 @@ def signed_in(base: str) -> Client:
 
 
 def upload(client: Client, name: str, data: bytes) -> dict:
-    """upload-intent, the PUT straight to the returned (Supabase) URL, then complete."""
+    """upload-intent, the PUT to the returned URL (Supabase, or a local path), then complete."""
     files = f"/api/v1/workspaces/{client.ws}/files"
     intent = {"display_name": name, "size": len(data), "content_type": "application/octet-stream"}
     status, answer, _ = client.call("POST", f"{files}/upload-intent", intent)
     assert status == 201, answer
     target = answer["upload"]
-    put = urllib.request.Request(target["url"], data=data, method=target["method"],
+    url = urllib.parse.urljoin(client.base + "/", target["url"])
+    put = urllib.request.Request(url, data=data, method=target["method"],
                                  headers=target["headers"])  # fmt: skip
     started = time.perf_counter()
     with urllib.request.urlopen(put, timeout=900) as response:  # noqa: S310 (Supabase https)

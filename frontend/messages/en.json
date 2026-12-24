@@ -71,6 +71,30 @@
     },
     "ocr": {
       "title": "Read text from an image or a scan"
+    },
+    "filter_rows": {
+      "title": "Keep matching rows"
+    },
+    "select_columns": {
+      "title": "Choose columns"
+    },
+    "sort_rows": {
+      "title": "Sort rows"
+    },
+    "dedupe_rows": {
+      "title": "Remove duplicate rows"
+    },
+    "clean_text": {
+      "title": "Clean up text"
+    },
+    "split_column": {
+      "title": "Split a column"
+    },
+    "merge_columns": {
+      "title": "Merge columns"
+    },
+    "append_zip_tables": {
+      "title": "Combine the tables in a ZIP"
     }
   },
   "results": {
@@ -322,6 +346,8 @@
     "loadingPlan": "Loading plan",
     "retry": "Try again",
     "pipeline": "Plan steps",
+    "railHint": "Use the arrow keys to move between steps, and Enter for a step's details.",
+    "stepOf": "Step {position} of {total}",
     "emptyPlan": "This plan has no steps.",
     "unknownOperation": "Workflow step",
     "inputs": "Inputs",
@@ -455,6 +481,14 @@
       "FILE_INTEGRITY": "This file is missing or no longer matches what was uploaded. Upload it again and start a new run.",
       "NODE_TIMEOUT": "This step took longer than the allowed time ({seconds, plural, one {{secondsText} second} other {{secondsText} seconds}}), so it was stopped and nothing was kept from it. Try a smaller file, or split the file into parts.",
       "OUTPUT_TOO_LARGE": "The result of this step is larger than the file size limit, so it couldn't be saved. Filter or split the data to make a smaller result, then run it again.",
+      "OCR_LOW_CONFIDENCE": "{count, plural, one {One line was read with low confidence.} other {{countText} lines were read with low confidence.}} Page numbers include {pagesText}. Check those pages against the original before you use the result.",
+      "OCR_ARABIC_REVIEW": "Arabic text read from a scan is always checked by a person: Latin words and numbers inside Arabic lines can be missed even when the reading looks confident. {count, plural, one {Check the page} other {Check the {countText} pages}} against the original before you use the result. Page numbers include {pagesText}.",
+      "OCR_PAGES_WITHOUT_TEXT": "{count, plural, one {One page gave no text, perhaps because it is blank or too faint.} other {{countText} pages gave no text, perhaps because they are blank or too faint.}} Page numbers include {pagesText}. Check that nothing you need is missing.",
+      "OCR_NO_TEXT": "No text could be read from this image or scan. Check that it is sharp, upright and not too dark, then upload it again.",
+      "OCR_TOO_MANY_PAGES": "This scan has {pagesText} pages and one run reads at most {limitText}. Split it into smaller files and upload them.",
+      "OCR_TIMEOUT": "Reading this scan took longer than {seconds, plural, one {{secondsText} second} other {{secondsText} seconds}}, so it was stopped. Try fewer pages or a smaller image.",
+      "OCR_IMAGE_TOO_LARGE": "The image on page {pageText} is too large to read (more than {limitText} pixels). Scan it at a lower resolution and upload it again.",
+      "OCR_INVALID": "The image on page {pageText} can't be read; it may be damaged. Save or scan the file again and upload the new copy.",
       "TXT_EMPTY": "This text file has no content.",
       "SHEET_EMPTY": "The selected sheet has no data.",
       "SHEET_NOT_FOUND": "This workbook has no sheet with that name.",
@@ -491,7 +525,15 @@
       "TABLE_NOT_FOUND": "There is no table {tableText} here. Tables in this document or slide: {tablesText}. Check the table number, or upload the right file.",
       "TABLE_DUPLICATE_HEADER": "Some table columns have the same name: {columnsText}. Give each column its own name, then upload the file again.",
       "TABLE_MERGED_CELLS": "Merged table cells keep their value only in the first cell. Cells to check (R is the row, C the column) include {cellsText}.",
-      "TABLES_IGNORED": "Only one table was read. {count, plural, one {One other table was not.} other {{countText} other tables were not.}} Check that it is the table you need."
+      "TABLES_IGNORED": "Only one table was read. {count, plural, one {One other table was not.} other {{countText} other tables were not.}} Check that it is the table you need.",
+      "FILTER_VALUE_INVALID": "The filter value can't be read as the chosen type: a number, or a date written YYYY-MM-DD.",
+      "FILTER_UNREADABLE": "Some cells couldn't be read as the chosen type, so their rows were left out. Check them before you continue.",
+      "SORT_UNREADABLE": "Some cells couldn't be read as numbers or dates, so they were sorted last. Check them.",
+      "COLUMNS_NONE_LEFT": "This step would remove every column. Keep at least one.",
+      "COLUMN_EXISTS": "A column with this name already exists. Choose another name.",
+      "CLEAN_EMPTIED": "Cleaning left some cells empty that had text before. Check them.",
+      "ZIP_MEMBERS_SKIPPED": "{count, plural, one {One file in the ZIP isn't a table, so it was skipped.} other {{countText} files in the ZIP aren't tables, so they were skipped.}} Check that you don't need them.",
+      "ZIP_NO_TABLES": "The ZIP has no table files (CSV, Excel, JSON or XML) to combine."
     },
     "run": {
       "RUN_TIMEOUT": "The run took longer than its time limit of {seconds, plural, one {{secondsText} second} other {{secondsText} seconds}}, so it was stopped.",
@@ -519,7 +561,8 @@
       "FILE_MACROS": "This file contains macros, which can run code, so it was refused. Save a copy without macros (as XLSX, DOCX or PPTX) and upload that.",
       "FILE_ENCRYPTED": "This file is password-protected, so it can't be read. Remove the password and upload it again.",
       "FILE_UNSAFE": "This XML file contains extra definitions (a DTD or entities), which are refused for safety. Export it again without them and upload the new copy.",
-      "FILE_LEGACY_OFFICE": "This is an old Word or PowerPoint format (DOC or PPT), which isn't supported. Open it, save it as DOCX or PPTX, and upload it again."
+      "FILE_LEGACY_OFFICE": "This is an old Word or PowerPoint format (DOC or PPT), which isn't supported. Open it, save it as DOCX or PPTX, and upload it again.",
+      "FILE_IMAGE_TOO_LARGE": "This image is too large to read (over 20 megapixels). Save it at a smaller size and upload it again."
     },
     "workflow": {
       "OP_UNKNOWN": "The plan uses a step that no longer exists. Create the plan again.",
@@ -538,7 +581,8 @@
       "LIMIT_FAN_IN": "Too many inputs go into one step. Use fewer files.",
       "LIMIT_FAN_OUT": "One step feeds too many other steps. Make the task smaller.",
       "LIMIT_FILES": "There are more files than one run allows. Use fewer files.",
-      "LIMIT_FILE_SIZE": "A file is larger than a run allows. Use a smaller file."
+      "LIMIT_FILE_SIZE": "A file is larger than a run allows. Use a smaller file.",
+      "LIMIT_OCR_NODES": "The plan reads more than one scan or image. Use one scanned file per run."
     },
     "planner": {
       "KEY_NOT_FOUND": "No key column was picked: no column is in both files with a different value on every row. Add an ID column to both files.",
@@ -597,6 +641,13 @@
       "inputs": {
         "0": "File with a table"
       }
+    },
+    "read_scan": {
+      "title": "Read a scan or photo to CSV",
+      "description": "Read the text of an image or a scanned PDF into one row per line, with how sure the reading is.",
+      "inputs": {
+        "0": "Scan or photo"
+      }
     }
   },
   "describe": {
@@ -632,7 +683,32 @@
         "key_case": "Key letter case",
         "numbers": "Number columns",
         "dates": "Date columns",
-        "date_order": "Date order"
+        "date_order": "Date order",
+        "column": "Column",
+        "test": "Condition",
+        "values": "Any of these values",
+        "upper": "Up to (for “between”)",
+        "as": "Read the cells as",
+        "columns": "Columns",
+        "mode": "Keep or remove",
+        "by": "Sort by",
+        "descending": "Largest or latest first",
+        "keep": "Which row to keep",
+        "match": "How to compare",
+        "spaces": "Tidy spaces",
+        "invisible": "Remove invisible characters",
+        "case": "Letter case",
+        "digits": "Digits",
+        "arabic_marks": "Remove Arabic diacritics and tatweel",
+        "arabic_letters": "Arabic letter forms",
+        "separator": "Separator",
+        "into": "Put the result in",
+        "from": "Split from",
+        "keep_original": "Keep the original column",
+        "keep_originals": "Keep the original columns",
+        "skip_empty": "Skip empty cells",
+        "pattern": "Files to use, e.g. *.csv",
+        "sheet": "Sheet"
       },
       "options": {
         "utf-8-sig": "UTF-8 (opens correctly in Excel)",
@@ -641,7 +717,34 @@
         "lower": "Lower case",
         "as_is": "As written",
         "DMY": "Day, month, year",
-        "MDY": "Month, day, year"
+        "MDY": "Month, day, year",
+        "equals": "Equals",
+        "not_equals": "Doesn't equal",
+        "contains": "Contains",
+        "not_contains": "Doesn't contain",
+        "starts_with": "Starts with",
+        "ends_with": "Ends with",
+        "one_of": "Is one of",
+        "empty": "Is empty",
+        "not_empty": "Isn't empty",
+        "greater": "Greater than",
+        "greater_or_equal": "At least",
+        "less": "Less than",
+        "less_or_equal": "At most",
+        "between": "Between (both ends included)",
+        "text": "Text",
+        "number": "Number",
+        "date": "Date (YYYY-MM-DD)",
+        "keep": "Keep these columns",
+        "drop": "Remove these columns",
+        "first": "The first one",
+        "last": "The last one",
+        "exact": "Exactly as written",
+        "loose": "Ignoring spaces and letter case",
+        "start": "The start (the rest goes in the last column)",
+        "end": "The end (the rest goes in the first column)",
+        "latin": "Western digits (0–9)",
+        "fold": "Unify for matching (أ إ آ → ا, ة → ه, ى → ي)"
       }
     },
     "back": "Back",

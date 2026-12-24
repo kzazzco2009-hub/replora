@@ -33,7 +33,8 @@
           { "context": "Secret scan (gitleaks)" },
           { "context": "Backend (lint, test, audit)" },
             { "context": "Backend on Postgres 17" },
-          { "context": "Frontend (lint, typecheck, test, audit)" }
+          { "context": "Frontend (lint, typecheck, test, audit)" },
+          { "context": "Semgrep (frontend)" }
         ]
       }
     }

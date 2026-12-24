@@ -3300,7 +3300,10 @@
                     "txt",
                     "pdf",
                     "docx",
-                    "pptx"
+                    "pptx",
+                    "png",
+                    "jpg",
+                    "webp"
                   ],
                   "type": "string"
                 },
@@ -7173,7 +7176,10 @@
                   "txt",
                   "pdf",
                   "docx",
-                  "pptx"
+                  "pptx",
+                  "png",
+                  "jpg",
+                  "webp"
                 ]
               },
               {
@@ -7228,7 +7234,8 @@
                   "FILE_MACROS",
                   "FILE_ENCRYPTED",
                   "FILE_UNSAFE",
-                  "FILE_LEGACY_OFFICE"
+                  "FILE_LEGACY_OFFICE",
+                  "FILE_IMAGE_TOO_LARGE"
                 ]
               },
               {
@@ -7300,7 +7307,10 @@
               "txt",
               "pdf",
               "docx",
-              "pptx"
+              "pptx",
+              "png",
+              "jpg",
+              "webp"
             ],
             "title": "Detected Type"
           },
@@ -8977,6 +8987,30 @@
             "type": "array",
             "title": "Warnings",
             "default": []
+          },
+          "rows_in": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rows In",
+            "description": "Rows in the step's table inputs, together; null when it reads no table"
+          },
+          "rows_out": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rows Out",
+            "description": "Rows in the step's table output; null when it outputs none"
           }
         },
         "additionalProperties": false,

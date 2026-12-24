@@ -338,5 +338,187 @@
         "content": "[{\"رمز الصنف\": \"ص-1\", \"الكمية\": 10}, {\"رمز الصنف\": \"ص-2\", \"الكمية\": 5}]"
       }
     ]
+  },
+  {
+    "id": "en-21",
+    "locale": "en",
+    "target": "filter_rows",
+    "prompt": "Keep only the staff in Giza whose salary is at least 9000.",
+    "files": [
+      {
+        "label": "staff.csv",
+        "format": "csv",
+        "content": "id,name,city,salary,joined\n1,Mohamed Abd El Rahman,Cairo,12000,2025-03-01\n2,Mona Ali,Giza,9500,2026-01-15\n3,mona ali ,Giza,9500,2026-01-15\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-22",
+    "locale": "ar",
+    "target": "filter_rows",
+    "prompt": "أبقِ فقط الموظفين في الجيزة الذين لا يقل راتبهم عن 9000.",
+    "files": [
+      {
+        "label": "الموظفون.csv",
+        "format": "csv",
+        "content": "الرقم,الاسم,المدينة,الراتب,تاريخ التعيين\n1,محمد عبد الرحمن,القاهرة,12000,2025-03-01\n2,منى علي,الجيزة,9500,2026-01-15\n3,منى  على,الجيزة,9500,2026-01-15\n"
+      }
+    ]
+  },
+  {
+    "id": "en-23",
+    "locale": "en",
+    "target": "select_columns",
+    "prompt": "Give me just the name and salary columns, in that order.",
+    "files": [
+      {
+        "label": "staff.csv",
+        "format": "csv",
+        "content": "id,name,city,salary,joined\n1,Mohamed Abd El Rahman,Cairo,12000,2025-03-01\n2,Mona Ali,Giza,9500,2026-01-15\n3,mona ali ,Giza,9500,2026-01-15\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-24",
+    "locale": "ar",
+    "target": "select_columns",
+    "prompt": "أريد عمودي الاسم والراتب فقط بهذا الترتيب.",
+    "files": [
+      {
+        "label": "الموظفون.csv",
+        "format": "csv",
+        "content": "الرقم,الاسم,المدينة,الراتب,تاريخ التعيين\n1,محمد عبد الرحمن,القاهرة,12000,2025-03-01\n2,منى علي,الجيزة,9500,2026-01-15\n3,منى  على,الجيزة,9500,2026-01-15\n"
+      }
+    ]
+  },
+  {
+    "id": "en-25",
+    "locale": "en",
+    "target": "sort_rows",
+    "prompt": "Sort the staff by salary, highest first, then by name.",
+    "files": [
+      {
+        "label": "staff.csv",
+        "format": "csv",
+        "content": "id,name,city,salary,joined\n1,Mohamed Abd El Rahman,Cairo,12000,2025-03-01\n2,Mona Ali,Giza,9500,2026-01-15\n3,mona ali ,Giza,9500,2026-01-15\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-26",
+    "locale": "ar",
+    "target": "sort_rows",
+    "prompt": "رتّب الموظفين حسب الراتب من الأعلى، ثم حسب الاسم.",
+    "files": [
+      {
+        "label": "الموظفون.csv",
+        "format": "csv",
+        "content": "الرقم,الاسم,المدينة,الراتب,تاريخ التعيين\n1,محمد عبد الرحمن,القاهرة,12000,2025-03-01\n2,منى علي,الجيزة,9500,2026-01-15\n3,منى  على,الجيزة,9500,2026-01-15\n"
+      }
+    ]
+  },
+  {
+    "id": "en-27",
+    "locale": "en",
+    "target": "dedupe_rows",
+    "prompt": "Remove duplicate staff rows by name, ignoring spaces and letter case.",
+    "files": [
+      {
+        "label": "staff.csv",
+        "format": "csv",
+        "content": "id,name,city,salary,joined\n1,Mohamed Abd El Rahman,Cairo,12000,2025-03-01\n2,Mona Ali,Giza,9500,2026-01-15\n3,mona ali ,Giza,9500,2026-01-15\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-28",
+    "locale": "ar",
+    "target": "dedupe_rows",
+    "prompt": "احذف الصفوف المكررة حسب الاسم، مع تجاهل اختلاف كتابة الحروف العربية.",
+    "files": [
+      {
+        "label": "الموظفون.csv",
+        "format": "csv",
+        "content": "الرقم,الاسم,المدينة,الراتب,تاريخ التعيين\n1,محمد عبد الرحمن,القاهرة,12000,2025-03-01\n2,منى علي,الجيزة,9500,2026-01-15\n3,منى  على,الجيزة,9500,2026-01-15\n"
+      }
+    ]
+  },
+  {
+    "id": "en-29",
+    "locale": "en",
+    "target": "clean_text",
+    "prompt": "Tidy the extra spaces and hidden characters in the name column.",
+    "files": [
+      {
+        "label": "staff.csv",
+        "format": "csv",
+        "content": "id,name,city,salary,joined\n1,Mohamed Abd El Rahman,Cairo,12000,2025-03-01\n2,Mona Ali,Giza,9500,2026-01-15\n3,mona ali ,Giza,9500,2026-01-15\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-30",
+    "locale": "ar",
+    "target": "clean_text",
+    "prompt": "نظّف عمود الاسم من المسافات الزائدة ووحّد أشكال الحروف العربية للمطابقة.",
+    "files": [
+      {
+        "label": "الموظفون.csv",
+        "format": "csv",
+        "content": "الرقم,الاسم,المدينة,الراتب,تاريخ التعيين\n1,محمد عبد الرحمن,القاهرة,12000,2025-03-01\n2,منى علي,الجيزة,9500,2026-01-15\n3,منى  على,الجيزة,9500,2026-01-15\n"
+      }
+    ]
+  },
+  {
+    "id": "en-31",
+    "locale": "en",
+    "target": "split_column",
+    "prompt": "Split the name into first name and last name; the last name keeps the rest.",
+    "files": [
+      {
+        "label": "staff.csv",
+        "format": "csv",
+        "content": "id,name,city,salary,joined\n1,Mohamed Abd El Rahman,Cairo,12000,2025-03-01\n2,Mona Ali,Giza,9500,2026-01-15\n3,mona ali ,Giza,9500,2026-01-15\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-32",
+    "locale": "ar",
+    "target": "split_column",
+    "prompt": "قسّم الاسم إلى الاسم الأول واسم العائلة، ويبقى الباقي في اسم العائلة.",
+    "files": [
+      {
+        "label": "الموظفون.csv",
+        "format": "csv",
+        "content": "الرقم,الاسم,المدينة,الراتب,تاريخ التعيين\n1,محمد عبد الرحمن,القاهرة,12000,2025-03-01\n2,منى علي,الجيزة,9500,2026-01-15\n3,منى  على,الجيزة,9500,2026-01-15\n"
+      }
+    ]
+  },
+  {
+    "id": "en-33",
+    "locale": "en",
+    "target": "merge_columns",
+    "prompt": "Merge street, city and zip into one address column, separated by commas.",
+    "files": [
+      {
+        "label": "addresses.csv",
+        "format": "csv",
+        "content": "street,city,zip\n5 Nile St,Cairo,11511\n9 Tahrir Sq,Cairo,11512\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-34",
+    "locale": "ar",
+    "target": "merge_columns",
+    "prompt": "ادمج الشارع والمدينة والرمز البريدي في عمود عنوان واحد تفصل بينها فاصلة.",
+    "files": [
+      {
+        "label": "العناوين.csv",
+        "format": "csv",
+        "content": "الشارع,المدينة,الرمز البريدي\n5 شارع النيل,القاهرة,11511\n9 ميدان التحرير,القاهرة,11512\n"
+      }
+    ]
   }
 ]

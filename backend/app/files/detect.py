@@ -7,7 +7,9 @@ and SVG are not data); JSON; and text: CSV when the first line names two or more
 TXT. Text is UTF-8, UTF-16 or UTF-32 with a BOM, UTF-8, or Windows-1256 (Arabic Excel exports).
 Phase 15 (formats_b_design.md decision 1): PDF (password-protected refused, S-41), DOCX and PPTX
 (macros refused, S-42), and old DOC and PPT files refused with "save as" guidance (D5).
-Executables, images and other markup are refused, even when renamed.
+Phase 16 (ocr_design.md decision 1): PNG, JPEG and WEBP, at most 20 MP, decided from the header
+before any decode (S-43). Executables, other images and other markup are refused, even when
+renamed.
 """
 
 import codecs
@@ -16,20 +18,27 @@ import io
 import json
 import re
 import unicodedata
+import warnings
 import zipfile
 import zlib
 
 import xlrd
 from defusedxml import DefusedXmlException
 from defusedxml.ElementTree import ParseError, fromstring
+from PIL import Image
 from pypdf import PdfReader
 from xlrd.compdoc import CompDocError
 
 ZIP_MAGIC = (b"PK\x03\x04", b"PK\x05\x06")
 OLE_MAGIC = b"\xd0\xcf\x11\xe0"
 PDF_MAGIC = b"%PDF-"
-REFUSED_MAGIC = (b"MZ", b"\x7fELF", b"\x89PNG", b"GIF8", b"\xff\xd8\xff")
-"""Executables and images: known not to be supported (yet)."""
+IMAGE_MAGIC = {b"\x89PNG\r\n\x1a\n": "png", b"\xff\xd8\xff": "jpg"}
+IMAGE_FORMATS = {"PNG": "png", "JPEG": "jpg", "WEBP": "webp"}
+MAX_PIXELS = 20_000_000
+Image.MAX_IMAGE_PIXELS = MAX_PIXELS
+"""S-43: every decode in the app refuses more; detection refuses it before decoding."""
+REFUSED_MAGIC = (b"MZ", b"\x7fELF", b"GIF8")
+"""Executables and other images: known not to be supported."""
 PACKAGES = {"xl/workbook.xml": "xlsx", "word/document.xml": "docx", "ppt/presentation.xml": "pptx"}
 """Office Open XML: the main part that names the package."""
 LEGACY_OFFICE = tuple(name.encode("utf-16-le") for name in ("WordDocument", "PowerPoint Document"))
@@ -57,8 +66,8 @@ def decode(data: bytes) -> str | None:
 
 
 def detect(data: bytes) -> str:
-    """The detected type (`csv` `json` `txt` `xml` `zip` `xlsx` `xls` `pdf` `docx` `pptx`), or a
-    rejection code."""
+    """The detected type (`csv` `json` `txt` `xml` `zip` `xlsx` `xls` `pdf` `docx` `pptx` `png`
+    `jpg` `webp`), or a rejection code."""
     if not data:
         return "FILE_EMPTY"
     if data.startswith(ZIP_MAGIC):
@@ -67,6 +76,8 @@ def detect(data: bytes) -> str:
         return _ole(data)
     if data.startswith(PDF_MAGIC):
         return _pdf(data)
+    if data.startswith(tuple(IMAGE_MAGIC)) or data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return _image(data)
     text = None if data.startswith(REFUSED_MAGIC) else decode(data)
     if text is None or any(ch < " " and ch not in "\t\n\r" or ch == "\x7f" for ch in text):
         return "FILE_TYPE_UNSUPPORTED"
@@ -132,12 +143,39 @@ def _pdf(data: bytes) -> str:
     """
     try:
         reader = PdfReader(io.BytesIO(data))
-        if reader.is_encrypted:
+        if not unlocked(reader):
             return "FILE_ENCRYPTED"
         len(reader.pages)
     except Exception:
         return "FILE_CORRUPT"
     return "pdf"
+
+
+def _image(data: bytes) -> str:
+    """Pillow reads only the header in `open` and refuses more than `MAX_PIXELS` there, as a
+    warning up to twice the limit (made an error here) and an error above it (S-43, T16.1)."""
+    try:
+        with warnings.catch_warnings(action="error", category=Image.DecompressionBombWarning):
+            opened = Image.open(io.BytesIO(data))
+        _decode(opened)
+    except Image.DecompressionBombWarning, Image.DecompressionBombError:
+        return "FILE_IMAGE_TOO_LARGE"
+    except OSError, SyntaxError, ValueError:  # unreadable, truncated or broken data
+        return "FILE_CORRUPT"
+    return IMAGE_FORMATS.get(opened.format, "FILE_TYPE_UNSUPPORTED")
+
+
+def _decode(opened: Image.Image) -> None:
+    opened.load()
+
+
+def unlocked(reader: PdfReader) -> bool:
+    """False if the PDF needs a password to open.
+
+    A PDF locked only by an owner password opens without one (it just limits printing or
+    copying, like many bank statements), so it is decrypted with the empty password.
+    """
+    return not reader.is_encrypted or bool(reader.decrypt(""))
 
 
 def _xml(text: str) -> str:
