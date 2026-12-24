@@ -99,6 +99,18 @@ describe("SignUpForm behavior", () => {
     vi.unstubAllGlobals();
   });
 
+  it("says so when the request never reaches the server", async () => {
+    server.use(http.post("/api/v1/auth/register", () => HttpResponse.error()));
+    renderForm();
+    fillAndSubmit();
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert").textContent).toContain(
+        "Can't reach the server",
+      );
+    });
+  });
+
   it("shows a 429 as a form alert instead of the success state", async () => {
     setScenario("auth_register", "rate_limited");
     renderForm();

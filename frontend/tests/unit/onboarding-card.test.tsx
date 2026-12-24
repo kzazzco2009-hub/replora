@@ -6,6 +6,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OnboardingCard } from "../../src/components/features/home/onboarding-card";
@@ -13,6 +14,7 @@ import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
 import { sampleFiles } from "../msw/handlers/files";
 import { setScenario } from "../msw/scenarios";
+import { server } from "../msw/server";
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("@/i18n/routing", () => ({ useRouter: () => ({ push }) }));
@@ -109,6 +111,16 @@ describe.each([
           sampleFiles.map((file) => file.id).join(","),
         )}`,
       ),
+    );
+  });
+
+  it("says so when the request never reaches the server", async () => {
+    server.use(http.post("/api/v1/*", () => HttpResponse.error()));
+    renderCard(dir, messages);
+    fireEvent.click(screen.getByRole("button", { name: onboarding.tryIt }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toContain(errors.network),
     );
   });
 

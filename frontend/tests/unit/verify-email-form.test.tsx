@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { NextIntlClientProvider } from "next-intl";
 import type { ComponentProps } from "react";
@@ -68,6 +68,26 @@ describe("VerifyEmailForm behavior", () => {
     );
     expect(
       screen.getByRole("link", { name: "Create a new account" }),
+    ).toBeTruthy();
+  });
+
+  it("offers another try when the request never reaches the server", async () => {
+    server.use(
+      http.post("/api/v1/auth/verify-email", () => HttpResponse.error(), {
+        once: true,
+      }),
+    );
+    setScenario("auth_verify_email", "ok");
+    renderForm();
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert").textContent).toContain(
+        "Can't reach the server",
+      );
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(
+      await screen.findByRole("heading", { name: "Email verified" }),
     ).toBeTruthy();
   });
 
