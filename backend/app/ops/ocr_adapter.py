@@ -64,9 +64,23 @@ def ocr(
     return Document(blocks, source=source), _warnings(low, arabic, empty)
 
 
+def page_image(data: bytes, kind: str, number: int) -> Image.Image | None:
+    """One page as `ocr` saw it, for the review screen; None without an image (P16.4)."""
+    if kind != "pdf":
+        return _upright(data) if number == 1 else None
+    from pypdf import PdfReader  # loads only for a PDF (NFR-13)
+
+    pages = PdfReader(io.BytesIO(data)).pages
+    return _largest_image(pages[number - 1], number) if number <= len(pages) else None
+
+
+def _upright(data: bytes) -> Image.Image:
+    return ImageOps.exif_transpose(Image.open(io.BytesIO(data)))
+
+
 def _pages(data: bytes, kind: str) -> Iterator[tuple[int, Image.Image | None]]:
     if kind != "pdf":
-        yield 1, ImageOps.exif_transpose(Image.open(io.BytesIO(data)))
+        yield 1, _upright(data)
         return
     from pypdf import PdfReader  # loads only for a PDF (NFR-13)
 

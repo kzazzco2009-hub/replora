@@ -21,7 +21,7 @@ Sources: `decisions.md` D6 (2026-12-08: the review shows the whole page, not onl
    At most 20 pages. A page without text has empty `lines`. `404` when the run has no finished `ocr` step, or its artifact is past its retention.
 2. **`GET /workspaces/{ws_id}/runs/{run_id}/scan/pages/{page}/image`** returns the page as the OCR engine saw it (upright; for a PDF, the page's largest image), as a **JPEG**, its longer side at most 2,000 px.
    - Served by the API, so it is same-origin and the CSP stays as it is.
-   - Re-encoded from the pixels, so EXIF (GPS included) can't pass through (S‑43). The 20 MP check runs before decode, as in the `ocr` step.
+   - Re-encoded from the pixels, with the image's `info` emptied, so neither EXIF (GPS included) nor a photo's comment can pass through (S‑43): Pillow writes the comment back on its own. The 20 MP check runs before decode, as in the `ocr` step.
    - `Cache-Control: private, no-store`; `nosniff` as everywhere.
    - `404` when the page has no image, or the user deleted the file. The text still shows, and the screen says that the image is gone.
 3. **Permissions:** the same as reading the run's outputs, scoped to the workspace, with authz matrix rows for both routes.
@@ -33,7 +33,7 @@ Sources: `decisions.md` D6 (2026-12-08: the review shows the whole page, not onl
 5. **Not in v1: correcting the text on the screen.** The answer is "continue" or cancel. Corrections would change the data after the plan was approved, so they need their own lineage design. A user who finds errors fixes them in the CSV, or uploads a better scan.
 
 ## Size
-The JPEG is made per request and not stored. A 20 MP image costs about 60 MB of memory to decode (3 bytes per pixel). The time is measured in PR 2, and the page loads one image at a time.
+The JPEG is made per request and not stored. Measured on a 20 MP photo: 0.4 s and 153 MB at the peak (0.75 s as PNG); an A4 page at 200 dpi is a fifth of that size. The page loads one image at a time.
 
 ## Contract change
 Two new endpoints and three new schemas (`Scan`, `ScanPage`, `ScanLine`). Nothing existing changes. No new error code.
