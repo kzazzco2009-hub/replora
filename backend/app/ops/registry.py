@@ -88,7 +88,7 @@ CONTRACTS = [
               slide={"type": "integer", "minimum": 1}, table={"type": "integer", "minimum": 1}),
     _contract("text_lines", [("text", T.TEXT_DOCUMENT, True)], [("table", T.TABULAR)]),
     _contract("ocr", [("file", T.RAW_FILE, True)], [("text", T.TEXT_DOCUMENT)],
-              language={"type": "string", "enum": ["ar", "en"]}),
+              language=_enum("ar", "en")),
     _contract("normalize", [("table", T.TABULAR, True)], [("table", T.TABULAR)], key=COLUMN,
               key_case={"type": "string", "enum": ["upper", "lower", "as_is"]}, numbers=COLUMNS,
               dates=COLUMNS, date_order={"type": "string", "enum": ["DMY", "MDY"]}),
