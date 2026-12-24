@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button";
 import { FocusHeading } from "@/components/ui/focus-heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  DescribeStep,
-  DraftCreated,
-} from "@/components/features/describe/describe-step";
+  LazyDescribeStep,
+  LazyDraftCreated,
+  loadDescribe,
+} from "@/components/features/describe/lazy-describe";
 import { UploadStep } from "@/components/features/upload/upload-step";
 import { useUploadQueue } from "@/components/features/upload/use-upload-queue";
 import { draftQueryKey, useDraft, type Draft } from "@/lib/api/drafts";
@@ -100,6 +101,11 @@ export function NewRunWizard({ wsId, initialFiles, saved }: NewRunWizardProps) {
     window.history.replaceState(null, "", stepUrl(step));
   }, [asked, step, hasFiles]);
 
+  // The next step's code loads while the user is still on this one.
+  useEffect(() => {
+    if (hasFiles) void loadDescribe();
+  }, [hasFiles]);
+
   useEffect(() => {
     const fileIds = items.flatMap((item) =>
       item.status === "ready" && item.serverFile ? [item.serverFile.id] : [],
@@ -179,7 +185,7 @@ export function NewRunWizard({ wsId, initialFiles, saved }: NewRunWizardProps) {
           </Button>
         </>
       ) : step === "describe" ? (
-        <DescribeStep
+        <LazyDescribeStep
           wsId={wsId}
           files={readyFiles}
           saved={{ templateId: plan.templateId, assignments }}
@@ -188,7 +194,7 @@ export function NewRunWizard({ wsId, initialFiles, saved }: NewRunWizardProps) {
           onBack={() => go("upload")}
         />
       ) : draft.data ? (
-        <DraftCreated wsId={wsId} draft={draft.data} />
+        <LazyDraftCreated wsId={wsId} draft={draft.data} />
       ) : (
         <Skeleton variant="card" aria-label={t("stepDescribe")} />
       )}
