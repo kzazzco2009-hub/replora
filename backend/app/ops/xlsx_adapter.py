@@ -14,7 +14,6 @@ from collections.abc import Iterator
 from typing import Any
 
 from defusedxml.ElementTree import ParseError, iterparse
-from openpyxl import load_workbook
 
 from app.core.engine.executor import OperationError
 from app.core.validation import Issue
@@ -34,6 +33,8 @@ def parse_xlsx(data: bytes, source: dict[str, Any],
 
 
 def _parse(data: bytes, source: dict[str, Any], sheet: str | None) -> tuple[Table, list[Issue]]:
+    from openpyxl import load_workbook  # loads only for a workbook (NFR-13)
+
     book = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
     try:
         worksheet = book[_chosen(book, sheet)]

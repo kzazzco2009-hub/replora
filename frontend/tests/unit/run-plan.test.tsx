@@ -63,7 +63,7 @@ it("has exactly the canonical operation labels in both locales", () => {
 /** Opens a station's detail, where its ports are listed. */
 function openStation(station: HTMLElement) {
   fireEvent.click(within(station).getByRole("button"));
-  return screen.getByRole("dialog");
+  return screen.findByRole("dialog");
 }
 
 describe.each([
@@ -124,7 +124,7 @@ describe.each([
       }),
     ).toBeTruthy();
     expect(rail.textContent).not.toContain("unknown-raw-id");
-    const detail = openStation(cards[0]);
+    const detail = await openStation(cards[0]);
     // Ports show their localized label, never the raw id (P11 F-11).
     expect(within(detail).queryByText("file")).toBeNull();
     expect(within(detail).queryByText("table")).toBeNull();
@@ -166,7 +166,7 @@ describe.each([
     );
 
     const table = locale === "en" ? "Table" : "الجدول";
-    const detail = openStation(await screen.findByRole("article"));
+    const detail = await openStation(await screen.findByRole("article"));
     for (const n of [1, 10]) {
       expect(within(detail).getByText(`${table} ${n}`).tagName).toBe("BDI");
     }
@@ -208,7 +208,7 @@ describe.each([
         </NextIntlClientProvider>
       </div>,
     );
-    const detail = openStation(await screen.findByRole("article"));
+    const detail = await openStation(await screen.findByRole("article"));
     expect(within(detail).getByText("mystery_port").tagName).toBe("BDI");
     expect(
       within(detail).getByText(messages.runReview.ports.file),

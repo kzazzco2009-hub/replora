@@ -13,6 +13,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
+import { untilOpened } from "@/components/ui/lazy-overlays";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusChip } from "@/components/ui/status-chip";
 import {
@@ -30,7 +31,10 @@ import {
   type OutputLocation,
 } from "@/lib/api/results";
 import { useFormatters } from "@/lib/use-formatters";
-import { RowLineage } from "./row-lineage";
+
+const RowLineage = untilOpened(() =>
+  import("./row-lineage").then((module) => module.RowLineage),
+);
 
 const LIMIT = 100;
 const filterStatuses = ["all", ...previewStatuses] as const;
@@ -241,6 +245,7 @@ function Preview({ location }: { location: OutputLocation }) {
       />
       <RowLineage
         location={location}
+        open={inspection?.query === urlKey}
         row={inspection?.query === urlKey ? inspection.row : null}
         onClose={() => setInspection(null)}
         restoreFocus={() => {

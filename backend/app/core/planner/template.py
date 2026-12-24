@@ -33,7 +33,7 @@ KEY_HINTS = frozenset({"id", "code", "no", "number", "ref", "رقم", "كود", 
 VALUE_HINTS = frozenset({"amount", "total", "value", "price", "sum", "مبلغ", "المبلغ", "قيمة",
                          "القيمة", "الإجمالي", "اجمالي", "المجموع"})  # fmt: skip
 FileFormat = Literal["csv", "json", "txt", "xlsx", "xls", "xml", "pdf", "docx", "pptx", "png",
-                     "jpg", "webp"]  # fmt: skip
+                     "jpg", "webp", "zip"]  # fmt: skip
 DOCUMENTS = ("pdf", "docx", "pptx")
 TABLE_CHAINS = {
     "csv": ("parse_csv",),
@@ -44,9 +44,10 @@ TABLE_CHAINS = {
     "xml": ("parse_xml",),
     "docx": ("parse_docx", "document_table"),
     "pptx": ("parse_pptx", "presentation_table"),
+    "zip": ("append_zip_tables",),
 }
 """The operations that turn a file into a table, with default params (first visible sheet, auto
-record path, lines, first table)."""
+record path, lines, first table, every table member of a ZIP)."""
 TEXT_CHAINS = {
     "pdf": ("parse_pdf", "text_lines"),
     "docx": ("parse_docx", "text_lines"),
@@ -58,6 +59,8 @@ SCAN_CHAIN = ("ocr", "text_lines")
 LINKS = {"parse_pdf": "text", "parse_docx": "text", "parse_pptx": "slides", "ocr": "text",
          "presentation_text": "text"}  # fmt: skip
 """The port that carries a chain step's output into the next step (same name on both sides)."""
+INPUT_PORTS = {"append_zip_tables": "archive"}
+"""The port a chain's first step reads the file on, when it isn't `file`."""
 
 
 class Column(ContractModel):
@@ -248,8 +251,10 @@ def _ids(node_id: str, chain: tuple[str, ...]) -> list[str]:
     return [*(f"{node_id}_{op}" for op in chain[:-1]), node_id]
 
 
-def _first(node_id: str, facts: FileFacts, chain: tuple[str, ...] | None = None) -> str:
-    return _ids(node_id, chain or _chain(facts))[0]
+def _first(node_id: str, facts: FileFacts, chain: tuple[str, ...] | None = None) -> PortRef:
+    """Where the file goes in: the chain's first step, on its input port."""
+    chain = chain or _chain(facts)
+    return PortRef(node_id=_ids(node_id, chain)[0], port=INPUT_PORTS.get(chain[0], "file"))
 
 
 def _read(node_id: str, facts: FileFacts,
@@ -270,8 +275,8 @@ def _edge(source: str, out: str, target: str, port: str) -> Edge:
     return Edge(source=PortRef(node_id=source, port=out), target=PortRef(node_id=target, port=port))
 
 
-def _input(name: str, facts: FileFacts, node_id: str) -> InputContract:
+def _input(name: str, facts: FileFacts, target: PortRef) -> InputContract:
     return InputContract(
         name=name, label=facts.label, artifact_type=ArtifactType.RAW_FILE,
-        columns=[c.name for c in facts.columns], targets=[PortRef(node_id=node_id, port="file")],
+        columns=[c.name for c in facts.columns], targets=[target],
     )  # fmt: skip

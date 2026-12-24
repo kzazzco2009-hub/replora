@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/routing";
@@ -12,6 +12,7 @@ import { getApiClient } from "@/lib/api/client";
 import { mapProblem } from "@/lib/api/error-messages";
 import { mapFieldErrors } from "@/lib/api/field-errors";
 import { isApiError } from "@/lib/api/problem";
+import { useMounted } from "@/lib/use-mounted";
 import { AuthCard } from "./auth-card";
 import { FormAlert } from "./form-alert";
 import { useFormErrors } from "./use-form-errors";
@@ -20,12 +21,15 @@ export function ResetPasswordForm() {
   const t = useTranslations();
   const token = useSearchParams().get("token");
 
-  const [password, setPassword] = useState("");
+  // Read from the DOM: text typed before React loads never reaches state.
+  const passwordRef = useRef<HTMLInputElement>(null);
+  // Before React loads, a submit would only reload the page.
+  const ready = useMounted();
 
   const mutation = useMutation({
     mutationFn: () =>
       getApiClient().POST("/api/v1/auth/password/reset", {
-        body: { token: token ?? "", password },
+        body: { token: token ?? "", password: passwordRef.current!.value },
       }),
   });
   const { formRef, alertRef, fieldChecks, check } = useFormErrors(
@@ -88,6 +92,8 @@ export function ResetPasswordForm() {
       <form
         ref={formRef}
         noValidate
+        // Never GET: what is typed must not be able to reach a URL.
+        method="post"
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
@@ -115,8 +121,7 @@ export function ResetPasswordForm() {
           autoComplete="new-password"
           required
           minLength={12}
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          ref={passwordRef}
           error={fieldMessage("password")}
         />
         <p className="text-xs text-ink-muted">
@@ -124,8 +129,9 @@ export function ResetPasswordForm() {
         </p>
         <Button
           type="submit"
+          className="transition-none"
           aria-busy={mutation.isPending}
-          disabled={mutation.isPending}
+          disabled={!ready || mutation.isPending}
         >
           {mutation.isPending ? (
             <Loader2

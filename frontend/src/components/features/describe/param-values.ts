@@ -4,6 +4,8 @@ import type { Draft } from "@/lib/api/drafts";
 export interface ParamSpec {
   type?: string;
   enum?: string[];
+  /** What the backend uses when the parameter is left out. */
+  default?: string | boolean;
   pattern?: string;
   items?: { type?: string; "x-replora-widget"?: string };
   "x-replora-widget"?: string;

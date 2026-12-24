@@ -38,7 +38,7 @@ describe.each([
     station.focus();
     // A native button turns Enter into a click.
     fireEvent.click(station);
-    const dialog = screen.getByRole("dialog", { name: title });
+    const dialog = await screen.findByRole("dialog", { name: title });
     expect(
       within(dialog).getByText(
         labels.stepOf.replace("{position}", "1").replace("{total}", "1"),
@@ -56,7 +56,7 @@ describe.each([
 
   it("is a bottom sheet on a phone and a side panel from sm", async () => {
     fireEvent.click(await show());
-    const classes = screen.getByRole("dialog").className.split(" ");
+    const classes = (await screen.findByRole("dialog")).className.split(" ");
     expect(classes).toContain("max-sm:bottom-0");
     expect(classes).toContain("sm:end-0");
   });
