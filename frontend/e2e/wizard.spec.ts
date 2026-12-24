@@ -69,7 +69,9 @@ for (const viewport of Object.keys(viewports) as (keyof typeof viewports)[]) {
 
 /** A ZIP is an input like any file: its tables are read as one (ops_step2_design.md). */
 for (const locale of ["en", "ar"] as const) {
-  test(`a ZIP of two tables makes a plan (${locale})`, async ({ page }) => {
+  test(`a ZIP of two tables runs to its results (${locale})`, async ({
+    page,
+  }) => {
     const t = translator(locale);
     const go = steps(page, locale);
     await go.open();
@@ -92,5 +94,23 @@ for (const locale of ["en", "ar"] as const) {
       page.getByText(t("plans.extract_table", { file: "orders-payments.zip" })),
     ).toBeVisible();
     await go.review();
+    await go.approve();
+    await go.results();
+    // Both files' rows, as one table.
+    const table = page.getByRole("table", { name: t("results.preview") });
+    await expect(table.getByRole("row")).toHaveCount(9);
+    for (const [index, cells] of [
+      ["O-1", "10.00"],
+      ["O-2", "20.00"],
+      ["O-3", "30.00"],
+      ["O-4", "40.00"],
+      ["O-1", "10.00"],
+      ["O-2", "25.00"],
+      ["O-3", "30.00"],
+      ["O-5", "50.00"],
+    ].entries()) {
+      const row = table.getByRole("row").nth(index + 1);
+      for (const cell of cells) await expect(row).toContainText(cell);
+    }
   });
 }
