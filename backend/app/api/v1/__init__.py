@@ -11,6 +11,7 @@ from app.api.v1 import (
     operations,
     outputs,
     runs,
+    scan,
     workflows,
     workspaces,
 )
@@ -27,4 +28,5 @@ router.include_router(drafts.templates)
 router.include_router(drafts.drafts)
 router.include_router(runs.router)
 router.include_router(outputs.router)
+router.include_router(scan.router)
 router.include_router(workflows.router)
