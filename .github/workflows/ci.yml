@@ -94,7 +94,9 @@ jobs:
         run: uv run python -m app.export_openapi --check
       - name: Domain JSON Schema drift check (contracts/schemas/)
         run: uv run python -m app.export_schemas --check
-      - run: uv run pip-audit
+      # Pillow's ImageMath only, which nothing here loads (test_import_cost.py). Remove it once
+      # Pillow ships the fix (docs/decisions.md, 2026-12-24).
+      - run: uv run pip-audit --ignore-vuln CVE-2026-137940
 
   backend-postgres:
     name: Backend on Postgres 17
