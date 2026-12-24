@@ -20,25 +20,25 @@ Add one entry per session, newest at the top. For each step, record what was don
 ---
 
 ## Current status
-*State at the end of Session 50 (2026-12-24, about 20:15 UTC). **Start the next session here.** Nothing is running locally. The Session 49 version of this section is in git (`8b486436`).*
+*State at the end of Session 50 (2026-12-24, about 21:10 UTC). **Start the next session here.** Nothing is running locally. The Session 49 version of this section is in git (`8b486436`).*
 
 **Who does what (since 2026-12-24, #1 8030221878 and 8030613113):** Developer A writes all code, frontend and backend. The other developer (`kzazzco2009-hub`, "the owner", the only repo admin) keeps product decisions, looks at each new screen before it merges, and is the second reviewer. Developer A told Claude to go ahead without asking, to submit Developer A's approvals, and to merge once a PR is approved at head with CI green. **Our own PRs always need the owner's approval** (ruleset 28143100); never work around it.
 
-**Progress (`main` `e89cdfa8`, CI green):** boxes on this branch, gates included. Not on `main` yet: T10.1 (#516).
+**Progress (`main` `ca660004`, CI green):** boxes on this branch, gates included. Not on `main` yet: P17.7 and T17.7 (ticked here), and P16.4 and S‑43 (ticked in #530).
 
 | | Done | Total | % |
 |---|---|---|---|
-| Plan steps (`plan.md`) | 147 | 170 | 86.5 % |
-| Tests (`testing.md`) | 144 | 161 | 89.4 % |
+| Plan steps (`plan.md`) | 148 | 170 | 87.1 % |
+| Tests (`testing.md`) | 146 | 161 | 90.7 % |
 | Security (`security.md`) | 64 | 71 | 90.1 % |
-| **All** | **355** | **402** | **88.3 %** |
+| **All** | **358** | **402** | **89.1 %** |
 
 ### Next step (in this order)
 **Merge rule (owner, #1, 2026-12-24 19:13 UTC):** Developer A may merge any PR approved at its head with CI green; no separate "merge" is needed. Ask the owner first for: money or account and admin settings, the legal pages' operator details (never on GitHub), going live, and real customer data.
 
-1. **Merge #523, #516, #526 and #491** when the owner has approved them at the heads below. Merge them together locally and test first: #523 and #524 each passed alone and broke the type check together. Then close #509, and tick P17.7 and T17.7 after #491.
-2. **P16.4 (approved in #518):** contract PR with the label `contract-change`, then backend, then the screen. Agreed: continue or cancel (no text editing), one page at a time, the mark "Low confidence" / «ثقة منخفضة». Use the owner's scan label: "Language of the text in the image or scan" / «لغة النص في الصورة أو المستند الممسوح». Then tick P16.4 and S‑43 and close G16.
-3. **Gates G9 and G10** (both developers), once #516 is in.
+1. **P16.4 stack, bottom up: #527 → #529 → #530**, each when approved at its head with CI green. After one merges, point the next at `main` (that dismisses its approval) and ask the owner again on #1. The owner looks at the new screen in #530 first. **#528** (PDF bug) can merge any time; it touches `ocr_adapter.py` like #529, and the two merge cleanly.
+2. **Read the "Browsers" run 51666253277** on #530 (`gh run view`). Then gate **G16** is ready for both developers.
+3. **Gates G9 and G10** (both developers): #516 is in, T10.1 is ticked.
 4. **P17.4** (Lighthouse in CI) and **P11.3** (screen critique round). Both need a quiet computer.
 5. **On a quiet computer:** run `results-large` again (100k rows, "next page" under 1 s). It fails on `main` too; most of the time is the API request.
 6. **Judge WebKit only on Linux** (`browsers.yml`): on Windows it skips links with Tab and reports `SameSite=Lax` as `None`, even on a bare page. If `auth-sizes` flakes again there, the page now shows a network message if the request was lost (#526).
@@ -46,11 +46,10 @@ Add one entry per session, newest at the top. For each step, record what was don
 ### Open PRs
 | PR | Head | What | Waits for |
 |---|---|---|---|
-| #523 | `e3c3dd25` | Radix dialog, select and tabs together; delete dialogs load when opened | owner's re-approval |
-| #516 | `260824eb` | A ZIP can be picked; ZIP test to the results; T10.1 | owner's review |
-| #526 | `c6b4a858` | Seven actions now say so when the connection drops | owner's review |
-| #491 | `6fed77ae` | P17.7: whole suite in three browsers, on Linux CI | owner's review |
-| #509 | | Dependabot: Radix dialog alone. **Don't merge** | replaced by #523 |
+| **#527** | `6c7f330b` | P16.4 Change Request: `GET …/scan` and `…/scan/pages/{page}/image` | owner's review |
+| **#529** | `cd37d147` | P16.4 backend (**base #527**) | owner's review, then again after #527 merges |
+| **#530** | `940b1608` | P16.4 screen (**base #529**), ticks P16.4, S‑43, T16.U1 | owner looks at the screen; the "Browsers" run |
+| **#528** | `f4767295` | A colour PDF page of 18.75 to 20 MP crashed the `ocr` step | owner's review |
 | #217, #218 → #219 → #370 | | Security headers; landing page and legal pages (drafts) | P17.8 legal open items |
 
 ### Waiting on people
@@ -148,6 +147,10 @@ Developer A: "check session_log.md and continue work".
 - **Final Linux run of #491** (51651400182, `68c295e5`): 9/9 green, `auth-sizes` flaky once more in WebKit. Its snapshot showed no error at all. Reading the forms found a real bug: a request that never arrives showed **nothing** on sign-up, forgot and reset password, verify email, creating a draft, the sample files and sign-out. **#526**: 8 unit tests red first, then 62 passed; `playwright test auth.spec auth-sizes onboarding wizard` 29 passed. That this caused the flake is not proven.
 - **The owner approved 12 PRs and gave the standing merge rule.** All 12 merged locally first: 2 tests and the type check failed (#523 with #524). Without #523: 134 files, 1953 passed, build and budgets OK, backend unit 2661 passed (with #523 and #516 in). **Merged:** #522 `c4e110e7`, #524 `8e3fd917`, #521 `0df5beb1`, #501 `52853ea9`, #519 `8c30cb40`, #520 `b9c5611a`, #515 `c903b205`, #525 `a99a6113`, #513 `dab35d3e`, #517 `00c15688`, #518 `e89cdfa8`. `main` had the same tree as the tested one, and its CI is green.
 - **T10.1** (on #516): `playwright test wizard` 15 passed, a ZIP of two tables from upload to its 8 result rows, EN and AR.
+- **Merged after testing them together** (1965 unit tests, 42 browser tests, build, budgets; `main` had the same tree): #523 `c112f9a6`, #516 `0cc3fbaa`, #526 `d374be6f`, #491 `ca660004`. #509 closed.
+- **P16.4 built, test first.** #527: 6 stub tests. #529: 11 red, then unit 2692 passed, integration 986 passed. #530: 1979 unit tests, `playwright test scan-review` 7 passed on a real Arabic page. Findings: Pillow writes a photo's comment back into a re-encoded JPEG (now stripped); a 20 MP page costs 153 MB and 0.4 s, not 60 MB; an `<img src>` would fail once the session needs a refresh, so the image is fetched through the API client; in the first screenshots the page scrolled away from the lower lines (now sticky).
+- **#528**, found while measuring: `pypdf` refuses a colour page over 18.75 MP although our limit is 20 MP. Red first, unit 2662 passed.
+- **Test speed:** the integration suite takes 9 minutes in one process; split over two processes beside the unit tests, all of it takes 6.
 
 ## Session 49 — 2026-12-24 (`D:\Projects\replora`, `.wt-fe`, `.wt-nfr`, `.wt-log`): frontend takeover proposed, #492 and #432 merged, frontend PRs collapsed
 Developer A: "we go all the project together with frontend and backend and finish all the project" (no per-step permission needed).
