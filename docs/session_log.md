@@ -35,7 +35,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 
 ### Next step (in this order)
 1. **Read the owner's replies:** #1 comments after our reply to **8040096425** (posted about 17:20 UTC). We asked if our PRs wait for the owner's separate "merge" after their approval. **Until they answer, wait for it.**
-2. **#491 (P17.7):** read the second Linux run on head `e6935470` (`gh run list --workflow browsers.yml`). It contains #521, #522 and #524. If green, take it out of draft; P17.7 is ticked after those PRs and #491 merge. **Judge WebKit only there:** on Windows it skips links with Tab and reports `SameSite=Lax` as `None`, even on a bare page without our code. The branch contains #522 until that merges.
+2. **#491 (P17.7):** ready for review, head `68c295e5`. Linux run 51647973272 on `e6935470`: 9 of 9 jobs green, 3 flaky. Merge after #521, #522 and #524, then tick P17.7 and T17.7. If `auth-sizes` "phone ar" flakes again in WebKit, read its trace (artifact `traces-webkit-2`). **Judge WebKit only there:** on Windows it skips links with Tab and reports `SameSite=Lax` as `None`, even on a bare page without our code. The branch contains #522 until that merges.
 3. **#509:** close it when #523 merges (#523 replaces it).
 4. **Merge each of our PRs** when it is approved at head and green. #516 goes after #501: it must then point at `main`, and a base change dismisses its approval.
 5. **#518 approved with its three questions answered:** build P16.4 (contract PR with the label `contract-change`, then backend, then the screen). Then tick P16.4 and S‑43 and close G16. **No code before the owner's yes.**
@@ -59,7 +59,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 | **#522** | `8fe85d7a` | Auth forms keep early typing and never submit as GET (bug fix) | owner's review; CI 7/7 green |
 | **#523** | `b07ff71f` | Radix dialog, select and tabs together; delete dialogs load when opened | owner's review; CI 7/7 green |
 | **#525** | `078e2495` | Six frontend test items proven; frontend plan ticks, P11.2, P17.1, T17.1 | owner's review; CI running |
-| #491 | `e6935470` | P17.7: whole suite in three browsers, on Linux CI (draft) | its `Browsers` run |
+| #491 | `68c295e5` | P17.7: whole suite in three browsers, on Linux CI | owner's review; after #521, #522, #524 |
 | #217, #218 → #219 → #370 | | Security headers; landing page and legal pages (drafts) | P17.8 legal open items |
 | **#524** | `d92154e7` | Signing out no longer says the session expired | owner's review; CI 7/7 green |
 | #509 | | Dependabot: Radix dialog alone. **Don't merge** | replaced by #523 |
@@ -154,6 +154,7 @@ Developer A: "check session_log.md and continue work".
 - **Developer A: "go ahead with P17.7 then the 6 frontend tests".**
   - **#491** `e6935470`: WebKit's contrast failure was axe measuring a button while it faded from disabled to enabled (probe: opacity 0.89–0.94 at that moment), so the axe helper waits for transitions. A replay retry uploaded the same names again (two options per name; not two open lists, as written before), so names are now unique per run. Firefox: axe crashed 5 of 40 settings pages, 0 of 80 without axe, so Firefox gets 2 retries. `replay -g "axe: replay|compatible replay"` in WebKit: 8 passed.
   - **#525** `078e2495`: T9.5, T9.U1, T10.2, T10.4, T10.U1, T10.U2 ticked. `playwright test mfa members.spec uploads` 25 passed, 2 failed (the stale PNG test, fixed in #521); 19 unit files, 257 passed. Four sub-points reworded to what the product does (listed in the PR for the owner).
+  - **Linux run 51647973272 on `e6935470`: 9/9 jobs green** (Chromium 475, Firefox 473, WebKit 472 passed). Flaky: `empty-states` twice (test race, fixed in `68c295e5`, 19 passed in three browsers) and `auth-sizes` "phone ar" in WebKit once: no field error for 15 s, cause unknown, 36/36 local repeats passed. The workflow now keeps traces.
   - **Safari:** clicking a button there does not focus it, so closing a dialog opened by mouse leaves nothing focused (seen in WebKit on Windows only; not fixed, small).
 
 ## Session 49 — 2026-12-24 (`D:\Projects\replora`, `.wt-fe`, `.wt-nfr`, `.wt-log`): frontend takeover proposed, #492 and #432 merged, frontend PRs collapsed
