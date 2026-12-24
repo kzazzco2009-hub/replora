@@ -197,27 +197,27 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 - [x] T9.1 Each UI kit component renders, handles keyboard input and has an accessible name. It is tested in both `dir=ltr` and `dir=rtl`. *(met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`; UI kit unit tests (#48, #49))*
 - [x] T9.2 The theme toggle persists, the system preference is respected, and there is no flash (SSR snapshot has the correct class before hydration). *(met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`; theme tests (#149))*
 - [x] T9.3 i18n: every key exists in both `ar.json` and `en.json` (key parity test), plurals are handled for Arabic forms (zero, one, two, few, many, other), and number and date formatting is checked per locale. *(met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`; key parity test (#149))*
-- [ ] T9.4 The error code mapper has a translation for every backend error code in the contract (parity test against `contracts/error-codes.json`).
+- [x] T9.4 The error code mapper has a translation for every backend error code in the contract (parity test against `contracts/error-codes.json`). *(`error-messages-parity.test.ts` and `messages-parity.test.ts`, 306 passed on `4380a809`)*
 
 **E2E (Playwright, mocked API)**
-- [ ] T9.5 Auth screens: sign up, sign in, sign out, plus validation errors, on phone, tablet and laptop.
+- [x] T9.5 Auth screens: sign up, sign in, sign out, plus validation errors, on phone, tablet and laptop. *(`e2e/auth-sizes.spec.ts`, 390/820/1280 px, EN and AR; passed on the real backend with the production build of `4380a809`, 2026-12-24)*
 - [x] T9.6 A protected route redirects to sign-in and returns to the original URL after login (open-redirect safe). *(#339: `safe-return-to.test.ts`, `proxy.test.ts`, `sign-in-form.test.tsx`, 39 passed; stricter `returnTo` in #341)*
 - [x] T9.7 Responsive shell: sidebar at 1440, rail at 820, bottom nav at 390. There is no horizontal scroll at 320 px. *(#345 `e2e/shell.spec.ts` (sidebar 1440, rail 820, bottom bar 390) and #361 `e2e/narrow.spec.ts` (every screen at 320 px, EN and AR, 49 passed twice))*
-- [ ] T9.8 Skeletons show while loading (artificial MSW delay) and the CLS measured by Playwright is < 0.05.
+- [x] T9.8 Skeletons show while loading (artificial MSW delay) and the CLS measured by Playwright is < 0.05. *(`e2e/shell.spec.ts`, 390 and 1280 px, EN and AR; passed on the real backend with the production build of `4380a809`, 2026-12-24)*
 - [x] T9.9 The language switch keeps the current page, and `dir` flips. The layout is mirrored (icons with direction flip, numbers and code stay LTR). *(met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`; locale switch tests (#149))*
 
 ## Phase 10 — Frontend core flow
 **E2E (mocked, then real backend at P10.8)**
 - [ ] T10.1 Full wizard: upload ZIP, describe, review plan, approve, run, results. The acceptance data shows 4 colored statuses. Tested on phone, tablet and laptop × AR and EN × light and dark.
-- [ ] T10.2 Upload edge cases: wrong type, oversize, 11 files (over the limit), network drop mid-upload (retry), duplicate file.
+- [x] T10.2 Upload edge cases: wrong type, oversize, 11 files (over the limit), network drop mid-upload (retry), duplicate file. *(`e2e/uploads.spec.ts`, EN and AR, 17 passed; real backend, production build of `4380a809`, 2026-12-24)*
 - [x] T10.3 Validation errors are shown at the correct node in the pipeline rail. *(met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`)*
 - [x] T10.4 The approve button is disabled until review. A changed plan requires re-approval. *(met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`)*
 - [x] T10.5 Cancel during a run gives the CANCELLED UI. FAILED, PARTIAL and NEEDS_REVIEW have distinct explanations and next actions. *(met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`)*
 - [x] T10.6 Results table: a 100k-row result is server-paged (100 rows per page, a page in < 1 s) and the search finds a row in it in < 1 s, with sticky header and RTL column order. No client-side virtualization: the browser never holds more than one page (2026-12-08). *(server-paged, 100 rows a page, as worded in #362; met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`)*
-- [ ] T10.7 Empty states for no files, no runs and no workflows each have a primary action.
-- [ ] T10.8 Browser back and forward works through the wizard. A refresh mid-wizard keeps the draft.
+- [x] T10.7 Empty states for no files, no runs and no workflows each have a primary action. *(`e2e/empty-states.spec.ts`, a new user at 390 px, EN and AR; passed on the real backend with the production build of `4380a809`, 2026-12-24)*
+- [x] T10.8 Browser back and forward works through the wizard. A refresh mid-wizard keeps the draft. *(`e2e/history.spec.ts`, EN and AR; passed on the real backend with the production build of `4380a809`, 2026-12-24)*
 - [x] T10.9 Integration against the real local backend: the full suite passes with MSW disabled. *(P10.8: met in the frontend's G9/G10 audit (#339, no gap found); `playwright test` against the real backend 253 passed on `1bcb87d`, MSW off)*
-- [ ] T10.10 Times show in the user's timezone (test with `Africa/Cairo` and `Asia/Riyadh`). The DST transition displays correctly.
+- [x] T10.10 Times show in the user's timezone (test with `Africa/Cairo` and `Asia/Riyadh`). The DST transition displays correctly. *(`e2e/time-zones.spec.ts`, both zones, EN and AR, both sides of each 2026 clock change in Cairo; passed on the real backend with the production build of `4380a809`, 2026-12-24)*
 - [x] T10.11 Onboarding: a new user sees "Try it with sample files" and completes the sample run in AR and EN. After dismissal it stays hidden, and it can be reopened from Settings → Getting started (P10.9). *(#346 `e2e/onboarding.spec.ts`, EN and AR: dismiss, reopen from Settings, the sample run to its results; wording per #362)*
 
 ## Phase 11 — UX iteration and accessibility
@@ -259,10 +259,10 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 - [x] T15.4 DOC: per D5 (either the conversion path tests, or a clear "unsupported" error test). *(`FILE_LEGACY_OFFICE`: `test_detect_documents.py::test_old_word_and_powerpoint_files_get_the_convert_guidance`, `test_document_pipelines.py::test_old_word_and_powerpoint_files_are_refused_at_upload`)*
 
 ## Phase 16 — Images and OCR
-- [ ] T16.1 Decompression bomb (> 20 MP) is rejected before decode. Truncated image gives a clean error.
-- [ ] T16.2 EXIF (GPS) is stripped from any image output.
-- [ ] T16.3 OCR holdout set: AR and EN accuracy ≥ the agreed thresholds. Low confidence gives NEEDS_REVIEW.
-- [ ] T16.4 OCR page limit: 20 pages OK, 21 fail.
+- [x] T16.1 Decompression bomb (> 20 MP) is rejected before decode. Truncated image gives a clean error. *(2026-12-24, `main` `827d8e02`: `test_detect_images.py::test_too_many_pixels_are_refused_before_decode`, `::test_a_truncated_jpeg_is_corrupt`; inside a PDF: `test_ocr_operation.py::test_a_page_image_over_20_megapixels_is_refused_before_decode`)*
+- [x] T16.2 EXIF (GPS) is stripped from any image output. *(No operation writes an image, so no EXIF can reach an output; the test fails if one is ever added: `test_ops_registry.py::test_no_operation_writes_an_image`)*
+- [x] T16.3 OCR holdout set: AR and EN accuracy ≥ the agreed thresholds. Low confidence gives NEEDS_REVIEW. *(Holdout on the shipping engine: CER AR 3.97 % (≤ 8 %), EN 0.03 % (≤ 3 %); 15 Arabic phone photos: mean 2.36 % (session log, Session 47, #1 7716679118). CI: `test_ocr_engine.py`, `test_ocr_operation.py::test_low_confidence_lines_name_their_pages`, `test_document_pipelines.py::test_a_scan_read_as_arabic_always_stops_for_review`. The real-page set of D6 stays a launch condition)*
+- [x] T16.4 OCR page limit: 20 pages OK, 21 fail. *(`test_ocr_operation.py::test_20_pages_pass_and_21_fail_before_any_is_read`; one `ocr` node per plan: `test_validator_limits.py::test_one_ocr_node_per_plan`)*
 
 ## Phase 17 — Hardening
 - [ ] T17.1 Full regression (all phases) is green on SQLite and Postgres.

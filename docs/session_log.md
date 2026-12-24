@@ -35,7 +35,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 
 ### Next step (in this order)
 1. **Read the owner's replies:** #1 comments after our reply to **8040096425** (posted about 17:20 UTC). We asked if our PRs wait for the owner's separate "merge" after their approval. **Until they answer, wait for it.**
-2. **#491 (P17.7):** read the `Browsers` run on Linux (9 jobs, head `6002f606`): `gh run list --workflow browsers.yml`. Fix what fails, then take it out of draft. **Judge WebKit only there:** on Windows it skips links with Tab and reports `SameSite=Lax` as `None`, even on a bare page without our code. The branch contains #522 until that merges.
+2. **#491 (P17.7):** first Linux run (`6002f606`, run 51638287702): 5 of 9 jobs green. Left: merge #521 (stale upload test) and #524 (sign-out) into the branch; WebKit `replay.spec.ts` (axe contrast on a primary button, two option lists open at once); Firefox crashed once in `axe: settings laptop dark ar` (passed on retry). Then rerun and take it out of draft. **Judge WebKit only there:** on Windows it skips links with Tab and reports `SameSite=Lax` as `None`, even on a bare page without our code. The branch contains #522 until that merges.
 3. **#509:** close it when #523 merges (#523 replaces it).
 4. **Merge each of our PRs** when it is approved at head and green. #516 goes after #501: it must then point at `main`, and a base change dismisses its approval.
 5. **#518 approved with its three questions answered:** build P16.4 (contract PR with the label `contract-change`, then backend, then the screen). Then tick P16.4 and S‑43 and close G16. **No code before the owner's yes.**
@@ -60,6 +60,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 | **#523** | `b07ff71f` | Radix dialog, select and tabs together; delete dialogs load when opened | owner's review; CI 7/7 green |
 | #491 | `6002f606` | P17.7: whole suite in three browsers, on Linux CI (draft) | its `Browsers` run |
 | #217, #218 → #219 → #370 | | Security headers; landing page and legal pages (drafts) | P17.8 legal open items |
+| **#524** | `d92154e7` | Signing out no longer says the session expired | owner's review; CI running |
 | #509 | | Dependabot: Radix dialog alone. **Don't merge** | replaced by #523 |
 
 ### Waiting on people
@@ -146,6 +147,9 @@ Developer A: "check session_log.md and continue work".
 - **Developer A: "continue".** Merged **#504** `c3aca752` (Next 16.5.3), **#508** `d8e11f57` (FastAPI 0.168.4), **#507** `23050409` (Lighthouse 13.9.1), **#506** `d76a253d` (uvicorn 0.58.0). #506 needed `@dependabot recreate`.
 - **#523** `deps/radix-together` `b07ff71f`: dialog, select and tabs together, so one copy of each Radix package. `playwright test replay keyboard members save-run golden-flow history` 55 passed. With #519 it first put Files at 201.8 KB, so the file and account delete dialogs now use `LazyDialog`: #519 + #523 has 0 pages over, largest 191.6 KB. After that change: `csp keyboard replay` 49 passed, unit files 97 passed.
 - **#491, Firefox:** the 9 axe failures were Playwright's Firefox crashing when axe checks the label of a file input (isolated rule by rule; the app itself works), so only Firefox leaves that input out. The layout-shift self-test runs in Chromium only (the others have no such API). MFA passes with #522. Rerun: 17 passed, 1 skipped. New workflow `browsers.yml`: 3 browsers × 3 shards on Linux, weekly, by hand, and on PRs that change it.
+- **First Linux run of #491:** Chromium, Firefox and WebKit each passed most of the suite; it found a real bug. After a sign-out the old page refetched, got a 401 and showed "session expired". **#524** `d92154e7`: test red first, then `playwright test sign-out auth-sizes mfa storage-security` 12 passed, 44 unit tests passed.
+- **WebKit on Windows:** `replay.spec.ts` 3 failed, 5 passed, 7 did not run: closing the dialog after a mouse click does not return the focus to "Run again" (line 277). Cause not proven yet.
+- **Developer A: "tick any finished steps on local plan.md".** 42 boxes ticked on this branch, each with its evidence: `docs/plan.md` P11.2, P16.1, P16.2; `docs/testing.md` 11 (the same lines as #517 and #521); `docs/frontend/plan.md` 6; `docs/frontend/testing.md` 22. Unit files behind the frontend ones: 29 files, 656 passed. Not ticked, a sub-point is unproven: frontend T9.3, T9.5, T9.U1, T10.2, T10.4, T10.U1, T10.U2, T17.F1, P17.5. **The frontend ticks and P11.2 are not on `main` and in no PR yet.**
 
 ## Session 49 — 2026-12-24 (`D:\Projects\replora`, `.wt-fe`, `.wt-nfr`, `.wt-log`): frontend takeover proposed, #492 and #432 merged, frontend PRs collapsed
 Developer A: "we go all the project together with frontend and backend and finish all the project" (no per-step permission needed).
