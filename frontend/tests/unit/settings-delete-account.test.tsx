@@ -102,7 +102,7 @@ describe.each([
     const expired = vi.fn();
     onSessionExpired(expired);
     show();
-    confirm(openDialog());
+    confirm(await openDialog());
     await vi.waitFor(() => expect(replace).toHaveBeenCalled());
 
     expect(await refreshSession()).toBe(false);
