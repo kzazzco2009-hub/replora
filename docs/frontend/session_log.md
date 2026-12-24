@@ -550,3 +550,10 @@ Source: `docs/frontend/security-review.md` (P17.5). Nothing ticked.
 - Skipped (not frontend-only or not XS): G4 (Vercel settings, Developer A), G5 (error-tracking SDK, M), G6 (#418 is Developer B's PR), G8 (e2e in CI, M).
 - Checks: vitest on the new test 17 passed; typecheck, lint, format:check clean.
 - Follow-up on the same branch: `.github/rulesets/main.json` now requires `Semgrep (frontend)`. `backend/tests/unit/test_repo_rules.py` 2 passed (the required checks equal the CI job names). The live ruleset does not change on merge: the admin runs the `gh api -X PUT` in `.github/rulesets/README.md`.
+
+---
+
+## Frontend — 2026-12-15: `/new-run` under the NFR-8 budget (`perf/new-run-bundle-nfr8`)
+- `components/features/describe/lazy-describe.tsx`: the Describe step (Select, draft screens, AI prompt) loads on demand; the wizard starts the fetch once there is a ready file, and renders the step in the first frame when the code is there (the first attempt, a lazy Select, broke Tab after picking a template).
+- `pnpm build && pnpm budgets`: `/new-run` **228.0 → 185.4 KB**. Unchanged and not touched: workflows/[id] 219.8 → 220.0, settings/members 220.1 → 219.7, runs/[id] 205.3, review 203.8, results 202.7. `messages.precompile` not applied (under budget without it).
+- Checks: vitest on new-run, describe, draft, wizard and lazy-describe 89 passed; Playwright (production build) wizard, golden-flow, keyboard 41 passed; typecheck, lint, format:check clean. Nothing ticked.

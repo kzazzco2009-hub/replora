@@ -38,7 +38,7 @@ pnpm analyze                 # next experimental-analyze --output; writes .next/
 
 | Signed-in page | JS KB (gzip) |
 |---|---|
-| new-run | 227.9 **over** |
+| new-run | 227.9 **over** (185.4 on 2026-12-15, see below) |
 | workflows/[id] | 218.9 **over** |
 | settings/members | 218.6 **over** |
 | runs/[id]/results | 209.8 **over** |
@@ -49,7 +49,7 @@ pnpm analyze                 # next experimental-analyze --output; writes .next/
 | home | 184.1 |
 | runs, workflows, settings, settings/security, settings/data | 178.7–183.7 |
 
-This is the `next build` number (what the browser needs for that route), not Lighthouse's "JS KB", which counts every script fetched while loading. #385 takes about 11 KB off review, progress and results; it is not on `main` yet.
+This is the `next build` number (what the browser needs for that route), not Lighthouse's "JS KB", which counts every script fetched while loading. #385 (since merged) took about 11 KB off review, progress and results.
 
 **Lighthouse budgets (NFR‑4, NFR‑5, NFR‑8):** the targets were already in `pnpm lighthouse`'s report ("Below target"). The run now also adds each miss as a `budget warning` annotation of the Playwright test. It stays green; nothing fails on a score.
 
@@ -119,10 +119,15 @@ Next, React and TanStack Query are about 175 KB of every screen; the app's own c
 
 ### Tried or checked, not applied
 
-- **Loading Describe's Select when a template is picked** (committed, then reverted): `/new-run` first load went from 221 to 189 KB. But Tab pressed right after picking a template left the page, because the fields did not exist yet (the keyboard golden flow failed). Fetching the chunk on entering the step did not fix it. This is still the biggest saving open on any screen; it needs a loader that renders the fields at once when the code is there.
+- **Loading Describe's Select when a template is picked** (committed, then reverted; solved on 2026-12-15 by loading the whole Describe step, see the next section): `/new-run` first load went from 221 to 189 KB. But Tab pressed right after picking a template left the page, because the fields did not exist yet (the keyboard golden flow failed). Fetching the chunk on entering the step did not fix it. This is still the biggest saving open on any screen; it needs a loader that renders the fields at once when the code is there.
 - **next-intl `messages.precompile`** (built and measured, then reverted): another 9 KB off every screen, by dropping the ICU parser. Not applied: it is an experimental flag that swaps the formatter for the whole app, and it does not support `t.raw`. Worth its own PR with a check that every message renders the same.
 - **Icons one by one:** not changed. Imports are already tree-shaken (3–6 KB of lucide per screen).
 - **Legacy JavaScript** (Lighthouse estimates 14 KiB): not changed. It is inside Next's framework chunk; Next's own polyfill module is 0.6 KB gzip.
 - **Only the needed messages per screen:** not done. They travel in the HTML, not in the JS (about 10 KB en and 11 KB ar gzip). One provider serves every route, and components read keys across namespaces (`errors.*` by code), so splitting it is not clean.
 - **Results table body, tabs:** left as they are. They are the first paint of that screen.
 
+## `/new-run` under budget (2026-12-15)
+
+`/new-run` first load: **228.0 → 185.4 KB** gzip (`pnpm build && pnpm budgets`, `main` `2217f2ec`). The Describe step (`describe-step.tsx`: the Select, the draft screens, AI prompt) is no longer in the page's first load: `components/features/describe/lazy-describe.tsx` imports it on demand. The wizard starts the fetch as soon as there is one ready file, and when the code is already there the step renders in the first frame, so there is no skeleton and a Tab right after "Next" finds the fields (the failure that reverted the first attempt). Without a file, or on a slow link, a skeleton shows until the code arrives.
+
+Other signed-in pages over budget, unchanged and not touched: workflows/[id] 220.0, settings/members 219.7, runs/[id] 205.3, review 203.8, results 202.7. `messages.precompile` (9 KB) was not applied: the page is under budget without it.
