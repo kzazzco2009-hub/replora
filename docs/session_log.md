@@ -20,6 +20,8 @@ Add one entry per session, newest at the top. For each step, record what was don
 ---
 
 ## Current status
+> **Newer than this table: read Session 49 (2026-12-24) first.**
+
 *State at the end of Session 48 (2026-12-15, about 11:00 UTC). **Start the next session here.** Nothing is running locally (cold-start sampling finished).*
 
 **Progress (`main` `ed4b5cb1`, which now holds #478 and #469):**
@@ -118,6 +120,18 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 **Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 19–41 are in the archive too.
 
 ---
+
+## Session 49 — 2026-12-24 (`D:\Projects\replora`, `.wt-fe`, `.wt-nfr`, `.wt-log`): frontend takeover proposed, #492 and #432 merged, frontend PRs collapsed
+Developer A: "we go all the project together with frontend and backend and finish all the project" (no per-step permission needed).
+- **Read** (after 7732481152): #1 **7739611214** (2026-12-15: #494 ruleset line added, #502 ready, #503 waited for the quota) and **8028232054** (2026-12-24: the frontend developer proposes that Developer A takes the frontend track; they keep product decisions, a look at each new screen before it merges, and the second review; gates approved together). **Not answered yet:** the reply and the ownership PR (`CLAUDE.md`, `decisions.md`) wait for Developer A's terms.
+- **Ruleset 28143100** (read from the API): 1 approving review, stale approvals dismissed on push, 5 required checks, `current_user_can_bypass: never`. So every PR by Developer A still needs the other account's approval, whatever we agree on roles.
+- **Merged** (approved at head, CI green, merge commits): **#492** `f82e962b`, **#432** `7ec5aa69`.
+- **#494** `d40e32d8` = #494 + #502 + #503 + `main`. They conflicted only in `docs/frontend/session_log.md`; outside it the diff against `main` is line-identical to the three PRs (206 lines). Local checks on that tree (`.wt-fe`, Windows): vitest in 2 shards 1886 passed, 18 failed (all `check-build`, #490, before #492 was merged in), then `check-build rail run-plan run-progress workflow` 179 passed; typecheck, lint, format:check, gitleaks clean. Playwright G2 change not run. Our "changes requested" review stands until Developer A approves.
+- **Flaky test (follow-up, not blocking):** `lazy-describe.test.tsx` failed twice: `findByRole` waits 1 s and the cold import takes longer on a busy PC. Changing only that timeout to 15 s made it pass; it also passed in the full run.
+- **#499** `f3d72759`: `main` merged, conflict-only (`decisions.md`, both rows kept). It had no reviews.
+- **#390** and #499 merge cleanly with `main` `7ec5aa69`.
+- **Noted:** the newest file in `Backups/` is 2026-12-14, so the weekly D12 backup looks overdue. `Backups/` is untracked and not ignored: add files by name. The PC had 0.8 GB free memory: keep to 2–4 vitest workers.
+- **Next:** (1) Developer A approves #494 at `d40e32d8`, then merge; an admin adds `Semgrep (frontend)` to the live ruleset. (2) The other account approves #390, then #499 and #501. (3) Reply to 8028232054, then the ownership PR. (4) Fix the flaky test. (5) Dependabot #384, #504–#512. (6) NFR-8 on the five pages over budget, then the OCR language choice and P16.4 after #390.
 
 ## Session 48 — 2026-12-15 (`D:\Projects\replora`, `.wt-s1b`, `.wt-p16`, `.wt-hobby`, `.wt-d6`, `.wt-uptime`): frontend replies, stacks collapsed, conflicts resolved
 Developer A: "check all frontend replies from the last one we send", then "ok go ahead".
