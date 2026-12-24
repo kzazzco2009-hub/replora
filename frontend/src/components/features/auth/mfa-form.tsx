@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getApiClient } from "@/lib/api/client";
@@ -14,6 +14,7 @@ import { isApiError } from "@/lib/api/problem";
 import { meQueryKey } from "@/lib/api/use-me";
 import { normalizeDigits } from "@/lib/normalize-digits";
 import { safeReturnTo } from "@/lib/safe-return-to";
+import { useMounted } from "@/lib/use-mounted";
 import { AuthCard } from "./auth-card";
 import { FormAlert } from "./form-alert";
 import { useFormErrors } from "./use-form-errors";
@@ -39,14 +40,16 @@ export function MfaForm() {
   const returnTo = searchParams.get("returnTo");
 
   const [useRecovery, setUseRecovery] = useState(false);
-  const [code, setCode] = useState("");
-  const [recoveryCode, setRecoveryCode] = useState("");
+  // Read from the DOM: text typed before React loads never reaches state.
+  const codeRef = useRef<HTMLInputElement>(null);
+  // Before React loads, a submit would only reload the page.
+  const ready = useMounted();
 
   const mutation = useMutation({
     mutationFn: async () => {
       const body = useRecovery
-        ? { recovery_code: recoveryCode }
-        : { code: normalizeDigits(code) };
+        ? { recovery_code: codeRef.current!.value }
+        : { code: normalizeDigits(codeRef.current!.value) };
       const { data } = await getApiClient().POST("/api/v1/auth/mfa/challenge", {
         body,
       });
@@ -89,6 +92,8 @@ export function MfaForm() {
     <AuthCard heading={t("auth.mfa.heading")}>
       <form
         ref={formRef}
+        // Never GET: what is typed must not be able to reach a URL.
+        method="post"
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
@@ -109,22 +114,25 @@ export function MfaForm() {
         ) : null}
         {useRecovery ? (
           <Input
+            key="recovery"
             label={t("auth.mfa.recoveryLabel")}
             autoComplete="off"
             required
-            value={recoveryCode}
-            onChange={(event) => setRecoveryCode(event.target.value)}
+            ref={codeRef}
             error={fieldMessage("recovery_code")}
           />
         ) : (
           <Input
+            key="code"
             label={t("auth.mfa.codeLabel")}
             dir="ltr"
             inputMode="numeric"
             autoComplete="one-time-code"
             required
-            value={code}
-            onChange={(event) => setCode(normalizeDigits(event.target.value))}
+            ref={codeRef}
+            onChange={(event) => {
+              event.target.value = normalizeDigits(event.target.value);
+            }}
             error={fieldMessage("code")}
           />
         )}
@@ -137,8 +145,9 @@ export function MfaForm() {
         </button>
         <Button
           type="submit"
+          className="transition-none"
           aria-busy={mutation.isPending}
-          disabled={mutation.isPending}
+          disabled={!ready || mutation.isPending}
         >
           {mutation.isPending ? (
             <Loader2

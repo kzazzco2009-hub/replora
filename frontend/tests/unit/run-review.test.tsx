@@ -90,6 +90,30 @@ describe.each([
     ).toBe(`/${locale}/runs/${RUN_ID}`);
   });
 
+  it("sends one approval for a double click", async () => {
+    const keys: (string | null)[] = [];
+    server.events.on("request:start", ({ request }) => {
+      if (request.url.endsWith("/approve"))
+        keys.push(request.headers.get("Idempotency-Key"));
+    });
+    renderReview();
+    const approve = await screen.findByRole("button", { name: labels.approve });
+    await waitFor(() => expect(approve.hasAttribute("disabled")).toBe(false));
+    fireEvent.click(approve);
+    const dialog = await screen.findByRole("dialog", {
+      name: labels.confirmTitle,
+    });
+    const confirmed = within(dialog).getByRole("button", {
+      name: labels.approve,
+    });
+    fireEvent.click(confirmed);
+    fireEvent.click(confirmed);
+    await screen.findByRole("link", { name: labels.openRun });
+    server.events.removeAllListeners();
+
+    expect(keys).toEqual([expect.stringMatching(/^[0-9a-f-]{36}$/)]);
+  });
+
   it("requires a reload before approving a changed plan", async () => {
     setScenario("runs_approve", "PLAN_HASH_MISMATCH");
     renderReview();

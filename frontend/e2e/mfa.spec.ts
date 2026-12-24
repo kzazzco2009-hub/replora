@@ -30,32 +30,42 @@ async function enroll(page: Page, locale: Locale): Promise<string> {
   return secret;
 }
 
-for (const locale of ["en", "ar"] as const) {
-  const t = translator(locale);
+/** T9.5: the challenge and its error on phone, tablet and laptop. */
+const sizes = {
+  phone: { width: 390, height: 844 },
+  tablet: { width: 820, height: 1180 },
+  laptop: { width: 1280, height: 800 },
+};
 
-  test(`enroll, then a wrong code fails and a TOTP code signs in (${locale})`, async ({
-    page,
-  }) => {
-    const email = newEmail();
-    await signUpAndVerify(page, locale, email, "Mfa User");
-    await signIn(page, locale, email, password);
-    await expect(page).toHaveURL(new RegExp(`/${locale}$`));
-    const secret = await enroll(page, locale);
-    await signOut(page, locale, "Mfa User");
+for (const [size, viewport] of Object.entries(sizes)) {
+  for (const locale of ["en", "ar"] as const) {
+    const t = translator(locale);
 
-    await signIn(page, locale, email, password);
-    await expect(page).toHaveURL(new RegExp(`/${locale}/mfa`));
-    const code = page.getByLabel(t("auth.mfa.codeLabel"));
-    const verify = page.getByRole("button", { name: t("auth.mfa.submit") });
-    await code.fill(wrongCode(secret));
-    await verify.click();
-    await expect(
-      page.getByText(t("errors.problem.MFA_CODE_INVALID")),
-    ).toBeVisible();
+    test(`enroll, then a wrong code fails and a TOTP code signs in (${size} ${locale})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      const email = newEmail();
+      await signUpAndVerify(page, locale, email, "Mfa User");
+      await signIn(page, locale, email, password);
+      await expect(page).toHaveURL(new RegExp(`/${locale}$`));
+      const secret = await enroll(page, locale);
+      await signOut(page, locale, "Mfa User");
 
-    // The enrollment used this step's code; the next step's is accepted and unused.
-    await code.fill(totpAt(secret, currentStep() + 1));
-    await verify.click();
-    await expect(page).toHaveURL(new RegExp(`/${locale}$`));
-  });
+      await signIn(page, locale, email, password);
+      await expect(page).toHaveURL(new RegExp(`/${locale}/mfa`));
+      const code = page.getByLabel(t("auth.mfa.codeLabel"));
+      const verify = page.getByRole("button", { name: t("auth.mfa.submit") });
+      await code.fill(wrongCode(secret));
+      await verify.click();
+      await expect(
+        page.getByText(t("errors.problem.MFA_CODE_INVALID")),
+      ).toBeVisible();
+
+      // The enrollment used this step's code; the next step's is accepted and unused.
+      await code.fill(totpAt(secret, currentStep() + 1));
+      await verify.click();
+      await expect(page).toHaveURL(new RegExp(`/${locale}$`));
+    });
+  }
 }

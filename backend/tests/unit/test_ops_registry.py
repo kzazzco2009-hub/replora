@@ -104,7 +104,8 @@ def test_ocr_reads_an_image_into_a_document_and_records_itself(monkeypatch):
     assert document.blocks == [{"page": 1, "line": 1, "text": "نص", "confidence": 0.9}]
     assert document.source == {"file": "a.png", "ops": ["ocr@1"]}
     assert seen == ["ar"]
-    assert contract.params_schema["properties"]["language"]["enum"] == ["ar", "en"]
+    language = contract.params_schema["properties"]["language"]
+    assert (language["enum"], language["default"]) == (["ar", "en"], "ar")
 
 
 WRITERS = {"report_csv", "summary_json", "bundle_zip", "export_csv", "export_xlsx"}

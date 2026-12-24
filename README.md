@@ -6,7 +6,7 @@ AI-assisted file workflow automation. Describe a task in Arabic or English, revi
 | Path | Owner | Contents |
 |---|---|---|
 | `backend/` | Developer A | FastAPI, Python 3.14, `uv` (from P0.3) |
-| `frontend/` | Developer B | Next.js, TypeScript, Tailwind v4, `pnpm` (from P0.4) |
+| `frontend/` | Developer A | Next.js, TypeScript, Tailwind v4, `pnpm` (from P0.4) |
 | `contracts/` | both | OpenAPI, JSON schemas, fixtures, error codes (from P0.5) |
 | `docs/` | both | Plan, testing, security, design, API contract, decisions, session log |
 

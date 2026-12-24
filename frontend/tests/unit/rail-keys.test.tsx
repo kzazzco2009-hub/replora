@@ -109,7 +109,7 @@ describe.each([
     // A native button turns Enter into a click.
     fireEvent.click(document.activeElement!);
     expect(
-      within(screen.getByRole("dialog")).getByText(
+      within(await screen.findByRole("dialog")).getByText(
         labels.stepOf.replace("{position}", "2").replace("{total}", "3"),
       ),
     ).toBeTruthy();

@@ -129,6 +129,19 @@ describe("DescribeStep behavior", () => {
     );
   });
 
+  it("keeps an invalid draft from approval and says why", async () => {
+    setScenario("runs_create", "DRAFT_INVALID");
+    renderStep();
+    await chooseTemplateAndAssignBoth();
+    fireEvent.click(screen.getByRole("button", { name: "Create draft" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Review" }));
+
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      messages.errors.problem.DRAFT_INVALID,
+    );
+    expect(push).not.toHaveBeenCalled();
+  });
+
   it("doesn't offer the same file for two inputs", async () => {
     renderStep();
     await chooseTemplate("Match orders with payments");

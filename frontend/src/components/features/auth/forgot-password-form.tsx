@@ -3,7 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/routing";
@@ -11,6 +11,7 @@ import { getApiClient } from "@/lib/api/client";
 import { mapProblem } from "@/lib/api/error-messages";
 import { mapFieldErrors } from "@/lib/api/field-errors";
 import { isApiError } from "@/lib/api/problem";
+import { useMounted } from "@/lib/use-mounted";
 import { AuthCard } from "./auth-card";
 import { FormAlert } from "./form-alert";
 import { useFormErrors } from "./use-form-errors";
@@ -18,13 +19,16 @@ import { useFormErrors } from "./use-form-errors";
 export function ForgotPasswordForm() {
   const t = useTranslations();
 
-  const [email, setEmail] = useState("");
+  // Read from the DOM: text typed before React loads never reaches state.
+  const emailRef = useRef<HTMLInputElement>(null);
+  // Before React loads, a submit would only reload the page.
+  const ready = useMounted();
   const [submitted, setSubmitted] = useState(false);
 
   const mutation = useMutation({
     mutationFn: () =>
       getApiClient().POST("/api/v1/auth/password/forgot", {
-        body: { email },
+        body: { email: emailRef.current!.value },
       }),
     onSuccess: () => setSubmitted(true),
   });
@@ -74,6 +78,8 @@ export function ForgotPasswordForm() {
       <form
         ref={formRef}
         noValidate
+        // Never GET: what is typed must not be able to reach a URL.
+        method="post"
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
@@ -100,14 +106,14 @@ export function ForgotPasswordForm() {
           type="email"
           autoComplete="email"
           required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          ref={emailRef}
           error={fieldMessage("email")}
         />
         <Button
           type="submit"
+          className="transition-none"
           aria-busy={mutation.isPending}
-          disabled={mutation.isPending}
+          disabled={!ready || mutation.isPending}
         >
           {mutation.isPending ? (
             <Loader2

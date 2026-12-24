@@ -54,7 +54,7 @@ def test_any_pypdf_failure_on_a_damaged_pdf_is_corrupt(monkeypatch, error):
     def broken(_stream):
         raise error("damaged")
 
-    monkeypatch.setattr("app.files.detect.PdfReader", broken)
+    monkeypatch.setattr("pypdf.PdfReader", broken)
     assert detect(pdf()) == "FILE_CORRUPT"
 
 
