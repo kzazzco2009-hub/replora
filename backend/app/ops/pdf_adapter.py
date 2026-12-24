@@ -14,8 +14,6 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from pypdf import PdfReader
-
 from app.core.engine.executor import OperationError
 from app.core.validation import Issue
 from app.files.detect import unlocked
@@ -36,6 +34,8 @@ Clock = Callable[[], float]
 def parse_pdf(
     data: bytes, source: dict[str, Any], clock: Clock = time.monotonic
 ) -> tuple[Document, list[Issue]]:
+    from pypdf import PdfReader  # loads only for a PDF (NFR-13)
+
     began = clock()
     try:
         reader = PdfReader(io.BytesIO(data))
