@@ -16,3 +16,13 @@ def test_importing_the_app_leaves_the_ocr_stack_unloaded():
     loaded = subprocess.run(command, capture_output=True, text=True, check=True)  # noqa: S603
 
     assert loaded.stdout.strip() == "[]"
+
+
+def test_nothing_loads_pillow_imagemath():
+    """CI ignores CVE-2026-137940 (`ImageMath` division) only while this holds."""
+    code = "import sys, app.main, app.ocr.engine; print('PIL.ImageMath' in sys.modules)"
+
+    command = [sys.executable, "-c", code]  # our own interpreter and code
+    loaded = subprocess.run(command, capture_output=True, text=True, check=True)  # noqa: S603
+
+    assert loaded.stdout.strip() == "False"
