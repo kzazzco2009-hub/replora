@@ -20,11 +20,11 @@ Add one entry per session, newest at the top. For each step, record what was don
 ---
 
 ## Current status
-*State at the end of Session 50 (2026-12-24, about 17:30 UTC). **Start the next session here.** Nothing is running locally. The Session 49 version of this section is in git (`8b486436`).*
+*State at the end of Session 50 (2026-12-24, about 18:00 UTC). **Start the next session here.** Nothing is running locally. The Session 49 version of this section is in git (`8b486436`).*
 
 **Who does what (since 2026-12-24, #1 8030221878 and 8030613113):** Developer A writes all code, frontend and backend. The other developer (`kzazzco2009-hub`, "the owner", the only repo admin) keeps product decisions, looks at each new screen before it merges, and is the second reviewer. Developer A told Claude to go ahead without asking, to submit Developer A's approvals, and to merge once a PR is approved at head with CI green. **Our own PRs always need the owner's approval** (ruleset 28143100); never work around it.
 
-**Progress (`main` `4b1ac669`, CI green):**
+**Progress (`main` `d76a253d`, CI green):**
 
 | | Done | Total | % | After #517 and #521 |
 |---|---|---|---|---|
@@ -35,15 +35,14 @@ Add one entry per session, newest at the top. For each step, record what was don
 
 ### Next step (in this order)
 1. **Read the owner's replies:** #1 comments after our reply to **8040096425** (posted about 17:20 UTC). We asked if our PRs wait for the owner's separate "merge" after their approval. **Until they answer, wait for it.**
-2. **Merge #504 first** (Next 16.5.3; 16.5.2 fixes 5 high-severity advisories), then **#508** (FastAPI 0.168.4) and **#507** (Lighthouse 13.9.1). Reviewed at `6b2d6712`, `4a76c438`, `49b098aa`, CI 7/7, and tested together in the browser. Not merged: the permission check blocked submitting Developer A's approval. If a head moved, review the new version first.
-3. **#506** (uvicorn 0.58.0): rebase asked again; review and merge when green. Dependabot handles about five `@dependabot rebase` requests at a time and drops the rest.
-4. **#509: don't merge.** It breaks the dropdown by keyboard inside the drift dialog (two copies of Radix's focus code). Update dialog, select and tabs together in one PR, then run `playwright test replay keyboard`.
-5. **Merge each of our PRs** when it is approved at head and green. #516 goes after #501: it must then point at `main`, and a base change dismisses its approval.
-6. **#518 approved with its three questions answered:** build P16.4 (contract PR with the label `contract-change`, then backend, then the screen). Then tick P16.4 and S‑43 and close G16. **No code before the owner's yes.**
-7. **After #501 and #516:** run `playwright test wizard` and tick **T10.1** (a ZIP upload through the whole wizard). Then Phases 9 and 10 only need their gates, G9 and G10 (both developers).
-8. **On a quiet computer:** run `results-large` again (100k rows, "next page" under 1 s). It fails on `main` too; most of the time is the API request. If it still fails, look at the preview endpoint.
+2. **#491 (P17.7):** read the `Browsers` run on Linux (9 jobs, head `6002f606`): `gh run list --workflow browsers.yml`. Fix what fails, then take it out of draft. **Judge WebKit only there:** on Windows it skips links with Tab and reports `SameSite=Lax` as `None`, even on a bare page without our code. The branch contains #522 until that merges.
+3. **#509:** close it when #523 merges (#523 replaces it).
+4. **Merge each of our PRs** when it is approved at head and green. #516 goes after #501: it must then point at `main`, and a base change dismisses its approval.
+5. **#518 approved with its three questions answered:** build P16.4 (contract PR with the label `contract-change`, then backend, then the screen). Then tick P16.4 and S‑43 and close G16. **No code before the owner's yes.**
+6. **After #501 and #516:** run `playwright test wizard` and tick **T10.1** (a ZIP upload through the whole wizard). Then Phases 9 and 10 only need their gates, G9 and G10 (both developers).
+7. **On a quiet computer:** run `results-large` again (100k rows, "next page" under 1 s). It fails on `main` too; most of the time is the API request. If it still fails, look at the preview endpoint.
 
-**Can be done while waiting for the owner:** P11.2 and P11.3 (screen critique rounds), P17.4 (Lighthouse; the page sizes are done in #519), and #491 (P17.7): after #522, rerun the three browsers (`pnpm e2e:browsers:full`); left are WebKit `keyboard.spec.ts`, WebKit `SameSite` on Windows, and the Firefox list.
+**Can be done while waiting for the owner:** P11.2 and P11.3 (screen critique rounds), P17.4 (Lighthouse; the page sizes are done in #519), and #491 (step 2).
 
 ### Open PRs
 | PR | Head | What | Waits for |
@@ -58,9 +57,10 @@ Add one entry per session, newest at the top. For each step, record what was don
 | #520 | `42be556a` | The API starts without `openpyxl`, `numpy` and `pypdf` | owner's review; CI 7/7 green |
 | #521 | `4da7e891` | Stale upload test fixed; ticks T9.4, T9.5, T9.8, T10.2, T10.7, T10.8, T10.10 | owner's review; CI 7/7 green |
 | **#522** | `8fe85d7a` | Auth forms keep early typing and never submit as GET (bug fix) | owner's review; CI 7/7 green |
-| #491 | `5cbc26ef` | P17.7 cross-browser suite (draft) | its failures |
+| **#523** | `b07ff71f` | Radix dialog, select and tabs together; delete dialogs load when opened | owner's review; CI 7/7 green |
+| #491 | `6002f606` | P17.7: whole suite in three browsers, on Linux CI (draft) | its `Browsers` run |
 | #217, #218 → #219 → #370 | | Security headers; landing page and legal pages (drafts) | P17.8 legal open items |
-| #504, #506–#509 | | Dependabot | steps 2–4 above |
+| #509 | | Dependabot: Radix dialog alone. **Don't merge** | replaced by #523 |
 
 ### Waiting on people
 | Who | What |
@@ -75,7 +75,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
 2. Code: use a worktree, `git worktree add .wt-x <branch>`, then `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run python -m app.ocr.models`. Without the OCR models, 7 tests fail.
 3. Checks: `uv run pytest -q` and `uv run python -m app.export_openapi --check` in `backend/`; `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` in `frontend/`; for browser tests, `E2E_PRODUCTION=1` with `pnpm exec playwright test <names>` (ports 3000, 3001 and 8000 free).
-4. Worktrees on this PC (all clean and pushed): `.wt-des` #518, `.wt-fe` #516, `.wt-nfr` #520, `.wt-own` #521, `.wt-tick` #519, `.wt-zip` #501, `.wt-p177` #491, `.wt-ocr` (`spike/d6-rapidocr`, keep), `.wt-log` (this log). #513, #515 and #517 have no worktree of their own. `.wt-aud` #522. **Removable:** `.wt-p16` (detached at `main`).
+4. Worktrees on this PC (all clean and pushed): `.wt-des` #518, `.wt-fe` #516, `.wt-nfr` #520, `.wt-own` #521, `.wt-tick` #519, `.wt-zip` #501, `.wt-p177` #491, `.wt-ocr` (`spike/d6-rapidocr`, keep), `.wt-log` (this log). #513, #515 and #517 have no worktree of their own. `.wt-aud` #522, `.wt-p16` #523. `.wt-p177` is detached at #491's head.
 5. Docker Desktop is used for local Postgres 17 (`replora-pg17`, port 55432, stopped; `docker start replora-pg17`; `TEST_DATABASE_URL=postgresql://replora:replora@127.0.0.1:55432/replora_test`), for `pg_dump`/`pg_restore` 17 (`postgres:17` image, `docs/backups.md`), and for ZAP/semgrep. Developer A's step files (outside git): `D:\Projects\18.7.md` (parts A–E), `D:\Projects\18.1.md`.
 6. This PC is often short of memory: use 2–3 vitest workers, and don't trust timing tests while other projects run.
 
@@ -143,6 +143,9 @@ Developer A: "check session_log.md and continue work".
 - **Owner 8040096425 (16:51 UTC):** `Semgrep (frontend)` is now required in the ruleset (6 checks); they are reading #518's questions; they wrote that #514 waits for the owner's "merge", but it had been merged at 14:27. We told them and asked which rule applies.
 - **#491 (P17.7), root cause found:** 8 WebKit failures (sign-up, reset, MFA, empty states) were one real bug, not the guessed `Secure` cookie: text typed before React loaded was lost. Only the sign-in form was protected. **#522** `fix/auth-forms-before-js` `8fe85d7a` gives the other four auth forms the same pattern, and `method="post"` (without it an early Enter on sign-up or reset would submit the password as GET). New tests red first in Chromium (4 failed), then `before-js auth auth-sizes mfa empty-states` in Chromium and WebKit 45 passed; vitest 133 passed. The forms in Settings were not checked. `main` merged into #491 (`5cbc26ef`).
 - **The five remaining updates together** (production build): 66 passed, 3 failed, all "drift replay by keyboard". Without #509: `replay` 15 passed. So **#509 is the cause**, although its CI is green; warning posted on the PR.
+- **Developer A: "continue".** Merged **#504** `c3aca752` (Next 16.5.3), **#508** `d8e11f57` (FastAPI 0.168.4), **#507** `23050409` (Lighthouse 13.9.1), **#506** `d76a253d` (uvicorn 0.58.0). #506 needed `@dependabot recreate`.
+- **#523** `deps/radix-together` `b07ff71f`: dialog, select and tabs together, so one copy of each Radix package. `playwright test replay keyboard members save-run golden-flow history` 55 passed. With #519 it first put Files at 201.8 KB, so the file and account delete dialogs now use `LazyDialog`: #519 + #523 has 0 pages over, largest 191.6 KB. After that change: `csp keyboard replay` 49 passed, unit files 97 passed.
+- **#491, Firefox:** the 9 axe failures were Playwright's Firefox crashing when axe checks the label of a file input (isolated rule by rule; the app itself works), so only Firefox leaves that input out. The layout-shift self-test runs in Chromium only (the others have no such API). MFA passes with #522. Rerun: 17 passed, 1 skipped. New workflow `browsers.yml`: 3 browsers × 3 shards on Linux, weekly, by hand, and on PRs that change it.
 
 ## Session 49 — 2026-12-24 (`D:\Projects\replora`, `.wt-fe`, `.wt-nfr`, `.wt-log`): frontend takeover proposed, #492 and #432 merged, frontend PRs collapsed
 Developer A: "we go all the project together with frontend and backend and finish all the project" (no per-step permission needed).
