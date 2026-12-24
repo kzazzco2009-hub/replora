@@ -118,7 +118,10 @@ function ParamsForm({
   const { formatNumber } = useFormatters();
   const client = useQueryClient();
   const [edits, setEdits] = useState<Record<string, Edit>>({});
-  const [startOpen] = useState(!draft.validation.valid);
+  // A scan read in the wrong language gives wrong text, so that choice is always in view.
+  const [startOpen] = useState(
+    !draft.validation.valid || fields.some(({ name }) => name === "language"),
+  );
   const dirty = Object.keys(edits).length > 0;
   const columns = draft.definition.inputs.flatMap(
     (input) => input.columns ?? [],
@@ -203,7 +206,10 @@ function ParamsForm({
                   error={errorFor(field)}
                   value={
                     edits[fieldId(field)] ??
-                    toEdit(field.kind, node.params[field.name])
+                    toEdit(
+                      field.kind,
+                      node.params[field.name] ?? field.spec.default,
+                    )
                   }
                   onChange={(value) => {
                     save.reset();

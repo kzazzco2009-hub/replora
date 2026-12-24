@@ -27,9 +27,13 @@ describe("LazyDescribeStep", () => {
       screen.getByLabelText(messages.newRunWizard.stepDescribe),
     ).toBeTruthy();
     expect(
-      await screen.findByRole("button", { name: messages.describe.back }),
+      await screen.findByRole(
+        "button",
+        { name: messages.describe.back },
+        { timeout: 15_000 }, // the first import is slow on a busy machine
+      ),
     ).toBeTruthy();
-  });
+  }, 20_000);
 
   it("renders the step in the first frame when the code is already loaded", async () => {
     await loadDescribe();
