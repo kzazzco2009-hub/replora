@@ -564,3 +564,9 @@ Source: `docs/frontend/security-review.md` (P17.5). Nothing ticked.
 - `messages/ar.json` only: the filter operator `one_of` was "أحد القيم", now "إحدى هذه القيم" (the only place the phrase appeared; no filter_rows error copy had it). OCR_* not touched.
 - `ZIP_MEMBERS_SKIPPED` had no plural at all ("بعض الملفات ..."). It now has `one`/`two`/`few`/`many`/`other` forms using `count` and `countText`, as `TABLES_IGNORED` does; `docs/ops_step1_design.md` says the issue carries `count` (and `names`). The backend does not emit this code yet. Rendered for 1, 2, 3, 10, 11, 99, 100, 101 with next-intl: reads correctly for each. English now has the same plural (`one`/`other`, with `countText`) because the Arabic plural made the parity test `T9.3 has the same plural messages in English` fail in CI on the first push; keys identical.
 - Checks: the first push's local run did not include `i18n-forms.test.ts`; the English fix was made from the CI log without a local run (Codespaces hours used up), so CI is the check. Nothing ticked.
+
+---
+
+## Frontend — 2026-12-15: check-build findings use `/` on every OS (`fix/check-build-posix-paths`, #490)
+- `scripts/check-build.ts`: a finding's name is now `path.relative(root, file).split(path.sep).join("/")`, so Windows no longer reports `\`. What the check finds is unchanged.
+- Checks (Linux): `vitest run tests/unit/check-build.test.ts` 23 passed; typecheck, lint, prettier clean. The 18 Windows failures were not rerun (no Windows machine here); Developer B should rerun them on Windows.
