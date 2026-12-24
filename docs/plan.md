@@ -311,7 +311,7 @@ Goal: frozen domain models that both developers rely on.
 
 ### Phase 11 — UI/UX iteration and accessibility (S–M)
 - [x] P11.1 Screenshot matrix: 3 viewports (390, 820, 1440) × 2 themes × 2 languages for every screen (agent-browser or Playwright). *(#354 (workflow detail added to `screens.ts`; `pnpm e2e:shots` 26 passed, 300 shots), on #308)*
-- [ ] P11.2 Critique each screen against the design.md checklist. Record findings in session_log.
+- [x] P11.2 Critique each screen against the design.md checklist. Record findings in session_log. *(2026-12-10: all 25 screens reviewed by Claude, not a person; findings in `docs/frontend/p11-findings.md` and `p11-critique.md` (#421). The open medium findings belong to P11.3)*
 - [ ] P11.3 Iterate: fix, re-shoot, re-critique. At least 2 rounds, and continue until no high or medium findings remain.
 - [x] P11.4 Accessibility: axe has zero serious or critical violations, the whole flow works by keyboard, focus is visible, contrast is AA, `prefers-reduced-motion` is respected, and screen-reader labels exist in both languages. *(#354 (axe on every screen × 2 languages × 2 themes, keyboard, reduced motion: 250 passed, twice) after #332 (F-08); contrast: T11.3)*
 - [ ] P11.5 Usability test of the MVP flow with 3 or more people (AR and EN users). Record the issues and fix them.
@@ -356,7 +356,7 @@ Goal: frozen domain models that both developers rely on.
 - [ ] Tests T16.* pass · Security S‑43 verified · **Gate G16**
 
 ### Phase 17 — Hardening: performance, caching, regression, security audit (M)
-- [ ] P17.1 Full all-format regression suite in CI (SQLite and Postgres).
+- [x] P17.1 Full all-format regression suite in CI (SQLite and Postgres). *(2026-12-24, `main` `d76a253d`, CI run 51636425521, with every format including OCR (#390): SQLite 3615 passed, Postgres 17 3635 passed)*
 - [x] P17.2 Load test (Locust via `uv run locust`) against the agreed targets (testing.md NFR table).
 - [x] P17.3 Query review: `EXPLAIN` on the top 20 queries in Postgres to confirm index usage. Add missing indexes.
 - [ ] P17.4 Frontend performance: Lighthouse CI budgets, bundle analysis, image and font optimization, immutable caching for static assets.

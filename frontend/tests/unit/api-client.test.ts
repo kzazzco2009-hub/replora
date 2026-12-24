@@ -56,6 +56,62 @@ describe("CSRF header injection", () => {
     expect(received).toBe("test-token");
   });
 
+  it.each(["POST", "PUT", "PATCH", "DELETE"] as const)(
+    "sends X-CSRF-Token on %s",
+    async (method) => {
+      setCsrfCookie("test-token");
+      let received: string | null = null;
+      server.use(
+        http.all("/api/v1/auth/me", ({ request }) => {
+          received = request.headers.get("x-csrf-token");
+          return new HttpResponse(null, { status: 204 });
+        }),
+      );
+
+      // Not every method exists on a contract path, so the typed call is widened.
+      const send = client.request as (
+        m: string,
+        url: string,
+      ) => Promise<unknown>;
+      await send(method.toLowerCase(), "/api/v1/auth/me");
+
+      expect(received).toBe("test-token");
+    },
+  );
+
+  it("uses the rotated token after login and logout, and sends it on register", async () => {
+    setCsrfCookie("first");
+    const seen: [string, string | null][] = [];
+    const rotate = (name: string, next: string) =>
+      http.post(`/api/v1/auth/${name}`, ({ request }) => {
+        seen.push([name, request.headers.get("x-csrf-token")]);
+        setCsrfCookie(next);
+        return new HttpResponse(null, { status: 204 });
+      });
+    server.use(
+      rotate("login", "second"),
+      rotate("logout", "third"),
+      rotate("register", "third"),
+    );
+
+    await postLogin();
+    await client.POST("/api/v1/auth/logout");
+    await client.POST("/api/v1/auth/register", {
+      body: {
+        email: "a@example.com",
+        password: "p",
+        display_name: "A",
+        locale: "en",
+      },
+    });
+
+    expect(seen).toEqual([
+      ["login", "first"],
+      ["logout", "second"],
+      ["register", "third"],
+    ]);
+  });
+
   it("never sends X-CSRF-Token on GET", async () => {
     setCsrfCookie("test-token");
     let received: string | null | undefined;
