@@ -265,7 +265,7 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 - [ ] T16.4 OCR page limit: 20 pages OK, 21 fail.
 
 ## Phase 17 — Hardening
-- [ ] T17.1 Full regression (all phases) is green on SQLite and Postgres.
+- [x] T17.1 Full regression (all phases) is green on SQLite and Postgres. *(2026-12-24, `main` `d76a253d`, CI run 51636425521, with every format including OCR (#390): SQLite 3615 passed, Postgres 17 3635 passed; the skips are Postgres-only tests on SQLite and 12 cases that would sign out a shared caller)*
 - [x] T17.2 Load test meets NFR‑1, NFR‑2, NFR‑3 and NFR‑7. The report is saved to `docs/reports/`.
 - [ ] T17.3 Lighthouse CI meets NFR‑4, NFR‑5 and NFR‑8 on the 5 key screens.
 - [x] T17.4 `EXPLAIN` shows index use (no sequential scans on large tables) for the top 20 queries. *(2026-12-06, Postgres 17.12, migration 0013: 30 queries incl. the Phase 13 workflow queries, **0 sequential scans**; the approvals sweep uses `ix_runs_awaiting_since`. Results in `backend/scripts/query_review/README.md`. Repeat on staging at P18.3.)*
