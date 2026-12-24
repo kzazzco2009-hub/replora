@@ -1,0 +1,58 @@
+# P17.7 / T17.7 (NFR-11): the whole Playwright suite in Chromium, Firefox and WebKit, on the
+# production build and the real backend. Weekly and by hand: it is too slow for every PR.
+# Each part gets its own database and sign-in (see e2e/cross-browser/run-full.ts).
+name: Browsers
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  pull_request:
+    paths:
+      - .github/workflows/browsers.yml
+      - frontend/e2e/cross-browser/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browsers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  suite:
+    name: ${{ matrix.browser }} ${{ matrix.shard }}/3
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Backend and OCR models
+        working-directory: backend
+        run: |
+          uv sync --locked
+          uv run python -m app.ocr.models
+      # Chromium always: the sign-in setup runs in it.
+      - run: pnpm -C frontend exec playwright install --with-deps chromium ${{ matrix.browser }}
+      - name: Suite
+        working-directory: frontend
+        env:
+          E2E_PRODUCTION: "1"
+        run: >-
+          pnpm exec playwright test
+          -c e2e/cross-browser/playwright.full.config.ts
+          --project=${{ matrix.browser }} --shard=${{ matrix.shard }}/3 --reporter=list

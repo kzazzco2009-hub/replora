@@ -11,22 +11,34 @@ export interface Violation {
   nodes: string[];
 }
 
-/** axe-core (already pinned in package.json), injected into the page: serious and critical violations only. */
+/**
+ * axe-core (already pinned in package.json), injected into the page: serious and critical violations only.
+ * Playwright's Firefox crashes when axe checks the label of a file input, so Firefox leaves it out;
+ * Chromium and WebKit check it.
+ */
 export async function violations(page: Page): Promise<Violation[]> {
   await page.addScriptTag({ path: axePath });
-  return page.evaluate(async (values) => {
-    const axe = (window as unknown as { axe: typeof Axe }).axe;
-    const result = await axe.run(document, {
-      runOnly: { type: "tag", values },
-    });
-    return result.violations
-      .filter((v) => v.impact === "serious" || v.impact === "critical")
-      .map((v) => ({
-        rule: v.id,
-        impact: v.impact ?? "",
-        nodes: v.nodes.map((n) => n.target.join(" ")),
-      }));
-  }, tags);
+  const firefox = page.context().browser()?.browserType().name() === "firefox";
+  const exclude = firefox ? ['input[type="file"]'] : [];
+  return page.evaluate(
+    async ({ values, exclude }) => {
+      const axe = (window as unknown as { axe: typeof Axe }).axe;
+      const result = await axe.run(
+        { include: ["html"], exclude },
+        {
+          runOnly: { type: "tag", values },
+        },
+      );
+      return result.violations
+        .filter((v) => v.impact === "serious" || v.impact === "critical")
+        .map((v) => ({
+          rule: v.id,
+          impact: v.impact ?? "",
+          nodes: v.nodes.map((n) => n.target.join(" ")),
+        }));
+    },
+    { values: tags, exclude },
+  );
 }
 
 /** Null when the focused element shows a `:focus-visible` outline or ring; else its tag and role (or "nothing has focus"). */

@@ -316,7 +316,11 @@ for (const locale of locales) {
   }
 }
 
-test("the layout-shift measurement does see a shift", async ({ page }) => {
+test("the layout-shift measurement does see a shift", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "only Chromium reports layout shifts");
   await watchLayout(page);
   await page.goto("/en/files");
   await expect(
