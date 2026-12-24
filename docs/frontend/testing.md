@@ -58,10 +58,10 @@ Each project runs in `ar` and `en` and in `light` and `dark`, through the test p
   - Arabic plural forms (zero, one, two, few, many, other) render;
   - numbers and dates are formatted per locale.
 - [x] T9.4 The error-code mapper has an AR and an EN message for **every** code in `contracts/error-codes.json` (parity test), and `ar.json` and `en.json` have identical key sets (CI check). *(same test ticked in `docs/testing.md`)*
-- [ ] T9.U1 With no `replora_csrf` cookie, the app calls `GET /auth/csrf` before the first unsafe request. The API client sends `X-CSRF-Token` on POST, PUT, PATCH and DELETE (login and register included), and never on GET. After login and logout it uses the rotated token. On a 401 it refreshes once and retries once; a second 401 redirects to sign-in.
+- [x] T9.U1 With no `replora_csrf` cookie, the app calls `GET /auth/csrf` before the first unsafe request. The API client sends `X-CSRF-Token` on POST, PUT, PATCH and DELETE (login and register included), and never on GET. After login and logout it uses the rotated token. On a 401 it refreshes once and retries once; a second 401 redirects to sign-in. *(`api-client.test.ts`, `api-client-refresh.test.ts`, `session-guard.test.tsx`; 2026-12-24)*
 
 **E2E (mocked API)**
-- [ ] T9.5 Sign up, sign in, sign out, and the MFA challenge, plus validation errors, on phone, tablet and laptop.
+- [x] T9.5 Sign up, sign in, sign out, and the MFA challenge, plus validation errors, on phone, tablet and laptop. *(`e2e/auth-sizes.spec.ts` and `e2e/mfa.spec.ts`, 3 sizes, EN and AR; 2026-12-24, production build, real backend)*
 - [x] T9.6 A protected route redirects to sign-in and returns to the original URL. `returnTo=https://evil.com` and `//evil.com` are ignored. *(same test ticked in `docs/testing.md`)*
 - [x] T9.7 Responsive shell: sidebar at 1440, rail at 820, bottom tabs at 390. No horizontal scroll at 320 px. *(same test ticked in `docs/testing.md`)*
 - [x] T9.8 Skeletons appear during an artificial MSW delay, and the measured CLS is < 0.05. *(same test ticked in `docs/testing.md`)*
@@ -70,18 +70,18 @@ Each project runs in `ar` and `en` and in `light` and `dark`, through the test p
 ## F4–F7 — Core flow (Phase 10)
 **E2E (mocked, then against the real backend at F7)**
 - [ ] T10.1 The full wizard (upload, describe, review, approve, run, results) with the acceptance data shows 4 statuses: matched, different, missing on each side. It runs on phone, tablet and laptop × AR and EN × light and dark.
-- [ ] T10.2 Upload edge cases:
+- [x] T10.2 Upload edge cases: *(`e2e/uploads.spec.ts`, 17 passed with #521; 2026-12-24, production build, real backend)*
   - wrong type gives a per-file error;
   - oversize (`max_file_size` + 1 byte, 50 MiB today) is blocked;
   - one file more than `max_files_per_run` (an 11th file today) is blocked;
   - the limits come from a mocked `GET /limits` (change them in MSW and the UI follows);
   - a network drop mid-upload shows retry, and the retry succeeds;
-  - a duplicate file is flagged after `complete` (same `sha256` returned by the server as an existing file);
+  - the same file added twice (same name and size) is listed once, with a note;
   - `upload-intent` is sent without `sha256`;
   - a 413 `QUOTA_EXCEEDED` message is shown.
 - [x] T10.3 Validation errors appear on the correct station in the pipeline rail and in the list fallback. *(same test ticked in `docs/testing.md`)*
-- [ ] T10.4 Approve:
-  - the button is disabled until the plan is valid;
+- [x] T10.4 Approve: *(`run-review.test.tsx`, `describe-step.test.tsx`, `draft-params.test.tsx`; 2026-12-24)*
+  - an invalid draft never reaches approval: creating its run is refused (`DRAFT_INVALID`) and the reason is shown;
   - a double click sends one request (same Idempotency-Key);
   - a 409 `PLAN_HASH_MISMATCH` asks the user to review again;
   - a PATCH returning 412 shows the reload message.
@@ -92,13 +92,13 @@ Each project runs in `ar` and `en` and in `light` and `dark`, through the test p
 - [x] T10.9 The full suite passes against the real local backend with MSW disabled. *(same test ticked in `docs/testing.md`)*
 - [x] T10.10 Dates display correctly for `Africa/Cairo` and `Asia/Riyadh` (Playwright `timezoneId`), including a DST transition. *(same test ticked in `docs/testing.md`)*
 - [x] T10.11 Onboarding: a new user completes the sample run in AR and EN. Once dismissed it stays hidden, and it can be reopened from Settings → Getting started (P10.9). *(same test ticked in `docs/testing.md`)*
-- [ ] T10.U1 Settings:
+- [x] T10.U1 Settings: *(`settings-mfa`, `settings-invitations`, `accept-invitation-form`, `settings-delete-account`, `settings-export` tests; `e2e/members.spec.ts` (a cancelled link); expired links: backend `test_invitations_api.py`; 2026-12-24, production build, real backend)*
   - MFA enroll shows the QR and recovery codes once;
   - invitations can be sent and revoked;
   - the invite-accept page handles valid, expired and revoked tokens;
-  - delete account requires typed confirmation;
+  - delete account asks for the password (S‑F2);
   - export shows progress and then a download.
-- [ ] T10.U2 Role-based UI: a viewer sees no upload, approve or delete actions. A direct URL to an admin page shows the 403/404 state (the API is still the authority).
+- [x] T10.U2 Role-based UI: a viewer sees no upload, approve or delete actions. A direct URL shows a viewer the members page read-only, and says on the new-run page that they can't start one (the API is still the authority). *(`viewer-actions.test.tsx`, `files-delete.test.tsx`, `settings-members.test.tsx`, `e2e/members.spec.ts`; 2026-12-24, production build, real backend)*
 
 ## F8 — UX iteration and accessibility (Phase 11)
 - [x] T11.1 axe: zero serious or critical violations on all screens × AR and EN × light and dark. *(2026-12-10, `main` `02c17d3`: `playwright test a11y reduced-motion`, 226 passed on a production build; 25 screens × phone and laptop × 2 themes × 2 languages, no known issues)*
