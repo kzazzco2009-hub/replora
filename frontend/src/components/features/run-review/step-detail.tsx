@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Sheet } from "@/components/ui/sheet";
+import { LazySheet as Sheet } from "@/components/ui/lazy-overlays";
 import type { ReactNode } from "react";
 import type { Operation } from "@/lib/api/runs";
 import { useFormatters } from "@/lib/use-formatters";
