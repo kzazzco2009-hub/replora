@@ -49,9 +49,9 @@ describe.each([
     return client;
   }
 
-  function openDialog() {
+  async function openDialog() {
     fireEvent.click(screen.getByRole("button", { name: t.open }));
-    return screen.getByRole("dialog");
+    return screen.findByRole("dialog");
   }
 
   function confirm(dialog: HTMLElement, password = "pw-123456") {
@@ -64,11 +64,11 @@ describe.each([
     fireEvent.click(within(dialog).getByRole("button", { name: t.confirm }));
   }
 
-  it("keeps the danger zone labelled and explains the consequences in the dialog", () => {
+  it("keeps the danger zone labelled and explains the consequences in the dialog", async () => {
     show();
     expect(screen.getByRole("heading", { name: t.dangerZone })).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
-    const dialog = openDialog();
+    const dialog = await openDialog();
     for (const text of Object.values(t.consequences)) {
       expect(within(dialog).getByText(text)).toBeTruthy();
     }
@@ -85,7 +85,7 @@ describe.each([
     );
     const client = show();
     client.setQueryData(["me"], { id: "u1" });
-    confirm(openDialog());
+    confirm(await openDialog());
     await vi.waitFor(() =>
       expect(replace).toHaveBeenCalledWith(`/${code}/sign-in?accountDeleted=1`),
     );
@@ -102,7 +102,7 @@ describe.each([
     const expired = vi.fn();
     onSessionExpired(expired);
     show();
-    confirm(openDialog());
+    confirm(await openDialog());
     await vi.waitFor(() => expect(replace).toHaveBeenCalled());
 
     expect(await refreshSession()).toBe(false);
@@ -112,7 +112,7 @@ describe.each([
   it("stays open and signed in on a wrong password", async () => {
     setScenario("auth_delete_me", "password_incorrect");
     show();
-    confirm(openDialog());
+    confirm(await openDialog());
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain(
       messages.errors.problem.PASSWORD_INCORRECT,
@@ -137,7 +137,7 @@ describe.each([
       ),
     );
     show();
-    confirm(openDialog());
+    confirm(await openDialog());
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain(
       messages.errors.problem.OWNS_SHARED_WORKSPACE,
@@ -150,17 +150,17 @@ describe.each([
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it("clears the password when the dialog is cancelled", () => {
+  it("clears the password when the dialog is cancelled", async () => {
     show();
-    const dialog = openDialog();
+    const dialog = await openDialog();
     const field = within(dialog).getByLabelText<HTMLInputElement>(
       messages.auth.signIn.passwordLabel,
     );
     fireEvent.change(field, { target: { value: "secret" } });
     fireEvent.click(within(dialog).getByRole("button", { name: t.cancel }));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(openDialog().querySelector<HTMLInputElement>("input")?.value).toBe(
-      "",
-    );
+    expect(
+      (await openDialog()).querySelector<HTMLInputElement>("input")?.value,
+    ).toBe("");
   });
 });

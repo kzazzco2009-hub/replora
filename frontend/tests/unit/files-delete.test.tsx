@@ -71,19 +71,19 @@ describe.each([
     await screen.findByRole("rowheader", { name: first.display_name });
   }
 
-  function ask() {
+  async function ask() {
     const button = within(screen.getByRole("table")).getByRole("button", {
       name: named(first.display_name),
     });
     button.focus();
     fireEvent.click(button);
-    return { button, dialog: screen.getByRole("dialog") };
+    return { button, dialog: await screen.findByRole("dialog") };
   }
 
   it("asks first, and cancelling or Escape deletes nothing", async () => {
     const deleted = serveFiles();
     await show();
-    const { button, dialog } = ask();
+    const { button, dialog } = await ask();
     expect(within(dialog).getByText(first.display_name)).toBeTruthy();
     expect(within(dialog).getByText(t.deleteBody)).toBeTruthy();
     expect(dialog.contains(document.activeElement)).toBe(true);
@@ -96,7 +96,7 @@ describe.each([
   it("deletes after confirming and moves focus to the result", async () => {
     const deleted = serveFiles();
     await show();
-    const { dialog } = ask();
+    const { dialog } = await ask();
     fireEvent.click(
       within(dialog).getByRole("button", { name: t.deleteConfirm }),
     );
@@ -122,7 +122,7 @@ describe.each([
       ),
     );
     await show();
-    const { dialog } = ask();
+    const { dialog } = await ask();
     fireEvent.click(
       within(dialog).getByRole("button", { name: t.deleteConfirm }),
     );
