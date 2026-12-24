@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FormAlert } from "@/components/features/auth/form-alert";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { LazyDialog as Dialog } from "@/components/ui/lazy-overlays";
 import { Input } from "@/components/ui/input";
 import { deleteAccount } from "@/lib/api/account";
 import { mapProblem } from "@/lib/api/error-messages";
