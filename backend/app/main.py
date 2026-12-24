@@ -15,6 +15,7 @@ from app.auth.tokens import new_secret
 from app.config import Settings
 from app.db.engine import make_engine, make_sessions
 from app.observability import RequestIdMiddleware, configure_logging
+from app.ocr.models import problems as model_problems
 from app.planner.openrouter import client_of
 from app.storage import routes as storage_routes
 from app.storage.local import LocalStorage
@@ -35,6 +36,8 @@ def create_app(settings: Settings | None = None, mailer: Mailer | None = None) -
     docs = settings.app_env != "production"
     if mailer is None and not docs:
         raise ValueError("production needs a real email sender: the console one logs tokens")
+    if not docs and (wrong := model_problems()):
+        raise ValueError(f"production needs the OCR models (python -m app.ocr.models): {wrong}")
     app = FastAPI(
         title="Replora API",
         version=API_VERSION,

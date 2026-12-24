@@ -32,7 +32,8 @@ from app.core.workflow import (
 KEY_HINTS = frozenset({"id", "code", "no", "number", "ref", "رقم", "كود", "معرف", "الرقم"})
 VALUE_HINTS = frozenset({"amount", "total", "value", "price", "sum", "مبلغ", "المبلغ", "قيمة",
                          "القيمة", "الإجمالي", "اجمالي", "المجموع"})  # fmt: skip
-FileFormat = Literal["csv", "json", "txt", "xlsx", "xls", "xml", "pdf", "docx", "pptx"]
+FileFormat = Literal["csv", "json", "txt", "xlsx", "xls", "xml", "pdf", "docx", "pptx", "png",
+                     "jpg", "webp"]  # fmt: skip
 DOCUMENTS = ("pdf", "docx", "pptx")
 TABLE_CHAINS = {
     "csv": ("parse_csv",),
@@ -52,7 +53,9 @@ TEXT_CHAINS = {
     "pptx": ("parse_pptx", "presentation_text", "text_lines"),
 }
 """A document's text as one row per page, paragraph or slide (formats_b_design.md decision 3)."""
-LINKS = {"parse_pdf": "text", "parse_docx": "text", "parse_pptx": "slides",
+SCAN_CHAIN = ("ocr", "text_lines")
+"""An image or a scanned PDF as one row per line (ocr_design.md decision 7)."""
+LINKS = {"parse_pdf": "text", "parse_docx": "text", "parse_pptx": "slides", "ocr": "text",
          "presentation_text": "text"}  # fmt: skip
 """The port that carries a chain step's output into the next step (same name on both sides)."""
 
@@ -70,8 +73,9 @@ class FileFacts(ContractModel):
     label: Label
     format: FileFormat
     columns: list[Column]
-    reads: Literal["table", "text"] = "table"
-    """A DOCX or PPTX without tables, and every PDF, is read as text lines."""
+    reads: Literal["table", "text", "scan"] = "table"
+    """A DOCX or PPTX without tables, and a PDF with a text layer, is read as text lines; an
+    image or a scanned PDF is read by OCR."""
 
 
 @dataclass(frozen=True)
@@ -94,6 +98,8 @@ TEMPLATES = {
     "extract_table": TemplateSpec("extract_table", "templates.extract_table.title",
                                   "templates.extract_table.description",
                                   (ArtifactType.RAW_FILE,), 1),
+    "read_scan": TemplateSpec("read_scan", "templates.read_scan.title",
+                              "templates.read_scan.description", (ArtifactType.RAW_FILE,), 1),
 }  # fmt: skip
 
 
@@ -110,6 +116,10 @@ def plan(template_id: str, files: list[FileFacts]) -> WorkflowDraft:
         if files[0].format not in DOCUMENTS:
             raise ValueError("extract_text needs a PDF, DOCX or PPTX file")
         return _export(files[0], TEXT_CHAINS[files[0].format], "plans.extract_text")
+    if template_id == "read_scan":
+        if files[0].reads != "scan":
+            raise ValueError("read_scan needs an image or a scanned PDF")
+        return _export(files[0], SCAN_CHAIN, "plans.read_scan")
     if template_id == "extract_table":
         return _export(files[0], _chain(files[0]), "plans.extract_table")
     return _reconcile(*files)
@@ -228,6 +238,8 @@ def _export(facts: FileFacts, chain: tuple[str, ...], explanation: str) -> Workf
 
 
 def _chain(facts: FileFacts) -> tuple[str, ...]:
+    if facts.reads == "scan":
+        return SCAN_CHAIN
     return TEXT_CHAINS[facts.format] if facts.reads == "text" else TABLE_CHAINS[facts.format]
 
 

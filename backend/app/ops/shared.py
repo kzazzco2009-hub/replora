@@ -9,7 +9,7 @@ from typing import Literal
 from app.core.model import ContractModel
 from app.core.planner.template import FileFormat
 from app.ops.dates import read_dates
-from app.ops.facts import Reads, facts_of, read_table
+from app.ops.facts import MAX_LABEL, SCAN_COLUMNS, facts_of, read_table
 from app.ops.numbers import read_decimal
 
 MAX_SAMPLE_ROWS = 5
@@ -30,18 +30,24 @@ class SharedFile(ContractModel):
 
     label: str
     format: FileFormat
-    reads: Reads
-    """As the template planner reads it: a table, or a document's text lines."""
+    reads: Literal["table", "text", "scan"]
+    """As the template planner reads it: a table, a document's text lines, or a scan for OCR."""
     columns: list[SharedColumn]
-    row_count: int
+    row_count: int | None
+    """None for a scan: a draft never runs OCR (ops_step2_design.md decision 1)."""
     sample_rows: list[list[str]] = []
 
 
 def shared_file(label: str, format_: FileFormat, content: bytes,
                 share_samples: bool) -> SharedFile:  # fmt: skip
     """The shareable view of a file, from the table a workflow starts from. An unreadable file
-    raises its `OperationError`. A document's text lines are its rows."""
-    table, reads = read_table(format_, content)
+    raises its `OperationError`. A document's text lines are its rows; a scan has none yet."""
+    read = read_table(format_, content)
+    if read is None:
+        columns = [SharedColumn(name=c.name, kind=c.kind) for c in SCAN_COLUMNS]
+        return SharedFile(label=label[:MAX_LABEL], format=format_, reads="scan", columns=columns,
+                          row_count=None)  # fmt: skip
+    table, reads = read
     if reads == "table" and any(_looks_like_data(name) for name in table.columns):
         raise HeaderLooksLikeData
     facts = facts_of(label, format_, table, reads)

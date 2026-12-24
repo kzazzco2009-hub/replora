@@ -5,7 +5,7 @@ from time import perf_counter
 import pytest
 from validator_samples import REGISTRY, codes, definition, edge, file_input, node
 
-from app.core.limits import MAX_DEPTH, MAX_FAN_IN, MAX_FAN_OUT, MAX_NODES
+from app.core.limits import MAX_DEPTH, MAX_FAN_IN, MAX_FAN_OUT, MAX_NODES, MAX_OCR_NODES
 from app.core.validator import validate
 from app.core.workflow import ResourcePolicy
 
@@ -32,6 +32,17 @@ def test_node_count(count, expected):
     assert [i.code for i in found] == expected
     if found:
         assert (found[0].path, found[0].params) == ("nodes", {"limit": 30, "actual": 31})
+
+
+@pytest.mark.parametrize(("count", "found"), [(1, []), (2, ["LIMIT_OCR_NODES"])])
+def test_one_ocr_node_per_plan(count, found):
+    """P16.2: at most 20 OCR pages per run = 20 per `ocr` node, one node (ocr_design.md 3)."""
+    issues = [i for i in errors(definition(node(f"o{k}", "ocr") for k in range(count)))
+              if i.code == "LIMIT_OCR_NODES"]  # fmt: skip
+    assert [i.code for i in issues] == found
+    assert MAX_OCR_NODES == 1
+    if issues:
+        assert (issues[0].path, issues[0].params) == ("nodes", {"limit": 1, "actual": 2})
 
 
 @pytest.mark.parametrize(("length", "expected"), [(10, []), (11, ["LIMIT_DEPTH"])])
