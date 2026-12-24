@@ -532,7 +532,7 @@
       "COLUMNS_NONE_LEFT": "This step would remove every column. Keep at least one.",
       "COLUMN_EXISTS": "A column with this name already exists. Choose another name.",
       "CLEAN_EMPTIED": "Cleaning left some cells empty that had text before. Check them.",
-      "ZIP_MEMBERS_SKIPPED": "Some files in the ZIP aren't tables, so they were skipped. Check that you don't need them.",
+      "ZIP_MEMBERS_SKIPPED": "{count, plural, one {One file in the ZIP isn't a table, so it was skipped.} other {{countText} files in the ZIP aren't tables, so they were skipped.}} Check that you don't need them.",
       "ZIP_NO_TABLES": "The ZIP has no table files (CSV, Excel, JSON or XML) to combine."
     },
     "run": {

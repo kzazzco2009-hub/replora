@@ -1,3 +1,4 @@
+import path from "node:path";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import {
   newEmail,
@@ -23,6 +24,11 @@ const allowed = {
   local: ["replora.digits", "replora:onboarding-dismissed"],
   session: ["replora.profileSavedLocale"],
 };
+/** The wizard keeps `replora.new-run.<workspace id>`: ids only, no secret (`wizard-state.ts`). */
+const allowedPrefix = { local: [], session: ["replora.new-run."] };
+const isAllowed = (area: "local" | "session", key: string) =>
+  allowed[area].includes(key) ||
+  allowedPrefix[area].some((prefix) => key.startsWith(prefix));
 
 /** The cookies the server sets as HttpOnly; `replora_csrf` is readable on purpose (see below). */
 const httpOnlyCookies = [
@@ -73,9 +79,10 @@ async function expectCleanStorage(
   for (const area of ["local", "session"] as const) {
     const entries: Entries = storage[area];
     for (const key of Object.keys(entries)) {
-      expect(allowed[area], `unexpected ${area}Storage key "${key}"`).toContain(
-        key,
-      );
+      expect(
+        isAllowed(area, key),
+        `unexpected ${area}Storage key "${key}"`,
+      ).toBe(true);
     }
     for (const [key, value] of Object.entries(entries)) {
       const where = `${area}Storage "${key}"`;
@@ -130,6 +137,23 @@ test("signed in, the storage holds no secret and the auth cookies are HttpOnly",
     await expectCleanStorage(page, context, secrets);
     await expectHttpOnlyHidden(page, context);
   }
+
+  // Open the wizard with a file, so its `sessionStorage` key is there for the check (S-63, G2).
+  await page.goto("/en/new-run");
+  await page
+    .getByLabel(translator("en")("upload.browse"))
+    .setInputFiles(path.join(import.meta.dirname, "fixtures", "orders.csv"));
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "orders.csv" }),
+  ).toContainText(translator("en")("upload.ready", { type: "CSV" }));
+  const stored = await readStorage(page);
+  expect(
+    Object.keys(stored.session).some((key) =>
+      key.startsWith("replora.new-run."),
+    ),
+    "the wizard saved its state",
+  ).toBe(true);
+  await expectCleanStorage(page, context, secrets);
 
   const cookies = new Map((await context.cookies()).map((c) => [c.name, c]));
   for (const name of ["replora_access", "replora_refresh"]) {
