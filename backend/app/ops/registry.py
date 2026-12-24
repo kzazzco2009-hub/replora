@@ -33,7 +33,6 @@ from app.ops.table import Table
 from app.ops.txt_adapter import parse_txt
 from app.ops.xls_adapter import parse_xls
 from app.ops.xlsx_adapter import parse_xlsx
-from app.ops.xlsx_writer import removed_params, write_xlsx
 from app.ops.xml_adapter import parse_xml
 from app.ops.zip_adapter import extract_member
 from app.ops.zip_tables import append_zip_tables
@@ -313,6 +312,8 @@ def _export(inputs, params) -> Result:
 
 
 def _export_xlsx(inputs, params) -> Result:
+    from app.ops.xlsx_writer import removed_params, write_xlsx  # loads openpyxl (NFR-13)
+
     content, cleaned = write_xlsx(Table.from_data(inputs["table"]))
     warnings = [Issue(code="XLSX_CHARACTERS_REMOVED", path="table", params=removed_params(cleaned))]
     return Result({"file": Data(content, "xlsx")}, warnings if cleaned else [])

@@ -21,13 +21,16 @@ import unicodedata
 import warnings
 import zipfile
 import zlib
+from typing import TYPE_CHECKING
 
 import xlrd
 from defusedxml import DefusedXmlException
 from defusedxml.ElementTree import ParseError, fromstring
 from PIL import Image
-from pypdf import PdfReader
 from xlrd.compdoc import CompDocError
+
+if TYPE_CHECKING:
+    from pypdf import PdfReader
 
 ZIP_MAGIC = (b"PK\x03\x04", b"PK\x05\x06")
 OLE_MAGIC = b"\xd0\xcf\x11\xe0"
@@ -141,6 +144,8 @@ def _pdf(data: bytes) -> str:
     pypdf raises more than `PyPdfError` on damaged input (RecursionError, ValueError, ...),
     so any failure here is a corrupt file, never a 500 on upload.
     """
+    from pypdf import PdfReader  # loads only for a PDF (NFR-13)
+
     try:
         reader = PdfReader(io.BytesIO(data))
         if not unlocked(reader):
