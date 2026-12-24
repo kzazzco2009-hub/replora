@@ -20,7 +20,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 ---
 
 ## Current status
-*State at the end of Session 50 (2026-12-24, about 23:10 UTC). **Start the next session here.** Nothing is running locally. The Session 49 version of this section is in git (`8b486436`).*
+*State at the end of Session 50 (2026-12-24, 23:29 UTC). **Start the next session here.** Nothing is running locally, and everything is pushed. The Session 49 version of this section is in git (`8b486436`).*
 
 **Who does what (since 2026-12-24, #1 8030221878 and 8030613113):** Developer A writes all code, frontend and backend. The other developer (`kzazzco2009-hub`, "the owner", the only repo admin) keeps product decisions, looks at each new screen before it merges, and is the second reviewer. Developer A told Claude to go ahead without asking, to submit Developer A's approvals, and to merge once a PR is approved at head with CI green. **Our own PRs always need the owner's approval** (ruleset 28143100); never work around it.
 
@@ -36,10 +36,16 @@ Add one entry per session, newest at the top. For each step, record what was don
 ### Next step (in this order)
 **Merge rule (owner, #1, 2026-12-24 19:13 UTC):** Developer A may merge any PR approved at its head with CI green; no separate "merge" is needed. Ask the owner first for: money or account and admin settings, the legal pages' operator details (never on GitHub), going live, and real customer data.
 
-1. **P16.4 stack, bottom up: #527 → #529 → #530**, each when approved at its head with CI green. After one merges, point the next at `main` (that dismisses its approval) and ask the owner again on #1. The owner looks at the new screen in #530 first. **#528** (PDF bug) can merge any time; it touches `ocr_adapter.py` like #529, and the two merge cleanly.
-2. Once #530 is merged, gate **G16** is ready for both developers. ("Browsers" run 51666253277 on #530: 9 of 9 jobs green.)
+1. **First, look for the owner's answer on #1** to 8048791730 (none yet; ruleset still needs 1 approval). If they set the approvals to 0 **and** write that Developer A may merge and close gates alone: record it in `docs/decisions.md`, then merge. If not, the PRs below wait for their review.
+   **P16.4 stack, bottom up: #527 → #529 → #530**, each when approved at its head with CI green. After one merges, point the next at `main` (that dismisses its approval) and ask the owner again on #1. The owner looks at the new screen in #530 first. **#528** (PDF bug) and **#531** (test only) can merge any time; #528 touches `ocr_adapter.py` like #529, and the two merge cleanly. Before merging several, merge them together locally and run typecheck, tests and build.
+2. Once #530 is merged, gate **G16** is ready for both developers. ("Browsers" run 51666253277 on #530: 9 of 9 jobs green, on `940b1608`, before the label change in `4e790e92`.)
 3. **Gates G9 and G10** (both developers): #516 is in, T10.1 is ticked.
-4. **P17.4:** #532 (draft) runs Lighthouse in CI. Next: make the phone LCP < 2.5 s by putting each page's largest text in the server's HTML, then make the workflow fail below the targets, then rewrite the PR text and mark it ready. **P11.3** (screen critique round) after it.
+4. **P17.4 (current work, does not need the owner):** `.wt-tick`, branch `test/p17-4-lighthouse-ci`, #532 (draft, CI green). Done: `lighthouse.yml` (4 jobs, median of 3), upload and settings added to the audit, and a baseline. No product code changed yet. To do:
+   a. Phone LCP < 2.5 s (now 3.2 to 3.9 s on 12 of 16 pages). Likely cause: the largest text appears only after hydration, and often the API reply. So put it in the server's HTML, a failing test first. Per page: home, the lists; describe, the template descriptions; upload AR, the file limits line; review, the plan fingerprint; progress, the heading or status; results EN, "Reconciliation summary"; settings, the digits hint.
+   b. CLS on describe: 0.07, target 0.05.
+   c. Decide how to count JS. Lighthouse's "JS KB" (201 to 256 on signed-in pages) includes chunks fetched later; NFR‑8 is *initial* JS, which `pnpm budgets` already enforces in CI. Don't fail on both without settling this.
+   d. Make the workflow fail below the targets, update `docs/frontend/lighthouse.md`, tick P17.4 and T17.3 with evidence, rewrite the PR text, mark it ready.
+   Fonts are already self-hosted (`next/font`) and cache headers already right (`e2e/cache-headers.spec.ts`). Then **P11.3** (screen critique round).
 5. **On a quiet computer:** run `results-large` again (100k rows, "next page" under 1 s). It fails on `main` too; most of the time is the API request.
 6. **Judge WebKit only on Linux** (`browsers.yml`): on Windows it skips links with Tab and reports `SameSite=Lax` as `None`, even on a bare page. If `auth-sizes` flakes again there, the page now shows a network message if the request was lost (#526).
 
@@ -57,7 +63,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 ### Waiting on people
 | Who | What |
 |---|---|
-| **Owner** | The reviews above; **#498 Q1**: how do template-only users reach the new operations (no more such operations until answered); the production frontend address; G17; the legal items of P17.8 |
+| **Owner** | **The authority question** (#1, 8048791730); the reviews above; **#498 Q1**: how do template-only users reach the new operations (no more such operations until answered); the production frontend address; G17; the legal items of P17.8 |
 | **Developer A** (secrets with `Read-Secret` only, never in chat) | (1) **Database backup**: the newest file seen was 2026-12-14, the rule is weekly (`docs/backups.md`). (2) **Load test**, `D:\Projects\18.7.md` part E: P18.8, T18.3, T18.6. (3) Tests against the live DB: P18.7, T18.5. (4) **Production env vars** (P19.2, `docs/runbook.md`), then a production deploy. (5) OpenRouter credit limit (T19.8). (6) Rollback drill (T19.6), after (4) |
 | **Real people** | Usability test with 3 or more (P11.5, T11.5) and the screen-reader test (T11.7) |
 
@@ -67,7 +73,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
 2. Code: use a worktree, `git worktree add .wt-x <branch>`, then `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run python -m app.ocr.models`. Without the OCR models, 7 tests fail.
 3. Checks: `uv run pytest -q` and `uv run python -m app.export_openapi --check` in `backend/`; `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` in `frontend/`; for browser tests, `E2E_PRODUCTION=1` with `pnpm exec playwright test <names>` (ports 3000, 3001 and 8000 free).
-4. Worktrees on this PC (all clean and pushed): `.wt-des` #518, `.wt-fe` #516, `.wt-nfr` #520, `.wt-own` #521, `.wt-tick` #519, `.wt-zip` #501, `.wt-p177` #491, `.wt-ocr` (`spike/d6-rapidocr`, keep), `.wt-log` (this log). #513, #515 and #517 have no worktree of their own. `.wt-aud` #522, `.wt-p16` #523. `.wt-p177` is detached at #491's head.
+4. Worktrees on this PC (clean and pushed): **`.wt-tick`** #532 (current work), **`.wt-des`** #530 (also has the local #527 and #529 branches), `.wt-aud` (detached, old test merge), `.wt-ocr` (`spike/d6-rapidocr`, keep), `.wt-log` (old). On merged branches, free to reuse: `.wt-fe`, `.wt-p16`, `.wt-p177`, `.wt-own`, `.wt-nfr`, `.wt-zip`. #528 and #531 are on GitHub only as branches; add a worktree if they need a change.
 5. Docker Desktop is used for local Postgres 17 (`replora-pg17`, port 55432, stopped; `docker start replora-pg17`; `TEST_DATABASE_URL=postgresql://replora:replora@127.0.0.1:55432/replora_test`), for `pg_dump`/`pg_restore` 17 (`postgres:17` image, `docs/backups.md`), and for ZAP/semgrep. Developer A's step files (outside git): `D:\Projects\18.7.md` (parts A–E), `D:\Projects\18.1.md`.
 6. This PC is often short of memory: use 2–3 vitest workers, and don't trust timing tests while other projects run.
 
