@@ -1,11 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { NextIntlClientProvider } from "next-intl";
 import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ForgotPasswordForm } from "../../src/components/features/auth/forgot-password-form";
 import messages from "../../messages/en.json";
 import { setScenario } from "../msw/scenarios";
+import { server } from "../msw/server";
 
 vi.mock("@/i18n/routing", () => ({
   Link: ({ href, ...props }: ComponentProps<"a">) => (
@@ -73,6 +75,20 @@ describe("ForgotPasswordForm behavior", () => {
     expect(
       screen.queryByRole("heading", { name: "Check your email" }),
     ).toBeNull();
+  });
+
+  it("says so when the request never reaches the server", async () => {
+    server.use(
+      http.post("/api/v1/auth/password/forgot", () => HttpResponse.error()),
+    );
+    renderForm();
+    fillAndSubmit();
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert").textContent).toContain(
+        "Can't reach the server",
+      );
+    });
   });
 
   it("shows a 429 as the generic rate-limit message, never the success state", async () => {

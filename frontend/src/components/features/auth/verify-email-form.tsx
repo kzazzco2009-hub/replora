@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/routing";
 import { getApiClient } from "@/lib/api/client";
 import { mapProblem } from "@/lib/api/error-messages";
@@ -60,8 +61,10 @@ export function VerifyEmailForm() {
   }
 
   const apiError = isApiError(mutation.error) ? mutation.error : null;
-  if (apiError) {
-    const mapped = mapProblem(apiError.problem);
+  if (mutation.isError) {
+    const mapped = apiError
+      ? mapProblem(apiError.problem)
+      : { messageKey: "errors.network", correlationId: null };
     return (
       <AuthCard heading={t("auth.verifyEmail.failureHeading")}>
         <FormAlert
@@ -70,6 +73,11 @@ export function VerifyEmailForm() {
           correlationIdLabel={t("errorView.reference")}
         />
         <div className="mt-4 flex flex-col gap-2 text-sm">
+          {apiError ? null : (
+            <Button variant="secondary" onClick={() => mutation.mutate(token)}>
+              {t("errorView.retry")}
+            </Button>
+          )}
           <Link
             href="/sign-up"
             className="inline-flex min-h-11 items-center font-medium text-petrol hover:underline"

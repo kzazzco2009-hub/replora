@@ -35,6 +35,8 @@ for (const locale of ["en", "ar"] as const) {
       await action.focus();
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL(new RegExp(`/${locale}/new-run$`));
+      // The URL changes before the page does: opening the next list too early cuts the move short.
+      await expect(page.getByLabel(t("upload.browse"))).toBeAttached();
     }
   });
 }
