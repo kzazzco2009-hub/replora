@@ -1,5 +1,6 @@
 """Phase 12 at the API: AI drafts, the template fallback, the budget and consent (T12.1–T12.5)."""
 
+import io
 import json
 import sys
 from datetime import UTC, datetime
@@ -7,6 +8,7 @@ from pathlib import Path
 from uuid import UUID
 
 import pytest
+from PIL import Image
 from sqlalchemy import select
 from web import signed_in, upload
 
@@ -15,6 +17,7 @@ from app.planner import budget
 from app.planner.openrouter import Completion, PlannerFailed
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "unit"))
+from test_ocr_operation import scan  # noqa: E402
 from test_pdf_adapter import text_pdf  # noqa: E402
 
 ORDERS = b"order_id,amount\nSECRET-1,9100.5\nSECRET-2,9200.5\n"
@@ -226,4 +229,38 @@ def test_files_that_are_not_csv_or_json_still_make_a_draft(web, on):
         assert [(f["format"], f["reads"], f["row_count"]) for f in sent_files(ai)] == [
             ("txt", "table", 2),
             ("pdf", "text", 2),
+        ]
+
+
+def png() -> bytes:
+    image = io.BytesIO()
+    Image.new("L", (60, 40), 255).save(image, "PNG")
+    return image.getvalue()
+
+
+SCANS = [("receipt.png", png()), ("scan.pdf", scan(1))]
+
+
+@pytest.mark.parametrize("on", [False, True])
+def test_a_scan_makes_a_draft_and_the_ai_gets_its_ocr_columns_only(web, on):
+    """ops_step2_design.md decision 1: a draft never runs OCR, so a scan has no rows to count."""
+    web.app.state.planner = ai = FakeAI(PlannerFailed("down", 1)) if on else None
+    ids = [upload(web, name, data)["id"] for name, data in SCANS]
+    sent = {"file_ids": ids, "planner": "ai", "prompt": "compare them", "share_samples": True}
+
+    response = web.post(f"/api/v1/workspaces/{web.ws}/drafts", json=sent)
+
+    assert (response.status_code, response.json()["planner"]) == (201, "template")
+    if on:
+        assert [
+            (f["format"], f["reads"], f["row_count"], f["sample_rows"]) for f in sent_files(ai)
+        ] == [
+            ("png", "scan", None, []),
+            ("pdf", "scan", None, []),
+        ]
+        assert [c["name"] for c in sent_files(ai)[0]["columns"]] == [
+            "page",
+            "line",
+            "text",
+            "confidence",
         ]

@@ -144,3 +144,12 @@ def test_phase_15_formats_are_detected_types(schemas):
 
     assert {"pdf", "docx", "pptx"} <= set(detected)
     assert "FILE_LEGACY_OFFICE" in rejection
+
+
+def test_phase_16_images_are_detected_types(schemas):
+    """P16 CR (docs/ocr_design.md): PNG, JPEG and WEBP, and images over 20 MP refused (S-43)."""
+    detected = schemas["File"]["properties"]["detected_type"]["anyOf"][0]["enum"]
+    rejection = schemas["File"]["properties"]["rejection_code"]["anyOf"][0]["enum"]
+
+    assert {"png", "jpg", "webp"} <= set(detected)
+    assert "FILE_IMAGE_TOO_LARGE" in rejection
