@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { NextIntlClientProvider } from "next-intl";
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +8,7 @@ import { DescribeStep } from "../../src/components/features/describe/describe-st
 import messages from "../../messages/en.json";
 import { RUN_ID } from "../msw/handlers/runs";
 import { setScenario } from "../msw/scenarios";
+import { server } from "../msw/server";
 import { installSelectJsdomPolyfills } from "./select-jsdom-polyfills";
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
@@ -182,21 +184,48 @@ describe("DescribeStep with a ZIP", () => {
     detectedType: "zip" as const,
   };
 
-  it("does not offer the ZIP as an input, and says why", async () => {
+  it("offers the ZIP as an input, next to the other files", async () => {
     renderStep("ltr", [...FILES, zip]);
     await chooseTemplate("Match orders with payments");
 
-    expect(screen.getByText(messages.describe.zipUnsupported)).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Orders"));
     expect(
       screen.getAllByRole("option").map((option) => option.textContent),
-    ).toEqual(["orders.csv", "payments.csv"]);
+    ).toEqual(["orders.csv", "payments.csv", "bundle.zip"]);
   });
 
-  it("says nothing without a ZIP", async () => {
-    renderStep();
+  it.each([
+    [
+      "COLUMNS_DIFFER",
+      { columns: [["order_id"], ["payment_id"]] },
+      messages.errors.operation.COLUMNS_DIFFER,
+    ],
+    ["ZIP_NO_TABLES", {}, messages.errors.operation.ZIP_NO_TABLES],
+    ["PDF_TOO_MANY_PAGES", { pages: 1400, limit: 100 }, "1,400"],
+  ])("says why it can't be read: %s", async (code, params, text) => {
+    server.use(
+      http.post("/api/v1/workspaces/:wsId/drafts", () =>
+        HttpResponse.json(
+          {
+            status: 422,
+            code: "VALIDATION_FAILED",
+            title: "Invalid",
+            errors: [{ path: "body.file_ids.0", code, params }],
+          },
+          { status: 422 },
+        ),
+      ),
+    );
+    renderStep("ltr", [...FILES, zip]);
     await chooseTemplate("Match orders with payments");
+    assign("Orders", "bundle.zip");
+    assign("Payments", "payments.csv");
+    fireEvent.click(
+      screen.getByRole("button", { name: messages.describe.createDraft }),
+    );
 
-    expect(screen.queryByText(messages.describe.zipUnsupported)).toBeNull();
+    expect(
+      await screen.findByText((content) => content.includes(text)),
+    ).toBeTruthy();
   });
 });
