@@ -19,10 +19,11 @@ const KNOWN_ISSUES: Record<string, string[]> = {};
 
 const t = translator("en");
 
-/** Uploaded files are listed by name, so each viewport uploads its own copies. */
+/** Uploaded files are listed by name, so each viewport, and each retry (a new worker), uploads its own copies. */
+const stamp = Date.now().toString(36);
 const files = (viewport: string) => {
   const file = (fixture: string) => ({
-    name: `${viewport}-${fixture}`,
+    name: `${viewport}-${stamp}-${fixture}`,
     mimeType: "text/csv",
     buffer: readFileSync(path.join(import.meta.dirname, "fixtures", fixture)),
   });
