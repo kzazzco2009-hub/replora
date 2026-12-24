@@ -119,6 +119,7 @@ for (const combo of combos) {
       ),
     ).toBe(0);
     expect(await violations(page)).toEqual([]);
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({
       path: info.outputPath(`${viewport}-${locale}-${theme}.png`),
       fullPage: true,
@@ -158,7 +159,7 @@ test("the page can be enlarged and closed from the keyboard", async ({
   await expect(enlarge).toBeFocused();
 });
 
-test("accepting the warnings brings the run back for approval", async ({
+test("accepting the warnings from the keyboard brings the run back for approval", async ({
   browser,
 }) => {
   const t = translator("en");
@@ -170,11 +171,15 @@ test("accepting the warnings brings the run back for approval", async ({
   );
   for (const option of await page
     .getByRole("radio", { name: t("runReview.optionContinue") })
-    .all())
-    await option.check();
+    .all()) {
+    await option.focus();
+    await page.keyboard.press("Space");
+    await expect(option).toBeChecked();
+  }
   await page
     .getByRole("button", { name: t("runReview.submitAnswers") })
-    .click();
+    .focus();
+  await page.keyboard.press("Enter");
   await page.waitForURL((url) => !url.pathname.endsWith("/review"));
   await page.goto(`/en${review}`);
   await expect(
