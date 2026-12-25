@@ -177,7 +177,7 @@ frontend/
 - [ ] P17.4 Lighthouse CI budgets (NFR‑4, NFR‑5, NFR‑8), bundle analysis, image and font optimization, cache headers on static assets.
 - [ ] P17.5 Frontend security review (security.md checklist), plus participation in the joint audit.
 - [x] P17.7 The Playwright suite is green on Chromium, WebKit and Firefox. *(2026-12-24, #491 `ca660004`: `browsers.yml` on Linux, 9 of 9 jobs green at `68c295e5` (run 51651400182, one WebKit test passed on its retry) and at the merged head `6fed77ae`)*
-- [ ] P17.8 Bilingual landing, privacy and terms pages.
+- [x] P17.8 Bilingual landing, privacy and terms pages. *(2026-12-25, #539)*
 - [ ] Tests T17.3, T17.7, T17.8
 
 ### Shared — Phase 19 production (frontend parts)

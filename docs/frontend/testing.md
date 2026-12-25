@@ -124,7 +124,7 @@ Each project runs in `ar` and `en` and in `light` and `dark`, through the test p
 ## Shared — Phase 17
 - [ ] T17.3 Lighthouse CI meets NFR‑4, NFR‑5 and NFR‑8 on 5 key screens (home, upload, review, results, settings).
 - [x] T17.7 The full Playwright suite is green on Chromium, WebKit and Firefox. *(2026-12-24, #491 `ca660004`: `browsers.yml` on Linux, 9 of 9 jobs green at `68c295e5` (run 51651400182, one WebKit test passed on its retry) and at the merged head `6fed77ae`)*
-- [ ] T17.8 The landing, privacy and terms pages exist in AR and EN, are linked from the footer and the sign-up page, and pass axe.
+- [x] T17.8 The landing, privacy and terms pages exist in AR and EN, are linked from the footer and the sign-up page, and pass axe. *(2026-12-25, #539: axe clean on the three pages, EN and AR, phone and laptop, light and dark (`a11y.spec.ts`); `sign-up-form.test.tsx`, `public-layout.test.tsx`, `legal-draft-free.test.ts`; Linux pictures looked at)*
 - [x] T17.F1 XSS payloads (`<img src=x onerror=alert(1)>`) in file names, column names and cell values render as text everywhere. *(`e2e/xss.spec.ts`, EN and AR, passed in Chromium, Firefox and WebKit on Linux, run 51638287702, 2026-12-24)*
 
 ## Shared — Phase 19 (production)
