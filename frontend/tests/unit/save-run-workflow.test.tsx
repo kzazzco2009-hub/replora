@@ -13,7 +13,7 @@ import { StrictMode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
-import ResultsPage from "../../src/app/[locale]/(app)/runs/[runId]/results/page";
+import { ResultsPage } from "../../src/app/[locale]/(app)/runs/[runId]/results/results-page";
 import { SaveRunWorkflow } from "../../src/components/features/results/save-run-workflow";
 import type { Run } from "../../src/lib/api/runs";
 import type { Workflow } from "../../src/lib/api/workflows";

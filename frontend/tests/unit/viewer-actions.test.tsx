@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
-import NewRunPage from "../../src/app/[locale]/(app)/new-run/page";
+import { NewRunPage } from "../../src/app/[locale]/(app)/new-run/new-run-page";
 import { RunReview } from "../../src/components/features/run-review/run-review";
 import { RunProgress } from "../../src/components/features/run-progress/run-progress";
 import { WorkflowDetail } from "../../src/components/features/workflows/workflow-detail";

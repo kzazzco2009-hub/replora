@@ -80,7 +80,6 @@ export function steps(page: Page, locale: Locale) {
         .getByRole("dialog", { name: t("runReview.confirmTitle") })
         .getByRole("button", { name: t("runReview.approve") })
         .click();
-      await page.getByRole("link", { name: t("runReview.openRun") }).click();
       await expect(
         page.getByText(t("runProgress.outcome.succeeded")),
       ).toBeVisible({ timeout: 60_000 });

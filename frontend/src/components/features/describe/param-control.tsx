@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { FormulaControl } from "./formula-control";
+import { useParamText } from "./use-param-text";
 import type { Edit, ParamField } from "./param-values";
 
 /** Radix has no empty option value, so "leave it to the default" needs one. */
@@ -22,8 +24,9 @@ interface ParamControlProps {
 export function ParamControl(props: ParamControlProps) {
   const { field, value, columns, error, onChange } = props;
   const t = useTranslations("describe.params");
-  const { name, kind, spec, required } = field;
-  const label = t.has(`fields.${name}`) ? t(`fields.${name}`) : name;
+  const { name, operation, kind, spec, required } = field;
+  const words = useParamText();
+  const label = words.label(operation, name);
 
   if (typeof value === "boolean") {
     return (
@@ -50,13 +53,12 @@ export function ParamControl(props: ParamControlProps) {
   }
   if (kind === "enum" || kind === "column") {
     const choices =
-      kind === "enum" ? spec.enum! : [...new Set([...columns, value])];
+      kind === "enum"
+        ? spec.enum!
+        : [...new Set([...(field.columns ?? columns), value])];
     const options = choices.filter(Boolean).map((choice) => ({
       value: choice,
-      label:
-        kind === "enum" && t.has(`options.${choice}`)
-          ? t(`options.${choice}`)
-          : choice,
+      label: kind === "enum" ? words.option(choice) : choice,
     }));
     return (
       <Select
@@ -70,6 +72,16 @@ export function ParamControl(props: ParamControlProps) {
             ? options
             : [{ value: UNSET, label: t("default") }, ...options]
         }
+      />
+    );
+  }
+  if (kind === "formula") {
+    return (
+      <FormulaControl
+        label={label}
+        value={value}
+        error={error}
+        onChange={onChange}
       />
     );
   }

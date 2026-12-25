@@ -139,6 +139,20 @@ export function SignUpForm() {
           ref={passwordRef}
           error={fieldMessage("password")}
         />
+        <p className="text-sm text-ink-muted">
+          {t.rich("auth.signUp.legal", {
+            terms: (text) => (
+              <Link href="/terms" className="text-petrol underline">
+                {text}
+              </Link>
+            ),
+            privacy: (text) => (
+              <Link href="/privacy" className="text-petrol underline">
+                {text}
+              </Link>
+            ),
+          })}
+        </p>
         <Button
           type="submit"
           className="transition-none"

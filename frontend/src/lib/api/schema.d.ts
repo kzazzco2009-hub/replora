@@ -985,8 +985,9 @@ export interface paths {
          * Lineage
          * @description The source rows and operations behind one output row (P7.4).
          *
-         *     A reconciliation report row has a source on each side it was found on. An output without
-         *     row lineage (one not made from a comparison report), or a row past its end, is a 404.
+         *     A reconciliation report row has a source on each side it was found on; a grouped row has every
+         *     row it was made from, of which the first 100 are listed. An output without row lineage, or a
+         *     row past its end, is a 404.
          */
         get: operations["outputs_lineage"];
         put?: never;
@@ -1581,6 +1582,8 @@ export interface components {
         Lineage: {
             /** Sources */
             sources: components["schemas"]["LineageSource"][];
+            /** Sources Total */
+            sources_total?: number | null;
             /** Operations */
             operations: components["schemas"]["OperationRef"][];
         };

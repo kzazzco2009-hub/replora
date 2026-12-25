@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import NewRunPage from "../../src/app/[locale]/(app)/new-run/page";
+import { NewRunPage } from "../../src/app/[locale]/(app)/new-run/new-run-page";
 import en from "../../messages/en.json";
 import { sampleFiles } from "../msw/handlers/files";
 import { setScenario } from "../msw/scenarios";
@@ -62,13 +62,12 @@ describe("new-run page: sample-file preselection", () => {
     renderPage();
     await chooseTemplate();
 
-    fireEvent.click(screen.getByLabelText("Orders"));
-    expect(
-      screen.getByRole("option", { name: sampleFiles[0].display_name }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole("option", { name: sampleFiles[1].display_name }),
-    ).toBeTruthy();
+    // Their names say which is which, so both inputs are already filled in.
+    for (const [index, input] of ["Orders", "Payments"].entries()) {
+      expect(screen.getByLabelText(input).textContent).toContain(
+        sampleFiles[index].display_name,
+      );
+    }
   });
 
   it("drops anything that isn't a UUID and caps extra ids at the sample count", async () => {
@@ -78,8 +77,11 @@ describe("new-run page: sample-file preselection", () => {
     renderPage();
     await chooseTemplate();
 
+    // A file already used by another input is not offered, so no other option is left.
     fireEvent.click(screen.getByLabelText("Orders"));
-    expect(screen.getAllByRole("option")).toHaveLength(2);
+    expect(
+      screen.getAllByRole("option").map((option) => option.textContent),
+    ).toEqual([sampleFiles[0].display_name]);
   });
 
   it("falls back to Upload when a sample file fails to load", async () => {

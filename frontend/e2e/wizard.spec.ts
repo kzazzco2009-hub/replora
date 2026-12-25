@@ -11,6 +11,10 @@ const fixture = (name: string) =>
   path.join(import.meta.dirname, "fixtures", name);
 const newRun = screens.find((screen) => screen.id === "new-run-upload")!;
 const statuses = ["matched", "value_diff", "missing_left", "missing_right"];
+/** A row missing on one side names that side's file. */
+const sideFile = (status: string) => ({
+  file: status === "missing_left" ? "orders.csv" : "payments.csv",
+});
 
 test.describe.configure({ timeout: 120_000 });
 // Drafts and runs are limited per user per hour, and the whole suite shares one user.
@@ -51,7 +55,9 @@ for (const viewport of Object.keys(viewports) as (keyof typeof viewports)[]) {
         const colors: string[] = [];
         for (const status of statuses) {
           const chip = table
-            .getByText(t(`results.statuses.${status}`), { exact: true })
+            .getByText(t(`results.statuses.${status}`, sideFile(status)), {
+              exact: true,
+            })
             .first();
           await expect(chip).toBeVisible();
           colors.push(await colorOf(chip));
@@ -112,5 +118,172 @@ for (const locale of ["en", "ar"] as const) {
       const row = table.getByRole("row").nth(index + 1);
       for (const cell of cells) await expect(row).toContainText(cell);
     }
+  });
+}
+
+/** Operations v2 Step 1: one everyday step on one file, with its settings filled in the form. */
+for (const { locale, viewport } of [
+  { locale: "en", viewport: { width: 1366, height: 768 } },
+  { locale: "ar", viewport: { width: 390, height: 844 } },
+] as const) {
+  test(`rows above an amount are kept (${locale})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const t = translator(locale);
+    const go = steps(page, locale);
+    const pick = async (label: string, option: string) => {
+      await page.getByRole("combobox", { name: label, exact: true }).click();
+      await page.getByRole("option", { name: option, exact: true }).click();
+    };
+    const fields = "describe.params.fields";
+    const save = page.getByRole("button", { name: t("describe.params.save") });
+
+    await go.open();
+    await page
+      .getByLabel(t("upload.browse"))
+      .setInputFiles(fixture("orders.csv"));
+    await expect(
+      page.getByRole("listitem").filter({ hasText: "orders.csv" }),
+    ).toContainText(t("upload.ready", { type: "CSV" }));
+    await page.getByRole("button", { name: t("newRunWizard.next") }).click();
+    await page.getByText(t("templates.filter.title"), { exact: true }).click();
+    await pick(t("templates.filter.inputs.0"), "orders.csv");
+    await go.draft();
+
+    await pick(t(`${fields}.column`), "amount");
+    await pick(t(`${fields}.test`), t("describe.params.options.greater"));
+    await page
+      .getByRole("textbox", { name: t(`${fields}.filter_rows_value`) })
+      .fill("9");
+    await expect(
+      page.getByText(t("describe.params.orderedText")),
+    ).toBeVisible();
+    await expect(save).toBeDisabled();
+    await pick(t(`${fields}.as`), t("describe.params.options.number"));
+    await save.click();
+    await expect(page.getByText(t("describe.params.saved"))).toBeVisible();
+
+    await go.review();
+    await go.approve();
+    await go.results();
+    // As text, 9 would beat every one of these amounts and nothing would be left.
+    const table = page.getByRole("table", { name: t("results.preview") });
+    await expect(table.getByRole("row")).toHaveCount(5);
+  });
+}
+
+for (const { locale, viewport } of [
+  { locale: "en", viewport: { width: 1366, height: 768 } },
+  { locale: "ar", viewport: { width: 390, height: 844 } },
+] as const) {
+  test(`a lookup brings a column and names both files (${locale})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    const t = translator(locale);
+    const go = steps(page, locale);
+    const files = {
+      "sales.csv": "order,customer\nO-1,C2\nO-2,C1\nO-3,C2\n",
+      "customers.csv": "customer,city\nC1,Cairo\nC2,Giza\n",
+    };
+
+    await go.open();
+    await page.getByLabel(t("upload.browse")).setInputFiles(
+      Object.entries(files).map(([name, text]) => ({
+        name,
+        mimeType: "text/csv",
+        buffer: Buffer.from(text),
+      })),
+    );
+    for (const name of Object.keys(files)) {
+      await expect(
+        page.getByRole("listitem").filter({ hasText: name }),
+      ).toContainText(t("upload.ready", { type: "CSV" }));
+    }
+    await page.getByRole("button", { name: t("newRunWizard.next") }).click();
+    await page.getByText(t("templates.lookup.title"), { exact: true }).click();
+    for (const [index, name] of Object.keys(files).entries()) {
+      await page
+        .getByRole("combobox", { name: t(`templates.lookup.inputs.${index}`) })
+        .click();
+      await page.getByRole("option", { name }).click();
+    }
+    await go.draft();
+
+    // Only the second file's columns can be added.
+    const add = page.getByRole("group", {
+      name: t("describe.params.fields.lookup_columns_columns"),
+    });
+    await expect(add.getByRole("checkbox")).toHaveCount(2);
+    await add.getByRole("checkbox", { name: "city" }).check();
+    await page.getByRole("button", { name: t("describe.params.save") }).click();
+    await expect(page.getByText(t("describe.params.saved"))).toBeVisible();
+
+    await go.review();
+    await go.approve();
+    await go.results();
+    const table = page.getByRole("table", { name: t("results.preview") });
+    await expect(table.getByRole("row").nth(1)).toContainText("Giza");
+    await table
+      .getByRole("button", { name: t("results.lineage.openRow", { row: "1" }) })
+      .click();
+    const sheet = page.getByRole("dialog", {
+      name: t("results.lineage.title"),
+    });
+    await expect(sheet.getByText("sales.csv")).toBeVisible();
+    await expect(sheet.getByText("customers.csv")).toBeVisible();
+  });
+}
+
+for (const { locale, viewport } of [
+  { locale: "en", viewport: { width: 1366, height: 768 } },
+  { locale: "ar", viewport: { width: 390, height: 844 } },
+] as const) {
+  test(`a formula makes a new column (${locale})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const t = translator(locale);
+    const go = steps(page, locale);
+    const params = "describe.params";
+    const field = (name: string) =>
+      page.getByRole("textbox", { name: t(`${params}.fields.${name}`) });
+    const save = page.getByRole("button", { name: t(`${params}.save`) });
+
+    await go.open();
+    await page
+      .getByLabel(t("upload.browse"))
+      .setInputFiles(fixture("orders.csv"));
+    await expect(
+      page.getByRole("listitem").filter({ hasText: "orders.csv" }),
+    ).toContainText(t("upload.ready", { type: "CSV" }));
+    await page.getByRole("button", { name: t("newRunWizard.next") }).click();
+    await page
+      .getByText(t("templates.calculate.title"), { exact: true })
+      .click();
+    await page
+      .getByRole("combobox", { name: t("templates.calculate.inputs.0") })
+      .click();
+    await page.getByRole("option", { name: "orders.csv" }).click();
+    await go.draft();
+
+    await field("compute_column_into").fill("with VAT");
+    await field("formula").fill("[amount] *");
+    await save.click();
+    await expect(page.getByText(t(`${params}.formulaInvalid`))).toBeVisible();
+    await field("formula").fill("[amount] * 1.14");
+    await save.click();
+    await expect(page.getByText(t(`${params}.saved`))).toBeVisible();
+
+    await go.review();
+    // What is approved can be read first.
+    await page
+      .getByRole("button", { name: t("operations.compute_column.title") })
+      .click();
+    const step = page.getByRole("dialog");
+    await expect(step.getByText("[amount] * 1.14")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(step).toHaveCount(0);
+    await go.approve();
+    await go.results();
+    const table = page.getByRole("table", { name: t("results.preview") });
+    await expect(table.getByRole("row").nth(1)).toContainText("11.4");
   });
 }

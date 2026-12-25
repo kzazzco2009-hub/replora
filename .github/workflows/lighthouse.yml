@@ -1,0 +1,66 @@
+# P17.4 / T17.3 (NFR-4, NFR-5): Lighthouse on the key screens, on the production build and the
+# real backend, against the targets. Weekly, by hand, and on a PR that changes the audit: too slow for every PR.
+# Each page is audited three times in its own browser, and the median counts.
+name: Lighthouse
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  pull_request:
+    paths:
+      - .github/workflows/lighthouse.yml
+      - frontend/e2e/lighthouse/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: ${{ matrix.preset }} ${{ matrix.locale }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [mobile, desktop]
+        locale: [en, ar]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Backend and OCR models
+        working-directory: backend
+        run: |
+          uv sync --locked
+          uv run python -m app.ocr.models
+      - run: pnpm -C frontend exec playwright install --with-deps chromium
+      - name: Audit
+        working-directory: frontend
+        env:
+          LH_PRESET: ${{ matrix.preset }}
+          LH_LOCALE: ${{ matrix.locale }}
+          LH_RUNS: "3"
+        run: pnpm lighthouse --reporter=list
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: cat frontend/lighthouse-reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: lighthouse-${{ matrix.preset }}-${{ matrix.locale }}
+          path: frontend/lighthouse-reports
+          if-no-files-found: ignore
+          retention-days: 7

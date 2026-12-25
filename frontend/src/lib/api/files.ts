@@ -52,6 +52,10 @@ export async function getFile(
   return data;
 }
 
+/** The files a wizard starts with, read again by id. */
+export const resolvedFilesKey = (wsId: string, ids: string[]) =>
+  ["files", "resolve", wsId, ids] as const;
+
 /** `DELETE /files/{id}`; the lists are re-read before the caller hears of it. */
 export function useDeleteFile(workspaceId: string) {
   const queryClient = useQueryClient();
@@ -73,6 +77,8 @@ export const SAMPLE_FILE_COUNT = 2;
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export const isUuid = (id: string) => UUID_PATTERN.test(id);
+
 /**
  * Parses `?sampleFileIds=a,b`: keeps only well-formed UUIDs, in order,
  * capped at `SAMPLE_FILE_COUNT`. Names are never taken from the URL; the
@@ -83,7 +89,7 @@ export function parseSampleFileIds(raw: string | null): string[] {
   return raw
     .split(",")
     .map((id) => id.trim())
-    .filter((id) => UUID_PATTERN.test(id))
+    .filter(isUuid)
     .slice(0, SAMPLE_FILE_COUNT);
 }
 

@@ -7,22 +7,16 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
-import HomeLoading from "../../src/app/[locale]/(app)/loading";
 import FilesLoading from "../../src/app/[locale]/(app)/files/loading";
-import NewRunLoading from "../../src/app/[locale]/(app)/new-run/loading";
-import RunProgressLoading from "../../src/app/[locale]/(app)/runs/[runId]/loading";
-import ResultsLoading from "../../src/app/[locale]/(app)/runs/[runId]/results/loading";
-import RunReviewLoading from "../../src/app/[locale]/(app)/runs/[runId]/review/loading";
-import RunsLoading from "../../src/app/[locale]/(app)/runs/loading";
-import SettingsLoading from "../../src/app/[locale]/(app)/settings/loading";
+import RunsLoading from "../../src/app/[locale]/(app)/runs/(list)/loading";
 import MembersLoading from "../../src/app/[locale]/(app)/settings/members/loading";
 import SecurityLoading from "../../src/app/[locale]/(app)/settings/security/loading";
 import WorkflowsLoading from "../../src/app/[locale]/(app)/workflows/loading";
-import Home from "../../src/app/[locale]/(app)/page";
-import NewRunPage from "../../src/app/[locale]/(app)/new-run/page";
-import RunProgressPage from "../../src/app/[locale]/(app)/runs/[runId]/page";
-import ResultsPage from "../../src/app/[locale]/(app)/runs/[runId]/results/page";
-import RunReviewPage from "../../src/app/[locale]/(app)/runs/[runId]/review/page";
+import { HomePage as Home } from "../../src/app/[locale]/(app)/home-page";
+import { NewRunPage } from "../../src/app/[locale]/(app)/new-run/new-run-page";
+import { RunProgressPage } from "../../src/app/[locale]/(app)/runs/[runId]/run-progress-page";
+import { ResultsPage } from "../../src/app/[locale]/(app)/runs/[runId]/results/results-page";
+import { RunReviewPage } from "../../src/app/[locale]/(app)/runs/[runId]/review/run-review-page";
 import { server } from "../msw/server";
 
 vi.mock("next/navigation", () => ({
@@ -32,14 +26,8 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/i18n/routing", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 const loadingRoutes = {
-  "(app)": HomeLoading,
   "(app)/files": FilesLoading,
-  "(app)/new-run": NewRunLoading,
-  "(app)/runs": RunsLoading,
-  "(app)/runs/[runId]": RunProgressLoading,
-  "(app)/runs/[runId]/results": ResultsLoading,
-  "(app)/runs/[runId]/review": RunReviewLoading,
-  "(app)/settings": SettingsLoading,
+  "(app)/runs/(list)": RunsLoading,
   "(app)/settings/members": MembersLoading,
   "(app)/settings/security": SecurityLoading,
   "(app)/workflows": WorkflowsLoading,
@@ -58,6 +46,21 @@ describe("route loading files", () => {
     expect(existsSync(join("src/app/[locale]", route, "loading.tsx"))).toBe(
       true,
     );
+  });
+
+  // Their text would arrive hidden behind the skeleton, until a script reveals it (NFR-5).
+  it.each([
+    "",
+    "/new-run",
+    "/runs",
+    "/runs/[runId]",
+    "/runs/[runId]/results",
+    "/runs/[runId]/review",
+    "/settings",
+  ])("(app)%s, on the way to a page the server reads, has none", (route) => {
+    expect(
+      existsSync(join("src/app/[locale]/(app)", route, "loading.tsx")),
+    ).toBe(false);
   });
 });
 

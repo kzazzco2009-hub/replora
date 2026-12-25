@@ -7,7 +7,7 @@ A run's outputs are its definition's output contracts. Each points at a node's o
 import csv
 import io
 import json
-from typing import Annotated, get_args
+from typing import Annotated, Any, get_args
 from uuid import UUID
 
 from fastapi import APIRouter, Path, Query, Request
@@ -35,6 +35,7 @@ from app.core.operations import OperationRef
 from app.db import models as m
 from app.db.engine_state import load_run
 from app.db.repos import get, scoped
+from app.ops.lineage import sources_of
 from app.storage.verified import read_verified
 
 router = APIRouter(
@@ -160,25 +161,43 @@ def get_row_lineage(
 ) -> Lineage:  # fmt: skip
     """The source rows and operations behind one output row (P7.4).
 
-    A reconciliation report row has a source on each side it was found on. An output without
-    row lineage (one not made from a comparison report), or a row past its end, is a 404.
+    A reconciliation report row has a source on each side it was found on; a grouped row has every
+    row it was made from, of which the first 100 are listed. An output without row lineage, or a
+    row past its end, is a 404.
     """
     with database(request)() as session:
         _, made = output(session, ws_id, run_id, artifact_id)
         parents = [get(session, m.Artifact, ws_id, UUID(p)) for p in made.lineage["parents"]]
-    reports = [p for p in parents if p and p.type == ArtifactType.COMPARISON_REPORT]
-    if not reports:
+    kinds = (ArtifactType.COMPARISON_REPORT, ArtifactType.TABULAR)
+    parent = next((p for p in parents if p and p.type in kinds), None)
+    if parent is None:
         raise not_found()
-    report = reports[0]
-    content = read_verified(request.app.state.storage, report.storage_key, report.sha256)
-    rows = json.loads(content)["rows"]
-    if row >= len(rows):
-        raise not_found()
-    sides = [s for s in (rows[row]["left_source"], rows[row]["right_source"]) if s]
-    ops = dict.fromkeys(op for side in sides for op in side.get("ops", []))
+    content = read_verified(request.app.state.storage, parent.storage_key, parent.sha256)
+    made_from = _made_from(json.loads(content), row)
+    found = [sources_of(side) for side in made_from]
+    sources, total = [s for listed, _ in found for s in listed], sum(n for _, n in found)
+    ops = dict.fromkeys(op for side in made_from for op in side.get("ops", []))
     return Lineage(
-        sources=[LineageSource(file_id=s["file_id"], member_path=s.get("member"), row=s["row"])
-                 for s in sides],
+        sources=[_source(s) for s in sources],
+        sources_total=total if total > len(sources) else None,
         operations=[OperationRef(id=op.split("@")[0], version=int(op.split("@")[1]))
                     for op in ops],
     )  # fmt: skip
+
+
+def _made_from(body: dict[str, Any], row: int) -> list[dict[str, Any]]:
+    """The lineage of one row: a report's two sides, or a table's own entry."""
+    rows = body["rows"]
+    if row >= len(rows):
+        raise not_found()
+    if "lineage" in body:
+        return [body["lineage"][row]]
+    return [side for side in (rows[row]["left_source"], rows[row]["right_source"]) if side]
+
+
+def _source(source: dict[str, Any]) -> LineageSource:
+    """Text has no rows: its line, paragraph, slide or page stands in."""
+    places = ("row", "line", "paragraph", "slide", "page")
+    return LineageSource(file_id=source["file_id"], member_path=source.get("member"),
+                         row=next(source[place] for place in places if place in source),
+                         page=source.get("page"))  # fmt: skip

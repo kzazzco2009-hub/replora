@@ -1,7 +1,10 @@
 # Operations v2, Step 2a design: lookup, group and pivot (Change Request draft)
 
-Status: **proposed** (Developer A, 2026-12-15), for the frontend's review. Nothing in `contracts/`
-changes in this PR. Like Step 1: this design, then one CR PR (contract + EN/AR copy), then
+Status: **built** (2026-12-25), after the design was approved in #498. The small differences are in
+`decisions.md` (Ops v2, Step 2a). Measured peaks at the size limit, above the start: `group_rows`
+167 MiB (211 with 100,000 groups), `pivot_table` 176 MiB, `lookup_columns` 303 MiB.
+
+The plan was, like Step 1: this design, then one CR PR (contract + EN/AR copy), then
 test-first code PRs. Step 2 item 1 (drafts for every format, and ZIPs) is `ops_step2_design.md`.
 
 Sources: the owners' plan on #1 (accepted in 7690978322), the request set v0 (#1 7690990997),

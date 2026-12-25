@@ -24,8 +24,10 @@ for (const locale of ["en", "ar"] as const) {
     await page.getByRole("button", { name: t("shell.signOut") }).click();
     await expect(page).toHaveURL(new RegExp(`/${locale}/sign-in`));
 
-    await page.goto(`/${locale}`);
+    await page.goto(`/${locale}/runs`);
     await expect(page).toHaveURL(new RegExp(`/${locale}/sign-in`));
+    await page.goto(`/${locale}`);
+    await expect(page).toHaveURL(new RegExp(`/${locale}/welcome$`));
   });
 
   test(`forgot and reset the password (${locale})`, async ({ page }) => {

@@ -10,6 +10,7 @@ from jsonschema import Draft202012Validator
 
 from app.core.artifact_type import ArtifactType
 from app.core.issue_codes import IssueCode
+from app.core.registry import FORMATS
 from app.core.validation import Issue
 from app.core.validator.graph import Direction, Graph, issue
 from app.core.workflow import PortRef
@@ -64,7 +65,7 @@ def _broken(schema: dict[str, Any], params: dict[str, Any]) -> list[tuple[str, s
     if schema.get("additionalProperties") is False:
         known = schema.get("properties", {})
         broken |= {field: "additionalProperties" for field in params if field not in known}
-    for error in Draft202012Validator(schema).iter_errors(params):
+    for error in Draft202012Validator(schema, format_checker=FORMATS).iter_errors(params):
         if error.absolute_path:
             broken.setdefault(str(error.absolute_path[0]), str(error.validator))
     return sorted(broken.items())

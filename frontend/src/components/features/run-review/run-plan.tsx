@@ -160,6 +160,7 @@ export function RunPlan({ run }: { run: Run }) {
           ? t(titleKey)
           : t("runReview.unknownOperation"),
       fileName: nodeFileName(run, node.id),
+      params: node.params,
     };
   });
   const chosen = stations.findIndex((station) => station.id === detail.id);

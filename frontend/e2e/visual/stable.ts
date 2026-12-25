@@ -1,4 +1,5 @@
 import type { BrowserContext } from "@playwright/test";
+import { browserData } from "../support/browser-data";
 
 const now = "2026-01-15T10:00:00Z";
 const later = "2026-02-15T10:00:00Z";
@@ -20,6 +21,7 @@ function byName(body: string) {
  */
 export async function stable(context: BrowserContext) {
   await context.clock.setFixedTime(new Date(now));
+  await browserData(context);
   await context.route("**/api/v1/**", async (route) => {
     if (route.request().method() !== "GET") return route.continue();
     const response = await route.fetch();

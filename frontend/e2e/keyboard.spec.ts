@@ -207,11 +207,9 @@ for (const locale of ["en", "ar"] as Locale[]) {
     );
     await page.keyboard.press("Space");
 
-    // Wait for the approval to land before tabbing on: Tab pressed earlier walks off the page.
-    const openRun = page.getByRole("link", { name: t("runReview.openRun") });
-    await expect(openRun).toBeVisible({ timeout: 30_000 });
-    await tab(openRun);
-    await page.keyboard.press("Enter");
+    // Approving opens the run; focus lands on its <main>, as after any navigation.
+    await expect(page).toHaveURL(/\/runs\/[^/]+$/, { timeout: 30_000 });
+    await expect(page.getByRole("main")).toBeFocused({ timeout: 30_000 });
     await expect(
       page.getByText(t("runProgress.outcome.succeeded")),
     ).toBeVisible({

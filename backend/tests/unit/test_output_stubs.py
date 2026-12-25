@@ -101,6 +101,6 @@ def test_output_schemas_match_contract(schemas):
     assert schemas["Column"]["properties"]["type"]["enum"] == [
         "string", "decimal", "integer", "date", "boolean",
     ]  # fmt: skip
-    assert set(schemas["Lineage"]["properties"]) == {"sources", "operations"}
+    assert set(schemas["Lineage"]["properties"]) == {"sources", "sources_total", "operations"}
     assert set(schemas["LineageSource"]["properties"]) == {"file_id", "member_path", "row", "page"}
     assert set(schemas["OperationRef"]["properties"]) == {"id", "version"}

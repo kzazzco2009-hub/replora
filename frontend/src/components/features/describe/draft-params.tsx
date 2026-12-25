@@ -19,6 +19,8 @@ import { useOperations } from "@/lib/api/runs";
 import { useMe } from "@/lib/api/use-me";
 import { useFormatters } from "@/lib/use-formatters";
 import { ParamControl } from "./param-control";
+import { unknownColumn } from "./formula-columns";
+import { filterProblem, isFilterFieldShown } from "./filter-fields";
 import {
   applyEdits,
   feedingColumns,
@@ -46,10 +48,20 @@ function paramFields(draft: Draft, operations: Operations): ParamField[] {
       const kind = paramKind(spec);
       if (!kind) return [];
       const required = schema?.required?.includes(name) ?? false;
-      const field = { nodeId: node.id, name, spec, kind, required };
-      if (kind !== "columns") return [field];
+      const field = {
+        nodeId: node.id,
+        operation: node.operation.id,
+        name,
+        spec,
+        kind,
+        required,
+      };
+      const port = spec["x-replora-port"];
+      const picks = kind === "columns" || kind === "formula";
+      if (!picks && !(kind === "column" && port)) return [field];
       // With no columns to pick from, the names are typed.
-      const columns = feedingColumns(draft.definition, node.id);
+      const columns = feedingColumns(draft.definition, node.id, port);
+      if (kind !== "columns") return [{ ...field, columns }];
       return [
         columns.length ? { ...field, columns } : { ...field, kind: "list" },
       ];
@@ -154,7 +166,44 @@ function ParamsForm({
     onSaved(latest.draft);
   }
 
-  function errorFor({ nodeId, name }: ParamField) {
+  const valueOf = (field: ParamField) =>
+    edits[fieldId(field)] ??
+    toEdit(
+      field.kind,
+      draft.definition.nodes.find(({ id }) => id === field.nodeId)?.params[
+        field.name
+      ] ?? field.spec.default,
+    );
+  const filterValues = (nodeId: string) =>
+    Object.fromEntries(
+      fields
+        .filter((field) => field.nodeId === nodeId)
+        .map((field) => [field.name, valueOf(field)]),
+    );
+  const shown = fields.filter(
+    (field) =>
+      field.operation !== "filter_rows" ||
+      isFilterFieldShown(field.name, filterValues(field.nodeId)),
+  );
+  const filterError = (field: ParamField) =>
+    field.operation === "filter_rows"
+      ? filterProblem(field.name, filterValues(field.nodeId))
+      : undefined;
+  /** An AI plan may rename or make columns first, so only a template's plan is checked. */
+  const missingColumn = (field: ParamField) =>
+    field.kind === "formula" && draft.planner === "template"
+      ? unknownColumn(String(valueOf(field)), field.columns ?? [])
+      : undefined;
+  const blocked = shown.some(
+    (field) => filterError(field) ?? missingColumn(field),
+  );
+
+  function errorFor(field: ParamField) {
+    const { nodeId, name } = field;
+    const problem = filterError(field);
+    if (problem) return t(`describe.params.${problem}`);
+    const column = missingColumn(field);
+    if (column) return t("describe.params.formulaColumn", { column });
     const found = draft.validation.errors.find(
       (issue) =>
         issue.code === "PARAM_INVALID" &&
@@ -165,7 +214,9 @@ function ParamsForm({
     return t(
       found.params?.rule === "required"
         ? "describe.params.required"
-        : "describe.params.invalid",
+        : field.kind === "formula"
+          ? "describe.params.formulaInvalid"
+          : "describe.params.invalid",
     );
   }
 
@@ -182,12 +233,12 @@ function ParamsForm({
         className="mt-3 flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          if (dirty && !save.isPending) save.mutate();
+          if (dirty && !blocked && !save.isPending) save.mutate();
         }}
       >
         <Columns inputs={draft.definition.inputs} />
         {draft.definition.nodes.map((node, index) => {
-          const own = fields.filter((field) => field.nodeId === node.id);
+          const own = shown.filter((field) => field.nodeId === node.id);
           if (!own.length) return null;
           const title = operationTitleKey(node.operation.id);
           return (
@@ -204,13 +255,7 @@ function ParamsForm({
                   field={field}
                   columns={columns}
                   error={errorFor(field)}
-                  value={
-                    edits[fieldId(field)] ??
-                    toEdit(
-                      field.kind,
-                      node.params[field.name] ?? field.spec.default,
-                    )
-                  }
+                  value={valueOf(field)}
                   onChange={(value) => {
                     save.reset();
                     setEdits((all) => ({ ...all, [fieldId(field)]: value }));
@@ -248,7 +293,7 @@ function ParamsForm({
         <Button
           type="submit"
           className="self-start"
-          disabled={!dirty || save.isPending || conflict}
+          disabled={!dirty || blocked || save.isPending || conflict}
           aria-busy={save.isPending}
         >
           {t("describe.params.save")}

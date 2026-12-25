@@ -249,6 +249,7 @@ describe("parameter values", () => {
   it("splits lists, converts numbers, drops emptied settings", () => {
     const field = (name: string, kind: ParamField["kind"]): ParamField => ({
       nodeId: "compare",
+      operation: "compare",
       name,
       kind,
       spec: {},

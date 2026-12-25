@@ -18,10 +18,14 @@ import { setScenario } from "../msw/scenarios";
 import { server } from "../msw/server";
 
 const path = `/api/v1/workspaces/ws-1/runs/${RUN_ID}`;
-const replace = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
+const { push, replace } = vi.hoisted(() => ({
+  push: vi.fn(),
+  replace: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace }) }));
 
 beforeEach(() => {
+  push.mockClear();
   replace.mockClear();
   document.cookie = "replora_csrf=test-token";
 });
@@ -66,13 +70,6 @@ describe.each([
     );
   }
 
-  it("moves focus to the run link once the approval lands", async () => {
-    renderReview();
-    await confirm();
-    const link = await screen.findByRole("link", { name: labels.openRun });
-    await waitFor(() => expect(document.activeElement).toBe(link));
-  });
-
   it("keeps the approve bar on screen on a phone, only while there is something to approve", async () => {
     renderReview();
     const bar = (
@@ -82,13 +79,11 @@ describe.each([
     expect(bar.className).toContain("max-sm:bottom-12");
   });
 
-  it("approves the loaded plan after confirmation", async () => {
+  it("approves the loaded plan after confirmation and opens the run", async () => {
     renderReview();
     await confirm();
-    expect(await screen.findByText(RUN_ID)).toBeTruthy();
-    expect(
-      screen.getByRole("link", { name: labels.openRun }).getAttribute("href"),
-    ).toBe(`/${locale}/runs/${RUN_ID}`);
+    expect(await screen.findByText(labels.approved)).toBeTruthy();
+    expect(push).toHaveBeenCalledExactlyOnceWith(`/${locale}/runs/${RUN_ID}`);
   });
 
   it("shows the scan above the questions only when an OCR warning stopped the run", async () => {
@@ -143,7 +138,7 @@ describe.each([
     });
     fireEvent.click(confirmed);
     fireEvent.click(confirmed);
-    await screen.findByRole("link", { name: labels.openRun });
+    await waitFor(() => expect(push).toHaveBeenCalledOnce());
     server.events.removeAllListeners();
 
     expect(keys).toEqual([expect.stringMatching(/^[0-9a-f-]{36}$/)]);

@@ -5,7 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
-import ResultsPage from "../../src/app/[locale]/(app)/runs/[runId]/results/page";
+import { ResultsPage } from "../../src/app/[locale]/(app)/runs/[runId]/results/results-page";
 import { artifact } from "../msw/handlers/results";
 import { RUN_ID, run } from "../msw/handlers/runs";
 import { server } from "../msw/server";

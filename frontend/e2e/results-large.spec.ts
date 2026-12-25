@@ -48,7 +48,6 @@ async function runReconciliation(page: Page, files: [string, string]) {
     .getByRole("dialog", { name: t("runReview.confirmTitle") })
     .getByRole("button", { name: t("runReview.approve") })
     .click();
-  await page.getByRole("link", { name: t("runReview.openRun") }).click();
   await expect(page.getByText(t("runProgress.outcome.succeeded"))).toBeVisible({
     timeout: 300_000,
   });

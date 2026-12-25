@@ -22,6 +22,7 @@ import { useIssueParams } from "@/components/features/run-review/run-plan";
 import { SaveWorkflow } from "@/components/features/workflows/save-workflow";
 import { AiPrompt } from "./ai-prompt";
 import { PlannerExplanation } from "./planner-explanation";
+import { suggestFiles } from "./suggest-files";
 
 export interface ReadyFile {
   id: string;
@@ -207,7 +208,10 @@ export function DescribeStep({
                 id={`template-${item.id}`}
                 checked={checked}
                 onChange={() =>
-                  choose({ templateId: item.id, assignments: {} })
+                  choose({
+                    templateId: item.id,
+                    assignments: suggestFiles(item.required_inputs, files),
+                  })
                 }
                 className="peer sr-only"
               />

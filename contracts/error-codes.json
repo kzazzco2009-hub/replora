@@ -544,6 +544,21 @@
     "ZIP_NO_TABLES": {
       "description": "The ZIP holds no table file to combine (operation failure)."
     },
+    "LOOKUP_KEY_DUPLICATED": {
+      "description": "A key appears more than once in the lookup table, so its row is not clear (operation failure; params.column, params.count and params.keys, the first 20)."
+    },
+    "LOOKUP_UNMATCHED": {
+      "description": "Rows had no match in the lookup table; their new cells are empty (warning; params.column, params.count and params.keys, the first 20)."
+    },
+    "GROUP_UNREADABLE": {
+      "description": "Number or date cells couldn't be read, so they were left out of the totals (warning; params.column, params.count and params.rows, the first 20)."
+    },
+    "PIVOT_TOO_MANY_COLUMNS": {
+      "description": "The pivot would have more value columns than allowed (operation failure; params.column, params.count, params.limit)."
+    },
+    "FORMULA_UNREADABLE": {
+      "description": "The formula couldn't be worked out for some rows (a cell isn't a number or a date, or a division by zero); their new cells are empty (warning; params.column, params.count and params.rows, the first 20)."
+    },
     "OCR_LOW_CONFIDENCE": {
       "description": "Warning: some lines were read with low confidence (below 0.80); check the whole page (params.pages, params.count: lines)."
     },

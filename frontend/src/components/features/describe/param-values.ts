@@ -7,20 +7,31 @@ export interface ParamSpec {
   /** What the backend uses when the parameter is left out. */
   default?: string | boolean;
   pattern?: string;
+  format?: string;
   items?: { type?: string; "x-replora-widget"?: string };
   "x-replora-widget"?: string;
+  /** The input port whose columns to pick from, when a step reads two tables. */
+  "x-replora-port"?: string;
 }
 
 export type ParamKind =
-  "column" | "columns" | "enum" | "boolean" | "integer" | "list" | "text";
+  | "column"
+  | "columns"
+  | "enum"
+  | "boolean"
+  | "integer"
+  | "list"
+  | "formula"
+  | "text";
 
 export interface ParamField {
   nodeId: string;
+  operation: string;
   name: string;
   spec: ParamSpec;
   kind: ParamKind;
   required: boolean;
-  /** What a `columns` picker offers. */
+  /** What a `columns` picker offers, and a `column` one that names its port; what a formula may name. */
   columns?: string[];
 }
 
@@ -38,6 +49,7 @@ export function paramKind(spec: ParamSpec): ParamKind | undefined {
   if (spec.type === "boolean" || spec.type === "integer") return spec.type;
   if (spec.type !== "string") return undefined;
   if (spec.enum) return "enum";
+  if (spec.format === "formula") return "formula";
   return spec["x-replora-widget"] === "column" ? "column" : "text";
 }
 
@@ -60,12 +72,21 @@ function toValue(kind: ParamKind, edit: Edit) {
   return kind === "integer" ? Number(edit) : edit;
 }
 
-/** The columns of the files that feed a step, directly or through earlier steps. */
+/** The columns of the files that feed a step (or one port of it), directly or through others. */
 export function feedingColumns(
   { inputs, edges }: Draft["definition"],
   nodeId: string,
+  port?: string,
 ) {
-  const upstream = new Set([nodeId]);
+  const upstream = new Set(
+    port
+      ? edges
+          .filter(
+            ({ target }) => target.node_id === nodeId && target.port === port,
+          )
+          .map(({ source }) => source.node_id)
+      : [nodeId],
+  );
   // A Set also visits what is added while it is walked.
   for (const id of upstream) {
     for (const edge of edges) {

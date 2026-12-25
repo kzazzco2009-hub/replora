@@ -47,6 +47,10 @@ const ids = [
   "split_column",
   "merge_columns",
   "append_zip_tables",
+  "lookup_columns",
+  "group_rows",
+  "pivot_table",
+  "compute_column",
 ] as const;
 
 it("has exactly the canonical operation labels in both locales", () => {

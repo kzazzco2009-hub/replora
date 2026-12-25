@@ -37,7 +37,12 @@ describe.each([
       <div dir={dir}>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <QueryClientProvider client={client}>
-            <ResultsBrowser wsId="ws-1" runId="run-1" files={[artifact]} />
+            <ResultsBrowser
+              wsId="ws-1"
+              runId="run-1"
+              files={[artifact]}
+              compared={{}}
+            />
           </QueryClientProvider>
         </NextIntlClientProvider>
       </div>,
