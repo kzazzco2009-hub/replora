@@ -15,6 +15,7 @@ import { useMe } from "@/lib/api/use-me";
 import { useWorkflows } from "@/lib/api/workflows";
 import WorkflowsLoading from "./loading";
 import { workflowPath } from "@/lib/routes";
+import { useMounted } from "@/lib/use-mounted";
 import { DateTime } from "@/components/ui/date-time";
 
 function WorkflowListError({
@@ -45,6 +46,7 @@ function WorkflowsList({ workspaceId }: { workspaceId: string }) {
   const locale = useLocale();
   const [search, setSearch] = useState("");
   const [q, setQuery] = useState("");
+  const mounted = useMounted();
   const trimmed = search.trim();
   useEffect(() => {
     if (trimmed === q) return;
@@ -89,6 +91,7 @@ function WorkflowsList({ workspaceId }: { workspaceId: string }) {
           type="search"
           className="rounded-control border border-line bg-surface px-3 [inline-size:min(100%,16rem)] [min-block-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
           maxLength={100}
+          disabled={!mounted}
           value={search}
           onChange={(event) => setSearch(event.currentTarget.value)}
         />

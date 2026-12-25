@@ -31,6 +31,7 @@ import { useMe } from "@/lib/api/use-me";
 import { useCan } from "@/lib/use-can";
 import FilesLoading from "./loading";
 import { useFormatters } from "@/lib/use-formatters";
+import { useMounted } from "@/lib/use-mounted";
 import { DateTime } from "@/components/ui/date-time";
 
 function FilesError({ error, retry }: { error: unknown; retry: () => void }) {
@@ -58,6 +59,7 @@ function FilesList({
   canDelete: boolean;
 }) {
   const t = useTranslations("fileList");
+  const mounted = useMounted();
   const [asking, setAsking] = useState<FileToDelete | null>(null);
   const [deleted, setDeleted] = useState<FileToDelete | null>(null);
   const deletedRef = useRef<HTMLParagraphElement>(null);
@@ -133,6 +135,7 @@ function FilesList({
         {t("filter")}
         <select
           className="rounded-control border border-line bg-surface px-3 [inline-size:min(100%,16rem)] [min-block-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
+          disabled={!mounted}
           value={type}
           onChange={(event) =>
             setType(event.currentTarget.value as FileType | "")
