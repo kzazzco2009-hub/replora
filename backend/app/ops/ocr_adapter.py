@@ -90,8 +90,12 @@ def _largest_image(page, number: int) -> Image.Image | None:
     if sizes[name] > MAX_PIXELS:
         raise OperationError("OCR_IMAGE_TOO_LARGE", page=number, pixels=sizes[name],
                              limit=MAX_PIXELS)  # fmt: skip
+    from pypdf import apply_configuration  # loads only for a PDF (NFR-13)
+
     try:
-        return page.images[name].image
+        # pypdf counts 4 bytes per colour pixel, and stops at 18.75 MP by default.
+        with apply_configuration(image_maximum_buffer_size=4 * MAX_PIXELS):
+            return page.images[name].image
     except (OSError, ValueError) as error:
         raise OperationError("OCR_INVALID", page=number) from error
 
