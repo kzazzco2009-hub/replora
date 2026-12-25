@@ -133,3 +133,92 @@ def test_the_csv_pipeline_is_unchanged(web):
     run = run_template(web, [("orders.csv", ORDERS), ("payments.json", PAYMENTS)], "reconcile")
 
     assert run["summary"] == FOUR
+
+
+SALES = ("name,phone,amount,due\n"
+         " Mona  Adel ,٠١٠١,999,05/03/2026\n"
+         "Omar Said,0102,1500,28/02/2026\n"
+         "Mona Adel,0101,12000,17/03/2026\n").encode()  # fmt: skip
+SALES_COLUMNS = ["name", "phone", "amount", "due"]
+
+
+@pytest.mark.parametrize(("template", "params", "columns", "rows"), [
+    ("clean", {"clean_text": {"columns": ["name", "phone"], "digits": "latin"}},
+     SALES_COLUMNS, [["Mona Adel", "0101", "999", "05/03/2026"]]),
+    ("filter", {"filter_rows": {"column": "amount", "test": "greater", "value": "1000",
+                                "as": "number"}},
+     SALES_COLUMNS, [["Omar Said", "0102", "1500", "2026-02-28"]]),
+    ("filter", {"filter_rows": {"column": "due", "test": "between", "value": "2026-03-01",
+                                "upper": "2026-03-31", "as": "date"}},
+     SALES_COLUMNS, [[" Mona  Adel ", "٠١٠١", "999", "2026-03-05"]]),
+    ("sort", {"sort_rows": {"by": ["due"]}},
+     SALES_COLUMNS, [["Omar Said", "0102", "1500", "2026-02-28"]]),
+    ("sort", {"sort_rows": {"by": ["amount"], "descending": ["amount"]}},
+     SALES_COLUMNS, [["Mona Adel", "0101", "12000", "2026-03-17"]]),
+    ("dedupe", {"dedupe_rows": {"columns": ["name"]}},
+     SALES_COLUMNS, [[" Mona  Adel ", "٠١٠١", "999", "05/03/2026"]]),
+    ("choose_columns", {"select_columns": {"columns": ["due", "phone"]}},
+     ["due", "phone"], [["05/03/2026", "٠١٠١"]]),
+    ("split_column", {"split_column": {"column": "due", "separator": "/",
+                                       "into": ["day", "month", "year"]}},
+     ["name", "phone", "amount", "day", "month", "year"],
+     [[" Mona  Adel ", "٠١٠١", "999", "05", "03", "2026"]]),
+    ("join_columns", {"merge_columns": {"columns": ["amount", "due"], "into": "both",
+                                        "separator": " @ "}},
+     ["name", "phone", "both"], [[" Mona  Adel ", "٠١٠١", "999 @ 05/03/2026"]]),
+    ("summarize", {"group_rows": {"by": ["due"], "period_column": "due", "sum": ["amount"]}},
+     ["due (month)", "count", "amount (sum)"],
+     [["2026-03", "2", "12999"], ["2026-02", "1", "1500"]]),
+    ("pivot", {"pivot_table": {"rows": "name", "columns": "due", "period": "month",
+                               "value": "amount"}},
+     ["name", "2026-02", "2026-03"], [["Mona  Adel", "", "999"], ["Omar Said", "1500", ""]]),
+    ("calculate", {"compute_column": {"into": "with VAT", "formula": "[amount] * 1.14"}},
+     [*SALES_COLUMNS, "with VAT"], [[" Mona  Adel ", "٠١٠١", "999", "2026-03-05", "1138.86"]]),
+])  # fmt: skip
+def test_each_step_template_runs_to_its_csv(web, template, params, columns, rows):
+    """Operations v2 Step 1 for template users (owner, #498 Q1). `rows` are the first ones."""
+    run = run_template(web, [("sales.csv", SALES)], template, params=params)
+
+    assert run["state"] == "SUCCEEDED", run
+    outputs = f"/api/v1/workspaces/{web.ws}/runs/{run['id']}/outputs"
+    preview = web.get(f"{outputs}/{web.get(outputs).json()[0]['id']}/preview").json()
+    assert [c if isinstance(c, str) else c["name"] for c in preview["columns"]] == columns
+    assert [row["cells"] for row in preview["rows"]][: len(rows)] == rows
+
+
+def test_lookup_brings_columns_and_every_total_traces_back_to_its_rows(web):
+    """Operations v2 Step 2a: a lookup's row names both files, a group's row every row in it."""
+    customers = "customer,city\nC1,القاهرة\nC2,Giza\n".encode()
+    orders = b"order,customer,amount\nO-1,C2,5\nO-2,C1,7\nO-3,C2,1\n"
+    run = run_template(web, [("orders.csv", orders), ("customers.csv", customers)], "lookup",
+                       params={"lookup_columns": {"key": "customer",
+                                                  "columns": ["city"]}})  # fmt: skip
+    assert run["state"] == "SUCCEEDED", run
+    cells, lineage = first_output(web, run)
+    assert cells == [["O-1", "C2", "5", "Giza"], ["O-2", "C1", "7", "القاهرة"],
+                     ["O-3", "C2", "1", "Giza"]]  # fmt: skip
+    assert [s["row"] for s in lineage["sources"]] == [2, 3]
+    assert len({s["file_id"] for s in lineage["sources"]}) == 2
+
+    many = b"branch,amount\n" + b"Giza,1\n" * 130
+    run = run_template(web, [("many.csv", many)], "summarize",
+                       params={"group_rows": {"by": ["branch"], "sum": ["amount"]}})  # fmt: skip
+    cells, lineage = first_output(web, run)
+    assert cells == [["Giza", "130", "130"]]
+    assert (len(lineage["sources"]), lineage["sources_total"]) == (100, 130)
+    assert lineage["operations"][-1] == {"id": "group_rows", "version": 1}
+
+
+def first_output(web, run) -> tuple[list[list[str]], dict]:
+    """The rows of the run's first output, and the lineage of its first row."""
+    outputs = f"/api/v1/workspaces/{web.ws}/runs/{run['id']}/outputs"
+    one = f"{outputs}/{web.get(outputs).json()[0]['id']}"
+    rows = web.get(f"{one}/preview").json()["rows"]
+    return [row["cells"] for row in rows], web.get(f"{one}/rows/0/lineage").json()
+
+
+def test_a_result_that_looks_like_a_spreadsheet_formula_is_escaped(web):
+    """S-37 holds for calculated cells too."""
+    params = {"compute_column": {"into": "x", "formula": 'if([a] = 1, "=1+1", "")'}}
+    run = run_template(web, [("a.csv", b"a,b\n1,2\n")], "calculate", params=params)
+    assert first_output(web, run)[0] == [["1", "2", "'=1+1"]]

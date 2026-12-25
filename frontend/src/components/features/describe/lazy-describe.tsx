@@ -1,8 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useMounted } from "@/lib/use-mounted";
 import type { DescribeStepProps } from "./describe-step";
 
 type DescribeModule = typeof import("./describe-step");
@@ -17,28 +19,42 @@ export function loadDescribe() {
   return import("./describe-step").then((described) => (loaded = described));
 }
 
-/** The module at once when it is already loaded (no skeleton frame), else after the fetch. */
-function useDescribe() {
-  const [step, setStep] = useState(loaded);
-  useEffect(() => {
-    if (!step) void loadDescribe().then(setStep);
-  }, [step]);
-  return step;
-}
-
 function Pending() {
   const t = useTranslations("newRunWizard");
   return <Skeleton variant="card" aria-label={t("stepDescribe")} />;
 }
 
+const step = () =>
+  import("./describe-step").then((described) => described.DescribeStep);
+const draft = () =>
+  import("./describe-step").then((described) => described.DraftCreated);
+
+/**
+ * A skeleton while the code loads. On a page that opens on this step there is none, or the server's
+ * content would stay hidden behind it until a script runs (NFR-5).
+ */
+const DescribeStepLater = dynamic(step, { loading: Pending });
+const DescribeStepFirst = dynamic(step);
+const DraftCreatedLater = dynamic(draft, { loading: Pending });
+const DraftCreatedFirst = dynamic(draft);
+
+/** The step at once when its code is already loaded (no skeleton frame), else after the fetch. */
 export function LazyDescribeStep(props: DescribeStepProps) {
-  const step = useDescribe();
-  return step ? <step.DescribeStep {...props} /> : <Pending />;
+  const mounted = useMounted();
+  const [Step] = useState(
+    () =>
+      (mounted ? loaded?.DescribeStep : DescribeStepFirst) ?? DescribeStepLater,
+  );
+  return <Step {...props} />;
 }
 
 export function LazyDraftCreated(
   props: Parameters<DescribeModule["DraftCreated"]>[0],
 ) {
-  const step = useDescribe();
-  return step ? <step.DraftCreated {...props} /> : <Pending />;
+  const mounted = useMounted();
+  const [Draft] = useState(
+    () =>
+      (mounted ? loaded?.DraftCreated : DraftCreatedFirst) ?? DraftCreatedLater,
+  );
+  return <Draft {...props} />;
 }

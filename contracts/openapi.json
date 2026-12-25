@@ -5629,7 +5629,7 @@
           "outputs"
         ],
         "summary": "Lineage",
-        "description": "The source rows and operations behind one output row (P7.4).\n\nA reconciliation report row has a source on each side it was found on. An output without\nrow lineage (one not made from a comparison report), or a row past its end, is a 404.",
+        "description": "The source rows and operations behind one output row (P7.4).\n\nA reconciliation report row has a source on each side it was found on; a grouped row has every\nrow it was made from, of which the first 100 are listed. An output without row lineage, or a\nrow past its end, is a 404.",
         "operationId": "outputs_lineage",
         "parameters": [
           {
@@ -7881,6 +7881,17 @@
             },
             "type": "array",
             "title": "Sources"
+          },
+          "sources_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sources Total"
           },
           "operations": {
             "items": {

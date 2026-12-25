@@ -5,7 +5,7 @@ import { createTranslator, NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
-import RunProgressPage from "../../src/app/[locale]/(app)/runs/[runId]/page";
+import { RunProgressPage } from "../../src/app/[locale]/(app)/runs/[runId]/run-progress-page";
 import type { Run, RunIssue } from "../../src/lib/api/runs";
 import { writeDigits } from "../../src/lib/format";
 import { RUN_ID, run } from "../msw/handlers/runs";

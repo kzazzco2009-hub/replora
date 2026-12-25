@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import NewRunPage from "../../src/app/[locale]/(app)/new-run/page";
+import { NewRunPage } from "../../src/app/[locale]/(app)/new-run/new-run-page";
 import en from "../../messages/en.json";
 import { sampleFiles } from "../msw/handlers/files";
 import { setScenario } from "../msw/scenarios";

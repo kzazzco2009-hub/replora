@@ -5,7 +5,7 @@ Measured 2026-12-08 on the product code of `main` `1bcb87d`, Lighthouse 13.6.0, 
 ```
 pnpm lighthouse      # builds, starts next + the e2e backend, audits; reports in lighthouse-reports/ (git-ignored)
 ```
-Local only, not in CI. Ports 3000, 3001, 8000 and 9222 must be free. Nothing fails on a score.
+In CI since 2026-12-25 (last section). Ports 3000, 3001, 8000 and 9222 must be free.
 
 **How to read it.** A 2-core Codespace with Lighthouse's simulated throttling, a dev SQLite backend, and a test proxy for `/api` (no Vercel, CDN or HTTP/2). Mobile performance moved by up to 17 points between two runs, so treat single numbers as rough. INP has no lab value; TBT is shown instead. "JS KB" is all compressed script fetched while loading, which can include prefetched chunks, so it overstates "initial JS" if anything.
 
@@ -149,3 +149,19 @@ Other signed-in pages over budget, unchanged and not touched: workflows/[id] 220
 - **The save dialog and its form load as one piece**, so the name field is there to take the focus.
 - `pnpm budgets` is now a **CI step** after the build: a page at or over 200 KB fails the frontend job. The largest page is files, 197.2 KB.
 - Lighthouse was not run again, so this says nothing about LCP or the scores.
+
+## Every target met, and enforced (2026-12-25, #532 `8c5a7df8`)
+
+Lighthouse in CI (run 51807167035), median of 3, each run in a new browser with a cold cache:
+
+| | Before (run 51681726776) | After |
+|---|---|---|
+| Phone LCP | 3.2–3.9 s on 12 of 16 pages | 0.8–0.9 s on all 16 |
+| Phone performance | from 86 | 99–100 |
+| CLS | up to 0.069 | up to 0.009 |
+
+- **Why it was slow:** the largest text waited for the scripts and then for an API reply. The pages now read that data on the server, so the text is in the first HTML.
+- **That was not enough on its own.** A `loading.tsx` around a page made React send the text hidden behind the skeleton, until a script revealed it, so LCP was either 0.8 s or 3.3 s from one run to the next. The pages the server reads have no `loading.tsx`. `server-content.spec.ts` opens them with scripts off and needs the text to be visible.
+- **The check fooled us once.** The first enforcing run (51793420272) failed on four English pages, and Playwright's retry then passed on the warm cache of the same browser profile ("JS KB" 0). The audit has no retries now.
+- **What "median" means.** Run 51813916033 on `6225e14f` failed: describe, English, phone, LCP 3.0 s. That run's largest text was on screen 10 ms after its first text (0.23 s, unthrottled); the simulated phone then counts every script before it. The same page with really slowed network and CPU (`throttlingMethod: "devtools"`, on a developer's PC) gave 1.1 to 1.8 s in 10 runs. The audit had used Lighthouse's `computeMedianRun`, which picks a run by first paint and time to interactive and ignores LCP, so one odd run could count as the median. Now each number is the median of the runs, every run's LCP is printed, and the targets are unchanged. The failed job kept only the picked run, so its other two are not known.
+- **The job fails below a target** (NFR‑4, NFR‑5). It runs weekly, by hand, and when the audit changes. NFR‑8 is held by `pnpm budgets` on every PR; the "JS KB" column also counts scripts fetched after the first load.

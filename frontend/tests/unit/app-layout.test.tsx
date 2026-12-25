@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import AppLayout from "../../src/app/[locale]/(app)/layout";
 import { ThemeProvider } from "../../src/components/theme/theme-provider";
@@ -12,6 +13,12 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({ locale: "en" }),
   useSearchParams: () => new URLSearchParams(),
 }));
+// Server components, which this client render cannot await.
+vi.mock("@/components/providers/prefetched", () => ({
+  meQuery: [["me"], "/auth/me"],
+  Prefetched: ({ children }: { children: ReactNode }) => children,
+}));
+vi.mock("@/lib/api/server", () => ({ serverGet: async () => undefined }));
 vi.mock("@/i18n/routing", () => ({
   usePathname: () => "/",
   useRouter: () => ({ replace: vi.fn() }),
@@ -28,7 +35,7 @@ window.matchMedia = vi.fn().mockImplementation((query: string) => ({
 }));
 
 describe("AppLayout", () => {
-  it("wraps its children in the app shell", () => {
+  it("wraps its children in the app shell", async () => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
@@ -36,9 +43,7 @@ describe("AppLayout", () => {
       <NextIntlClientProvider locale="en" messages={messages}>
         <QueryClientProvider client={client}>
           <ThemeProvider defaultTheme="system">
-            <AppLayout>
-              <p>page content</p>
-            </AppLayout>
+            {await AppLayout({ children: <p>page content</p> })}
           </ThemeProvider>
         </QueryClientProvider>
       </NextIntlClientProvider>,

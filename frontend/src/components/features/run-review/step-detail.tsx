@@ -3,14 +3,16 @@
 import { useTranslations } from "next-intl";
 import { LazySheet as Sheet } from "@/components/ui/lazy-overlays";
 import type { ReactNode } from "react";
-import type { Operation } from "@/lib/api/runs";
+import type { Operation, Run } from "@/lib/api/runs";
 import { useFormatters } from "@/lib/use-formatters";
+import { StepSettings } from "./step-settings";
 
 export interface Station {
   id: string;
   title: string;
   fileName?: string | null;
   operation?: Operation;
+  params: Run["definition"]["nodes"][number]["params"];
 }
 
 function Ports({ operation }: { operation?: Operation }) {
@@ -91,6 +93,9 @@ export function StepDetail({
         <p className="text-sm wrap-anywhere">
           <bdi>{station.fileName}</bdi>
         </p>
+      )}
+      {station.operation && (
+        <StepSettings operation={station.operation} params={station.params} />
       )}
       <Ports operation={station.operation} />
       {children}

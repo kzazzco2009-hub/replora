@@ -65,4 +65,6 @@ class LineageSource(ApiModel):
 
 class Lineage(ApiModel):
     sources: list[LineageSource]
+    sources_total: int | None = None
+    """How many source rows there are, when `sources` lists only the first of them."""
     operations: list[OperationRef]

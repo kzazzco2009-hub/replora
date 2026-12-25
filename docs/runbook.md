@@ -19,6 +19,12 @@ under 5 minutes, and a migration downgrade runs on staging.
 4. **Every downgrade is tested:** `tests/integration/test_migrations.py` runs upgrade to head,
    downgrade to base and upgrade again on SQLite and Postgres 17 in CI (T4.1).
 
+**Rehearsal of `0017` (2026-12-25):** the 2026-12-21 backup (at `0016`) was restored into a
+temporary local Postgres 17. As `replora_owner`: upgrade to `0017`, `alembic check` clean,
+downgrade to `0016`, upgrade again, about 2 s each. All six row counts and the runs were unchanged,
+`replora_app` could write the new columns, and `rls_check.py`'s database checks found nothing.
+Staging itself is still at `0016`: run the upgrade there before the next deploy (P19.8).
+
 ## Go-live: the first production setup (P19.2, P19.3, P19.8)
 Done once, by Developer A, for the backend project `replora-api-staging` (it becomes production,
 decision P18.1). The frontend project is the frontend's (P19.1). Production runs on Vercel Hobby
@@ -115,6 +121,7 @@ back first and debug afterwards.
 
    | Revision | The downgrade drops |
    |---|---|
+   | 0017 | `run_nodes.rows_in`, `run_nodes.rows_out` (the row counts shown per step) |
    | 0016 | `replora_app`'s table rights and the `backend` policies: **the API stops working**; never on production |
    | 0015 | row-level security on every table (S‑40): a security regression; never on production |
    | 0014 | `workflows.run_id` |

@@ -32,6 +32,7 @@ describe.each([
     const request = vi.fn(
       ({ params }: { params: { row?: string | readonly string[] } }) =>
         HttpResponse.json({
+          sources_total: 130,
           sources: [
             { file_id: "import-1", member_path: member, row: 17, page: 2 },
             { file_id: "deleted-1", row: 4 },
@@ -88,6 +89,8 @@ describe.each([
     expect(await within(dialog).findByText("deleted-1")).toBeTruthy();
     expect(within(dialog).getByText("108")).toBeTruthy();
     expect(dialog.querySelector("em")).toBeNull();
+    // 130 rows made this one, and two of them are listed.
+    expect(within(dialog).getByText(/128/)).toBeTruthy();
     expect(
       within(dialog).getByText(messages.operations.compare.title, {
         exact: false,

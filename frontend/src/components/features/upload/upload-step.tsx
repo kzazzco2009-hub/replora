@@ -2,7 +2,7 @@
 
 import { UploadCloud } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLimits, type Limits } from "@/lib/api/upload";
 import { UPLOAD_ACCEPT, useFileTypeLabel } from "@/lib/files/types";
@@ -66,6 +66,13 @@ export function UploadStep({
     if (!fileList || fileList.length === 0) return;
     addFiles(Array.from(fileList), limits);
   }
+
+  /** Files picked in the server's HTML, before React listened for the change. */
+  const takeEarlyFiles = useEffectEvent((input: HTMLInputElement) => {
+    handleFiles(input.files);
+    input.value = "";
+  });
+  useEffect(() => takeEarlyFiles(inputRef.current!), []);
 
   return (
     <div className="flex flex-col gap-4">

@@ -254,6 +254,10 @@ Not a member gives 404 `NOT_FOUND`. A member without the permission gives 403 `P
 | S‑45 | Private storage | A private bucket, signed URLs only, bucket size and MIME limits, and object paths prefixed by workspace. | T18.4 |
 | S‑46 | Encryption and backups | TLS is enforced on DB connections (`sslmode=require`). Supabase encryption at rest. Backups: our own encrypted `pg_dump` (weekly and before every migration, kept outside Supabase) on the Free plan (D12), or Supabase daily backups or PITR on Pro, with a restore drill. | T18.5, T18.7 |
 
+- [x] **S‑40** (staging, 2026-12-11 and 2026-12-13): T18.2, no table readable with the anon key, then the Data API was switched off; `rls_check.py` `without_rls: none`; CI's Postgres job runs `test_rls.py`. Checked again on 2026-12-25 on a local copy of the 2026-12-21 backup at migration `0017`: 22 tables, no problem of any kind.
+- [x] **S‑45** (staging, 2026-12-11): T18.4 (`storage_check.py`: private, signed links expire, size and type limits). Files and run results are stored under `<workspace id>/…` (`app/files/service.py`, `app/db/engine_state.py`); account exports belong to a user, not a workspace.
+- [ ] **S‑46**: TLS is enforced (`test_config.py`: production refuses a `DATABASE_URL` without `sslmode=require`), and the restore drill passed (T18.7). Open: the 2026-12-21 backup still has to be encrypted, and T18.5.
+
 ## Phase 19 — Vercel production
 | ID | Control | Implementation | Verify |
 |---|---|---|---|

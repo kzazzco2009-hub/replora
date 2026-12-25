@@ -8,11 +8,15 @@ A params schema must stay inside the subset the frontend renders as a form
 from collections.abc import Iterable
 from typing import Any
 
+from jsonschema import FormatChecker
+
 from app.core.issue_codes import IssueCode
 from app.core.operations import OperationContract
 
 FIELD_TYPES = {"string", "integer", "boolean", "array"}
 BANNED_KEYWORDS = {"oneOf", "anyOf", "allOf", "not", "$ref", "$defs", "if", "then", "else"}
+FORMATS = FormatChecker(formats=())
+"""Checks for a string param's `format`. An operation adds its own, e.g. `formula`."""
 COLUMN_HINT = {"x-replora-widget": "column"}
 """An array's items may carry it: the form then offers the input's columns to tick (#433)."""
 

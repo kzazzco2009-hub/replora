@@ -111,7 +111,7 @@ Both endpoints are **public**: no session is needed, and the answer is the same 
 `artifact_type` is one of the 11 kinds (P1.1): `RawFile`, `ArchiveManifest`, `TabularArtifact`, `TextDocumentArtifact`, `PagedArtifact`, `PresentationArtifact`, `ImageArtifact`, `StructuredObjectArtifact`, `ValidationReport`, `ComparisonReport`, `OutputFile`. Ports connect only when the types match exactly.
 `Limits = {max_file_size, max_files_per_run, max_nodes, max_depth, max_fan_in, max_fan_out, workspace_quota}` (bytes and counts; today 50 MiB, 10, 30, 10, 10, 10, and the quota). The frontend reads limits from here and never hard-codes them.
 
-**Supported `params_schema` subset** (so the frontend can render a form from it): `string`, `integer`, `boolean`, `enum`, and `array` of strings. Decimals are `string` with a `pattern`. `x-replora-widget: "column"` means "pick a column from an input port". No `oneOf`, `anyOf` or `$ref`.
+**Supported `params_schema` subset** (so the frontend can render a form from it): `string`, `integer`, `boolean`, `enum`, and `array` of strings. Decimals are `string` with a `pattern`. `x-replora-widget: "column"` means "pick a column from an input port"; `x-replora-port` names that port when a step has two. `format: "formula"` is the formula language of `ops_step2b_design.md`; a formula that can't be read breaks the rule `format`. No `oneOf`, `anyOf` or `$ref`.
 
 ## 6. Drafts (planning and validation)
 | Method | Path | Body | Response |
@@ -177,7 +177,7 @@ Both endpoints are **public**: no session is needed, and the answer is the same 
 - `Column = {name, type: "string"|"decimal"|"integer"|"date"|"boolean", nullable: bool}`
 - `RunSummary = {id, state, title, created_at, finished_at?, summary?}`
 - `OutputArtifact = {id, name, type, format, size, row_count?, created_at}`
-- `Lineage = {sources: [{file_id, member_path?, row, page?}], operations: [{id, version}]}`
+- `Lineage = {sources: [{file_id, member_path?, row, page?}], sources_total?, operations: [{id, version}]}` (`sources_total` is set when a row was made from more source rows than the 100 listed; table exports have lineage too since Operations v2 Step 2a)
 - `AuditEvent = {id, actor_id, action, target_type, target_id, created_at}` (§3)
   - `action`: `workspace.created`, `member.invited`, `member.invitation_revoked`, `member.joined`, `member.role_changed`, `member.removed`, `file.uploaded`, `file.downloaded`, `file.deleted`, `workflow.saved`, `workflow.deleted`, `run.created`, `run.approved`, `run.cancelled`, `output.downloaded`, `planner.called`. Auth events (login, logout, reset) are audited too (P5.7) but have no workspace, so this endpoint never returns them.
   - `target_type`: `workspace`, `invitation`, `member` (`target_id` is the user id), `file`, `workflow`, `draft`, `run`, `output`.

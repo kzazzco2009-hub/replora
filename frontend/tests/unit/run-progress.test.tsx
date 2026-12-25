@@ -5,7 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
-import RunProgressPage from "../../src/app/[locale]/(app)/runs/[runId]/page";
+import { RunProgressPage } from "../../src/app/[locale]/(app)/runs/[runId]/run-progress-page";
 import { createFormatters } from "../../src/lib/format";
 import { RUN_ID, run } from "../msw/handlers/runs";
 import { server } from "../msw/server";

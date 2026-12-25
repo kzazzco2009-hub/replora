@@ -520,5 +520,119 @@
         "content": "الشارع,المدينة,الرمز البريدي\n5 شارع النيل,القاهرة,11511\n9 ميدان التحرير,القاهرة,11512\n"
       }
     ]
+  },
+  {
+    "id": "en-35",
+    "locale": "en",
+    "target": "lookup_columns",
+    "prompt": "Add each customer's city from the customers file to the orders.",
+    "files": [
+      {
+        "label": "orders.csv",
+        "format": "csv",
+        "content": "order_id,customer_id,amount\nO-1,C1,10\nO-2,C2,20\nO-3,C1,5\n"
+      },
+      {
+        "label": "customers.csv",
+        "format": "csv",
+        "content": "customer_id,city\nC1,Cairo\nC2,Giza\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-36",
+    "locale": "ar",
+    "target": "lookup_columns",
+    "prompt": "أضف مدينة كل عميل من ملف العملاء إلى الطلبات.",
+    "files": [
+      {
+        "label": "الطلبات.csv",
+        "format": "csv",
+        "content": "رقم الطلب,رقم العميل,المبلغ\nط-1,ع1,10\nط-2,ع2,20\nط-3,ع1,5\n"
+      },
+      {
+        "label": "العملاء.csv",
+        "format": "csv",
+        "content": "رقم العميل,المدينة\nع1,القاهرة\nع2,الجيزة\n"
+      }
+    ]
+  },
+  {
+    "id": "en-37",
+    "locale": "en",
+    "target": "group_rows",
+    "prompt": "Total sales per branch per month.",
+    "files": [
+      {
+        "label": "sales.csv",
+        "format": "csv",
+        "content": "branch,product,day,amount\nCairo,Pen,2026-01-05,10\nGiza,Book,2026-02-07,25\nCairo,Book,2026-02-09,30\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-38",
+    "locale": "ar",
+    "target": "group_rows",
+    "prompt": "إجمالي المبيعات لكل فرع في كل شهر.",
+    "files": [
+      {
+        "label": "المبيعات.csv",
+        "format": "csv",
+        "content": "الفرع,المنتج,التاريخ,المبلغ\nالقاهرة,قلم,2026-01-05,10\nالجيزة,كتاب,2026-02-07,25\nالقاهرة,كتاب,2026-02-09,30\n"
+      }
+    ]
+  },
+  {
+    "id": "en-39",
+    "locale": "en",
+    "target": "pivot_table",
+    "prompt": "Make a table of products by month with the total amount in each cell.",
+    "files": [
+      {
+        "label": "sales.csv",
+        "format": "csv",
+        "content": "branch,product,day,amount\nCairo,Pen,2026-01-05,10\nGiza,Book,2026-02-07,25\nCairo,Book,2026-02-09,30\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-40",
+    "locale": "ar",
+    "target": "pivot_table",
+    "prompt": "اعمل جدولًا للمنتجات حسب الشهر وفي كل خلية إجمالي المبلغ.",
+    "files": [
+      {
+        "label": "المبيعات.csv",
+        "format": "csv",
+        "content": "الفرع,المنتج,التاريخ,المبلغ\nالقاهرة,قلم,2026-01-05,10\nالجيزة,كتاب,2026-02-07,25\nالقاهرة,كتاب,2026-02-09,30\n"
+      }
+    ]
+  },
+  {
+    "id": "en-41",
+    "locale": "en",
+    "target": "compute_column",
+    "prompt": "Add 14% VAT and a total column to the invoices.",
+    "files": [
+      {
+        "label": "invoices.csv",
+        "format": "csv",
+        "content": "invoice,amount\nI-1,100\nI-2,250.50\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-42",
+    "locale": "ar",
+    "target": "compute_column",
+    "prompt": "اكتب \"متأخر\" أمام كل دفعة وصلت بعد أكثر من 30 يومًا من تاريخ الفاتورة.",
+    "files": [
+      {
+        "label": "الفواتير.csv",
+        "format": "csv",
+        "content": "الفاتورة,تاريخ الفاتورة,تاريخ الدفع\nف-1,2026-01-05,2026-03-01\nف-2,2026-02-07,2026-02-20\n"
+      }
+    ]
   }
 ]

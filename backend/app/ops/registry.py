@@ -18,11 +18,15 @@ from app.ops import outputs
 from app.ops.clean import clean_text
 from app.ops.columns import merge_columns, select_columns, split_column
 from app.ops.compare import compare
+from app.ops.compute import compute_column
 from app.ops.csv_adapter import parse_csv
 from app.ops.document import Document, lines_of, table_of
 from app.ops.docx_adapter import parse_docx
 from app.ops.filter import filter_rows
+from app.ops.formula import MAX_LENGTH
+from app.ops.group import group_rows, pivot_table
 from app.ops.json_adapter import parse_json
+from app.ops.lookup import lookup_columns
 from app.ops.normalize import normalize
 from app.ops.ocr_adapter import ocr
 from app.ops.order import dedupe_rows, sort_rows
@@ -41,6 +45,7 @@ TEXT, LIST = {"type": "string"}, {"type": "array", "items": {"type": "string"}}
 COLUMN = {"type": "string", "x-replora-widget": "column"}  # the form offers the input's columns
 # Several of them, ticked. Not map_columns: its source and target pair up by position.
 COLUMNS = {"type": "array", "items": COLUMN}
+LOOKUP_PORT = {"x-replora-port": "lookup"}  # pick from this port's columns, not every input's
 AS_IS = "as_is"
 FILTER_TESTS = ["equals", "not_equals", "contains", "not_contains", "starts_with", "ends_with",
                 "one_of", "empty", "not_empty", "greater", "greater_or_equal", "less",
@@ -132,6 +137,22 @@ CONTRACTS = [
               keep_originals=_flag(False)),
     _contract("append_zip_tables", [("archive", T.RAW_FILE, True)], [("table", T.TABULAR)],
               pattern=TEXT, sheet=TEXT),
+    _contract("lookup_columns", [("table", T.TABULAR, True), ("lookup", T.TABULAR, True)],
+              [("table", T.TABULAR)], ["key", "columns"],
+              key={**COLUMN, "x-replora-port": "table"}, lookup_key={**COLUMN, **LOOKUP_PORT},
+              columns={**COLUMNS, "minItems": 1, **LOOKUP_PORT},
+              match=_enum("exact", "ignore_case")),
+    _contract("group_rows", [("table", T.TABULAR, True)], [("table", T.TABULAR)], ["by"],
+              by={**COLUMNS, "minItems": 1, "maxItems": 3}, period_column=COLUMN,
+              period=_enum("month", "day", "year"), count=_flag(True), sum=COLUMNS,
+              average=COLUMNS, min=COLUMNS, max=COLUMNS),
+    _contract("pivot_table", [("table", T.TABULAR, True)], [("table", T.TABULAR)],
+              ["rows", "columns", "value"], rows=COLUMN, columns=COLUMN,
+              period=_enum("none", "day", "month", "year"), value=COLUMN,
+              function=_enum("sum", "count", "average", "min", "max")),
+    _contract("compute_column", [("table", T.TABULAR, True)], [("table", T.TABULAR)],
+              ["into", "formula"], into={**TEXT, "pattern": r"\S"},
+              formula={**TEXT, "format": "formula", "maxLength": MAX_LENGTH}),
 ]  # fmt: skip
 REGISTRY = OperationRegistry(CONTRACTS)
 
@@ -277,6 +298,23 @@ def _merge(inputs, params) -> Result:
     return _table("merge_columns", merge_columns(Table.from_data(inputs["table"]), params))
 
 
+def _lookup(inputs, params) -> Result:
+    table, lookup = Table.from_data(inputs["table"]), Table.from_data(inputs["lookup"])
+    return _table("lookup_columns", *lookup_columns(table, lookup, params))
+
+
+def _group(inputs, params) -> Result:
+    return _table("group_rows", *group_rows(Table.from_data(inputs["table"]), params))
+
+
+def _pivot(inputs, params) -> Result:
+    return _table("pivot_table", *pivot_table(Table.from_data(inputs["table"]), params))
+
+
+def _compute(inputs, params) -> Result:
+    return _table("compute_column", *compute_column(Table.from_data(inputs["table"]), params))
+
+
 def _append_zip(inputs, params) -> Result:
     archive = inputs["archive"]
     source = {k: v for k, v in archive.source.items() if k != "ops"}
@@ -373,5 +411,9 @@ HANDLERS: dict[tuple[str, int], Handler] = {
     ("dedupe_rows", 1): _dedupe,
     ("split_column", 1): _split,
     ("merge_columns", 1): _merge,
+    ("lookup_columns", 1): _lookup,
+    ("group_rows", 1): _group,
+    ("pivot_table", 1): _pivot,
+    ("compute_column", 1): _compute,
     ("append_zip_tables", 1): _append_zip,
 }  # fmt: skip

@@ -95,6 +95,18 @@
     },
     "append_zip_tables": {
       "title": "Combine the tables in a ZIP"
+    },
+    "lookup_columns": {
+      "title": "Look up columns"
+    },
+    "group_rows": {
+      "title": "Total by group"
+    },
+    "pivot_table": {
+      "title": "Pivot table"
+    },
+    "compute_column": {
+      "title": "Calculate a column"
     }
   },
   "results": {
@@ -109,7 +121,8 @@
       "version": "Version",
       "actions": "Actions",
       "open": "Inspect row",
-      "openRow": "Inspect row {row}"
+      "openRow": "Inspect row {row}",
+      "more": "and {count, plural, one {# more row} other {# more rows}}"
     },
     "chooseOutput": "Preview file",
     "preview": "Output table",
@@ -389,7 +402,8 @@
       "left": "First file",
       "right": "Second file",
       "report": "Report",
-      "summary": "Summary"
+      "summary": "Summary",
+      "lookup": "File to look in"
     },
     "warnings": "Warnings",
     "issues": "Review issues",
@@ -406,7 +420,10 @@
     "optionContinueHint": "You accept the warning named above for this step. The run comes back for your approval again before it starts.",
     "noChoiceStuck": "This run can't continue from this page.",
     "startNewRun": "Start a new run",
-    "requestFailed": "The request failed. Please try again."
+    "requestFailed": "The request failed. Please try again.",
+    "settings": "Settings",
+    "yes": "Yes",
+    "no": "No"
   },
   "viewer": {
     "newRunTitle": "You can't start a run",
@@ -560,6 +577,11 @@
       "SORT_UNREADABLE": "Some cells couldn't be read as numbers or dates, so they were sorted last. Check them.",
       "COLUMNS_NONE_LEFT": "This step would remove every column. Keep at least one.",
       "COLUMN_EXISTS": "A column with this name already exists. Choose another name.",
+      "LOOKUP_KEY_DUPLICATED": "The file to look in has the same key on more than one row, so the right row isn't clear. Remove its duplicate rows first.",
+      "LOOKUP_UNMATCHED": "Some rows had no match in the other file, so their new cells are empty. Check them before you continue.",
+      "GROUP_UNREADABLE": "Some cells couldn't be read as a number or a date, so they were left out of the totals. Check them before you continue.",
+      "PIVOT_TOO_MANY_COLUMNS": "This would make too many columns. Pick a column with fewer different values, or group its dates by month or year.",
+      "FORMULA_UNREADABLE": "The formula couldn't be worked out for some rows, for example because a cell isn't a number or a date. Their new cells are empty. Check them before you continue.",
       "CLEAN_EMPTIED": "Cleaning left some cells empty that had text before. Check them.",
       "ZIP_MEMBERS_SKIPPED": "{count, plural, one {One file in the ZIP isn't a table, so it was skipped.} other {{countText} files in the ZIP aren't tables, so they were skipped.}} Check that you don't need them.",
       "ZIP_NO_TABLES": "The ZIP has no table files (CSV, Excel, JSON or XML) to combine."
@@ -641,7 +663,18 @@
     "merge": "Stack {files, plural, one {# file} other {# files}} with the same columns into a single result.",
     "extract_text": "Read the text of {file} into a CSV file, one row per page, paragraph or slide.",
     "extract_table": "Read {file} as one table and save it as a CSV file.",
-    "read_scan": "Read the text in {file} into a CSV file, one row per line."
+    "read_scan": "Read the text in {file} into a CSV file, one row per line.",
+    "clean": "Tidy the text in the columns you pick in {file}.",
+    "filter": "Keep the rows of {file} that match your condition. Dates are rewritten as YYYY-MM-DD so they can be compared.",
+    "sort": "Sort the rows of {file} by the columns you pick. Dates are rewritten as YYYY-MM-DD so they sort correctly.",
+    "dedupe": "Keep one row of {file} for each value in the columns you pick, or for each identical row if you pick none.",
+    "choose_columns": "Keep or remove the columns you pick in {file}.",
+    "split_column": "Split one column of {file} into the new columns you name.",
+    "join_columns": "Join the columns you pick in {file} into one.",
+    "lookup": "Add the columns you pick from {right} to the matching rows of {left}. No row is added or removed.",
+    "summarize": "Group the rows of {file} by the columns you pick and total each group. Dates are rewritten as YYYY-MM-DD so they can be grouped.",
+    "pivot": "Turn {file} into a summary grid. Dates are rewritten as YYYY-MM-DD so they can be grouped.",
+    "calculate": "Add a column to {file}, worked out on every row from your formula. Dates are rewritten as YYYY-MM-DD so they can be compared."
   },
   "templates": {
     "reconcile": {
@@ -658,6 +691,84 @@
       "inputs": {
         "0": "First file",
         "1": "Second file"
+      }
+    },
+    "lookup": {
+      "title": "Look up columns from another file",
+      "description": "Add columns from a second file to each row, such as the customer’s city on every order.",
+      "inputs": {
+        "0": "File to complete",
+        "1": "File to look in"
+      }
+    },
+    "clean": {
+      "title": "Clean up text",
+      "description": "Tidy spaces, invisible characters, digits and Arabic letter forms in the columns you pick.",
+      "inputs": {
+        "0": "File"
+      }
+    },
+    "filter": {
+      "title": "Keep only the rows you need",
+      "description": "Keep the rows that match a condition, such as an amount above 1,000 or a date in March.",
+      "inputs": {
+        "0": "File"
+      }
+    },
+    "sort": {
+      "title": "Sort rows",
+      "description": "Put the rows in order by one or more columns, such as the due date.",
+      "inputs": {
+        "0": "File"
+      }
+    },
+    "dedupe": {
+      "title": "Remove duplicate rows",
+      "description": "Keep one row for each value, such as one row for each phone number.",
+      "inputs": {
+        "0": "File"
+      }
+    },
+    "choose_columns": {
+      "title": "Choose columns",
+      "description": "Keep the columns you need, in the order you pick, or remove the ones you do not.",
+      "inputs": {
+        "0": "File"
+      }
+    },
+    "split_column": {
+      "title": "Split a column",
+      "description": "Turn one column into several, such as a full name into first and last name.",
+      "inputs": {
+        "0": "File"
+      }
+    },
+    "join_columns": {
+      "title": "Join columns",
+      "description": "Put several columns together in one, such as street, city and country.",
+      "inputs": {
+        "0": "File"
+      }
+    },
+    "summarize": {
+      "title": "Total by group",
+      "description": "Get one row per group with its count and totals, such as sales per branch per month.",
+      "inputs": {
+        "0": "File"
+      }
+    },
+    "pivot": {
+      "title": "Pivot table",
+      "description": "Turn rows into a summary grid, such as products down the side and months across the top.",
+      "inputs": {
+        "0": "File"
+      }
+    },
+    "calculate": {
+      "title": "Calculate a new column",
+      "description": "Work out a value on every row, such as a price with 14% VAT or a payment that came late.",
+      "inputs": {
+        "0": "File"
       }
     },
     "extract_text": {
@@ -740,7 +851,25 @@
         "skip_empty": "Skip empty cells",
         "pattern": "Files to use, e.g. *.csv",
         "sheet": "Sheet",
-        "language": "Language of the text in the image or scan"
+        "language": "Language of the text in the image or scan",
+        "filter_rows_value": "Value to compare with",
+        "lookup_columns_key": "Match on this column of the file to complete",
+        "lookup_key": "The same column in the file to look in",
+        "lookup_columns_columns": "Columns to add",
+        "group_rows_by": "One row for each (up to 3)",
+        "period_column": "Date column to group by period",
+        "period": "Period",
+        "count": "Count the rows",
+        "sum": "Add up",
+        "average": "Average",
+        "min": "Smallest value",
+        "max": "Largest value",
+        "pivot_table_rows": "One row for each",
+        "pivot_table_columns": "One column for each",
+        "pivot_table_value": "Fill the cells from",
+        "function": "Calculation",
+        "compute_column_into": "Name of the new column",
+        "formula": "Formula"
       },
       "options": {
         "ar": "Arabic",
@@ -778,7 +907,26 @@
         "start": "The start (the rest goes in the last column)",
         "end": "The end (the rest goes in the first column)",
         "latin": "Western digits (0–9)",
-        "fold": "Unify for matching (أ إ آ → ا, ة → ه, ى → ي)"
+        "fold": "Unify for matching (أ إ آ → ا, ة → ه, ى → ي)",
+        "ignore_case": "Ignoring letter case",
+        "none": "Not a date, keep each value",
+        "day": "Day",
+        "month": "Month",
+        "year": "Year",
+        "sum": "Sum",
+        "count": "Count",
+        "average": "Average",
+        "min": "Smallest",
+        "max": "Largest"
+      },
+      "orderedText": "Choose number or date here. As text, 999 counts as more than 1,000.",
+      "formulaHint": "Write column names in square brackets, as in these examples:",
+      "formulaInvalid": "This formula can’t be read. Check the brackets, quotes and commas.",
+      "formulaColumn": "No column is called “{column}” in this file.",
+      "formulaExamples": {
+        "vat": "[price] * 1.14",
+        "margin": "round(([price] - [cost]) / [price], 2)",
+        "late": "if(days([invoice date], [paid date]) > 30, \"late\", \"\")"
       }
     },
     "back": "Back",
