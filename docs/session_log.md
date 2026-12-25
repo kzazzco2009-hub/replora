@@ -20,27 +20,28 @@ Add one entry per session, newest at the top. For each step, record what was don
 ---
 
 ## Current status
-*State at the end of Session 50 (2026-12-24, 23:29 UTC). **Start the next session here.** Nothing is running locally, and everything is pushed. The Session 49 version of this section is in git (`8b486436`).*
+*State at the end of Session 50 (2026-12-25, 00:23 UTC). **Start the next session here.** Nothing is running locally, and everything is pushed. The Session 49 version of this section is in git (`8b486436`).*
 
 **Who does what (since 2026-12-24, #1 8030221878 and 8030613113):** Developer A writes all code, frontend and backend. The other developer (`kzazzco2009-hub`, "the owner", the only repo admin) keeps product decisions, looks at each new screen before it merges, and is the second reviewer. Developer A told Claude to go ahead without asking, to submit Developer A's approvals, and to merge once a PR is approved at head with CI green. **Our own PRs always need the owner's approval** (ruleset 28143100); never work around it.
 
-**Progress (`main` `ca660004`, CI green):** boxes on this branch, gates included. Not on `main` yet: P17.7 and T17.7 (ticked here); P16.4, S‑43 and T16.U1 (built and tested; the same lines are in #530, which **still waits for the owner's look and approval**: untick if they ask for changes); P11.3 (built and tested, in #533, waits for the owner); and T0.2, T0.3, T0.5, T0.F1 in `docs/frontend/testing.md`.
+**Progress (`main` `ca660004`, CI green):** boxes on this branch, gates included. Not on `main` yet: gates G9 and G10 with their `decisions.md` rows, P17.7 and T17.7 (ticked here); P16.4, S‑43 and T16.U1 (built and tested; the same lines are in #530, which **still waits for the owner's look and approval**: untick if they ask for changes); P11.3 (built and tested, in #533, waits for the owner); and T0.2, T0.3, T0.5, T0.F1 in `docs/frontend/testing.md`.
 
 | | Done | Total | % |
 |---|---|---|---|
-| Plan steps (`plan.md`) | 150 | 170 | 88.2 % |
+| Plan steps (`plan.md`) | 152 | 170 | 89.4 % |
 | Tests (`testing.md`) | 146 | 161 | 90.7 % |
 | Security (`security.md`) | 65 | 72 | 90.3 % |
-| **All** | **361** | **403** | **89.6 %** |
+| **All** | **363** | **403** | **90.1 %** |
 
 ### Next step (in this order)
 **Merge rule (owner, #1, 2026-12-24 19:13 UTC):** Developer A may merge any PR approved at its head with CI green; no separate "merge" is needed. Ask the owner first for: money or account and admin settings, the legal pages' operator details (never on GitHub), going live, and real customer data.
 
-1. **First, look for the owner's answer on #1** to 8048791730 (none yet; ruleset still needs 1 approval). If they set the approvals to 0 **and** write that Developer A may merge and close gates alone: record it in `docs/decisions.md`, then merge. If not, the PRs below wait for their review.
-   **P16.4 stack, bottom up: #527 → #529 → #530**, each when approved at its head with CI green. After one merges, point the next at `main` (that dismisses its approval) and ask the owner again on #1. The owner looks at the new screen in #530 first. **#528** (PDF bug) and **#531** (test only) can merge any time; #528 touches `ocr_adapter.py` like #529, and the two merge cleanly. Before merging several, merge them together locally and run typecheck, tests and build.
+1. **Merge what the owner approved (2026-12-25 00:01 UTC, at these heads, CI green):** #527 `6c7f330b`, #528 `f4767295`, #531 `ff0de865`, #529 `cd37d147`. Nothing has been merged yet. Check the heads again, merge them together locally first and run typecheck, tests and build. Then merge #527, #528 and #531. Point #529 at `main` (this dismisses its approval), ask the owner again on #1, and do the same for #530 after it.
+   **#530: the owner wants 4 pictures in the PR itself** (their comment of 00:01 UTC): laptop in Arabic (light), laptop in English, a phone in Arabic with the page above the text, and the "page image is gone" state. `gh` can't upload images, so Claude makes the files and **Developer A drags them into a comment on #530**. Do the same for **#533** (run progress, run history, describe and members in Arabic); the owner has not looked at it yet.
+   **Authority (owner, 8050235498):** the ruleset stays at 1 approval, and the second review stays. The owner may decide differently later. So Developer A does not merge without it.
 2. Once #530 is merged, gate **G16** is ready for both developers. ("Browsers" run 51666253277 on #530: 9 of 9 jobs green, on `940b1608`, before the label change in `4e790e92`.)
-3. **Gates G9, G10 and G11:** Developer A approved all three (2026-12-25). They are joint gates, so the **owner's approval is still missing**: asked on #1 (8049715582) for G9 and G10. When it comes, record it in `docs/decisions.md` and tick the gate lines. **G11** also needs people first: P11.5, T11.5, T11.7.
-4. **P17.4 (current work, does not need the owner):** `.wt-tick`, branch `test/p17-4-lighthouse-ci`, #532 (draft, CI green). Done: `lighthouse.yml` (4 jobs, median of 3), upload and settings added to the audit, and a baseline. No product code changed yet. To do:
+3. **Gates G9 and G10 passed** (both developers, 2026-12-25; rows in `docs/decisions.md`). Bring these, and the P17.7 ticks, to `main` with a docs PR. **G11:** Developer A approved in advance; it still needs P11.5, T11.5, T11.7 (real people), #533 merged, and the owner's approval.
+4. **P17.4 (current work, does not need the owner; about 1 to 2 hours of Claude's time, mostly test runs):** `.wt-tick`, branch `test/p17-4-lighthouse-ci`, #532 (draft, CI green). Done: `lighthouse.yml` (4 jobs, median of 3), upload and settings added to the audit, and a baseline. No product code changed yet. To do:
    a. Phone LCP < 2.5 s (now 3.2 to 3.9 s on 12 of 16 pages). Likely cause: the largest text appears only after hydration, and often the API reply. So put it in the server's HTML, a failing test first. Per page: home, the lists; describe, the template descriptions; upload AR, the file limits line; review, the plan fingerprint; progress, the heading or status; results EN, "Reconciliation summary"; settings, the digits hint.
    b. CLS on describe: 0.07, target 0.05.
    c. Decide how to count JS. Lighthouse's "JS KB" (201 to 256 on signed-in pages) includes chunks fetched later; NFR‑8 is *initial* JS, which `pnpm budgets` already enforces in CI. Don't fail on both without settling this.
@@ -52,19 +53,19 @@ Add one entry per session, newest at the top. For each step, record what was don
 ### Open PRs
 | PR | Head | What | Waits for |
 |---|---|---|---|
-| **#527** | `6c7f330b` | P16.4 Change Request: `GET …/scan` and `…/scan/pages/{page}/image` | owner's review |
-| **#529** | `cd37d147` | P16.4 backend (**base #527**) | owner's review, then again after #527 merges |
-| **#530** | `4e790e92` | P16.4 screen (**base #529**), ticks P16.4, S‑43, T16.U1 | owner looks at the screen (pictures: artifact `traces-chromium-3` of run 51666253277, until 2026-12-31) |
-| **#528** | `f4767295` | A colour PDF page of 18.75 to 20 MP crashed the `ocr` step | owner's review |
+| **#527** | `6c7f330b` | P16.4 Change Request: `GET …/scan` and `…/scan/pages/{page}/image` | **approved**, merge it |
+| **#529** | `cd37d147` | P16.4 backend (**base #527**) | **approved**, merge it after #527, then it needs a new approval |
+| **#530** | `4e790e92` | P16.4 screen (**base #529**), ticks P16.4, S‑43, T16.U1 | 4 pictures in the PR, then the owner's look (raw: artifact `traces-chromium-3` of run 51666253277, until 2026-12-31) |
+| **#528** | `f4767295` | A colour PDF page of 18.75 to 20 MP crashed the `ocr` step | **approved**, merge it |
 | **#532** | `ec6e9372` | P17.4: Lighthouse in CI (**draft**) | us: LCP on phones |
-| **#533** | `a2a8c062` | P11.3: Dropdowns mirrored in Arabic, "View results" as the main button (branch `test/p11-3-round-3`) | owner looks at the screens |
-| **#531** | `ff0de865` | `narrow.spec.ts` flake in Firefox (test only) | owner's review |
+| **#533** | `a2a8c062` | P11.3: dropdowns mirrored in Arabic, "View results" as the main button (branch `test/p11-3-round-3`) | owner looks at the screens |
+| **#531** | `ff0de865` | `narrow.spec.ts` flake in Firefox (test only) | **approved**, merge it |
 | #217, #218 → #219 → #370 | | Security headers; landing page and legal pages (drafts) | P17.8 legal open items |
 
 ### Waiting on people
 | Who | What |
 |---|---|
-| **Owner** | **The authority question** (#1, 8048791730); the reviews above; **#498 Q1**: how do template-only users reach the new operations (no more such operations until answered); the production frontend address; G17; the legal items of P17.8 |
+| **Owner** | #530 and #533 (after the pictures); **#498 Q1**: how do template-only users reach the new operations (no more such operations until answered); the production frontend address; G17; the legal items of P17.8 |
 | **Developer A** (secrets with `Read-Secret` only, never in chat) | (1) **Database backup**: the newest file seen was 2026-12-14, the rule is weekly (`docs/backups.md`). (2) **Load test**, `D:\Projects\18.7.md` part E: P18.8, T18.3, T18.6. (3) Tests against the live DB: P18.7, T18.5. (4) **Production env vars** (P19.2, `docs/runbook.md`), then a production deploy. (5) OpenRouter credit limit (T19.8). (6) Rollback drill (T19.6), after (4) |
 | **Real people** | Usability test with 3 or more (P11.5, T11.5) and the screen-reader test (T11.7) |
 
@@ -74,7 +75,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
 2. Code: use a worktree, `git worktree add .wt-x <branch>`, then `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run python -m app.ocr.models`. Without the OCR models, 7 tests fail.
 3. Checks: `uv run pytest -q` and `uv run python -m app.export_openapi --check` in `backend/`; `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` in `frontend/`; for browser tests, `E2E_PRODUCTION=1` with `pnpm exec playwright test <names>` (ports 3000, 3001 and 8000 free).
-4. Worktrees on this PC (clean and pushed): **`.wt-tick`** #532 (current work), **`.wt-des`** #530 (also has the local #527 and #529 branches), **`.wt-aud`** `test/p11-3-round-3` (P11.3), `.wt-ocr` (`spike/d6-rapidocr`, keep), `.wt-log` (old). Detached at merged work, free to reuse: `.wt-fe`, `.wt-p16`, `.wt-p177`, `.wt-own`, `.wt-nfr`, `.wt-zip`. #528 and #531 are on GitHub only as branches; add a worktree if they need a change.
+4. Worktrees on this PC (clean and pushed): **`.wt-tick`** #532 (current work), **`.wt-des`** #530 (also has the local #527 and #529 branches), **`.wt-aud`** `test/p11-3-round-3` (#533), `.wt-ocr` (`spike/d6-rapidocr`, keep), `.wt-log` (old). Detached at merged work, free to reuse: `.wt-fe`, `.wt-p16`, `.wt-p177`, `.wt-own`, `.wt-nfr`, `.wt-zip`. #528 and #531 are on GitHub only as branches; add a worktree if they need a change.
 5. Docker Desktop is used for local Postgres 17 (`replora-pg17`, port 55432, stopped; `docker start replora-pg17`; `TEST_DATABASE_URL=postgresql://replora:replora@127.0.0.1:55432/replora_test`), for `pg_dump`/`pg_restore` 17 (`postgres:17` image, `docs/backups.md`), and for ZAP/semgrep. Developer A's step files (outside git): `D:\Projects\18.7.md` (parts A–E), `D:\Projects\18.1.md`.
 6. This PC is often short of memory: use 2–3 vitest workers, and don't trust timing tests while other projects run.
 
@@ -160,7 +161,7 @@ Developer A: "check session_log.md and continue work".
 - **P16.4 built, test first.** #527: 6 stub tests. #529: 11 red, then unit 2692 passed, integration 986 passed. #530: 1979 unit tests, `playwright test scan-review` 7 passed on a real Arabic page. Findings: Pillow writes a photo's comment back into a re-encoded JPEG (now stripped); a 20 MP page costs 153 MB and 0.4 s, not 60 MB; an `<img src>` would fail once the session needs a refresh, so the image is fetched through the API client; in the first screenshots the page scrolled away from the lower lines (now sticky).
 - **#528**, found while measuring: `pypdf` refuses a colour page over 18.75 MP although our limit is 20 MP. Red first, unit 2662 passed.
 - **"Browsers" run 51666253277 on #530:** 9 of 9 green, 2 Firefox retries. One is the known axe crash. The other, `narrow` "new-run-draft ar", is a test fault: it measured a button inside a closed `<details>`, whose layout Firefox keeps from before the resize (5 of 25 loads, off by 70 px). **#531** opens such panels first: Chromium 53 passed on every screen, Firefox 27 loads clean (then the limit of 30 drafts an hour stopped the repeats).
-- **Authority (2026-12-25):** Developer A says the owner gave them full authority. GitHub still needs one approval (`main` ruleset). Asked the owner on #1 (8048791730) to set it to 0 and to confirm in writing that Developer A may merge and close gates alone. **Until then, nothing changes.**
+- **Authority (2026-12-25):** Developer A said the owner gave them full authority; Claude asked on #1 (8048791730). The owner answered (8050235498): no change to the ruleset for now, the second review stays. In the same comment they approved G9 and G10.
 - **The owner's scan label suggestion** (#1, 19:13 UTC) had been missed; now in #530 (`4e790e92`): fits 320 px, EN and AR, 470 unit tests and 9 browser tests passed.
 - **P17.4 baseline** (run 51681726776, median of 3): accessibility and best practices 100 on all 8 screens; desktop 99 to 100. **Phone misses:** LCP 3.2 to 3.9 s on 12 of 16 pages (target 2.5); performance 86 to 89 on describe, review and results EN; CLS 0.07 on describe. Cause, from the reports: the largest text appears only after hydration and the API reply. Where it is in the server's HTML, LCP is 0.9 s (sign-in, upload EN, results AR).
 - **Branch clean-up (2026-12-25):** 45 local branches deleted, each merged on GitHub; local `main` moved to `ca660004`. Kept: the open PRs' branches, this log branch, `spike/d6-rapidocr`, and the owner's four PR branches on GitHub. **Ticks:** T0.F1's test run again (352 tests in 5 files passed); T0.2, T0.3 and T0.5 were proven long ago and only the frontend copy was behind.

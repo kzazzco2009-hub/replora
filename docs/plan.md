@@ -294,7 +294,7 @@ Goal: frozen domain models that both developers rely on.
 - [x] P9.6 API client generated from `contracts/openapi.json`. TanStack Query (staleTime and ETag aware). MSW mocks from `contracts/fixtures`.
 - [x] P9.7 Auth screens: sign in, sign up, verify email, forgot and reset password. Protected routes in the Next.js request proxy (`proxy.ts` in Next 16; verify the current name at P0.1).
 - [x] P9.8 Route `loading.tsx` with layout-matched skeletons for every data page. Suspense boundaries.
-- [ ] Tests T9.* pass · Security S‑60…S‑64 verified · **Gate G9**
+- [x] Tests T9.* pass · Security S‑60…S‑64 verified · **Gate G9**
 
 ### Phase 10 — Frontend core flow (L)
 - [x] P10.1 New run wizard, step 1 Upload: drag and drop plus picker, per-file progress, direct-to-storage PUT, validation errors per file.
@@ -307,7 +307,7 @@ Goal: frozen domain models that both developers rely on.
 - [x] P10.8 Integrate with the real backend (MSW off). Fix contract mismatches through Change Requests only. *(#280, #283–#285, #317–#320: the Playwright suite runs the app against the real backend, 253 passed on `1bcb87d`, 2026-12-07; the mismatches it found were frontend bugs, fixed in #285.)*
 - [x] P10.9 First-run onboarding: "Try it with sample files" loads the bilingual sample orders and payments files and walks through the wizard once. It can be dismissed and reopened from settings ("show getting started again"). *(#287, merged `17389b1`; per browser, `localStorage`)*
 - [x] P10.10 Timezone: stored per user (default from the browser). All dates are displayed in the user's timezone and locale, and stored in UTC.
-- [ ] Tests T10.* pass · Security S‑65, S‑66 verified · **Gate G10 (end-to-end MVP on localhost)**
+- [x] Tests T10.* pass · Security S‑65, S‑66 verified · **Gate G10 (end-to-end MVP on localhost)**
 
 ### Phase 11 — UI/UX iteration and accessibility (S–M)
 - [x] P11.1 Screenshot matrix: 3 viewports (390, 820, 1440) × 2 themes × 2 languages for every screen (agent-browser or Playwright). *(#354 (workflow detail added to `screens.ts`; `pnpm e2e:shots` 26 passed, 300 shots), on #308)*
