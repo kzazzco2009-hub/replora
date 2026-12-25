@@ -34,7 +34,11 @@ Add one entry per session, newest at the top. For each step, record what was don
 3. **Operations v2, what is left:** merge #547 (below), then O2.6, the planner eval, once `.env` has a working OpenRouter key.
 
 ### Open PRs
-**#547 holds everything open; approving and merging it also merges #544, #545 and #546.** Head `e0591a7b`; its final cloud runs were still going when this was written: Browsers 51847550286, Visual 51847553293, CI 51847553330, Lighthouse 51847553186. Once they are green, ask the owner on #1 to approve it. **After the merge the database goes from `0016` to `0018`** (`0018` adds the `schedules` table).
+**#547 holds everything open; approving and merging it also merges #544, #545 and #546.** Head `e0591a7b`, **all checks green** (CI 51847553330, Lighthouse 51847553186, Visual 51847553293, Browsers 51847550286 9 of 9). The owner was asked to approve it on #1 (8076613612, 2026-12-25). **After the merge the database goes from `0016` to `0018`.**
+
+**Not pushed yet:** local branch `test/e2e-any-database` (`77159dc2`, `.wt-ops`, on top of #547): the browser tests' two SQLite-only helpers now work on any database, needed for P18.7. Open its PR after #547 merges, so the owner approves only once.
+
+**Developer A's step list** (outside git): `D:\Projects\replora-move-supabase-account.md`. Parts A to G move the Supabase project to another account; Part H has 11 stages up to go-live. Each stage ends with a report from Developer A, then Claude does its part. After #547 merges, Claude makes a clean worktree `.wt-release` from `main` for stages 4 and 5.
 
 ### Waiting on people
 | Who | What |
@@ -111,6 +115,7 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 - **#545** add and remove steps: 91 unit and 13 browser tests passed. **#546** schedules, migration `0018`: Postgres 17 111 passed; unit suite 2909 passed and 3 contract lists updated after it. **#547** the schedule screen, and everything combined: 62 unit and 21 browser tests passed.
 - **Bug found and fixed (#546):** `GET /audit` failed once a workspace had a saved workflow; two actions were missing from the contract's list. `main` has the bug until #547 merges.
 - **First cloud round (`2052d75e`):** CI and Lighthouse green, Browsers 8 of 9. In Firefox the schedule test crashed: axe crashes Playwright's Firefox right after the dialog closes; the page now reloads before that scan (2 of 2 pass locally in Firefox). Pictures: only the draft and workflow pages changed; looked at and committed.
+- **Migrations `0017` and `0018` rehearsed** on a local copy of the 2026-12-21 backup (Postgres 17, as `replora_owner`): `0016` to `0018`, back to `0016`, to `0018` again, 1 to 2 s each; `alembic check` clean; the six row counts (10/10/26/10/60/67) and the runs unchanged; `rls_check.py`'s database checks found nothing on 23 tables; `replora_app` can write `schedules` and can't create a table.
 - **Known limits:** in production, scheduled runs start once a day at about 03:00 UTC; a scheduled run that starts and then fails sends no email.
 - **O2.6:** 0 of 42, every request `401`: the key in `.env` is refused. It says nothing about the planner.
 - **Branch clean-up:** 17 local branches deleted, all merged into `main` and already gone on GitHub; local `main` moved to `e91f3616`. Their worktrees stay, detached. Kept: the branches of #544 to #547, this log branch, `spike/d6-rapidocr` (its `measure.py` is needed for T19.11), and the owner's `feat/p19-4-security-headers` (#217, closed) on GitHub.
