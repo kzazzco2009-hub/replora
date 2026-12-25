@@ -61,7 +61,7 @@ def cron(request: Request, authorization: Annotated[str | None, Header()] = None
     scheme, _, token = (authorization or "").partition(" ")
     _check(settings.cron_secret, token if scheme == "Bearer" else None)
     state = request.app.state
-    counts = housekeep(state.sessions, state.storage, settings, state.clock())
+    counts = housekeep(state.sessions, state.storage, settings, state.mailer, state.clock())
     if settings.worker_secret is not None:
         next_step(settings.worker_secret.get_secret_value())
     return {"housekeeping": counts}

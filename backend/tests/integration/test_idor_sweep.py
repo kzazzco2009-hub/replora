@@ -72,6 +72,8 @@ ID_ROUTES = [
     ("POST", "/api/v1/workspaces/{ws}/workflows/{workflow_id}/versions"),
     ("GET", "/api/v1/workspaces/{ws}/workflows/{workflow_id}/versions/{version}"),
     ("POST", "/api/v1/workspaces/{ws}/workflows/{workflow_id}/replay-check"),
+    ("PUT", "/api/v1/workspaces/{ws}/workflows/{workflow_id}/schedule"),
+    ("DELETE", "/api/v1/workspaces/{ws}/workflows/{workflow_id}/schedule"),
 ]
 
 
@@ -88,6 +90,8 @@ def body_for(method: str, path: str, run: dict) -> dict | None:
         return {"definition": run["definition"]}
     if path.endswith("/versions"):
         return {"base_version": 1, "mapping": {"orders": {"order_id": "id"}}}
+    if path.endswith("/schedule") and method == "PUT":
+        return {"plan_hash": run["plan_hash"], "days": [1], "patterns": ["a*", "b*"]}
     if path.endswith("/replay-check"):
         return {"file_ids": [str(uuid4()), str(uuid4())]}
     return None

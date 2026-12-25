@@ -11,6 +11,7 @@ WORKFLOW = f"{WORKFLOWS}/{{workflow_id}}"
 PROBLEM = {"application/problem+json": {"schema": {"$ref": "#/components/schemas/ProblemDetails"}}}
 CREATE = {"name": "Monthly bank reconciliation", "draft_id": UUID}
 REPLAY = {"file_ids": [UUID]}
+SCHEDULE = {"plan_hash": "0" * 64, "days": [1], "patterns": ["orders*.csv"]}
 NEW_VERSION = {"base_version": 1, "mapping": {"bank": {"Amount": "Total"}}}
 
 # (method, OpenAPI path, success status, sample valid body, operationId) — api_contract.md §8.
@@ -22,6 +23,8 @@ ENDPOINTS = [
     ("post", f"{WORKFLOW}/replay-check", 200, REPLAY, "workflows_replay_check"),
     ("post", f"{WORKFLOW}/versions", 201, NEW_VERSION, "workflows_create_version"),
     ("delete", WORKFLOW, 204, None, "workflows_delete"),
+    ("put", f"{WORKFLOW}/schedule", 200, SCHEDULE, "workflows_save_schedule"),
+    ("delete", f"{WORKFLOW}/schedule", 204, None, "workflows_delete_schedule"),
 ]
 
 
@@ -102,7 +105,7 @@ def test_workflow_schemas_match_contract(schemas):
     workflow = {"id", "name", "latest_version", "created_by", "created_at"}
 
     assert set(schemas["Workflow"]["properties"]) == workflow
-    assert set(schemas["WorkflowDetail"]["properties"]) == workflow | {"versions"}
+    assert set(schemas["WorkflowDetail"]["properties"]) == workflow | {"versions", "schedule"}
     assert set(schemas["WorkflowVersionInfo"]["properties"]) == {
         "version",
         "plan_hash",

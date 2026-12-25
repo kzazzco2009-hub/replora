@@ -80,6 +80,8 @@ TABLE: dict[tuple[str, str], str | Permission] = {
     ("POST", f"{_flow}/versions"): P.WORKFLOWS_SAVE,
     ("GET", f"{_flow}/versions/{{version}}"): P.WORKFLOWS_READ,
     ("POST", f"{_flow}/replay-check"): P.WORKFLOWS_READ,
+    ("PUT", f"{_flow}/schedule"): P.RUNS_APPROVE,
+    ("DELETE", f"{_flow}/schedule"): P.RUNS_APPROVE,
     ("GET", f"{WS}/runs"): P.RUNS_READ,
     ("POST", f"{WS}/runs"): P.RUNS_CREATE,
     ("GET", _runs): P.RUNS_READ,

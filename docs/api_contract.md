@@ -206,10 +206,13 @@ Both endpoints are **public**: no session is needed, and the answer is the same 
 | GET | `/workspaces/{ws}/workflows/{id}/versions/{v}` | — | `WorkflowVersion` |
 | POST | `/workspaces/{ws}/workflows/{id}/replay-check` | `{file_ids[]}` | `{compatible: bool, drift: [{input, expected_columns, found_columns, suggestions}]}` |
 | POST | `/workspaces/{ws}/workflows/{id}/versions` | `{base_version, mapping}` | 201 `WorkflowVersion` (new version) |
-| DELETE | `/workspaces/{ws}/workflows/{id}` | — | 204 (soft delete) |
+| PUT | `/workspaces/{ws}/workflows/{id}/schedule` | `{plan_hash, days: [1..7], patterns: [..]}` (needs `runs.approve`) | `Schedule`; 409 `PLAN_HASH_MISMATCH` if it isn't the latest version's plan (CR 2026-12-25) |
+| DELETE | `/workspaces/{ws}/workflows/{id}/schedule` | — (needs `runs.approve`) | 204; 404 without a schedule (CR 2026-12-25) |
+| DELETE | `/workspaces/{ws}/workflows/{id}` | — | 204 (soft delete); its schedule goes with it |
 
 **Stub details (P0.5 part 4e, proposed):**
-- `Workflow = {id, name, latest_version, created_by, created_at}`. `GET /{id}` returns `WorkflowDetail`, which adds `versions: [{version, plan_hash, created_at}]`.
+- `Workflow = {id, name, latest_version, created_by, created_at}`. `GET /{id}` returns `WorkflowDetail`, which adds `versions: [{version, plan_hash, created_at}]` and `schedule` (or null).
+- `Schedule = {plan_hash, days, patterns, approved_by, next_run_at, last_at, last_outcome, last_run_id}`. Days are ISO week days in UTC; there is one pattern per input, in order. `last_outcome` is `started`, `needs_review`, `needs_approval`, `no_file`, `unreadable_file` or `stopped` (`ops_schedules_design.md`).
 - `WorkflowVersion = {workflow_id, version, definition, plan_hash, created_at}`, immutable.
 - `drift[].suggestions = [{expected, found}]`.
 - `mapping` is per input: `{input: {expected column: column found}}`, keyed like `drift[].input`. An input left out keeps its columns. An unknown input or column is a 422.

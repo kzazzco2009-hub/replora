@@ -31,7 +31,9 @@ def seed(session, name: str, minutes: int = 0):
     session.flush()
     version = m.WorkflowVersion(workflow_id=flow.id, version=1, definition={}, plan_hash="a" * 64)
     run = m.Run(workspace_id=ws.id, state="QUEUED", plan_hash="a" * 64)
-    session.add_all([version, run])
+    schedule = m.Schedule(workspace_id=ws.id, workflow_id=flow.id, plan_hash="a" * 64, days=[1],
+                          patterns=["a*"], files_since=at)  # fmt: skip
+    session.add_all([version, run, schedule])
     session.flush()
     session.add_all([
         m.RunNode(run_id=run.id, node_id="a", state="DONE"),
