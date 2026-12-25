@@ -20,11 +20,11 @@ Add one entry per session, newest at the top. For each step, record what was don
 ---
 
 ## Current status
-*State at the end of Session 50 (2026-12-25, 00:23 UTC). **Start the next session here.** Nothing is running locally, and everything is pushed. The Session 49 version of this section is in git (`8b486436`).*
+*State during Session 51 (2026-12-25). **Start the next session here.** The Session 50 version of this section is in git (`34578a72`).*
 
 **Who does what (since 2026-12-24, #1 8030221878 and 8030613113):** Developer A writes all code, frontend and backend. The other developer (`kzazzco2009-hub`, "the owner", the only repo admin) keeps product decisions, looks at each new screen before it merges, and is the second reviewer. Developer A told Claude to go ahead without asking, to submit Developer A's approvals, and to merge once a PR is approved at head with CI green. **Our own PRs always need the owner's approval** (ruleset 28143100); never work around it.
 
-**Progress (`main` `ca660004`, CI green):** boxes on this branch, gates included. Not on `main` yet: gates G9 and G10 with their `decisions.md` rows, P17.7 and T17.7 (ticked here); P16.4, S‑43 and T16.U1 (built and tested; the same lines are in #530, which **still waits for the owner's look and approval**: untick if they ask for changes); P11.3 (built and tested, in #533, waits for the owner); and T0.2, T0.3, T0.5, T0.F1 in `docs/frontend/testing.md`.
+**Progress (`main` `22002fc3`, CI green):** boxes on this branch, gates included. Not on `main` yet: gates G9 and G10 with their `decisions.md` rows, P17.7, T17.7 and T0.2, T0.3, T0.5, T0.F1 (all in #534); P16.4, S‑43 and T16.U1 (built and tested; the same lines are in #530, which **still waits for the owner's look and approval**: untick if they ask for changes); P11.3 (built and tested, in #533, waits for the owner).
 
 | | Done | Total | % |
 |---|---|---|---|
@@ -36,36 +36,36 @@ Add one entry per session, newest at the top. For each step, record what was don
 ### Next step (in this order)
 **Merge rule (owner, #1, 2026-12-24 19:13 UTC):** Developer A may merge any PR approved at its head with CI green; no separate "merge" is needed. Ask the owner first for: money or account and admin settings, the legal pages' operator details (never on GitHub), going live, and real customer data.
 
-1. **Merge what the owner approved (2026-12-25 00:01 UTC, at these heads, CI green):** #527 `6c7f330b`, #528 `f4767295`, #531 `ff0de865`, #529 `cd37d147`. Nothing has been merged yet. Check the heads again, merge them together locally first and run typecheck, tests and build. Then merge #527, #528 and #531. Point #529 at `main` (this dismisses its approval), ask the owner again on #1, and do the same for #530 after it.
-   **#530: the owner wants 4 pictures in the PR itself** (their comment of 00:01 UTC): laptop in Arabic (light), laptop in English, a phone in Arabic with the page above the text, and the "page image is gone" state. `gh` can't upload images, so Claude makes the files and **Developer A drags them into a comment on #530**. Do the same for **#533** (run progress, run history, describe and members in Arabic); the owner has not looked at it yet.
-   **Authority (owner, 8050235498):** the ruleset stays at 1 approval, and the second review stays. The owner may decide differently later. So Developer A does not merge without it.
+1. **Waiting for the owner** (asked on #1, 8063655869): approve **#529** again at `cd37d147` (its base moved to `main` when #527 merged; `main` + #529 is the tree tested in Session 51), review **#534** (docs), look at the screens of **#530** and **#533**. Merge each once approved at its head with CI green. #529 first, then point #530 at `main`.
+   Pictures for both PRs: Developer A drags them into a comment (the files were in the session's scratchpad; `pnpm e2e:shots` and `playwright test scan-review` make them again).
+   **Authority (owner, 8050235498):** the ruleset stays at 1 approval, and the second review stays.
 2. Once #530 is merged, gate **G16** is ready for both developers. ("Browsers" run 51666253277 on #530: 9 of 9 jobs green, on `940b1608`, before the label change in `4e790e92`.)
-3. **Gates G9 and G10 passed** (both developers, 2026-12-25; rows in `docs/decisions.md`). Bring these, and the P17.7 ticks, to `main` with a docs PR. **G11:** Developer A approved in advance; it still needs P11.5, T11.5, T11.7 (real people), #533 merged, and the owner's approval.
-4. **P17.4 (current work, does not need the owner; about 1 to 2 hours of Claude's time, mostly test runs):** `.wt-tick`, branch `test/p17-4-lighthouse-ci`, #532 (draft, CI green). Done: `lighthouse.yml` (4 jobs, median of 3), upload and settings added to the audit, and a baseline. No product code changed yet. To do:
+3. **G11 (Phase 11): everything Claude can do is done**; findings and fixes in `docs/frontend/p11-critique.md` (#533). Still needed: P11.5 and T11.7 (3 or more people, `docs/frontend/t11-7-usability-kit.md`), T11.5 (NVDA and VoiceOver, `docs/frontend/t11-5-screen-reader-kit.md`), #533 merged, the owner's approval. Developer A approved in advance.
+   **#535** (draft, base #533): the visual baselines, made again on Linux by a new workflow. Download the `baselines` artifact, look at each changed image, commit them, mark it ready.
+4. **P17.4 (next work, does not need the owner; about 1 to 2 hours of Claude's time, mostly test runs):** `.wt-tick`, branch `test/p17-4-lighthouse-ci`, #532 (draft, CI green). Done: `lighthouse.yml` (4 jobs, median of 3), upload and settings added to the audit, and a baseline. No product code changed yet. To do:
    a. Phone LCP < 2.5 s (now 3.2 to 3.9 s on 12 of 16 pages). Likely cause: the largest text appears only after hydration, and often the API reply. So put it in the server's HTML, a failing test first. Per page: home, the lists; describe, the template descriptions; upload AR, the file limits line; review, the plan fingerprint; progress, the heading or status; results EN, "Reconciliation summary"; settings, the digits hint.
    b. CLS on describe: 0.07, target 0.05.
    c. Decide how to count JS. Lighthouse's "JS KB" (201 to 256 on signed-in pages) includes chunks fetched later; NFR‑8 is *initial* JS, which `pnpm budgets` already enforces in CI. Don't fail on both without settling this.
    d. Make the workflow fail below the targets, update `docs/frontend/lighthouse.md`, tick P17.4 and T17.3 with evidence, rewrite the PR text, mark it ready.
    Fonts are already self-hosted (`next/font`) and cache headers already right (`e2e/cache-headers.spec.ts`). P11.3 is done (Session 50).
-5. **`results-large` is not a blocker:** it passes on Linux in all three browsers (run 51666253277: 351 to 701 ms, limit 1 s) and fails only on this PC. **Visual baselines** for describe, run progress, runs and members must be made again on Linux (`frontend/e2e/visual/README.md`).
+5. **`results-large` is not a blocker:** it passes on Linux in all three browsers (run 51666253277: 351 to 701 ms, limit 1 s) and fails only on this PC. Visual baselines: #535.
 6. **Judge WebKit only on Linux** (`browsers.yml`): on Windows it skips links with Tab and reports `SameSite=Lax` as `None`, even on a bare page. If `auth-sizes` flakes again there, the page now shows a network message if the request was lost (#526).
 
 ### Open PRs
 | PR | Head | What | Waits for |
 |---|---|---|---|
-| **#527** | `6c7f330b` | P16.4 Change Request: `GET …/scan` and `…/scan/pages/{page}/image` | **approved**, merge it |
-| **#529** | `cd37d147` | P16.4 backend (**base #527**) | **approved**, merge it after #527, then it needs a new approval |
+| **#529** | `cd37d147` | P16.4 backend | a new approval |
+| **#533** | `61fdf382` | P11.3: dialogs no longer covered by the page (high), low findings, dropdowns mirrored in Arabic | the owner's look, new copy and 3 small decisions (C-06, F-13b, F-14b) |
+| **#534** | `ceee8cc2` | Docs: G9, G10, P17.7, F0 tests | approval |
+| **#535** | `0d654fbd` | Visual baselines on Linux (**draft**, base #533) | us: look at the new images |
 | **#530** | `4e790e92` | P16.4 screen (**base #529**), ticks P16.4, S‑43, T16.U1 | 4 pictures in the PR, then the owner's look (raw: artifact `traces-chromium-3` of run 51666253277, until 2026-12-31) |
-| **#528** | `f4767295` | A colour PDF page of 18.75 to 20 MP crashed the `ocr` step | **approved**, merge it |
 | **#532** | `ec6e9372` | P17.4: Lighthouse in CI (**draft**) | us: LCP on phones |
-| **#533** | `a2a8c062` | P11.3: dropdowns mirrored in Arabic, "View results" as the main button (branch `test/p11-3-round-3`) | owner looks at the screens |
-| **#531** | `ff0de865` | `narrow.spec.ts` flake in Firefox (test only) | **approved**, merge it |
 | #217, #218 → #219 → #370 | | Security headers; landing page and legal pages (drafts) | P17.8 legal open items |
 
 ### Waiting on people
 | Who | What |
 |---|---|
-| **Owner** | #530 and #533 (after the pictures); **#498 Q1**: how do template-only users reach the new operations (no more such operations until answered); the production frontend address; G17; the legal items of P17.8 |
+| **Owner** | #529, #534, #530 and #533 (the last two after the pictures); **#498 Q1**: how do template-only users reach the new operations (no more such operations until answered); the production frontend address; G17; the legal items of P17.8 |
 | **Developer A** (secrets with `Read-Secret` only, never in chat) | (1) **Database backup**: the newest file seen was 2026-12-14, the rule is weekly (`docs/backups.md`). (2) **Load test**, `D:\Projects\18.7.md` part E: P18.8, T18.3, T18.6. (3) Tests against the live DB: P18.7, T18.5. (4) **Production env vars** (P19.2, `docs/runbook.md`), then a production deploy. (5) OpenRouter credit limit (T19.8). (6) Rollback drill (T19.6), after (4) |
 | **Real people** | Usability test with 3 or more (P11.5, T11.5) and the screen-reader test (T11.7) |
 
@@ -75,7 +75,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
 2. Code: use a worktree, `git worktree add .wt-x <branch>`, then `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run python -m app.ocr.models`. Without the OCR models, 7 tests fail.
 3. Checks: `uv run pytest -q` and `uv run python -m app.export_openapi --check` in `backend/`; `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` in `frontend/`; for browser tests, `E2E_PRODUCTION=1` with `pnpm exec playwright test <names>` (ports 3000, 3001 and 8000 free).
-4. Worktrees on this PC (clean and pushed): **`.wt-tick`** #532 (current work), **`.wt-des`** #530 (also has the local #527 and #529 branches), **`.wt-aud`** `test/p11-3-round-3` (#533), `.wt-ocr` (`spike/d6-rapidocr`, keep), `.wt-log` (old). Detached at merged work, free to reuse: `.wt-fe`, `.wt-p16`, `.wt-p177`, `.wt-own`, `.wt-nfr`, `.wt-zip`. #528 and #531 are on GitHub only as branches; add a worktree if they need a change.
+4. Worktrees on this PC (clean and pushed): **`.wt-tick`** #532 (current work), **`.wt-des`** #530 (also has the local #527 and #529 branches), **`.wt-aud`** `test/p11-3-round-3` (#533), **`.wt-nfr`** `test/visual-baselines-linux` (#535), **`.wt-own`** `docs/gates-g9-g10` (#534), `.wt-ocr` (`spike/d6-rapidocr`, keep), `.wt-log` (old). Detached at merged work, free to reuse: `.wt-fe`, `.wt-p16`, `.wt-p177`, `.wt-zip`.
 5. Docker Desktop is used for local Postgres 17 (`replora-pg17`, port 55432, stopped; `docker start replora-pg17`; `TEST_DATABASE_URL=postgresql://replora:replora@127.0.0.1:55432/replora_test`), for `pg_dump`/`pg_restore` 17 (`postgres:17` image, `docs/backups.md`), and for ZAP/semgrep. Developer A's step files (outside git): `D:\Projects\18.7.md` (parts A–E), `D:\Projects\18.1.md`.
 6. This PC is often short of memory: use 2–3 vitest workers, and don't trust timing tests while other projects run.
 
@@ -115,9 +115,9 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 6 Files | 7/7 | 10/10 | 7/7 + S‑29 rest (S‑35 partly at T15.2/T17.6) | ☑ G6 2026-11-27 (backend; pre-approved; I2 with the frontend) |
 | 7 First pipeline | 6/6 | 12/12 | 1/1 (S‑37 CSV part; XLSX at T14.6) | ☑ G7 2026-11-27 (backend; pre-approved) |
 | 8 API + worker | 9/9 | 10/10 | 6/6 | ☑ G8 (on `main` via #223, 2026-12-04) |
-| 9 FE foundation | 8/8 | 6/9 (T9.4, T9.5, T9.8 ticked in #521) | S‑60, S‑61, S‑66 merged (#341, #338) | ☐ (frontend) |
-| 10 FE core flow | 10/10 | 6/11 (T10.2, T10.7, T10.8, T10.10 ticked in #521; T10.1 waits for #501 and #516) | S‑65 met | ☐ (frontend) |
-| 11 UX + a11y | 2/5 (P11.1, P11.4) | 5/7 (T11.5, T11.7 need people) | — | ☐ (frontend) |
+| 9 FE foundation | 8/8 | 9/9 | S‑60…S‑64 | ☑ G9 2026-12-25 (both; #534) |
+| 10 FE core flow | 10/10 | 11/11 | S‑65, S‑66 | ☑ G10 2026-12-25 (both; #534) |
+| 11 UX + a11y | 4/5 (P11.3 in #533; P11.5 needs people) | 5/7 (T11.5, T11.7 need people) | — | ☐ (frontend) |
 | 12 AI planner | 5/5 | 6/6 | 5/5 | ☑ G12 2026-12-06 |
 | 13 Replay | 4/4 | 4/4 (T13.4 #337) | — | ☑ G13 2026-12-08 (Developer A) |
 | 14 Formats A | 5/5 (#253 `b0fb9d4`) | 6/6 | S‑38, S‑39 | ☑ G14 2026-12-10 (Developer A; ticks #420) |
@@ -131,6 +131,16 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 **Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 19–46 are in the archive too.
 
 ---
+
+## Session 51 — 2026-12-25 (`.wt-fe`, `.wt-own`, `.wt-des`, `.wt-aud`, `.wt-nfr`): #527, #528, #531 merged; Phase 11 finished as far as code goes
+Developer A: "finish phase 11 too completely".
+- **The four approved PRs, merged locally first** (`.wt-fe`, tree `123141ef`): backend unit 2693 passed, integration 986 passed, 31 skipped (Postgres); vitest 1965 passed (2 shards); typecheck, lint, ruff, drift, build clean; budgets 0 over. **Merged:** #527 `ce61f746`, #528 `286de3e9`, #531 `22002fc3`; CI on `main` green. #529 moved to `main` by itself and lost its approval; `main` + #529 is the tested tree.
+- **#534** docs: G9, G10, P17.7, T17.7, T0.2, T0.3, T0.5, T0.F1.
+- **#533** `61fdf382`: the 15 states outside the screenshot matrix were shot for the first time. **D-05 (high, on `main` today): sticky table cells and the approve bar were painted over open dialogs and sheets**; on a laptop they hid the title and the file name of "Delete this file?". Cause: they have a `z-index`, the dialogs had none. Fix: `isolate` on the app shell. Also D-06 to D-09, D-03, D-04, C-09, N-03.
+  - The first version of `overlays.spec.ts` passed on the broken build: an open Radix dialog sets `pointer-events: none` on the page, and `elementFromPoint` skips such elements. Corrected, then proven both ways: 6 passed with the fix, 6 failed with only that rule off.
+  - `vitest run` 1978 passed (136 files); `playwright test overlays golden-flow keyboard run-failure history replay narrow members empty-states review-approve-bar a11y` 319 passed; state shots passed; budgets 0 over.
+  - Left for the owner: C-06, F-13b, F-14b, and one new sentence of copy.
+- **#535** (draft): `visual.yml` compares the baselines on Linux and returns the changed images.
 
 ## Session 50 — 2026-12-24 (`.wt-own`, `.wt-nfr`, `.wt-tick`, `.wt-log`): #514 merged, all our PRs green, #520 and #521 opened
 Developer A: "check session_log.md and continue work".
