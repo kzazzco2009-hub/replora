@@ -1,0 +1,55 @@
+{
+  "version": "1.0",
+  "effective": "2026-12-25",
+  "sections": [
+    {
+      "title": "Acceptance of these terms",
+      "paragraphs": [
+        "Replora is operated by {operatorName} ({operatorCountry}). By creating an account or using Replora, you agree to these terms."
+      ]
+    },
+    {
+      "title": "The service",
+      "paragraphs": [
+        "Replora turns a repetitive file task that you choose into a typed workflow of known operations, which you approve before it runs.",
+        "Every operation a workflow runs comes from a fixed, reviewed set."
+      ]
+    },
+    {
+      "title": "Accounts and security",
+      "paragraphs": [
+        "You are responsible for keeping your credentials confidential and for all activity under your account.",
+        "We strongly recommend turning on two-factor authentication, especially for workspace owners and admins."
+      ]
+    },
+    {
+      "title": "Acceptable use",
+      "paragraphs": [
+        "You may not upload unlawful content, attempt to bypass the service's limits, or use it to harm others.",
+        "File size, run and storage limits apply per workspace and are shown in the app."
+      ]
+    },
+    {
+      "title": "Your content",
+      "paragraphs": [
+        "You keep ownership of the files you upload. You grant us the license needed to process them to provide the service you request."
+      ]
+    },
+    {
+      "title": "Availability and changes",
+      "paragraphs": [
+        "We aim to keep the service available but do not guarantee uninterrupted access, and features may change over time."
+      ]
+    },
+    {
+      "title": "Governing law",
+      "paragraphs": ["These terms are governed by the laws of Egypt."]
+    },
+    {
+      "title": "Contact us",
+      "paragraphs": [
+        "Questions about these terms can be sent to {contactEmail}."
+      ]
+    }
+  ]
+}

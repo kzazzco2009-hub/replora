@@ -1,0 +1,85 @@
+{
+  "version": "1.0",
+  "effective": "2026-12-25",
+  "sections": [
+    {
+      "title": "",
+      "paragraphs": [
+        "This policy describes what information Replora, operated by {operatorName} ({operatorCountry}), collects, how it is used, and the choices you have about it."
+      ]
+    },
+    {
+      "title": "Data we collect",
+      "paragraphs": [
+        "Account information: your email address, display name, language, theme and time zone, and when you created your account and confirmed your email. We store your password only as a hash (a one-way code), not the password itself.",
+        "If you turn on two-factor authentication, its secret is stored encrypted and your recovery codes are stored only as hashes.",
+        "For each sign-in session: the browser description your browser sends, a hash of your IP address, and when the session started, expires and ended. The tokens that keep you signed in, and those in the links we email you, are stored only as hashes.",
+        "A security log (audit log) of actions such as sign-ins, failed sign-ins, password resets, file uploads and downloads, run approvals and member changes: what was done, when, by which account and to what. Entries about signing in and account security also hold a hash of your IP address.",
+        "A hash of your IP address is a one-way code made from it; our records hold the code, not the address. We use it for security: so that sessions and account actions from the same address can be matched, and to limit repeated attempts. To limit failed sign-ins we also count them under a hash of the email address used.",
+        "Your workspaces: their names, your role, and the email addresses of people invited to them.",
+        "The files you upload, with each file's name, type, size and checksum (and, for a ZIP file, the names of the files inside it). Your task descriptions, drafts, saved workflows, run records and run outputs.",
+        "Workflow and run records can contain column names, row numbers and some values from your files, for example a repeated key value found while comparing two files."
+      ]
+    },
+    {
+      "title": "How we use it",
+      "paragraphs": [
+        "We use your data to run the workflows you approve, to keep your account secure, and to operate and improve the service."
+      ]
+    },
+    {
+      "title": "AI processing",
+      "paragraphs": [
+        "No artificial intelligence (AI) service is used, and none of your data is sent to one. If that ever changes, this policy will change first.",
+        "Reading text from scans and photos is done by software that runs inside Replora itself."
+      ]
+    },
+    {
+      "title": "Who processes your data",
+      "paragraphs": [
+        "Supabase and Vercel host Replora and store its data, in Frankfurt (EU).",
+        "Google (Gmail) delivers the emails we send you, so it handles your email address and the content of those emails, and may process them outside Egypt and the EU."
+      ]
+    },
+    {
+      "title": "Retention and deletion",
+      "paragraphs": [
+        "Uploaded files are kept for 30 days, then deleted, together with the copies your runs made of them. Run outputs and data exports are kept for 90 days. Each audit log entry is kept for 1 year from its date.",
+        "Drafts (with your task descriptions), workflows and run records have no fixed period: they are kept until their workspace is deleted, or, for your personal workspace, until your account is removed. Deleting a workflow hides it, but its record stays.",
+        "Sign-in session records are kept until your account is removed. Invitations are deleted 30 days after they are accepted, revoked or expire. The counters used to limit repeated attempts are deleted within about a day.",
+        "When you delete your account, your sessions end and you can no longer sign in. 30 days later, your account and your personal workspace are removed, with its files, outputs, workflows, drafts and run records, and your data exports. You cannot delete your account while you own a shared workspace. Deleting a shared workspace deletes its files, outputs, workflows and run records right away.",
+        "After your account is removed, audit log entries stay, without your name or email address, until each entry's 1 year ends. They can still hold the hash of your IP address, and entries about workspace membership can hold your internal account ID. What you added to a shared workspace owned by someone else stays there, no longer linked to your account, and an invitation sent to your email address is deleted 30 days after it is accepted, revoked or expires.",
+        "If you delete a single file, the uploaded file is deleted right away. Copies of it made by your earlier runs can stay for up to 90 days after the run, which can be longer than the 30 days the file itself would have been kept.",
+        "We keep the last four encrypted backups of our database, made at least once a week and stored by us apart from our hosting. Something you delete can stay in them until newer backups replace them."
+      ]
+    },
+    {
+      "title": "Your rights",
+      "paragraphs": [
+        "You can export a copy of your data or delete your account at any time from Settings. The export contains your profile, your memberships and your personal workspace's workflows, drafts, run records and file records. It does not contain the contents of your files or your run outputs, your password hash, two-factor data, sign-in session records or audit log entries.",
+        "These rights follow Egypt's Personal Data Protection Law (151/2020)."
+      ]
+    },
+    {
+      "title": "Security",
+      "paragraphs": [
+        "Access to a workspace is limited by role, and the secrets of two-factor authentication are stored encrypted. Connections to Replora use HTTPS only, and the service connects to its database over an encrypted connection."
+      ]
+    },
+    {
+      "title": "Cookies",
+      "paragraphs": [
+        "Replora uses only cookies that are strictly necessary for the service to work. It sets no tracking, advertising or analytics cookies.",
+        "For signing in: replora_access (15 minutes) and replora_refresh (30 days) keep you signed in, replora_csrf (30 days) protects your requests against forgery, and replora_mfa_challenge (5 minutes) is set only while you enter a two-factor code.",
+        "For your choices: NEXT_LOCALE remembers your language until the browser session ends, and theme (1 year) remembers the light or dark theme when you choose one.",
+        "Your browser's own storage also keeps display preferences, such as the theme, the digit style and whether you closed the welcome card."
+      ]
+    },
+    {
+      "title": "Contact us",
+      "paragraphs": [
+        "Questions about this policy can be sent to {contactEmail}."
+      ]
+    }
+  ]
+}
