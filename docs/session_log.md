@@ -58,6 +58,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 | **#529** | `cd37d147` | P16.4 backend | a new approval |
 | **#533** | `61fdf382` | P11.3: dialogs no longer covered by the page (high), low findings, dropdowns mirrored in Arabic | the owner's look, new copy and 3 small decisions (C-06, F-13b, F-14b) |
 | **#534** | `ceee8cc2` | Docs: G9, G10, P17.7, F0 tests | approval |
+| **#537** | `7ef1baaa` | All six PRs below in one, plus the request that Developer A decides alone | the owner's decision |
 | **#536** | `a2b67330` | Proposal: usability test with people moves to before go-live, T19.9 (base #534) | the owner's decision; merges after #534 |
 | **#535** | `30f72dc0` | Visual baselines on Linux (base #533) | approval; merges after #533 |
 | **#530** | `4e790e92` | P16.4 screen (**base #529**), ticks P16.4, S‑43, T16.U1 | 4 pictures in the PR, then the owner's look (raw: artifact `traces-chromium-3` of run 51666253277, until 2026-12-31) |
@@ -68,7 +69,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 | Who | What |
 |---|---|
 | **Owner** | #529, #534, #530 and #533 (the last two after the pictures); **#498 Q1**: how do template-only users reach the new operations (no more such operations until answered); the production frontend address; G17; the legal items of P17.8 |
-| **Developer A** (secrets with `Read-Secret` only, never in chat) | (1) **Database backup**: the newest file seen was 2026-12-14, the rule is weekly (`docs/backups.md`). Run `pwsh -ExecutionPolicy Bypass -File D:\Projects\replora\Backups\backup.ps1` with Docker running. (2) **Load test**, `D:\Projects\18.7.md` part E: P18.8, T18.3, T18.6. (3) Tests against the live DB: P18.7, T18.5. (4) **Production env vars** (P19.2, `docs/runbook.md`), then a production deploy. (5) OpenRouter credit limit (T19.8). (6) Rollback drill (T19.6), after (4) |
+| **Developer A** (secrets with `Read-Secret` only, never in chat) | (1) **Encrypt the backup of 2026-12-21** (in the repo root) and delete the open copy; the next backup is due by 2026-12-28. (2) **Load test**, `D:\Projects\18.7.md` part E: P18.8, T18.3, T18.6. (3) Tests against the live DB: P18.7, T18.5. (4) **Production env vars** (P19.2, `docs/runbook.md`), then a production deploy. (5) OpenRouter credit limit (T19.8). (6) Rollback drill (T19.6), after (4) |
 | **Real people** | Usability test with 3 or more (P11.5, T11.7) and the screen-reader test (T11.5) |
 
 **Production (Vercel):** not live. The deployment `hfkuqlezg` is old, production has no env vars, and the housekeeping cron is not deployed. Order: P19.2 → P19.3 → P19.4–P19.7 (`docs/runbook.md`).
@@ -151,7 +152,8 @@ Developer A: "finish phase 11 too completely".
   - Q4 (low): two more clicks between approving and the results.
 - **#536** (base #534), at Developer A's request: proposes that Phase 11 uses the walkthrough and the test with real people becomes T19.9, required before go-live. Takes effect only when the owner approves; until then T11.7 stays open in Phase 11.
 - **Phase 12** was already complete (G12, 2026-12-06). Its tests again on `main` + #529: backend 59 passed, frontend 40 passed. AI stays off in production (`decisions.md`, 2026-12-04).
-- **Backup, not made yet:** `Backups\backup.ps1` (untracked) dumps, checks, encrypts and tests in one go; Developer A types the database password and the backup key. The script only passed a syntax check so far.
+- **Backup:** Developer A downloaded a Supabase cluster backup, dated 2026-12-21, on 2026-12-25. Checked by a full restore into a temporary Postgres 17 container without network (removed after): `0016`, 22 tables, all with RLS, 21 policies, 30 foreign keys, `replora_app` grants present, and the six row counts of the 2026-12-14 drill (users 10, workspaces 10, files 26, runs 10, run_nodes 60, audit_events 67). 38 errors, about Supabase's own roles, extensions and vault. **It is not encrypted and lay in the repo root, not ignored by git:** never commit it; Developer A encrypts it into `Backups\replora` with the backup key. `Backups\backup.ps1` is an untested alternative (syntax check only).
+- **#537** `7ef1baaa`: one PR with #529, #530, #533, #534, #535 and #536, plus Developer A's request to take any decision alone (last row of `decisions.md`) and 8 open questions. **The authority is valid only if the owner approves; until then the owner's answer 8050235498 stands.** If the owner approves #537, merge it with a merge commit and check that the six PRs close.
 
 ## Session 50 — 2026-12-24 (`.wt-own`, `.wt-nfr`, `.wt-tick`, `.wt-log`): #514 merged, all our PRs green, #520 and #521 opened
 Developer A: "check session_log.md and continue work".
