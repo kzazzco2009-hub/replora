@@ -124,6 +124,7 @@ back first and debug afterwards.
 
    | Revision | The downgrade drops |
    |---|---|
+   | 0018 | the `schedules` table: **every schedule people saved** |
    | 0017 | `run_nodes.rows_in`, `run_nodes.rows_out` (the row counts shown per step) |
    | 0016 | `replora_app`'s table rights and the `backend` policies: **the API stops working**; never on production |
    | 0015 | row-level security on every table (S‑40): a security regression; never on production |

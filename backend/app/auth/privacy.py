@@ -49,6 +49,8 @@ def export_archive(session: Session, user: m.User) -> bytes:
                 .where(m.Membership.user_id == user.id))
         ],
         "workflows.json": _rows(flows, "id", "name", "latest_version", "created_at"),
+        "schedules.json": _rows(session.scalars(scoped(m.Schedule, ws)).all(), "workflow_id",
+                                "days", "patterns", "plan_hash", "next_run_at", "created_at"),
         "workflow_versions.json": _rows(session.scalars(scoped(m.WorkflowVersion, ws)).all(),
                                         "workflow_id", "version", "definition", "plan_hash"),
         "drafts.json": _rows(session.scalars(scoped(m.Draft, ws)).all(),

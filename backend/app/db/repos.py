@@ -21,11 +21,12 @@ from app.db.models import (
     Run,
     RunEvent,
     RunNode,
+    Schedule,
     Workflow,
     WorkflowVersion,
 )
 
-TENANT = (File, Workflow, Draft, Run, Artifact, PlannerUsage)
+TENANT = (File, Workflow, Draft, Run, Artifact, PlannerUsage, Schedule)
 """Tables with their own `workspace_id`."""
 
 CHILD = {WorkflowVersion: (Workflow, "workflow_id"), RunNode: (Run, "run_id"),

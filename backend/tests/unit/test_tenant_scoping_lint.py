@@ -16,7 +16,7 @@ from app.db.repos import CHILD, TENANT
 APP = Path(__file__).resolve().parents[2] / "app"
 TENANT_NAMES = {model.__name__ for model in (*TENANT, *CHILD)}
 QUERY_BUILDERS = {"select", "update", "delete"}
-SYSTEM_JOBS = {"purge_expired", "purge_outputs", "expire_stale_runs"}
+SYSTEM_JOBS = {"purge_expired", "purge_outputs", "expire_stale_runs", "due_schedules"}
 """Jobs that work across every workspace on purpose (D11 retention, P8.2 approval expiry).
 Each is listed by name."""
 

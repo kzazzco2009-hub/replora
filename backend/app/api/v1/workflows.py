@@ -27,6 +27,8 @@ from app.api.v1.workflow_models import (
     InputDrift,
     ReplayCheck,
     ReplayCheckRequest,
+    Schedule,
+    ScheduleSave,
     Workflow,
     WorkflowCreate,
     WorkflowDetail,
@@ -47,6 +49,7 @@ from app.db import models as m
 from app.db.engine_state import load_run
 from app.db.repos import cursor_of, get, page_query, scoped
 from app.ops.registry import REGISTRY
+from app.schedules import next_run
 
 STALE = ProblemError(409, "BASE_VERSION_STALE", "A newer version exists; start from it")
 MISMATCH = ProblemError(409, "IDEMPOTENCY_KEY_MISMATCH", "The key was used for another request")
@@ -161,7 +164,9 @@ def get_workflow(ws_id: UUID, workflow_id: UUID, request: Request) -> WorkflowDe
                                .order_by(m.WorkflowVersion.version)).all()  # fmt: skip
         versions = [WorkflowVersionInfo(version=v.version, plan_hash=v.plan_hash,
                                         created_at=v.created_at) for v in rows]  # fmt: skip
-        return WorkflowDetail(**to_workflow(flow).model_dump(), versions=versions)
+        planned = _schedule(session, ws_id, flow)
+        return WorkflowDetail(**to_workflow(flow).model_dump(), versions=versions,
+                              schedule=planned and to_schedule(planned))  # fmt: skip
 
 
 @router.get("/{workflow_id}/versions/{version}", name="get_version")
@@ -229,8 +234,65 @@ def delete_workflow(ws_id: UUID, workflow_id: UUID, request: Request) -> None:
     with database(request).begin() as session:
         flow = workflow(session, ws_id, workflow_id)
         flow.deleted_at = now(request)
+        if planned := _schedule(session, ws_id, flow):
+            session.delete(planned)
         audit.record(session, "workflow.deleted", user.id, workspace_id=ws_id,
                      target_type="workflow", target_id=str(flow.id))  # fmt: skip
+
+
+@router.put("/{workflow_id}/schedule", name="save_schedule")
+def save_schedule(ws_id: UUID, workflow_id: UUID, body: ScheduleSave, request: Request) -> Schedule:
+    """Run the workflow by itself on these days. Saving approves the latest version's plan for
+    every run: 409 `PLAN_HASH_MISMATCH` if it is another plan."""
+    at, user = now(request), request.state.caller.user
+    try:
+        with database(request).begin() as session:
+            flow = workflow(session, ws_id, workflow_id)
+            version = pinned(session, ws_id, flow, flow.latest_version)
+            if version.plan_hash != body.plan_hash:
+                raise ProblemError(409, "PLAN_HASH_MISMATCH", "The plan changed; review it")
+            expected = len(version.definition["inputs"])
+            if len(body.patterns) != expected:
+                raise invalid("body.patterns", "INVALID", expected=expected)
+            row = _schedule(session, ws_id, flow)
+            if row is None:
+                row = m.Schedule(workspace_id=ws_id, workflow_id=flow.id, files_since=at)
+                session.add(row)
+            row.days, row.patterns = sorted(set(body.days)), body.patterns
+            row.plan_hash, row.approved_by = body.plan_hash, user.id
+            row.next_run_at = next_run(row.days, at)
+            audit.record(session, "workflow.scheduled", user.id, workspace_id=ws_id,
+                         target_type="workflow", target_id=str(flow.id))  # fmt: skip
+            session.flush()
+            return to_schedule(row)
+    except IntegrityError:  # another save of the same schedule won the race
+        raise STALE from None
+
+
+@router.delete("/{workflow_id}/schedule", status_code=204, name="delete_schedule")
+def delete_schedule(ws_id: UUID, workflow_id: UUID, request: Request) -> None:
+    """Stop running the workflow by itself. Runs already started go on."""
+    with database(request).begin() as session:
+        flow = workflow(session, ws_id, workflow_id)
+        row = _schedule(session, ws_id, flow)
+        if row is None:
+            raise not_found()
+        session.delete(row)
+        audit.record(session, "workflow.unscheduled", request.state.caller.user.id,
+                     workspace_id=ws_id, target_type="workflow",
+                     target_id=str(flow.id))  # fmt: skip
+
+
+def _schedule(session: Session, ws_id: UUID, flow: m.Workflow) -> m.Schedule | None:
+    query = scoped(m.Schedule, ws_id).where(m.Schedule.workflow_id == flow.id)
+    return session.scalars(query).one_or_none()
+
+
+def to_schedule(row: m.Schedule) -> Schedule:
+    return Schedule(plan_hash=row.plan_hash, days=row.days, patterns=row.patterns,
+                    approved_by=row.approved_by, next_run_at=row.next_run_at,
+                    last_at=row.last_at, last_outcome=row.last_outcome,
+                    last_run_id=row.last_run_id)  # fmt: skip
 
 
 def workflow(session: Session, ws_id: UUID, workflow_id: UUID) -> m.Workflow:

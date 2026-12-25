@@ -55,9 +55,9 @@ from app.core.validation import Issue
 from app.core.workflow import WorkflowDefinition
 from app.db import models as m
 from app.db.engine_state import apply, load_run
-from app.db.jobs import enqueue
 from app.db.repos import cursor_of, get, page_query, scoped
 from app.db.run_events import emit
+from app.new_runs import add_run, hand_over
 
 IdempotencyKey = Annotated[
     UUID,
@@ -156,15 +156,7 @@ def _create(session: Session, ws_id: UUID, body: RunBody, key: str, request: Req
         run, issues, source = _from_draft(session, ws_id, body, at)
     else:
         run, issues, source = _from_workflow(session, ws_id, body, request, at)
-    row = m.Run(id=run.id, workspace_id=ws_id, plan_hash=run.plan_hash, idempotency_key=key,
-                created_at=at, issues=[i.model_dump(mode="json") for i in issues],
-                **source)  # fmt: skip
-    apply(row, run)
-    session.add(row)
-    session.flush()
-    emit(session, row.id, "state_changed", at, state=row.state)
-    audit.record(session, "run.created", user.id, workspace_id=ws_id, target_type="run",
-                 target_id=str(row.id))  # fmt: skip
+    row = add_run(session, ws_id, run, issues, key, user.id, at, **source)
     return to_run(session, ws_id, row, request)
 
 
@@ -188,7 +180,7 @@ def approve_run(
         run = _move(lambda: approve(run, body.plan_hash, user.id, at))
         apply(row, run)
         row.approve_key = key
-        _hand_over(session, row, at)
+        hand_over(session, row, at)
         audit.record(session, "run.approved", user.id, workspace_id=ws_id, target_type="run",
                      target_id=str(row.id))  # fmt: skip
         return to_run(session, ws_id, row, request)
@@ -245,7 +237,7 @@ def cancel_run(ws_id: UUID, run_id: UUID, request: Request) -> api.Run:
         run = _move(lambda: transition(run, RunAction.CANCEL, at))
         apply(row, run)
         if run.state is RunState.CANCEL_REQUESTED:
-            _hand_over(session, row, at)
+            hand_over(session, row, at)
         else:
             emit(session, row.id, "state_changed", at, state=row.state)
         audit.record(session, "run.cancelled", user.id, workspace_id=ws_id, target_type="run",
@@ -304,13 +296,6 @@ def _move(change) -> EngineRun:
         item = ProblemItem(path="state", code="INVALID_STATE_TRANSITION", params=error.params)
         raise ProblemError(409, "INVALID_STATE_TRANSITION", "Not allowed in this state",
                            errors=[item]) from error  # fmt: skip
-
-
-def _hand_over(session: Session, row: m.Run, at) -> None:
-    """Record the new state and give the run to the worker."""
-    emit(session, row.id, "state_changed", at, state=row.state)
-    enqueue(session, "run_step", {"workspace_id": str(row.workspace_id), "run_id": str(row.id)},
-            at)  # fmt: skip
 
 
 def _ttl(request: Request):

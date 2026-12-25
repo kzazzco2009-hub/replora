@@ -1,8 +1,9 @@
 """Outgoing email (P5.4, P19.2). Locally it goes to the console. In production (D4) it goes over
 SMTP (a Gmail account) until the commercial launch, then through Resend on our own domain.
 
-Only these four messages exist. A message carries a link with a one-time token (verify, reset,
-invite), or nothing secret at all (`account_exists`).
+Only these six messages exist. A message carries a link with a one-time token (verify, reset,
+invite), a plain link to a page that needs a sign-in (the two for schedules), or nothing secret at
+all (`account_exists`).
 """
 
 import json
@@ -22,7 +23,8 @@ from app.config import Settings
 RESEND_URL = "https://api.resend.com/emails"
 TIMEOUT = 10
 
-Kind = Literal["verify", "reset", "account_exists", "invite"]
+Kind = Literal["verify", "reset", "account_exists", "invite", "schedule_skipped",
+               "schedule_waiting"]  # fmt: skip
 
 SUBJECTS = {
     "verify": {"ar": "تأكيد بريدك الإلكتروني في Replora", "en": "Confirm your Replora email"},
@@ -31,6 +33,10 @@ SUBJECTS = {
                "en": "You're invited to a Replora workspace"},
     "account_exists": {"ar": "لديك حساب في Replora بالفعل",
                        "en": "You already have a Replora account"},
+    "schedule_skipped": {"ar": "لم يعمل التشغيل المجدول في Replora: لا يوجد ملف جديد يمكن استخدامه",
+                         "en": "Your scheduled Replora run was skipped: no new file to use"},
+    "schedule_waiting": {"ar": "التشغيل المجدول في Replora ينتظر مراجعتك",
+                         "en": "Your scheduled Replora run is waiting for you"},
 }  # fmt: skip
 
 

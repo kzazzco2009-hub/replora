@@ -1146,6 +1146,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{ws_id}/workflows/{workflow_id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Schedule
+         * @description Run the workflow by itself on these days. Saving approves the latest version's plan for
+         *     every run: 409 `PLAN_HASH_MISMATCH` if it is another plan.
+         */
+        put: operations["workflows_save_schedule"];
+        post?: never;
+        /**
+         * Delete Schedule
+         * @description Stop running the workflow by itself. Runs already started go on.
+         */
+        delete: operations["workflows_delete_schedule"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1190,7 +1215,7 @@ export interface components {
              * Action
              * @enum {string}
              */
-            action: "workspace.created" | "member.invited" | "member.invitation_revoked" | "member.joined" | "member.role_changed" | "member.removed" | "file.uploaded" | "file.downloaded" | "file.deleted" | "workflow.saved" | "workflow.deleted" | "run.created" | "run.approved" | "run.cancelled" | "output.downloaded" | "planner.called";
+            action: "workspace.created" | "member.invited" | "member.invitation_revoked" | "member.joined" | "member.role_changed" | "member.removed" | "file.uploaded" | "file.downloaded" | "file.deleted" | "workflow.created" | "workflow.version_created" | "workflow.saved" | "workflow.deleted" | "workflow.scheduled" | "workflow.unscheduled" | "run.created" | "run.approved" | "run.cancelled" | "output.downloaded" | "planner.called";
             /**
              * Target Type
              * @enum {string}
@@ -2244,6 +2269,62 @@ export interface components {
             /** Lines */
             lines: components["schemas"]["ScanLine"][];
         };
+        /** Schedule */
+        Schedule: {
+            /**
+             * Plan Hash
+             * @description The latest version's plan, approved for every run
+             */
+            plan_hash: string;
+            /**
+             * Days
+             * @description ISO week days in UTC, 1 is Monday
+             */
+            days: number[];
+            /**
+             * Patterns
+             * @description One file name pattern per input, in order: `*` and `?`, letter case ignored
+             */
+            patterns: string[];
+            /** Approved By */
+            approved_by: string | null;
+            /**
+             * Next Run At
+             * @description `null` once it has stopped
+             */
+            next_run_at: string | null;
+            /** Last At */
+            last_at: string | null;
+            last_outcome: components["schemas"]["ScheduleOutcome"] | null;
+            /** Last Run Id */
+            last_run_id: string | null;
+        };
+        /**
+         * ScheduleOutcome
+         * @enum {string}
+         */
+        ScheduleOutcome: "started" | "needs_review" | "needs_approval" | "no_file" | "unreadable_file" | "stopped";
+        /**
+         * ScheduleSave
+         * @description When the workflow runs by itself, and on which files (docs/ops_schedules_design.md).
+         */
+        ScheduleSave: {
+            /**
+             * Plan Hash
+             * @description The latest version's plan, approved for every run
+             */
+            plan_hash: string;
+            /**
+             * Days
+             * @description ISO week days in UTC, 1 is Monday
+             */
+            days: number[];
+            /**
+             * Patterns
+             * @description One file name pattern per input, in order: `*` and `?`, letter case ignored
+             */
+            patterns: string[];
+        };
         /** Session */
         Session: {
             /**
@@ -2561,6 +2642,7 @@ export interface components {
             created_at: string;
             /** Versions */
             versions: components["schemas"]["WorkflowVersionInfo"][];
+            schedule?: components["schemas"]["Schedule"] | null;
         };
         /** WorkflowPage */
         WorkflowPage: {
@@ -7820,6 +7902,180 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["WorkflowVersion"];
                 };
+            };
+            /** @description `UNAUTHENTICATED` (no session, or it expired): go to sign-in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description `CSRF_FAILED`, `EMAIL_NOT_VERIFIED`, or not allowed in this workspace */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not found, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict with the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Validation failed (`code: VALIDATION_FAILED`, details in `errors`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description `RATE_LIMITED` (see `Retry-After`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not implemented yet (contract stub) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    workflows_save_schedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ws_id: string;
+                workflow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleSave"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Schedule"];
+                };
+            };
+            /** @description `UNAUTHENTICATED` (no session, or it expired): go to sign-in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description `CSRF_FAILED`, `EMAIL_NOT_VERIFIED`, or not allowed in this workspace */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not found, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict with the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Validation failed (`code: VALIDATION_FAILED`, details in `errors`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description `RATE_LIMITED` (see `Retry-After`) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not implemented yet (contract stub) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    workflows_delete_schedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ws_id: string;
+                workflow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description `UNAUTHENTICATED` (no session, or it expired): go to sign-in */
             401: {

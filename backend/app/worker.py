@@ -19,6 +19,7 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.auth.mail import ConsoleMailer, mailer_of
 from app.config import Settings
 from app.core.artifact_type import ArtifactType
 from app.core.artifacts import ArtifactLineage, ArtifactRef
@@ -236,10 +237,14 @@ def tick(sessions, storage, settings: Settings, due: datetime) -> datetime:
     at = datetime.now(UTC)
     if at >= due:
         due = at + EVERY
-        _logged(lambda: logger.info("housekeeping %s", housekeep(sessions, storage, settings, at)))
+        _logged(lambda: logger.info("housekeeping %s", _sweep(sessions, storage, settings, at)))
     if not _logged(lambda: work_once(sessions, storage)):
         time.sleep(1)
     return due
+
+
+def _sweep(sessions, storage, settings: Settings, at: datetime) -> dict[str, int]:
+    return housekeep(sessions, storage, settings, mailer_of(settings) or ConsoleMailer(), at)
 
 
 def _logged(action: Callable[[], object]) -> object:
