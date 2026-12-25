@@ -26,25 +26,20 @@ Add one entry per session, newest at the top. For each step, record what was don
 
 **Authority (owner approved #537, 2026-12-25):** Developer A may take any decision alone and records it in `docs/decisions.md`; the owner can withdraw this with a comment on #1. The `main` ruleset is unchanged: **every PR still needs one approval from the owner**, and Claude never works around it.
 
-**Progress:** #537 is on `main` (`8acaa851`). Phases 11, 16 and 17 are finished in code; G11, G16 and G17 were approved by Developer A on 2026-12-25, and their ticks are in #538 and #532. The owner's proposal "Operations v2" is built up to Step 2b (#540 to #542).
+**Progress:** everything built so far is on `main` (`e91f3616`): phases 0 to 17 (G11, G16 and G17 approved by Developer A on 2026-12-25) and the owner's proposal "Operations v2" up to Step 2b.
 
 ### Next step (in this order)
-1. **The owner approves #542** (`39a03858`, base `main`; it contains #532, #540 and #541) **and #543** (docs). Then merge them (merge commit, `--match-head-commit`), and check that GitHub marks #532, #540 and #541 as merged. Asked on #1, 8073786507.
-2. Old drafts, done on 2026-12-25: #218, #219 and #370 are merged through #539; Developer A closed #217 (`main` has the same headers, stricter; branch kept).
+1. **Phase 18, as soon as Replora is resumed in Supabase** (Developer A): take the weekly backup (due by 2026-12-28), upgrade the database from `0016` to `0017` as `replora_owner` (rehearsed, `docs/runbook.md`), then the browser tests (P18.7, T18.5) and the load test (P18.8, T18.3, T18.6; `D:\Projects\18.7.md` part E).
+2. **Phase 19** after G18: `docs/runbook.md`, "Go-live". **Code still to write: the frontend's production `/api` rewrite (P19.1).** `apiRewrites` in `frontend/next.config.ts` returns nothing outside development, so without it nobody could sign in on the live site. It needs no secrets and can be built and tested locally. The production frontend needs `BACKEND_ORIGIN` and the three `LEGAL_*` values.
 3. **Operations v2, what is left:** the "add a step" editor (owner: later), so a person without the AI planner can chain steps; scheduled runs (needs a decision about where the files come from). Step 4 is dropped.
-4. **Phase 18 and 19:** see "Waiting on people". Staging needs Replora resumed in Supabase. Then, as `replora_owner`, upgrade it from `0016` to `0017` (rehearsed, `docs/runbook.md`) before the next deploy.
 
 ### Open PRs
-| PR | Branch | What |
-|---|---|---|
-| **#542** | `feat/ops-step2b` `39a03858` | Everything left of Session 51: #532 (phone speed), #540, #541 and the calculated column; base `main` |
-| #532, #540, #541 | `041e0741`, `6af6ea34`, `ca57a172` | Inside #542 |
-| **#543** | `docs/runbook-legal-values` | The `LEGAL_*` values in the go-live runbook |
+None. Everything of Session 51 is on `main` (`e91f3616`).
 
 ### Waiting on people
 | Who | What |
 |---|---|
-| **Owner** | Approve #542 and #543; set the `LEGAL_*` values privately on the host before go-live |
+| **Owner** | Set the `LEGAL_*` values privately on the host before go-live |
 | **Developer A** (secrets with `Read-Secret` only, never in chat) | (1) **Encrypt the backup of 2026-12-21** (in the repo root) into `Backups\replora` and delete the open copy; the next backup is due by 2026-12-28. (2) **Supabase:** Replora's project is paused (free plan, two active projects); decide which project to pause or upgrade, before the backup and any staging test. (3) Load test, `D:\Projects\18.7.md` part E: P18.8, T18.3, T18.6. (4) Tests against the live DB: P18.7, T18.5. (5) Production env vars (P19.2, `docs/runbook.md`) and the operator details for the legal pages, both only in the hosting environment. (6) OpenRouter credit limit (T19.8). (7) Rollback drill (T19.6) |
 | **Real people, before go-live** | Usability with 3 or more (T19.9), screen readers (T19.10), real pages for OCR (T19.11) |
 
@@ -143,6 +138,7 @@ Developer A: "finish phase 11 too completely".
 - **Plan files brought up to date** (on #542 `7f745461`, copied to this branch): a phase status table, Operations v2 as O2.1 to O2.6, S‑40 and S‑45 recorded as verified. Open boxes are only in phases 18 and 19 and in O2.4 to O2.6.
 - **Migration `0017` rehearsed** on the 2026-12-21 backup in a temporary local Postgres 17 (removed after): upgrade, `alembic check` clean, downgrade, upgrade, about 2 s each; counts 10/10/26/10/60/67 and the runs unchanged; `db_findings` found nothing on 22 tables. The runbook's rollback table was missing `0017`; added.
 - **The owner approved all six PRs** (8072290210, 17:28 UTC), with a note of what was not read (images, tests, the Arabic copy line by line). **#538 merged `6a7445eb`, #539 merged `7ddd9f6e`.** GitHub then refused #532 with a conflict that git does not see (two merge bases) and dismissed its approval. `main` was merged into the four branches: 0 files differ from the approved heads. #542 now targets `main`, so one approval replaces four.
+- **The owner approved #542, #532 and #543** (8074283083, 19:12 UTC) after checking that the file trees were unchanged. **#542 merged `f19d074d`** (GitHub marked #532, #540 and #541 as merged with it), **#543 merged `e91f3616`**. No PR is open.
 - The new planner eval cases were not run against a model (AI is off in production).
 
 ## Session 50 — 2026-12-24 (`.wt-own`, `.wt-nfr`, `.wt-tick`, `.wt-log`): #514 merged, all our PRs green, #520 and #521 opened
