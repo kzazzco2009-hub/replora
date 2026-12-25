@@ -30,7 +30,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 
 ### Next step (in this order)
 1. **The owner approves #542** (`39a03858`, base `main`; it contains #532, #540 and #541) **and #543** (docs). Then merge them (merge commit, `--match-head-commit`), and check that GitHub marks #532, #540 and #541 as merged. Asked on #1, 8073786507.
-2. Close #218, #219 and #370 once #539 merges, and #217 if the owner agrees (asked on #1, 8070219834).
+2. #217, #218, #219 and #370 were closed by Developer A on 2026-12-25: all of it is on `main`. Their branches are kept.
 3. **Operations v2, what is left:** the "add a step" editor (owner: later), so a person without the AI planner can chain steps; scheduled runs (needs a decision about where the files come from). Step 4 is dropped.
 4. **Phase 18 and 19:** see "Waiting on people". Staging needs Replora resumed in Supabase. Then, as `replora_owner`, upgrade it from `0016` to `0017` (rehearsed, `docs/runbook.md`) before the next deploy.
 
@@ -40,12 +40,11 @@ Add one entry per session, newest at the top. For each step, record what was don
 | **#542** | `feat/ops-step2b` `39a03858` | Everything left of Session 51: #532 (phone speed), #540, #541 and the calculated column; base `main` |
 | #532, #540, #541 | `041e0741`, `6af6ea34`, `ca57a172` | Inside #542 |
 | **#543** | `docs/runbook-legal-values` | The `LEGAL_*` values in the go-live runbook |
-| #217, #218, #219, #370 | | Old drafts, to close (item 2) |
 
 ### Waiting on people
 | Who | What |
 |---|---|
-| **Owner** | Approve #542 and #543; say whether #217, #218, #219 and #370 can be closed; set the `LEGAL_*` values privately on the host before go-live |
+| **Owner** | Approve #542 and #543; set the `LEGAL_*` values privately on the host before go-live |
 | **Developer A** (secrets with `Read-Secret` only, never in chat) | (1) **Encrypt the backup of 2026-12-21** (in the repo root) into `Backups\replora` and delete the open copy; the next backup is due by 2026-12-28. (2) **Supabase:** Replora's project is paused (free plan, two active projects); decide which project to pause or upgrade, before the backup and any staging test. (3) Load test, `D:\Projects\18.7.md` part E: P18.8, T18.3, T18.6. (4) Tests against the live DB: P18.7, T18.5. (5) Production env vars (P19.2, `docs/runbook.md`) and the operator details for the legal pages, both only in the hosting environment. (6) OpenRouter credit limit (T19.8). (7) Rollback drill (T19.6) |
 | **Real people, before go-live** | Usability with 3 or more (T19.9), screen readers (T19.10), real pages for OCR (T19.11) |
 
