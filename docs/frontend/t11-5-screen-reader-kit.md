@@ -1,5 +1,7 @@
 # T11.5 screen-reader smoke test kit
 
+> Since the decision of 2026-12-25 this test is **T19.10**, required before go-live (was T11.5).
+
 Goal (`testing.md` T11.5): the wizard and the results work with NVDA on Windows and VoiceOver on iOS, and run state changes are announced politely. A person runs this; no automated test replaces it.
 
 ## Setup
