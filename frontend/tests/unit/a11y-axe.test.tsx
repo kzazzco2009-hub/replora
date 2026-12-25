@@ -17,7 +17,7 @@ import { AppShell as AppLayout } from "../../src/components/shell/app-shell";
 import { HomePage } from "../../src/app/[locale]/(app)/home-page";
 import FilesPage from "../../src/app/[locale]/(app)/files/page";
 import { NewRunPage } from "../../src/app/[locale]/(app)/new-run/new-run-page";
-import RunsPage from "../../src/app/[locale]/(app)/runs/page";
+import RunsPage from "../../src/app/[locale]/(app)/runs/(list)/page";
 import { RunProgressPage } from "../../src/app/[locale]/(app)/runs/[runId]/run-progress-page";
 import { ResultsPage } from "../../src/app/[locale]/(app)/runs/[runId]/results/results-page";
 import { RunReviewPage as ReviewPage } from "../../src/app/[locale]/(app)/runs/[runId]/review/run-review-page";
@@ -25,14 +25,8 @@ import SettingsPage from "../../src/app/[locale]/(app)/settings/page";
 import MembersPage from "../../src/app/[locale]/(app)/settings/members/page";
 import SecurityPage from "../../src/app/[locale]/(app)/settings/security/page";
 import WorkflowsPage from "../../src/app/[locale]/(app)/workflows/page";
-import HomeLoading from "../../src/app/[locale]/(app)/loading";
 import FilesLoading from "../../src/app/[locale]/(app)/files/loading";
-import NewRunLoading from "../../src/app/[locale]/(app)/new-run/loading";
-import RunsLoading from "../../src/app/[locale]/(app)/runs/loading";
-import RunLoading from "../../src/app/[locale]/(app)/runs/[runId]/loading";
-import ResultsLoading from "../../src/app/[locale]/(app)/runs/[runId]/results/loading";
-import ReviewLoading from "../../src/app/[locale]/(app)/runs/[runId]/review/loading";
-import SettingsLoading from "../../src/app/[locale]/(app)/settings/loading";
+import RunsLoading from "../../src/app/[locale]/(app)/runs/(list)/loading";
 import MembersLoading from "../../src/app/[locale]/(app)/settings/members/loading";
 import SecurityLoading from "../../src/app/[locale]/(app)/settings/security/loading";
 import WorkflowsLoading from "../../src/app/[locale]/(app)/workflows/loading";
@@ -123,14 +117,8 @@ const screens: Screen[] = [
   { name: "settings", Page: SettingsPage, shell: "app" },
   { name: "members", Page: MembersPage, shell: "app" },
   { name: "security", Page: SecurityPage, shell: "app" },
-  { name: "loading: home", Page: HomeLoading, shell: "bare" },
   { name: "loading: files", Page: FilesLoading, shell: "bare" },
-  { name: "loading: new-run", Page: NewRunLoading, shell: "bare" },
   { name: "loading: runs", Page: RunsLoading, shell: "bare" },
-  { name: "loading: run detail", Page: RunLoading, shell: "bare" },
-  { name: "loading: results", Page: ResultsLoading, shell: "bare" },
-  { name: "loading: review", Page: ReviewLoading, shell: "bare" },
-  { name: "loading: settings", Page: SettingsLoading, shell: "bare" },
   { name: "loading: members", Page: MembersLoading, shell: "bare" },
   { name: "loading: security", Page: SecurityLoading, shell: "bare" },
   { name: "loading: workflows", Page: WorkflowsLoading, shell: "bare" },

@@ -17,7 +17,7 @@ import { useDigits } from "@/lib/use-formatters";
 import { useMe, useUpdateMe, type Me } from "@/lib/api/use-me";
 import { useCan } from "@/lib/use-can";
 import { useMounted } from "@/lib/use-mounted";
-import SettingsLoading from "./loading";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const fields = ["display_name", "locale", "theme", "timezone"] as const;
 type Profile = Pick<Me, (typeof fields)[number]>;
@@ -66,7 +66,10 @@ export default function SettingsPage() {
     router.replace("/sign-in");
   }, [client, problem, router]);
 
-  if (me.isPending || problem) return <SettingsLoading />;
+  if (me.isPending || problem)
+    return (
+      <Skeleton variant="text" count={4} aria-label={t("settings.loading")} />
+    );
 
   const profile = me.data;
   if (!profile) {

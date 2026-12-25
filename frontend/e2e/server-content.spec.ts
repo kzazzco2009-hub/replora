@@ -1,12 +1,31 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Browser } from "@playwright/test";
 import { browserData } from "./support/browser-data";
 import { sharedSeed, type Seed } from "./support/flow";
 import { translator } from "./support/messages";
+import { authStatePath } from "./support/run-dir";
 
 /**
  * NFR-5: a page's main text is in the HTML the server sends, so a phone does not wait for the
- * scripts and then the API to see it. Read without running any script.
+ * scripts and then the API to see it. Seen with scripts off: content streamed behind a skeleton
+ * is in the HTML too, but hidden until a script reveals it.
  */
+async function expectWithoutScripts(
+  browser: Browser,
+  url: string,
+  text: string,
+) {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    storageState: authStatePath(),
+  });
+  const page = await context.newPage();
+  await page.goto(url);
+  await expect(
+    page.getByText(text).filter({ visible: true }).first(),
+  ).toBeVisible();
+  await context.close();
+}
+
 let seed: Seed;
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(180_000);
@@ -28,9 +47,10 @@ for (const locale of ["en", "ar"] as const) {
     ["settings", () => "/settings", t("settings.digitsHelp")],
   ];
   for (const [name, path, text] of pages) {
-    test(`${name} arrives with its content (${locale})`, async ({ page }) => {
-      const html = await (await page.request.get(`/${locale}${path()}`)).text();
-      expect(html.replace(/<script[\s\S]*?<\/script>/g, "")).toContain(text);
+    test(`${name} arrives with its content (${locale})`, async ({
+      browser,
+    }) => {
+      await expectWithoutScripts(browser, `/${locale}${path()}`, text);
     });
   }
 
@@ -51,7 +71,10 @@ for (const locale of ["en", "ar"] as const) {
     expect(errors).toEqual([]);
   });
 
-  test(`describe arrives with the tasks (${locale})`, async ({ page }) => {
+  test(`describe arrives with the tasks (${locale})`, async ({
+    browser,
+    page,
+  }) => {
     const me = await (await page.request.get("/api/v1/auth/me")).json();
     const files = await (
       await page.request.get(`/api/v1/workspaces/${me.memberships[0].id}/files`)
@@ -62,10 +85,9 @@ for (const locale of ["en", "ar"] as const) {
       )
       .slice(0, 2)
       .map((f: { id: string }) => f.id);
-    const html = await (
-      await page.request.get(`/${locale}/new-run?sampleFileIds=${ids}`)
-    ).text();
-    expect(html.replace(/<script[\s\S]*?<\/script>/g, "")).toContain(
+    await expectWithoutScripts(
+      browser,
+      `/${locale}/new-run?sampleFileIds=${ids}`,
       t("templates.reconcile.description"),
     );
   });

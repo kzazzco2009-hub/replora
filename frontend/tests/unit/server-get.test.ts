@@ -3,11 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { serverGet } from "../../src/lib/api/server";
 
 const jar = vi.hoisted(() => new Map<string, string>());
+const requestHeaders = vi.hoisted(() => new Map<string, string>());
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (name: string) =>
       jar.has(name) ? { name, value: jar.get(name) } : undefined,
   }),
+  headers: async () => requestHeaders,
 }));
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -15,6 +17,7 @@ const fetchMock = vi.fn<typeof fetch>();
 beforeEach(() => {
   vi.stubEnv("BACKEND_ORIGIN", "https://api.example.test");
   vi.stubGlobal("fetch", fetchMock);
+  requestHeaders.set("sec-fetch-dest", "document");
   jar.set("replora_access", "a");
   jar.set("replora_refresh", "r");
   jar.set("replora_csrf", "c");
@@ -42,6 +45,12 @@ describe("serverGet (NFR-5: the data for the first HTML)", () => {
     expect(await serverGet("/auth/me")).toBeUndefined();
     jar.set("replora_access", "a");
     vi.stubEnv("BACKEND_ORIGIN", "");
+    expect(await serverGet("/auth/me")).toBeUndefined();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("asks for nothing when moving inside the app", async () => {
+    requestHeaders.set("sec-fetch-dest", "empty");
     expect(await serverGet("/auth/me")).toBeUndefined();
     expect(fetchMock).not.toHaveBeenCalled();
   });

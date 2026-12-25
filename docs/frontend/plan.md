@@ -54,7 +54,7 @@ Verify the current major versions at P0.1. For example, Next.js 16 renamed `midd
 ## 4. Frontend architecture
 ```
 frontend/
-├── src/app/[locale]/          routes (ar | en); each data route has loading.tsx
+├── src/app/[locale]/          routes (ar | en); a data route the browser reads has loading.tsx
 │   ├── (auth)/                sign-in, sign-up, verify, forgot, reset, mfa, invite/accept
 │   ├── (app)/                 home, new-run/*, runs/[id], runs/[id]/results, workflows, files, settings
 │   └── (public)/              landing, privacy, terms
@@ -68,7 +68,7 @@ frontend/
 - **Same-origin API:** Next.js rewrites `/api/*` to the backend, both locally and in production. There are no cross-site cookies, and API calls need no CORS. **The one exception is the file upload PUT:** in production it goes straight to a Supabase Storage signed URL (a different origin), so `connect-src` adds the storage origin from the `STORAGE_ORIGIN` environment variable. Locally the upload URL is same-origin and `connect-src 'self'` is enough. See api_contract.md §4.
 - **Mocks switch:** `NEXT_PUBLIC_API_MOCKS=1` uses MSW, and unset uses the real backend.
 - **Caching:** fingerprinted static assets are immutable, fonts are self-hosted via `next/font`, and API GETs use ETag revalidation. TanStack Query `staleTime`: runs in progress 0 (polling), finished runs 5 min, operations and templates 1 h.
-- **Skeletons:** every data route has a `loading.tsx` whose skeleton matches the final layout (CLS ≈ 0). Skeletons are static under reduced motion.
+- **Skeletons:** every data route the browser reads has a `loading.tsx` whose skeleton matches the final layout (CLS ≈ 0); the pages the server reads have none (`docs/design.md` §8). Skeletons are static under reduced motion.
 
 ---
 
