@@ -39,10 +39,10 @@ Add one entry per session, newest at the top. For each step, record what was don
 |---|---|---|
 | **#538** | `feat/p11-5-clear-results` `62a22012` | Results name the files; completes Phase 11 |
 | **#539** | `feat/p17-8-public-pages` `da634ee8` | Landing, privacy and terms pages (P17.8) |
-| **#532** | `test/p17-4-lighthouse-ci` `6225e14f` | Phone pages in 0.9 s, Lighthouse enforced in CI, early typing kept safe; contains #538 and #539 |
-| **#540** | `feat/ops-step1-templates` `09498beb` | Operations v2 Step 1: seven tasks (clean, filter, sort, dedupe, choose, split, join) |
-| **#541** | `feat/ops-step2a` `d0e3b987` | Step 2a: lookup, total by group, pivot; row lineage for CSV results |
-| **#542** | `feat/ops-step2b` `ec6f9f69` | Step 2b: calculated column; step settings on the review page |
+| **#532** | `test/p17-4-lighthouse-ci` `d837baf8` | Phone pages in 0.9 s, Lighthouse enforced in CI, early typing kept safe; contains #538 and #539 |
+| **#540** | `feat/ops-step1-templates` `b21efdc0` | Operations v2 Step 1: seven tasks (clean, filter, sort, dedupe, choose, split, join) |
+| **#541** | `feat/ops-step2a` `d8dc575f` | Step 2a: lookup, total by group, pivot; row lineage for CSV results |
+| **#542** | `feat/ops-step2b` `9985897c` | Step 2b: calculated column; step settings on the review page |
 | #217, #218, #219, #370 | | Old drafts, to close (item 2) |
 
 ### Waiting on people
@@ -142,6 +142,8 @@ Developer A: "finish phase 11 too completely".
 - **#540:** templates for the seven Step 1 operations (owner, 8065588332: templates first).
 - **#541:** `lookup_columns`, `group_rows`, `pivot_table`, `Lineage.sources_total`, lineage for table exports. 696 backend and 364 frontend affected tests passed. Peaks: 167 to 211, 176 and 303 MiB.
 - **#542:** `compute_column` with our own parser; security review in `docs/ops_step2b_design.md` (by Claude, not an outside reviewer). Its tests found a silent rounding of numbers over 34 digits; now refused. **Also found: the review page never showed a step's settings**, so people approved conditions unseen; it does now. 805 backend and 499 frontend affected tests passed; `playwright test wizard early-input run-review keyboard overlays a11y` 287 passed.
+- **Lighthouse failed once on `6225e14f`** (51813916033: describe, English, phone, LCP 3.0 s). Lighthouse's `computeMedianRun` ignores LCP, so one odd run could count as the median. Now each number is the median of three runs and every run is printed; targets unchanged. Real throttling on this PC: 1.1 to 1.8 s in 10 runs. In the next two CI runs, 2 of 96 phone loads were about 3 s, the rest 1.3 s or less.
+- **Final heads, all green in CI and visual baselines:** `d837baf8`, `b21efdc0`, `d8dc575f`, `9985897c`. Lighthouse 51818793070 (#532) and 51818787739 (#542), 4 of 4 each. Browsers 51815351503 (#532 at `6225e14f`) and 51815357181 (#542 at `ec6f9f69`), 9 of 9 each; after those only tests, pictures and docs changed. The owner got the list on #1.
 - The new planner eval cases were not run against a model (AI is off in production).
 
 ## Session 50 — 2026-12-24 (`.wt-own`, `.wt-nfr`, `.wt-tick`, `.wt-log`): #514 merged, all our PRs green, #520 and #521 opened
