@@ -50,6 +50,7 @@ const ids = [
   "lookup_columns",
   "group_rows",
   "pivot_table",
+  "compute_column",
 ] as const;
 
 it("has exactly the canonical operation labels in both locales", () => {

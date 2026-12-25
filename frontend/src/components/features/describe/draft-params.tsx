@@ -19,6 +19,7 @@ import { useOperations } from "@/lib/api/runs";
 import { useMe } from "@/lib/api/use-me";
 import { useFormatters } from "@/lib/use-formatters";
 import { ParamControl } from "./param-control";
+import { unknownColumn } from "./formula-columns";
 import { filterProblem, isFilterFieldShown } from "./filter-fields";
 import {
   applyEdits,
@@ -56,10 +57,11 @@ function paramFields(draft: Draft, operations: Operations): ParamField[] {
         required,
       };
       const port = spec["x-replora-port"];
-      if (kind !== "columns" && !(kind === "column" && port)) return [field];
+      const picks = kind === "columns" || kind === "formula";
+      if (!picks && !(kind === "column" && port)) return [field];
       // With no columns to pick from, the names are typed.
       const columns = feedingColumns(draft.definition, node.id, port);
-      if (kind === "column") return [{ ...field, columns }];
+      if (kind !== "columns") return [{ ...field, columns }];
       return [
         columns.length ? { ...field, columns } : { ...field, kind: "list" },
       ];
@@ -187,12 +189,21 @@ function ParamsForm({
     field.operation === "filter_rows"
       ? filterProblem(field.name, filterValues(field.nodeId))
       : undefined;
-  const blocked = shown.some(filterError);
+  /** An AI plan may rename or make columns first, so only a template's plan is checked. */
+  const missingColumn = (field: ParamField) =>
+    field.kind === "formula" && draft.planner === "template"
+      ? unknownColumn(String(valueOf(field)), field.columns ?? [])
+      : undefined;
+  const blocked = shown.some(
+    (field) => filterError(field) ?? missingColumn(field),
+  );
 
   function errorFor(field: ParamField) {
     const { nodeId, name } = field;
     const problem = filterError(field);
     if (problem) return t(`describe.params.${problem}`);
+    const column = missingColumn(field);
+    if (column) return t("describe.params.formulaColumn", { column });
     const found = draft.validation.errors.find(
       (issue) =>
         issue.code === "PARAM_INVALID" &&
@@ -203,7 +214,9 @@ function ParamsForm({
     return t(
       found.params?.rule === "required"
         ? "describe.params.required"
-        : "describe.params.invalid",
+        : field.kind === "formula"
+          ? "describe.params.formulaInvalid"
+          : "describe.params.invalid",
     );
   }
 

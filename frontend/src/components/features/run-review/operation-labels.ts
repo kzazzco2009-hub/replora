@@ -36,6 +36,7 @@ export const operationIds = [
   "lookup_columns",
   "group_rows",
   "pivot_table",
+  "compute_column",
 ] as const;
 
 export function operationTitleKey(id: string) {

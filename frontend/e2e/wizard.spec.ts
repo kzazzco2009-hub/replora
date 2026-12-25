@@ -233,3 +233,57 @@ for (const { locale, viewport } of [
     await expect(sheet.getByText("customers.csv")).toBeVisible();
   });
 }
+
+for (const { locale, viewport } of [
+  { locale: "en", viewport: { width: 1366, height: 768 } },
+  { locale: "ar", viewport: { width: 390, height: 844 } },
+] as const) {
+  test(`a formula makes a new column (${locale})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const t = translator(locale);
+    const go = steps(page, locale);
+    const params = "describe.params";
+    const field = (name: string) =>
+      page.getByRole("textbox", { name: t(`${params}.fields.${name}`) });
+    const save = page.getByRole("button", { name: t(`${params}.save`) });
+
+    await go.open();
+    await page
+      .getByLabel(t("upload.browse"))
+      .setInputFiles(fixture("orders.csv"));
+    await expect(
+      page.getByRole("listitem").filter({ hasText: "orders.csv" }),
+    ).toContainText(t("upload.ready", { type: "CSV" }));
+    await page.getByRole("button", { name: t("newRunWizard.next") }).click();
+    await page
+      .getByText(t("templates.calculate.title"), { exact: true })
+      .click();
+    await page
+      .getByRole("combobox", { name: t("templates.calculate.inputs.0") })
+      .click();
+    await page.getByRole("option", { name: "orders.csv" }).click();
+    await go.draft();
+
+    await field("compute_column_into").fill("with VAT");
+    await field("formula").fill("[amount] *");
+    await save.click();
+    await expect(page.getByText(t(`${params}.formulaInvalid`))).toBeVisible();
+    await field("formula").fill("[amount] * 1.14");
+    await save.click();
+    await expect(page.getByText(t(`${params}.saved`))).toBeVisible();
+
+    await go.review();
+    // What is approved can be read first.
+    await page
+      .getByRole("button", { name: t("operations.compute_column.title") })
+      .click();
+    const step = page.getByRole("dialog");
+    await expect(step.getByText("[amount] * 1.14")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(step).toHaveCount(0);
+    await go.approve();
+    await go.results();
+    const table = page.getByRole("table", { name: t("results.preview") });
+    await expect(table.getByRole("row").nth(1)).toContainText("11.4");
+  });
+}

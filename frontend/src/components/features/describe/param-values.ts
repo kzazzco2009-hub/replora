@@ -7,6 +7,7 @@ export interface ParamSpec {
   /** What the backend uses when the parameter is left out. */
   default?: string | boolean;
   pattern?: string;
+  format?: string;
   items?: { type?: string; "x-replora-widget"?: string };
   "x-replora-widget"?: string;
   /** The input port whose columns to pick from, when a step reads two tables. */
@@ -14,7 +15,14 @@ export interface ParamSpec {
 }
 
 export type ParamKind =
-  "column" | "columns" | "enum" | "boolean" | "integer" | "list" | "text";
+  | "column"
+  | "columns"
+  | "enum"
+  | "boolean"
+  | "integer"
+  | "list"
+  | "formula"
+  | "text";
 
 export interface ParamField {
   nodeId: string;
@@ -23,7 +31,7 @@ export interface ParamField {
   spec: ParamSpec;
   kind: ParamKind;
   required: boolean;
-  /** What a `columns` picker offers, and a `column` one that names its port. */
+  /** What a `columns` picker offers, and a `column` one that names its port; what a formula may name. */
   columns?: string[];
 }
 
@@ -41,6 +49,7 @@ export function paramKind(spec: ParamSpec): ParamKind | undefined {
   if (spec.type === "boolean" || spec.type === "integer") return spec.type;
   if (spec.type !== "string") return undefined;
   if (spec.enum) return "enum";
+  if (spec.format === "formula") return "formula";
   return spec["x-replora-widget"] === "column" ? "column" : "text";
 }
 
