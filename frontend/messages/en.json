@@ -396,6 +396,7 @@
   "errorView": {
     "heading": "Something went wrong",
     "body": "Please try again. If this keeps happening, contact support with the reference below.",
+    "bodyWithoutReference": "Please try again. If this keeps happening, contact support.",
     "retry": "Try again",
     "reference": "Reference"
   },

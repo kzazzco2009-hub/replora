@@ -46,7 +46,7 @@ export function ForgotPasswordForm() {
         </p>
         <Link
           href="/sign-in"
-          className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-petrol hover:underline"
+          className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-petrol underline"
         >
           {t("auth.forgotPassword.backToSignIn")}
         </Link>
@@ -131,7 +131,7 @@ export function ForgotPasswordForm() {
         </Button>
         <Link
           href="/sign-in"
-          className="inline-flex min-h-11 items-center text-sm text-ink-muted hover:underline"
+          className="inline-flex min-h-11 items-center text-sm text-ink-muted underline"
         >
           {t("auth.forgotPassword.backToSignIn")}
         </Link>

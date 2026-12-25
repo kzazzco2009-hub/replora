@@ -157,10 +157,9 @@ describe.each([
         ? `/${locale}/runs/${RUN_ID}/results`
         : null,
     );
-    // The page's one primary action is to open the results.
-    if (results) expect(results.className).toContain("bg-petrol");
-    expect(
-      screen.getByRole("link", { name: messages.nav.newRun }).className,
-    ).not.toContain("bg-petrol");
+    // One primary action: the results, or a new run when there are none.
+    const newRun = screen.getByRole("link", { name: messages.nav.newRun });
+    expect((results ?? newRun).className).toContain("bg-petrol");
+    if (results) expect(newRun.className).not.toContain("bg-petrol");
   });
 });

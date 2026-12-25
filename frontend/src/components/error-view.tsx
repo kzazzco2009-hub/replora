@@ -7,6 +7,7 @@ type NextError = Error & { digest?: string };
 export interface ErrorViewStrings {
   heading: string;
   body: string;
+  bodyWithoutReference: string;
   retry: string;
   reference: string;
 }
@@ -32,7 +33,7 @@ export function ErrorView({
       className="flex min-h-dvh flex-col items-start justify-center gap-4 ps-6 pe-6 text-start"
     >
       <h1 className="text-xl font-semibold">{strings.heading}</h1>
-      <p>{strings.body}</p>
+      <p>{reference ? strings.body : strings.bodyWithoutReference}</p>
       <button
         type="button"
         onClick={reset}

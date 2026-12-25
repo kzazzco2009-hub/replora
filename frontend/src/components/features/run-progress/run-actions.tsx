@@ -83,6 +83,7 @@ export function RunActions({
   const mayStart = useCan("runs.create", wsId);
   const cancellable = mayCancel && canCancelRun(state);
   const reviewable = state === "NEEDS_REVIEW" || state === "AWAITING_APPROVAL";
+  const hasResults = state === "SUCCEEDED" || state === "PARTIAL";
   const outcome = Object.hasOwn(terminal, state)
     ? terminal[state as keyof typeof terminal]
     : undefined;
@@ -116,7 +117,7 @@ export function RunActions({
         <>
           <p>{t(`runProgress.outcome.${outcome}`)}</p>
           <div className="flex flex-wrap gap-2">
-            {(state === "SUCCEEDED" || state === "PARTIAL") && (
+            {hasResults && (
               <Link
                 className={buttonClasses("primary")}
                 href={`/${locale}/runs/${encodeURIComponent(runId)}/results`}
@@ -125,7 +126,10 @@ export function RunActions({
               </Link>
             )}
             {mayStart && (
-              <Link className={linkClass} href={`/${locale}/new-run`}>
+              <Link
+                className={hasResults ? linkClass : buttonClasses("primary")}
+                href={`/${locale}/new-run`}
+              >
                 {t("nav.newRun")}
               </Link>
             )}
