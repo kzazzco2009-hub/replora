@@ -71,7 +71,10 @@ Check: `vercel env ls` shows the 15 names above with `Production`.
    Settings → Deployment Protection to *Standard Protection* (previews only): the frontend's
    `/api` rewrite must reach production without a login.
 4. The frontend sets `BACKEND_ORIGIN` to the production domain, and `STORAGE_ORIGIN` to
-   `https://<ref>.supabase.co`, then deploys (P19.1).
+   `https://<ref>.supabase.co`, then deploys (P19.1). Pages also read the API on the server from
+   `BACKEND_ORIGIN`. The owner sets `LEGAL_OPERATOR_NAME`, `LEGAL_OPERATOR_COUNTRY` and
+   `LEGAL_CONTACT_EMAIL` privately on the host, never on GitHub: a production build stops if one is
+   missing (`docs/frontend/legal-content.md`).
 5. Smoke test through the frontend (T19.1), and point the uptime check at production: set the
    repository variable `UPTIME_URL` to `https://<production domain>/api/v1/health` (T19.8).
 
