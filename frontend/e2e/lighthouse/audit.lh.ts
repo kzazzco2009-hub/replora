@@ -2,10 +2,9 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium, expect, test, type Cookie } from "@playwright/test";
 import lighthouse, { desktopConfig } from "lighthouse";
-import { computeMedianRun } from "lighthouse/core/lib/median-run.js";
 import { sharedSeed } from "../support/flow";
 import { authStatePath, runDir } from "../support/run-dir";
-import { misses, summary, type Row } from "./report";
+import { medianRun, misses, summary, type Row } from "./report";
 
 const out = path.resolve(import.meta.dirname, "../../lighthouse-reports");
 const origin = "http://localhost:3000";
@@ -85,13 +84,14 @@ test("audit the key screens", async ({ browser, page }) => {
           );
           results.push(result);
         }
-        const lhr = computeMedianRun(results.map((result) => result.lhr));
+        const lhrs = results.map((result) => result.lhr);
+        const lhr = medianRun(lhrs);
         const { report } = results.find((result) => result.lhr === lhr)!;
         writeFileSync(
           path.join(out, `${screen.id}-${locale}-${preset}.html`),
           report as string,
         );
-        rows.push({ screen: screen.id, locale, preset, lhr });
+        rows.push({ screen: screen.id, locale, preset, lhrs });
         writeFileSync(path.join(out, "summary.md"), summary(rows));
       }
     }
