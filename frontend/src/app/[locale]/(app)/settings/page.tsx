@@ -173,7 +173,8 @@ export default function SettingsPage() {
         }}
       >
         <fieldset
-          disabled={mutation.isPending}
+          // Text typed before React runs would be thrown away.
+          disabled={!mounted || mutation.isPending}
           className="grid justify-items-stretch gap-4 rounded-panel border border-line p-4 [min-inline-size:0]"
         >
           <Input
@@ -248,7 +249,10 @@ export default function SettingsPage() {
           </p>
         </fieldset>
       </form>
-      <fieldset className="grid gap-1 rounded-panel border border-line p-4">
+      <fieldset
+        disabled={!mounted}
+        className="grid gap-1 rounded-panel border border-line p-4"
+      >
         <legend className="text-sm font-medium">{t("settings.digits")}</legend>
         <div className="flex flex-wrap gap-x-4">
           {(["latn", "arab"] as const satisfies readonly Digits[]).map(
