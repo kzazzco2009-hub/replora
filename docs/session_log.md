@@ -29,7 +29,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 **Progress:** #537 is on `main` (`8acaa851`). Phases 11, 16 and 17 are finished in code; G11, G16 and G17 were approved by Developer A on 2026-12-25, and their ticks are in #538 and #532. The owner's proposal "Operations v2" is built up to Step 2b (#540 to #542).
 
 ### Next step (in this order)
-1. **The owner approves six PRs, in this order** (table below). Merge each once it is approved at its head with CI green (merge commit, `--match-head-commit`). After #532 merges, set the base of #540 to `main`, then #541, then #542.
+1. **The owner approves #542** (`39a03858`, base `main`; it contains #532, #540 and #541) **and #543** (docs). Then merge them (merge commit, `--match-head-commit`), and check that GitHub marks #532, #540 and #541 as merged. Asked on #1, 8073786507.
 2. Close #218, #219 and #370 once #539 merges, and #217 if the owner agrees (asked on #1, 8070219834).
 3. **Operations v2, what is left:** the "add a step" editor (owner: later), so a person without the AI planner can chain steps; scheduled runs (needs a decision about where the files come from). Step 4 is dropped.
 4. **Phase 18 and 19:** see "Waiting on people". Staging needs Replora resumed in Supabase. Then, as `replora_owner`, upgrade it from `0016` to `0017` (rehearsed, `docs/runbook.md`) before the next deploy.
@@ -37,18 +37,15 @@ Add one entry per session, newest at the top. For each step, record what was don
 ### Open PRs
 | PR | Branch | What |
 |---|---|---|
-| **#538** | `feat/p11-5-clear-results` `62a22012` | Results name the files; completes Phase 11 |
-| **#539** | `feat/p17-8-public-pages` `da634ee8` | Landing, privacy and terms pages (P17.8) |
-| **#532** | `test/p17-4-lighthouse-ci` `d837baf8` | Phone pages in 0.9 s, Lighthouse enforced in CI, early typing kept safe; contains #538 and #539 |
-| **#540** | `feat/ops-step1-templates` `b21efdc0` | Operations v2 Step 1: seven tasks (clean, filter, sort, dedupe, choose, split, join) |
-| **#541** | `feat/ops-step2a` `d8dc575f` | Step 2a: lookup, total by group, pivot; row lineage for CSV results |
-| **#542** | `feat/ops-step2b` `7f745461` | Step 2b: calculated column; step settings on the review page |
+| **#542** | `feat/ops-step2b` `39a03858` | Everything left of Session 51: #532 (phone speed), #540, #541 and the calculated column; base `main` |
+| #532, #540, #541 | `041e0741`, `6af6ea34`, `ca57a172` | Inside #542 |
+| **#543** | `docs/runbook-legal-values` | The `LEGAL_*` values in the go-live runbook |
 | #217, #218, #219, #370 | | Old drafts, to close (item 2) |
 
 ### Waiting on people
 | Who | What |
 |---|---|
-| **Owner** | Approve the six PRs above; look at the new copy and screens |
+| **Owner** | Approve #542 and #543; say whether #217, #218, #219 and #370 can be closed; set the `LEGAL_*` values privately on the host before go-live |
 | **Developer A** (secrets with `Read-Secret` only, never in chat) | (1) **Encrypt the backup of 2026-12-21** (in the repo root) into `Backups\replora` and delete the open copy; the next backup is due by 2026-12-28. (2) **Supabase:** Replora's project is paused (free plan, two active projects); decide which project to pause or upgrade, before the backup and any staging test. (3) Load test, `D:\Projects\18.7.md` part E: P18.8, T18.3, T18.6. (4) Tests against the live DB: P18.7, T18.5. (5) Production env vars (P19.2, `docs/runbook.md`) and the operator details for the legal pages, both only in the hosting environment. (6) OpenRouter credit limit (T19.8). (7) Rollback drill (T19.6) |
 | **Real people, before go-live** | Usability with 3 or more (T19.9), screen readers (T19.10), real pages for OCR (T19.11) |
 
@@ -146,6 +143,7 @@ Developer A: "finish phase 11 too completely".
 - **Final heads, all green in CI and visual baselines:** `d837baf8`, `b21efdc0`, `d8dc575f`, `9985897c`. Lighthouse 51818793070 (#532) and 51818787739 (#542), 4 of 4 each. Browsers 51815351503 (#532 at `6225e14f`) and 51815357181 (#542 at `ec6f9f69`), 9 of 9 each; after those only tests, pictures and docs changed. The owner got the list on #1.
 - **Plan files brought up to date** (on #542 `7f745461`, copied to this branch): a phase status table, Operations v2 as O2.1 to O2.6, S‑40 and S‑45 recorded as verified. Open boxes are only in phases 18 and 19 and in O2.4 to O2.6.
 - **Migration `0017` rehearsed** on the 2026-12-21 backup in a temporary local Postgres 17 (removed after): upgrade, `alembic check` clean, downgrade, upgrade, about 2 s each; counts 10/10/26/10/60/67 and the runs unchanged; `db_findings` found nothing on 22 tables. The runbook's rollback table was missing `0017`; added.
+- **The owner approved all six PRs** (8072290210, 17:28 UTC), with a note of what was not read (images, tests, the Arabic copy line by line). **#538 merged `6a7445eb`, #539 merged `7ddd9f6e`.** GitHub then refused #532 with a conflict that git does not see (two merge bases) and dismissed its approval. `main` was merged into the four branches: 0 files differ from the approved heads. #542 now targets `main`, so one approval replaces four.
 - The new planner eval cases were not run against a model (AI is off in production).
 
 ## Session 50 — 2026-12-24 (`.wt-own`, `.wt-nfr`, `.wt-tick`, `.wt-log`): #514 merged, all our PRs green, #520 and #521 opened
