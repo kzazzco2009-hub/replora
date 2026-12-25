@@ -9,6 +9,7 @@ const storageOrigin = parseStorageOrigin(process.env.STORAGE_ORIGIN);
 
 /** Pages reachable while signed out. */
 const PUBLIC_SEGMENTS = new Set([
+  "welcome",
   "sign-in",
   "sign-up",
   "verify-email",
@@ -49,6 +50,13 @@ function route(request: NextRequest): NextResponse {
   const page = firstSegment(pathname.slice(1 + locale.length));
 
   if (PUBLIC_SEGMENTS.has(page) || hasSession(request)) return response;
+
+  // P17.8: a signed-out visitor to the bare address meets the landing page.
+  if (page === "") {
+    const welcome = request.nextUrl.clone();
+    welcome.pathname = `/${locale}/welcome`;
+    return NextResponse.redirect(welcome);
+  }
 
   const signIn = request.nextUrl.clone();
   signIn.pathname = `/${locale}/sign-in`;

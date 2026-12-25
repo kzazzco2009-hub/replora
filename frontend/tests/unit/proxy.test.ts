@@ -42,6 +42,17 @@ describe("proxy protected-route guard (S-64: UX only)", () => {
     expect(location.searchParams.get("returnTo")).toBe("/en/dashboard?tab=all");
   });
 
+  it("shows the landing page to a signed-out visitor at the bare address", async () => {
+    const response = await proxy(request("/en"));
+    expect(new URL(response.headers.get("location")!).pathname).toBe(
+      "/en/welcome",
+    );
+    const signedIn = await proxy(
+      request("/en", { cookie: "replora_refresh=r" }),
+    );
+    expect(signedIn.headers.get("location")).toBeNull();
+  });
+
   it("passes through with the access cookie present", async () => {
     const response = await proxy(
       request("/en/dashboard", { cookie: "replora_access=a" }),
@@ -57,6 +68,7 @@ describe("proxy protected-route guard (S-64: UX only)", () => {
   });
 
   it.each([
+    "welcome",
     "sign-in",
     "sign-up",
     "verify-email",

@@ -16,6 +16,9 @@ export interface Screen {
 
 /** Every screen under src/app, one entry each. Add a screen here and both the screenshots and the axe checks pick it up. */
 export const screens: Screen[] = [
+  { id: "welcome", auth: "out", path: () => "/welcome" },
+  { id: "privacy", auth: "out", path: () => "/privacy" },
+  { id: "terms", auth: "out", path: () => "/terms" },
   { id: "sign-in", auth: "out", path: () => "/sign-in" },
   { id: "sign-up", auth: "out", path: () => "/sign-up" },
   { id: "verify-email", auth: "out", path: () => "/verify-email" },
