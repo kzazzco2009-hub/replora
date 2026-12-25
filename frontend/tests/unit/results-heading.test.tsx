@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
 import ResultsLoading from "../../src/app/[locale]/(app)/runs/[runId]/results/loading";
-import ResultsPage from "../../src/app/[locale]/(app)/runs/[runId]/results/page";
+import { ResultsPage } from "../../src/app/[locale]/(app)/runs/[runId]/results/results-page";
 import { RUN_ID } from "../msw/handlers/runs";
 import { server } from "../msw/server";
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { DescribeStepProps } from "./describe-step";
 
@@ -17,28 +18,32 @@ export function loadDescribe() {
   return import("./describe-step").then((described) => (loaded = described));
 }
 
-/** The module at once when it is already loaded (no skeleton frame), else after the fetch. */
-function useDescribe() {
-  const [step, setStep] = useState(loaded);
-  useEffect(() => {
-    if (!step) void loadDescribe().then(setStep);
-  }, [step]);
-  return step;
-}
-
 function Pending() {
   const t = useTranslations("newRunWizard");
   return <Skeleton variant="card" aria-label={t("stepDescribe")} />;
 }
 
+/** The server renders these too, so a page that opens on Describe arrives with its content. */
+const DynamicDescribeStep = dynamic(
+  () => import("./describe-step").then((described) => described.DescribeStep),
+  { loading: Pending },
+);
+const DynamicDraftCreated = dynamic(
+  () => import("./describe-step").then((described) => described.DraftCreated),
+  { loading: Pending },
+);
+
+/** The step at once when its code is already loaded (no skeleton frame), else after the fetch. */
 export function LazyDescribeStep(props: DescribeStepProps) {
-  const step = useDescribe();
-  return step ? <step.DescribeStep {...props} /> : <Pending />;
+  const [step] = useState(loaded);
+  const Step = step?.DescribeStep ?? DynamicDescribeStep;
+  return <Step {...props} />;
 }
 
 export function LazyDraftCreated(
   props: Parameters<DescribeModule["DraftCreated"]>[0],
 ) {
-  const step = useDescribe();
-  return step ? <step.DraftCreated {...props} /> : <Pending />;
+  const [step] = useState(loaded);
+  const Draft = step?.DraftCreated ?? DynamicDraftCreated;
+  return <Draft {...props} />;
 }

@@ -16,6 +16,7 @@ import { writeDigits, type Digits } from "@/lib/format";
 import { useDigits } from "@/lib/use-formatters";
 import { useMe, useUpdateMe, type Me } from "@/lib/api/use-me";
 import { useCan } from "@/lib/use-can";
+import { useMounted } from "@/lib/use-mounted";
 import SettingsLoading from "./loading";
 
 const fields = ["display_name", "locale", "theme", "timezone"] as const;
@@ -46,6 +47,7 @@ export default function SettingsPage() {
   const client = useQueryClient();
   const me = useMe();
   const digits = useDigits();
+  const mounted = useMounted();
   const canStart = useCan("runs.create");
   const mutation = useUpdateMe();
   const [edits, setEdits] = useState<Partial<Profile>>({});
@@ -117,9 +119,11 @@ export default function SettingsPage() {
     mutation.reset();
   }
 
-  const zones = timezones.includes(values.timezone)
-    ? timezones
-    : [values.timezone, ...timezones];
+  // The browser's list can differ from the server's, so the first render has only the chosen one.
+  const known = mounted ? timezones : [];
+  const zones = known.includes(values.timezone)
+    ? known
+    : [values.timezone, ...known];
   const options = {
     locale: Object.entries(languages),
     timezone: zones.map((zone) => [zone, zone]),

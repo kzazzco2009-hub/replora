@@ -151,9 +151,11 @@ export async function resolveRun(
   return data;
 }
 
+export const operationsQueryKey = ["operations"] as const;
+
 export function useOperations() {
   return useQuery({
-    queryKey: ["operations"],
+    queryKey: operationsQueryKey,
     queryFn: async ({ signal }) => {
       const { data } = await getApiClient().GET("/api/v1/operations", {
         signal,

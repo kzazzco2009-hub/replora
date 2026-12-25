@@ -14,6 +14,7 @@ export default defineConfig({
     {
       command: "pnpm build && node e2e/lighthouse/serve.mjs",
       cwd: path.resolve(import.meta.dirname, "../.."),
+      env: { BACKEND_ORIGIN: "http://localhost:8000" },
       url: "http://localhost:3000/en/sign-in",
       reuseExistingServer: false,
       timeout: 600_000,

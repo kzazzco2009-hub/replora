@@ -16,7 +16,8 @@ export function DateTime({
   const { formatDateTime } = useFormatters();
   return (
     <time dateTime={value} className={className}>
-      <bdi>{formatDateTime(value)}</bdi>
+      {/* The server's and the browser's date words can differ slightly; either is right. */}
+      <bdi suppressHydrationWarning>{formatDateTime(value)}</bdi>
     </time>
   );
 }

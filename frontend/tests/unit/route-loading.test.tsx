@@ -18,11 +18,11 @@ import SettingsLoading from "../../src/app/[locale]/(app)/settings/loading";
 import MembersLoading from "../../src/app/[locale]/(app)/settings/members/loading";
 import SecurityLoading from "../../src/app/[locale]/(app)/settings/security/loading";
 import WorkflowsLoading from "../../src/app/[locale]/(app)/workflows/loading";
-import Home from "../../src/app/[locale]/(app)/page";
-import NewRunPage from "../../src/app/[locale]/(app)/new-run/page";
-import RunProgressPage from "../../src/app/[locale]/(app)/runs/[runId]/page";
-import ResultsPage from "../../src/app/[locale]/(app)/runs/[runId]/results/page";
-import RunReviewPage from "../../src/app/[locale]/(app)/runs/[runId]/review/page";
+import { HomePage as Home } from "../../src/app/[locale]/(app)/home-page";
+import { NewRunPage } from "../../src/app/[locale]/(app)/new-run/new-run-page";
+import { RunProgressPage } from "../../src/app/[locale]/(app)/runs/[runId]/run-progress-page";
+import { ResultsPage } from "../../src/app/[locale]/(app)/runs/[runId]/results/results-page";
+import { RunReviewPage } from "../../src/app/[locale]/(app)/runs/[runId]/review/run-review-page";
 import { server } from "../msw/server";
 
 vi.mock("next/navigation", () => ({

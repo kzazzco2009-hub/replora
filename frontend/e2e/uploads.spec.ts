@@ -2,6 +2,7 @@ import { truncateSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import contract from "../../contracts/openapi.json" with { type: "json" };
+import { browserData } from "./support/browser-data";
 import { sampleDocx } from "./support/docx";
 import { translator, type Locale } from "./support/messages";
 
@@ -113,6 +114,7 @@ for (const locale of ["en", "ar"] as const) {
     });
 
     test("the screen follows the limits the API reports", async ({ page }) => {
+      await browserData(page);
       await page.route("**/api/v1/limits", async (route) => {
         const response = await route.fetch();
         await route.fulfill({
