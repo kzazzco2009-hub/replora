@@ -32,7 +32,8 @@ def run(web, run_id: str, path: str = "") -> dict:
 
 def sweep(web, now: datetime) -> dict[str, int]:
     app = web.app
-    return housekeep(app.state.sessions, app.state.storage, app.state.settings, now)
+    return housekeep(app.state.sessions, app.state.storage, app.state.settings, app.state.mailer,
+                     now)  # fmt: skip
 
 
 def test_a_run_nobody_approved_expires_with_its_event(web):

@@ -22,6 +22,7 @@ from app.db.models.work import (
     Run,
     RunEvent,
     RunNode,
+    Schedule,
     Workflow,
     WorkflowVersion,
 )
@@ -42,6 +43,7 @@ __all__ = [
     "Run",
     "RunEvent",
     "RunNode",
+    "Schedule",
     "Session",
     "UsedRefreshToken",
     "User",

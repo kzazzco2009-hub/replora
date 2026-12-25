@@ -13,6 +13,7 @@ import type { components, operations } from "./schema";
 
 export type Workflow = components["schemas"]["Workflow"];
 export type WorkflowDetail = components["schemas"]["WorkflowDetail"];
+export type Schedule = components["schemas"]["Schedule"];
 export type WorkflowVersion = components["schemas"]["WorkflowVersion"];
 export type ReplayCheck = components["schemas"]["ReplayCheck"];
 export type InputDrift = components["schemas"]["InputDrift"];
@@ -171,6 +172,36 @@ export function useCreateWorkflowVersion(wsId: string, id: string) {
       return data;
     },
     onSuccess: () => client.invalidateQueries({ queryKey: workflowsKey(wsId) }),
+  });
+}
+
+/** Runs the workflow by itself on some days. It approves the plan of `plan_hash` for every run. */
+export function useSaveSchedule(wsId: string, id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: components["schemas"]["ScheduleSave"]) => {
+      const { data } = await getApiClient().PUT(
+        `${base}/{workflow_id}/schedule`,
+        { params: { path: { ws_id: wsId, workflow_id: id } }, body },
+      );
+      if (!data) throw new Error("Missing schedule response");
+      return data;
+    },
+    onSuccess: () =>
+      client.invalidateQueries({ queryKey: workflowKey(wsId, id) }),
+  });
+}
+
+export function useDeleteSchedule(wsId: string, id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      await getApiClient().DELETE(`${base}/{workflow_id}/schedule`, {
+        params: { path: { ws_id: wsId, workflow_id: id } },
+      });
+    },
+    onSuccess: () =>
+      client.invalidateQueries({ queryKey: workflowKey(wsId, id) }),
   });
 }
 

@@ -178,10 +178,10 @@ Sizing: S ≈ ≤ 1 week, M ≈ 1–2 weeks, L ≈ 2–4 weeks for one developer
 
 | Phases | Status |
 |---|---|
-| 0–17 | ☑ Done: every step, test and gate is ticked. The last ticks of 11 and 17 come with #538, #539 and #532 |
+| 0–17 | ☑ Done: every step, test and gate is ticked. |
 | Operations v2 (after Phase 17) | ☑ Steps 1, 2a and 2b built (#540–#542); the "add a step" editor and scheduled runs are open |
 | 18 Supabase | ☐ P18.1–P18.6 done. Open: the browser tests and the load test against staging (P18.7, P18.8), both need the paused Supabase project resumed |
-| 19 Go-live | ☐ Not started on production. Its code is ready: security headers, uptime check, runbook |
+| 19 Go-live | ☐ Not started on production. Ready: security headers, uptime check, runbook, and the frontend's `/api` rewrite |
 
 ### Phase 0 — Foundation and repository setup (S)
 Goal: a clean, secure, reproducible monorepo with CI that is green on empty skeletons.
@@ -426,6 +426,7 @@ Every foreign key is indexed. Every list query uses `(workspace_id, created_at D
 | files | id, workspace_id, uploaded_by, storage_key, display_name, detected_type, size, sha256, status, rejection_code, members (JSON), expires_at, created_at | `ix_files_ws_created (workspace_id,created_at)`, `ix_files_ws_sha256`, `ix_files_expires_at`, `ix_files_uploaded_by` |
 | artifacts | id, workspace_id, run_id, node_id, type, format, sha256, storage_key, lineage (JSON), created_at | `ix_artifacts_run_id`, `ix_artifacts_ws_created`, `ix_artifacts_sha256`, `ix_artifacts_created_at` |
 | workflows | id, workspace_id, name, created_by, latest_version, created_at, deleted_at | `ix_workflows_ws_created`, `ix_workflows_ws_name`, `ix_workflows_created_by` |
+| schedules | id, workspace_id, workflow_id, approved_by, plan_hash, days (JSON), patterns (JSON), files_since, next_run_at, last_at, last_outcome, last_run_id, created_at | `uq_schedules_workflow_id`, `ix_schedules_workspace_id`, `ix_schedules_approved_by`, `ix_schedules_last_run_id`, `ix_schedules_next_run_at` |
 | workflow_versions | id, workflow_id, version, definition (JSON), plan_hash, created_at | `uq_wfv_workflow_version`, `ix_wfv_plan_hash` |
 | drafts | id, workspace_id, created_by, prompt, draft (JSON), plan_hash, planner, sent_fields, created_at | `ix_drafts_ws_created`, `ix_drafts_created_by` |
 | runs | id, workspace_id, workflow_version_id, draft_id, state, state_since, plan_hash, approved_by, approved_at, idempotency_key, issues (JSON), created_at, finished_at | `ix_runs_ws_created`, `ix_runs_ws_state`, `uq_runs_ws_idem (workspace_id,idempotency_key)`, `ix_runs_wfv_id`, `ix_runs_draft_id`, `ix_runs_approved_by` |

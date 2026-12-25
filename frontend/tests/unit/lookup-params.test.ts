@@ -7,6 +7,10 @@ const edge = (from: string, to: string, port: string) => ({
   target: { node_id: to, port },
 });
 const definition = {
+  nodes: ["left", "right", "clean", "step"].map((id) => ({
+    id,
+    operation: { id: id === "clean" ? "clean_text" : "parse_csv" },
+  })),
   inputs: [
     { columns: ["order", "customer"], targets: [{ node_id: "left" }] },
     { columns: ["customer", "city"], targets: [{ node_id: "right" }] },

@@ -206,6 +206,39 @@
     "cancel": "Cancel",
     "close": "Close"
   },
+  "schedule": {
+    "heading": "Schedule",
+    "none": "This workflow runs only when you start it.",
+    "set": "Set a schedule",
+    "change": "Change the schedule",
+    "remove": "Remove the schedule",
+    "title": "Run this workflow by itself",
+    "description": "Upload the new files, and Replora runs the plan on the days you choose.",
+    "close": "Close",
+    "loading": "Loading the plan",
+    "retry": "Try again",
+    "days": "Days",
+    "daysHint": "One run on each day, from about 03:00 UTC. The next run is shown in your own time once you save.",
+    "files": "Files to use",
+    "filesHint": "Replora takes the newest file with a matching name, uploaded after this schedule was set or its last run. * stands for any text. Without a new file the day is skipped and you get an email.",
+    "pattern": "File name for “{input}”",
+    "plan": "Steps of the plan",
+    "approve": "I approve this plan for every scheduled run.",
+    "save": "Approve and save",
+    "next": "Next run",
+    "last": "Last time",
+    "openRun": "Open the run",
+    "stopped": "Stopped. Save the schedule again to restart it.",
+    "outdated": "This workflow has a newer version. Scheduled runs will wait for your approval until you save the schedule again.",
+    "outcomes": {
+      "started": "The run started.",
+      "needs_review": "The columns changed, so the run waits for your review.",
+      "needs_approval": "The workflow has a newer version, so the run waits for your approval.",
+      "no_file": "Skipped: there was no new file.",
+      "unreadable_file": "Skipped: a new file couldn’t be read.",
+      "stopped": "Stopped: the person who approved it can’t approve runs here any more."
+    }
+  },
   "saveWorkflow": {
     "action": "Save as workflow",
     "title": "Save as workflow",
@@ -797,7 +830,7 @@
     "chooseTemplate": "Choose a template",
     "selectFile": "Select a file",
     "params": {
-      "title": "Step settings",
+      "title": "Steps and settings",
       "columns": "Columns in your files",
       "step": "Step {number}: {step}",
       "save": "Save settings",
@@ -922,7 +955,7 @@
       "orderedText": "Choose number or date here. As text, 999 counts as more than 1,000.",
       "formulaHint": "Write column names in square brackets, as in these examples:",
       "formulaInvalid": "This formula can’t be read. Check the brackets, quotes and commas.",
-      "formulaColumn": "No column is called “{column}” in this file.",
+      "formulaColumn": "No column is called “{column}” at this step.",
       "formulaExamples": {
         "vat": "[price] * 1.14",
         "margin": "round(([price] - [cost]) / [price], 2)",
@@ -975,6 +1008,16 @@
       "errors": "This plan can't run yet",
       "warnings": "Check before you continue",
       "atStep": "{step}: {message}"
+    },
+    "steps": {
+      "add": "Add a step",
+      "step": "Step",
+      "pick": "Choose a step",
+      "place": "Where",
+      "after": "After step {number}: {step}",
+      "addButton": "Add this step",
+      "remove": "Remove this step",
+      "removeStep": "Remove step {number}: {step}"
     }
   },
   "newRunWizard": {

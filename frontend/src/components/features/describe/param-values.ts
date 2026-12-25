@@ -1,4 +1,5 @@
 import type { Draft } from "@/lib/api/drafts";
+import { columnsInto } from "./step-columns";
 
 /** The `params_schema` subset the form renders (docs/api_contract.md §5). */
 export interface ParamSpec {
@@ -72,32 +73,12 @@ function toValue(kind: ParamKind, edit: Edit) {
   return kind === "integer" ? Number(edit) : edit;
 }
 
-/** The columns of the files that feed a step (or one port of it), directly or through others. */
-export function feedingColumns(
-  { inputs, edges }: Draft["definition"],
+/** The columns a step (or one port of it) can pick from; none when only a run can tell. */
+export const feedingColumns = (
+  definition: Draft["definition"],
   nodeId: string,
   port?: string,
-) {
-  const upstream = new Set(
-    port
-      ? edges
-          .filter(
-            ({ target }) => target.node_id === nodeId && target.port === port,
-          )
-          .map(({ source }) => source.node_id)
-      : [nodeId],
-  );
-  // A Set also visits what is added while it is walked.
-  for (const id of upstream) {
-    for (const edge of edges) {
-      if (edge.target.node_id === id) upstream.add(edge.source.node_id);
-    }
-  }
-  const feeding = inputs.filter((input) =>
-    input.targets.some((target) => upstream.has(target.node_id)),
-  );
-  return [...new Set(feeding.flatMap((input) => input.columns ?? []))];
-}
+) => columnsInto(definition, nodeId, port) ?? [];
 
 /** The definition with the edited parameters; untouched ones stay exactly. */
 export function applyEdits(

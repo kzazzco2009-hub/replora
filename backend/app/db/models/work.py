@@ -186,6 +186,36 @@ class PlannerUsage(IdMixin, Base):
     tokens: Mapped[int] = mapped_column(default=0)
 
 
+class Schedule(IdMixin, CreatedMixin, Base):
+    """A saved workflow that runs by itself on chosen days (docs/ops_schedules_design.md)."""
+
+    __tablename__ = "schedules"
+    __table_args__ = (
+        Index("uq_schedules_workflow_id", "workflow_id", unique=True),
+        Index("ix_schedules_workspace_id", "workspace_id"),
+        Index("ix_schedules_approved_by", "approved_by"),
+        Index("ix_schedules_last_run_id", "last_run_id"),
+        Index("ix_schedules_next_run_at", "next_run_at"),
+    )
+
+    workspace_id: Mapped[UUID] = _workspace()
+    workflow_id: Mapped[UUID] = mapped_column(ForeignKey("workflows.id", ondelete="CASCADE"))
+    approved_by: Mapped[UUID | None] = _user_or_null()
+    plan_hash: Mapped[str] = mapped_column(String(64))
+    """The plan approved for every run of the schedule."""
+    days: Mapped[list[int]] = mapped_column(JsonDocument)
+    """ISO week days in UTC, 1 is Monday."""
+    patterns: Mapped[list[str]] = mapped_column(JsonDocument)
+    """One file name pattern per input, in order."""
+    files_since: Mapped[datetime]
+    """Only files uploaded after this are new: the newest file of the last run."""
+    next_run_at: Mapped[datetime | None]
+    """NULL once the schedule has stopped."""
+    last_at: Mapped[datetime | None]
+    last_outcome: Mapped[str | None] = mapped_column(String(24))
+    last_run_id: Mapped[UUID | None] = mapped_column(ForeignKey("runs.id", ondelete="SET NULL"))
+
+
 class Artifact(IdMixin, CreatedMixin, Base):
     __tablename__ = "artifacts"
     __table_args__ = (

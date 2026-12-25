@@ -19,6 +19,7 @@ import {
 import { workflowsPath } from "@/lib/routes";
 import { useCan } from "@/lib/use-can";
 import { RunAgain } from "./run-again";
+import { ScheduleSection } from "./schedule-section";
 import { DateTime } from "@/components/ui/date-time";
 
 const linkClass =
@@ -200,6 +201,7 @@ export function WorkflowDetail({
           )}
         </div>
       </header>
+      <ScheduleSection wsId={wsId} workflow={workflow} />
       <VersionHistory workflow={workflow} />
       <DeleteDialog
         open={deleting}

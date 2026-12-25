@@ -3,17 +3,17 @@ import createNextIntlPlugin from "next-intl/plugin";
 import { operatorFacts } from "./src/lib/legal-operator";
 
 /**
- * Dev-only proxy so same-origin cookies/CSRF work without CORS.
- * The production rewrite is P19.1 (Vercel).
+ * The browser calls the API on this app's own origin, so cookies and CSRF work without CORS.
+ * Read at build time (P19.1): a production build stops when it does not know the backend.
  */
 export function apiRewrites(
   nodeEnv: string | undefined,
   backendOrigin: string | undefined,
 ) {
-  if (nodeEnv !== "development") {
-    return [];
+  if (nodeEnv === "production" && !backendOrigin) {
+    throw new Error("Set BACKEND_ORIGIN in the hosting environment (P19.1).");
   }
-  const origin = backendOrigin ?? "http://localhost:8000";
+  const origin = backendOrigin || "http://localhost:8000";
   return [{ source: "/api/:path*", destination: `${origin}/api/:path*` }];
 }
 
