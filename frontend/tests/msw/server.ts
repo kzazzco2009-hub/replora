@@ -7,6 +7,7 @@ import { membersHandlers } from "./handlers/members";
 import { resultsHandlers } from "./handlers/results";
 
 import { runsHandlers } from "./handlers/runs";
+import { scanHandlers } from "./handlers/scan";
 import { workflowsHandlers } from "./handlers/workflows";
 
 export const server = setupServer(
@@ -15,6 +16,7 @@ export const server = setupServer(
   ...draftsHandlers,
   ...runsHandlers,
   ...resultsHandlers,
+  ...scanHandlers,
   ...workflowsHandlers,
   ...membersHandlers,
   ...invitationsHandlers,

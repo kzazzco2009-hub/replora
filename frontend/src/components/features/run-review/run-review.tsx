@@ -19,6 +19,7 @@ import {
 import { useCan } from "@/lib/use-can";
 import { RunPlan } from "./run-plan";
 import { RunResolve } from "./run-resolve";
+import { isScanIssue, ScanReview } from "./scan-review";
 
 export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
   const t = useTranslations();
@@ -104,6 +105,13 @@ export function RunReview({ wsId, runId }: { wsId: string; runId: string }) {
     <div className="flex flex-col gap-6">
       <h1 className="text-xl font-semibold">{t("runReview.heading")}</h1>
       <RunPlan run={run} />
+      {run.state === "NEEDS_REVIEW" && run.review_issues.some(isScanIssue) && (
+        <ScanReview
+          wsId={wsId}
+          runId={run.id}
+          issues={run.review_issues.filter(isScanIssue)}
+        />
+      )}
       {run.state === "NEEDS_REVIEW" && mayApprove && (
         <RunResolve
           key={JSON.stringify([run.id, run.plan_hash, run.review_issues])}

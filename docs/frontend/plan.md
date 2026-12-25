@@ -170,7 +170,7 @@ frontend/
 - [x] Tests T13.4 *(#337, merged `954c1c9`: `e2e/replay.spec.ts` at 390, 820 and 1440 px)*
 
 ### F11 — Formats UI (Phases 14–16, UI parts)
-- [ ] Icons and labels for each new `detected_type`. Copy for each new warning code (AR and EN). The OCR low-confidence review UI (P16.4).
+- [x] Icons and labels for each new `detected_type`. Copy for each new warning code (AR and EN). The OCR low-confidence review UI (P16.4). *(2026-12-24, `docs/ocr_review_design.md`: `test_scan_api.py`, `test_scan_image.py`, `scan-review.test.tsx`; `e2e/scan-review.spec.ts` with a real Arabic page, EN and AR, phone and laptop, light and dark, axe)*
 - [ ] Tests T14.U1, T16.U1
 
 ### Shared — Phase 17 hardening (frontend parts)
