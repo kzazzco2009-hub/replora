@@ -22,6 +22,7 @@ export default function ErrorPage({
       strings={{
         heading: t("heading"),
         body: t("body"),
+        bodyWithoutReference: t("bodyWithoutReference"),
         retry: t("retry"),
         reference: t("reference"),
       }}

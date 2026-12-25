@@ -51,3 +51,39 @@ High: none. Medium: 5. Low: 11 (3 carried over).
 
 ## Next
 P11.3 needs C-01 to C-05 fixed, then a new round of shots.
+
+# P11.3 round — 2026-12-25
+
+`main` `ca660004`, production build, `pnpm e2e:shots`: 25 screens × 12 shots, 26 passed. All 25 contact sheets by eye (Claude's review, not a person's), then the changed screens shot and looked at again.
+
+**Earlier findings:** C-01 to C-05, C-07, C-08, C-10, C-11 and C-13 are fixed and still right in the shots.
+
+| Id | Sev | Screen | Finding | Now |
+|---|---|---|---|---|
+| D-01 | medium | describe, members, ar | The app's own dropdown is not mirrored: text on the left, arrow on the right. Radix assumes `ltr` unless told, and no screen told it. | fixed: `Select` takes the direction from the locale |
+| D-02 | medium | run progress | After a run, "View results" looks the same as "New run", so the next step is not obvious. | fixed: it is the primary button, and so is "Review the plan" when a run waits |
+| C-12 | low | runs | The run's full id wraps over three lines. | fixed: its last 8 characters (ids start with a timestamp, so close runs begin alike) |
+| D-03 | low | workflows, settings, phone | The tab bar marks nothing: both live under "More". | fixed: "More" is marked, for the eye and for a screen reader |
+| D-04 | low | home, 390 px | The status chip touches the date above it when it wraps. | fixed: a gap between them |
+| C-09 | low | sign in, sign up, forgot password, MFA | Secondary links look like plain text. | fixed: underlined |
+| N-03 | low | results, 390 px | The search box is narrower than the column. | fixed: full width on a phone |
+
+## The states outside the matrix (2026-12-25)
+Dialogs, sheets, a failed run, loading, offline, a crashed page, empty lists and the invitation: 15 states × 4 (phone and laptop, both themes, both languages), now part of `pnpm e2e:shots` (`states.shots.ts`). Looked at one by one (Claude's review, not a person's).
+
+| Id | Sev | State | Finding | Now |
+|---|---|---|---|---|
+| D-05 | **high** | delete file, row lineage, step details, approve | Sticky table cells and the sticky approve bar are painted over the open dialog or sheet: on a laptop they hide the title and the file name of "Delete this file?". They have a `z-index`; the dialogs had none. | fixed: the app shell is its own stacking context (`isolate`); `e2e/overlays.spec.ts` |
+| D-06 | medium | row lineage | The source rows name their file by its internal id. | fixed: the file's name; the id only when the file is gone |
+| D-07 | low | delete workflow | "Delete" is the ordinary primary button, and first; the other delete dialogs have it red and last. | fixed: the same as the others |
+| D-08 | low | crashed page | The text points to "the reference below" when there is none. | fixed: a second text without it (new copy, EN and AR) |
+| D-09 | low | failed run | "New run", the only next step, is a plain link. | fixed: the primary button when there are no results |
+
+**High: none left. Medium: none left. Low: 3 open, each a decision for the owner:**
+- **C-06:** in the Arabic step numbers ("1. الرفع"), should the full stop stand to the left of the digit?
+- **F-13b:** four pickers (files, run history, results, settings) are the browser's own; the rest of the app uses its own.
+- **F-14b:** step 2 is titled "Describe" / "الوصف", which says little.
+
+**Still not judged:** a needs-review run (the scan screen of #530 is one, and the owner is looking at it).
+
+**Baselines:** they can only be made on Linux (`e2e/visual/README.md`), and most are older than the current screens.

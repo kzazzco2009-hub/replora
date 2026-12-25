@@ -12,8 +12,12 @@ const items: ShellNavItem[] = NAV_ITEMS.map((item) => ({
   active: false,
 }));
 
-function renderBar() {
-  render(<BottomTabBar items={items} navLabel="Nav" moreLabel="More" />);
+function renderBar(activeId?: string) {
+  const shown = items.map((item) => ({
+    ...item,
+    active: item.id === activeId,
+  }));
+  render(<BottomTabBar items={shown} navLabel="Nav" moreLabel="More" />);
   return screen.getByRole("navigation", { name: "Nav" });
 }
 
@@ -37,5 +41,17 @@ describe("BottomTabBar", () => {
     expect(details.open).toBe(true);
     expect(screen.getByRole("link", { name: "workflows" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "settings" })).toBeTruthy();
+  });
+
+  it.each(["workflows", "settings"])("marks More on %s", (id) => {
+    const summary = renderBar(id).querySelector("summary")!;
+    expect(summary.getAttribute("aria-current")).toBe("true");
+    expect(summary.className).toMatch(/\btext-petrol\b/);
+  });
+
+  it("leaves More unmarked on a page that has its own tab", () => {
+    const summary = renderBar("runs").querySelector("summary")!;
+    expect(summary.hasAttribute("aria-current")).toBe(false);
+    expect(summary.className).not.toMatch(/\btext-petrol\b/);
   });
 });

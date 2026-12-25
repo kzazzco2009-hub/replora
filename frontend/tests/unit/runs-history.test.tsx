@@ -62,7 +62,7 @@ describe.each([
     });
     for (const [index, run] of historyRuns.entries()) {
       const title = screen.getByText(run.title);
-      const id = screen.getByText(run.id);
+      const id = screen.getByText(run.id.slice(-8));
       expect(title.matches('bdi[dir="ltr"]')).toBe(true);
       expect(id.matches('bdi[dir="ltr"]')).toBe(true);
       const href = `/${locale}/runs/${run.id}${index < 2 ? "/review" : ""}`;

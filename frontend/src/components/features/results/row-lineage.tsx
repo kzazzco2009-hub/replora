@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { operationTitleKey } from "@/components/features/run-review/operation-labels";
 import { Button } from "@/components/ui/button";
@@ -7,11 +8,22 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Sheet } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getFile } from "@/lib/api/files";
 import {
   resultsErrorKey,
   useRowLineage,
   type OutputLocation,
 } from "@/lib/api/results";
+
+/** The file's name, or its id when the file is gone. */
+function FileName({ wsId, id }: { wsId: string; id: string }) {
+  const { data, isPending } = useQuery({
+    queryKey: ["file", wsId, id],
+    queryFn: ({ signal }) => getFile(wsId, id, signal),
+    retry: false,
+  });
+  return <bdi>{isPending ? "…" : (data?.display_name ?? id)}</bdi>;
+}
 
 export function RowLineage({
   location,
@@ -73,11 +85,11 @@ export function RowLineage({
                   >
                     <p>
                       {t("results.lineage.file")}{" "}
-                      <bdi dir="ltr">
-                        {typeof source?.file_id === "string"
-                          ? source.file_id
-                          : "—"}
-                      </bdi>
+                      {typeof source?.file_id === "string" ? (
+                        <FileName wsId={location.wsId} id={source.file_id} />
+                      ) : (
+                        "—"
+                      )}
                     </p>
                     {typeof source?.member_path === "string" && (
                       <p>

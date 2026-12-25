@@ -36,7 +36,7 @@ export function VerifyEmailForm() {
         <FormAlert title={t("auth.verifyEmail.missingTokenBody")} />
         <Link
           href="/sign-up"
-          className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-petrol hover:underline"
+          className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-petrol underline"
         >
           {t("auth.verifyEmail.toSignUp")}
         </Link>
@@ -52,7 +52,7 @@ export function VerifyEmailForm() {
         </p>
         <Link
           href="/sign-in"
-          className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-petrol hover:underline"
+          className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-petrol underline"
         >
           {t("auth.verifyEmail.toSignIn")}
         </Link>
@@ -80,13 +80,13 @@ export function VerifyEmailForm() {
           )}
           <Link
             href="/sign-up"
-            className="inline-flex min-h-11 items-center font-medium text-petrol hover:underline"
+            className="inline-flex min-h-11 items-center font-medium text-petrol underline"
           >
             {t("auth.verifyEmail.toSignUp")}
           </Link>
           <Link
             href="/sign-in"
-            className="inline-flex min-h-11 items-center text-ink-muted hover:underline"
+            className="inline-flex min-h-11 items-center text-ink-muted underline"
           >
             {t("auth.verifyEmail.toSignIn")}
           </Link>

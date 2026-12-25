@@ -21,6 +21,7 @@ export function BottomTabBar({
   const overflow = items.filter(
     (item) => !BOTTOM_TAB_PRIMARY_IDS.includes(item.id),
   );
+  const inOverflow = overflow.some((item) => item.active);
 
   return (
     <nav
@@ -31,8 +32,13 @@ export function BottomTabBar({
         <NavLink key={item.id} {...item} iconOnly />
       ))}
       <details className="relative flex min-h-11 min-w-11 items-center justify-center">
-        <summary className="flex min-h-11 min-w-11 list-none items-center justify-center [&::-webkit-details-marker]:hidden [&::marker]:hidden">
-          <MoreIcon aria-hidden="true" className="size-5" />
+        <summary
+          aria-current={inOverflow ? "true" : undefined}
+          className={`flex min-h-11 min-w-11 list-none items-center justify-center [&::-webkit-details-marker]:hidden [&::marker]:hidden ${
+            inOverflow ? "text-petrol" : "text-ink-muted"
+          }`}
+        >
+          <MoreIcon aria-hidden="true" strokeWidth={4} className="size-5" />
           <span className="sr-only">{moreLabel}</span>
         </summary>
         <ul className="absolute bottom-full end-0 mb-2 min-w-36 rounded-panel border border-line bg-surface-raised p-1 shadow-lg">

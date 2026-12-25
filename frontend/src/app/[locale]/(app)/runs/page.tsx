@@ -81,7 +81,8 @@ function RunsHistory({ workspaceId }: { workspaceId: string }) {
                 {run.title}
               </bdi>
               <bdi dir="ltr" className="font-mono text-xs">
-                {run.id}
+                {/* The end: ids start with a timestamp, so close runs begin alike. */}
+                {run.id.slice(-8)}
               </bdi>
             </Link>
           ),

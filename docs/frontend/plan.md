@@ -155,7 +155,7 @@ frontend/
   - Done (2026-12-10, `main` `02c17d3`): `pnpm e2e:shots`, 26 passed, 25 screens × 12 shots.
 - [x] P11.2 Critique every shot with the design.md §10 checklist and log the findings (high, medium, low) in session_log.
   - Done (2026-12-10): all 25 screens reviewed; findings in `p11-findings.md` (rounds 1 and 2) and `p11-critique.md` (#421). Claude's review, not a person's. The open medium findings belong to P11.3.
-- [ ] P11.3 Fix, re-shoot and re-critique. At least 2 rounds, until no high or medium findings remain.
+- [x] P11.3 Fix, re-shoot and re-critique. At least 2 rounds, until no high or medium findings remain. *(2026-12-25: a further round on all 25 screens and on 15 states outside the matrix (dialogs, failures, empty lists); 1 high and 3 medium findings fixed, none left; `docs/frontend/p11-critique.md`)*
 - [x] P11.4 Accessibility: zero serious or critical axe violations, the full flow works by keyboard, focus is visible, contrast is AA, reduced motion is respected, and screen-reader labels exist in both languages.
   - Done (2026-12-10, `main` `6646f87`): `playwright test a11y keyboard reduced-motion`, 250 passed on a production build (the keyboard spec runs the whole flow in AR and EN and checks the focus ring at each stop; no known issues); `vitest run contrast`, 42 passed. A real screen reader is still untested (T11.5).
 - [ ] P11.5 Usability sessions with 3 or more people (Arabic and English). Fix the issues found.
