@@ -174,6 +174,15 @@ Legend: `[ ]` todo · `[x]` done (with evidence in session_log) · **Gate** = st
 Sizing: S ≈ ≤ 1 week, M ≈ 1–2 weeks, L ≈ 2–4 weeks for one developer. These are estimates, not commitments. Re-baseline after Phase 3.
 **Realistic schedule (2 developers × ~20 h/week):** the MVP (Phases 0–13) takes about 14–18 weeks. The full scope (Phases 0–19, all 14 formats) realistically takes **9–12 months**. The original v0.6 estimate was 1,800–2,560 engineering hours. The week numbers in the track plans describe the MVP path and are re-baselined at G3.
 
+**Phase status (2026-12-25)**
+
+| Phases | Status |
+|---|---|
+| 0–17 | ☑ Done: every step, test and gate is ticked. The last ticks of 11 and 17 come with #538, #539 and #532 |
+| Operations v2 (after Phase 17) | ☑ Steps 1, 2a and 2b built (#540–#542); the "add a step" editor and scheduled runs are open |
+| 18 Supabase | ☐ P18.1–P18.6 done. Open: the browser tests and the load test against staging (P18.7, P18.8), both need the paused Supabase project resumed |
+| 19 Go-live | ☐ Not started on production. Its code is ready: security headers, uptime check, runbook |
+
 ### Phase 0 — Foundation and repository setup (S)
 Goal: a clean, secure, reproducible monorepo with CI that is green on empty skeletons.
 - [x] P0.1 Verify the latest stable versions (Python, uv, FastAPI, Pydantic, SQLAlchemy, Alembic, Next.js, React, Tailwind, next-intl, TanStack Query, Playwright, Vitest). Record them in session_log.
@@ -314,8 +323,8 @@ Goal: frozen domain models that both developers rely on.
 - [x] P11.2 Critique each screen against the design.md checklist. Record findings in session_log. *(2026-12-10: all 25 screens reviewed by Claude, not a person; findings in `docs/frontend/p11-findings.md` and `p11-critique.md` (#421). The open medium findings belong to P11.3)*
 - [x] P11.3 Iterate: fix, re-shoot, re-critique. At least 2 rounds, and continue until no high or medium findings remain. *(2026-12-25: a further round on all 25 screens and on 15 states outside the matrix (dialogs, failures, empty lists); 1 high and 3 medium findings fixed, none left; `docs/frontend/p11-critique.md`)*
 - [x] P11.4 Accessibility: axe has zero serious or critical violations, the whole flow works by keyboard, focus is visible, contrast is AA, `prefers-reduced-motion` is respected, and screen-reader labels exist in both languages. *(#354 (axe on every screen × 2 languages × 2 themes, keyboard, reduced motion: 250 passed, twice) after #332 (F-08); contrast: T11.3)*
-- [ ] P11.5 Simulated walkthrough of the MVP flow by Claude (Arabic phone, English laptop, Arabic laptop) in place of sessions with people (decision 2026-12-25). Record the issues and fix the high and medium ones. The sessions with real people are T19.9.
-- [ ] Tests T11.* pass · **Gate G11 (MVP ready for internal demo)**
+- [x] P11.5 Simulated walkthrough of the MVP flow by Claude (Arabic phone, English laptop, Arabic laptop) in place of sessions with people (decision 2026-12-25). Record the issues and fix the high and medium ones. The sessions with real people are T19.9. *(2026-12-25: 3 of 3 walkthroughs finished with the right results; Q1 to Q4 found and fixed, see `docs/frontend/p11-critique.md`. Done by an AI: no person has tested the app)*
+- [x] Tests T11.* pass (T11.5 and T11.7 moved to T19.10 and T19.9) · **Gate G11 (MVP ready for internal demo)**
 
 ### Phase 12 — AI planner (OpenRouter) and privacy guard (M)
 - [x] P12.1 `AIPlanner` implements the same interface as `MockPlanner`. The model is set by an env var. It uses structured JSON output validated against the `WorkflowDraft` schema.
@@ -353,18 +362,28 @@ Goal: frozen domain models that both developers rely on.
 - [x] P16.2 OCR per D6, ≤ 20 pages per run, Arabic and English. (2026-12-24, #390 `827d8e02`: `test_ocr_engine.py`, `test_ocr_operation.py`, `test_document_pipelines.py`.)
 - [x] P16.3 Holdout quality set (AR and EN) with measured accuracy thresholds agreed by both owners. (2026-12-08: 80 + 80 pages, `spike/d6-rapidocr` `scripts/spike/ocr`; thresholds final in `decisions.md`, with the real-scan condition.)
 - [x] P16.4 Review UI for low-confidence OCR fields. (2026-12-24, `docs/ocr_review_design.md`: `test_scan_api.py`, `test_scan_image.py`, `scan-review.test.tsx`; `e2e/scan-review.spec.ts` with a real Arabic page, EN and AR, phone and laptop, light and dark, axe.)
-- [ ] Tests T16.* pass · Security S‑43 verified · **Gate G16**
+- [x] Tests T16.* pass · Security S‑43 verified · **Gate G16** *(approved by Developer A, 2026-12-25; the real-page OCR check is T19.11)*
 
 ### Phase 17 — Hardening: performance, caching, regression, security audit (M)
 - [x] P17.1 Full all-format regression suite in CI (SQLite and Postgres). *(2026-12-24, `main` `d76a253d`, CI run 51636425521, with every format including OCR (#390): SQLite 3615 passed, Postgres 17 3635 passed)*
 - [x] P17.2 Load test (Locust via `uv run locust`) against the agreed targets (testing.md NFR table).
 - [x] P17.3 Query review: `EXPLAIN` on the top 20 queries in Postgres to confirm index usage. Add missing indexes.
-- [ ] P17.4 Frontend performance: Lighthouse CI budgets, bundle analysis, image and font optimization, immutable caching for static assets.
+- [x] P17.4 Frontend performance: Lighthouse CI budgets, bundle analysis, image and font optimization, immutable caching for static assets. *(2026-12-25, #532: `lighthouse.yml` enforces the targets (T17.3); bundles by `pnpm budgets` in CI; the font is self-hosted by `next/font`, and no page loads a raster image except the scan review, a `data:` URL; `cache-headers.spec.ts`)*
 - [x] P17.5 Security audit: run the full security.md checklist, OWASP ZAP baseline scan, semgrep, dependency audit, and a manual IDOR sweep. *(2026-12-10: checklist run and IDOR sweep 2026-12-06; ZAP re-scan, semgrep and audits clean 2026-12-08 (T17.5); S‑63 e2e #402 merged `eb67354`; evidence in `security.md`, Phase 17 notes)*
 - [x] P17.6 Fix all critical and high findings. Document any accepted residual risks. *(2026-12-11: no critical or high finding open: ZAP re-scan 0 High (2026-12-08), semgrep and audits clean (T17.5); S‑13 closed: run time limit (#305), node time limit (2026-12-08), memory guard `TABLE_TOO_LARGE` (#415, merged `d7394db`); residual risks recorded in `security.md`, Phase 17 notes: a handler can't be stopped mid-node (ended by `maxDuration`), CSP `style-src 'unsafe-inline'` (S‑61). Phases 15/16 verify their own S‑items at G15/G16.)*
 - [x] P17.7 Cross-browser: the Playwright suite passes on Chromium, WebKit (Safari/iOS) and Firefox (NFR‑11). *(2026-12-24, #491 `ca660004`: `browsers.yml` on Linux, 9 of 9 jobs green at `68c295e5` (run 51651400182, one WebKit test passed on its retry) and at the merged head `6fed77ae`)*
-- [ ] P17.8 Legal and public pages, bilingual: privacy policy, terms of use, and a minimal landing page (what Replora does, sign up). Content is reviewed against D14.
-- [ ] Tests T17.* pass · all security items re-verified · **Gate G17 (application complete on localhost)**
+- [x] P17.8 Legal and public pages, bilingual: privacy policy, terms of use, and a minimal landing page (what Replora does, sign up). Content is reviewed against D14. *(2026-12-25, #539; the text says AI is off (2026-12-04). No lawyer has reviewed it. Before go-live: the operator values in the hosting environment, and the opening day as the effective date, `docs/frontend/legal-content.md`)*
+- [x] Tests T17.* pass · all security items re-verified · **Gate G17 (application complete on localhost)** *(approved by Developer A, 2026-12-25; takes effect when #532 merges)*
+
+### Operations v2 — more tasks before launch (the owner's proposal, #1)
+- [x] O2.1 Step 1: clean, filter, sort, remove duplicates, choose, split and join columns, each with a task people can pick. *(2026-12-25, #540: `test_template_steps.py`, `test_format_pipelines.py`, `e2e/wizard.spec.ts`)*
+- [x] O2.2 Step 2a: look up columns from another file, total by group, pivot table; row lineage for CSV results. *(2026-12-25, #541: 696 affected backend and 364 frontend tests; the lookup in a browser, EN and AR)*
+- [x] O2.3 Step 2b: a calculated column with our own formula language, and every step's settings on the review page. *(2026-12-25, #542: `test_ops_formula.py`; 805 affected backend and 499 frontend tests, 287 browser tests; Browsers 51815357181 9 of 9)*
+- [ ] O2.4 An "add a step" editor, so people can chain steps without the AI planner (the owner: later).
+- [ ] O2.5 Scheduled runs. First decide where the new file comes from each time.
+- [ ] O2.6 Run the planner's new eval cases against a real model, before the AI planner is switched on.
+
+Dropped: transforms written by AI (Step 4), because no model-generated code is ever executed.
 
 ### Phase 18 — Production I: Supabase (M)
 - [x] P18.1 Production Supabase project, in a region near users. **The staging project is promoted to production (decision P18.1, 2026-12-14); there is no second project.** It is the **only** Supabase project: no preview or drill project. Before go-live, secrets are rotated and backend previews lose their database (P19.2), and the test data is wiped (P19.8). *(2026-12-14: `replora-staging`, eu-central-1 (Frankfurt), created at P8.8 on 2026-12-01. P18.2–P18.5 and S‑44 are verified on it: pooler 6543/5432, migrations at `0016 (head)`, RLS on all 22 tables with `replora_owner`/`replora_app`, Data API off, a private bucket, and D12 backups proven.)*
@@ -373,9 +392,9 @@ Goal: frozen domain models that both developers rely on.
 - [x] P18.4 RLS enabled on every table, no anon or authenticated policies, a dedicated DB role for the backend, and the app schema not exposed through the Data API. *(2026-12-11, staging: `scripts/staging/db_role.py` made `replora_app` and handed it all 22 tables; `0015` applied; `rls_check.py` as `replora_app`: `without_rls: none`, `other_owner: none`, `api_grants: none`; the app runs as `replora_app` on 6543 (`run_checks.py`: login 200, 6-node run SUCCEEDED, 50 MiB upload ready); Data API switched off in the dashboard (before that: 0 of 22 tables exposed, "Automatically expose new tables" off). CI Postgres: `test_rls.py` 8 and `test_staging_role.py` 4 passed.)*
 - [x] P18.5 `SupabaseStorage` implementation: private bucket, signed upload and download URLs (short TTL), a size limit on the bucket, and an allowed MIME list. *(2026-12-11, staging, `scripts/staging/storage_check.py --apply`: bucket `{public: False, file_size_limit: 52428800, allowed_mime_types: [application/octet-stream]}` = `BUCKET_SETTINGS`; download URLs 300 s. **Accepted limit:** Supabase fixes signed upload URLs at 7200 s, and the API can't shorten them. Each is single-use for one key, capped by the bucket (50 MiB, octet-stream), and `complete()` still checks the size and the real type.)*
 - [x] P18.6 Backups and point-in-time recovery reviewed (D12: Free plan, our own `pg_dump` backups). A data retention job is scheduled. *(2026-12-14: **reviewed:** staging is on the Free plan with no project backups and no PITR (Pro add-on); D12 agreed by both owners and merged (#443, `docs/backups.md`): our own encrypted `pg_dump` before every migration and at least weekly, last four kept, NFR‑10 recovery point ≤ 7 days, restore ≤ 4 h. **First backup** taken before `0016` (2026-12-13): `pg_dump` 17 exit 0, 102,492 bytes, `pg_restore --list` 22 tables, 7‑Zip AES‑256 `7z t` "Everything is Ok"; rehearsed restore into an empty DB in 5 s (Session 43). **Retention job:** `GET /api/internal/cron/housekeep` (#410, `CRON_SECRET`), `vercel.json` cron daily 03:00 UTC; proven on a staging preview: 200 with the housekeeping counts, then `/worker/step` 200 (the D9 kick); 404 without the secret. Vercel runs crons on production deployments only, so the first scheduled run is checked at go-live (P19.3). The restore drill itself is T18.7.)*
-- [ ] P18.7 Full test suite against staging Supabase (integration and E2E).
+- [ ] P18.7 Full test suite against staging Supabase (integration and E2E). *(The backend suite ran on 2026-12-14: 3442 passed, 2 failed, both fixed since (#468, #471). Open: the E2E suite.)*
 - [ ] P18.8 Load test against **staging** (Vercel + Supabase, real cold starts and pooler) for NFR‑1, NFR‑2 and NFR‑7. Compare with the localhost results, then tune or escalate D9.
-- [ ] Tests T18.* pass · Security S‑40, S‑44…S‑46 verified · **Gate G18**
+- [ ] Tests T18.* pass (open: T18.3, T18.5, T18.6) · Security S‑40, S‑44, S‑45 verified, S‑46 open (the 2026-12-21 backup is not encrypted yet) · **Gate G18**
 
 ### Phase 19 — Production II: Vercel deployment and go-live (M)
 - [ ] P19.1 Vercel projects: `frontend` (Next.js) and `backend` (FastAPI Python function), or a single project with `/api` routing. Preview deployments are used for PRs. **OCR models (Phase 16, #392):** `backend/models/` is git-ignored and production refuses to start without the two pinned OCR models, so every backend deploy first runs `uv run python -m app.ocr.models` in `backend/` (fetches and checks the SHA-256) and must ship `models/ocr/` in the function bundle; check on the first deploy that the CLI uploads them (`vercel inspect`, then `GET /api/v1/health` 200).
@@ -384,7 +403,7 @@ Goal: frozen domain models that both developers rely on.
 - [ ] P19.4 Security headers and CSP verified on the production address. HSTS. Until commercial launch the address is Vercel's `*.vercel.app` (TLS by Vercel, no custom domain); a custom domain comes with the commercial launch (D4).
 - [ ] P19.5 Production observability on Vercel Hobby (decision 2026-12-15; structured logs exist from P0.11): an **external uptime check** (a scheduled GitHub Actions workflow on `GET /api/v1/health`, 2 failures in a row open an issue), and the OpenRouter credit limit with its email (NFR‑12). Vercel Hobby and Supabase Free stop at their quotas instead of billing, so they need no spend alert. The 5xx and failed-run alerts wait for Pro (commercial launch); until then the daily housekeeping log and the runs table are checked by hand once a day.
 - [ ] P19.6 Smoke tests and the E2E suite against the production URL (phone, tablet and laptop projects).
-- [ ] P19.7 Rollback plan tested (instant rollback in Vercel, migration downgrade path).
+- [ ] P19.7 Rollback plan tested (instant rollback in Vercel, migration downgrade path). *(The migration path was rehearsed on 2026-12-25 on a copy of the 2026-12-21 backup, `docs/runbook.md`. Open: the Vercel rollback, and the downgrade on staging, T19.6.)*
 - [ ] P19.8 Go-live checklist signed off by both owners. It includes the P18.1 clean-up: drop the `replora_test` database; delete the staging accounts, runs, audit rows and bucket objects; take a D12 backup before every production migration and rehearse it first on local Postgres 17 restored from that backup. It also checks that the backend deploy ran `python -m app.ocr.models` and ships the OCR models (P19.1).
 - [ ] Tests T19.* pass · Security S‑80…S‑85 verified · **Gate G19 (production release)**
 
@@ -423,7 +442,7 @@ Every foreign key is indexed. Every list query uses `(workspace_id, created_at D
 ## 7. Caching and loading strategy
 - **Browser caching:** Next.js static assets are fingerprinted, so they get `Cache-Control: public, max-age=31536000, immutable`. Fonts are self-hosted through `next/font`. API GETs use `ETag` with 304 revalidation. User data is `private, no-cache`. The operation registry is `public, max-age=3600, stale-while-revalidate=86400`. Downloads are signed URLs and are never cached publicly.
 - **Client cache:** TanStack Query with per-resource `staleTime` (runs in progress: 0 with polling; finished runs: 5 min; operations: 1 h). Mutations invalidate precisely.
-- **Skeleton loading:** every data route has a `loading.tsx` skeleton that matches the final layout, so layout shift (CLS) stays ≈ 0. Components fetching data inside a page use Suspense with a matching skeleton. Skeletons respect reduced motion (no shimmer, static tint).
+- **Skeleton loading:** every data route the browser reads (the server-read pages have none, `design.md` §8) has a `loading.tsx` skeleton that matches the final layout, so layout shift (CLS) stays ≈ 0. Components fetching data inside a page use Suspense with a matching skeleton. Skeletons respect reduced motion (no shimmer, static tint).
 - **Indexes:** §6. They are verified by a test (T4.6) and by `EXPLAIN` in Phase 17.
 
 ---

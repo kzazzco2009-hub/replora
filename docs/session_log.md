@@ -32,7 +32,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 1. **The owner approves six PRs, in this order** (table below). Merge each once it is approved at its head with CI green (merge commit, `--match-head-commit`). After #532 merges, set the base of #540 to `main`, then #541, then #542.
 2. Close #218, #219 and #370 once #539 merges, and #217 if the owner agrees (asked on #1, 8070219834).
 3. **Operations v2, what is left:** the "add a step" editor (owner: later), so a person without the AI planner can chain steps; scheduled runs (needs a decision about where the files come from). Step 4 is dropped.
-4. **Phase 18 and 19:** see "Waiting on people". Staging needs Replora resumed in Supabase.
+4. **Phase 18 and 19:** see "Waiting on people". Staging needs Replora resumed in Supabase. Then, as `replora_owner`, upgrade it from `0016` to `0017` (rehearsed, `docs/runbook.md`) before the next deploy.
 
 ### Open PRs
 | PR | Branch | What |
@@ -42,7 +42,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 | **#532** | `test/p17-4-lighthouse-ci` `d837baf8` | Phone pages in 0.9 s, Lighthouse enforced in CI, early typing kept safe; contains #538 and #539 |
 | **#540** | `feat/ops-step1-templates` `b21efdc0` | Operations v2 Step 1: seven tasks (clean, filter, sort, dedupe, choose, split, join) |
 | **#541** | `feat/ops-step2a` `d8dc575f` | Step 2a: lookup, total by group, pivot; row lineage for CSV results |
-| **#542** | `feat/ops-step2b` `9985897c` | Step 2b: calculated column; step settings on the review page |
+| **#542** | `feat/ops-step2b` `7f745461` | Step 2b: calculated column; step settings on the review page |
 | #217, #218, #219, #370 | | Old drafts, to close (item 2) |
 
 ### Waiting on people
@@ -107,7 +107,7 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 15 Formats B | 5/5 (#272 `00a05698`; ticks #454) | 4/4 | S‑41, S‑42 | ☑ G15 2026-12-12 (Developer A) |
 | 16 Formats C | done | done; the check on real pages is T19.11 | S‑43 | ☑ G16 2026-12-25 (Developer A) |
 | 17 Hardening | done (#532, #539) | done | Phase 17 notes in `security.md`; S‑47 accepted risk | ☑ G17 2026-12-25 (Developer A; ticks in #532) |
-| 18 Supabase | 4/8 on `main` (P18.2–P18.5); P18.6 waits #443; P18.7 staging run done 2026-12-14 (3442 passed, 2 failed: #468 test fix, T5.11 timing finding open), P18.8 (#446 merged) waits the load test; P18.1 production | 3/7 (T18.1, T18.2, T18.4) | S‑40, S‑45 verified on staging; S‑44 merged (#445), staging run pending; S‑46 #444 | ☐ |
+| 18 Supabase | 6/8 (P18.7: backend suite done, E2E open; P18.8 load test open) | 4/7 (T18.3, T18.5, T18.6 open) | S‑40, S‑44, S‑45 verified; S‑46 waits for the encrypted backup | ☐ |
 | 19 Vercel | 0/8 (P19.2 mailer in #263) | 0/8 | 0/8 | ☐ |
 
 ## Moved to the archive
@@ -144,6 +144,8 @@ Developer A: "finish phase 11 too completely".
 - **#542:** `compute_column` with our own parser; security review in `docs/ops_step2b_design.md` (by Claude, not an outside reviewer). Its tests found a silent rounding of numbers over 34 digits; now refused. **Also found: the review page never showed a step's settings**, so people approved conditions unseen; it does now. 805 backend and 499 frontend affected tests passed; `playwright test wizard early-input run-review keyboard overlays a11y` 287 passed.
 - **Lighthouse failed once on `6225e14f`** (51813916033: describe, English, phone, LCP 3.0 s). Lighthouse's `computeMedianRun` ignores LCP, so one odd run could count as the median. Now each number is the median of three runs and every run is printed; targets unchanged. Real throttling on this PC: 1.1 to 1.8 s in 10 runs. In the next two CI runs, 2 of 96 phone loads were about 3 s, the rest 1.3 s or less.
 - **Final heads, all green in CI and visual baselines:** `d837baf8`, `b21efdc0`, `d8dc575f`, `9985897c`. Lighthouse 51818793070 (#532) and 51818787739 (#542), 4 of 4 each. Browsers 51815351503 (#532 at `6225e14f`) and 51815357181 (#542 at `ec6f9f69`), 9 of 9 each; after those only tests, pictures and docs changed. The owner got the list on #1.
+- **Plan files brought up to date** (on #542 `7f745461`, copied to this branch): a phase status table, Operations v2 as O2.1 to O2.6, S‑40 and S‑45 recorded as verified. Open boxes are only in phases 18 and 19 and in O2.4 to O2.6.
+- **Migration `0017` rehearsed** on the 2026-12-21 backup in a temporary local Postgres 17 (removed after): upgrade, `alembic check` clean, downgrade, upgrade, about 2 s each; counts 10/10/26/10/60/67 and the runs unchanged; `db_findings` found nothing on 22 tables. The runbook's rollback table was missing `0017`; added.
 - The new planner eval cases were not run against a model (AI is off in production).
 
 ## Session 50 — 2026-12-24 (`.wt-own`, `.wt-nfr`, `.wt-tick`, `.wt-log`): #514 merged, all our PRs green, #520 and #521 opened
