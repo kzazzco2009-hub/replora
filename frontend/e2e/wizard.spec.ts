@@ -286,4 +286,65 @@ for (const { locale, viewport } of [
     const table = page.getByRole("table", { name: t("results.preview") });
     await expect(table.getByRole("row").nth(1)).toContainText("11.4");
   });
+
+  test(`a step added to a plan runs with it (${locale})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const t = translator(locale);
+    const go = steps(page, locale);
+    const params = "describe.params";
+    const field = (name: string) =>
+      page.getByRole("textbox", { name: t(`${params}.fields.${name}`) });
+    const save = page.getByRole("button", { name: t(`${params}.save`) });
+
+    await go.open();
+    await page
+      .getByLabel(t("upload.browse"))
+      .setInputFiles(fixture("orders.csv"));
+    await expect(
+      page.getByRole("listitem").filter({ hasText: "orders.csv" }),
+    ).toContainText(t("upload.ready", { type: "CSV" }));
+    await page.getByRole("button", { name: t("newRunWizard.next") }).click();
+    await page
+      .getByText(t("templates.calculate.title"), { exact: true })
+      .click();
+    await page
+      .getByRole("combobox", { name: t("templates.calculate.inputs.0") })
+      .click();
+    await page.getByRole("option", { name: "orders.csv" }).click();
+    await go.draft();
+
+    await field("compute_column_into").fill("with VAT");
+    await field("formula").fill("[amount] * 1.14");
+    await page
+      .getByRole("combobox", { name: t("describe.steps.step") })
+      .click();
+    await page
+      .getByRole("option", { name: t("operations.sort_rows.title") })
+      .click();
+    await page
+      .getByRole("button", { name: t("describe.steps.addButton") })
+      .click();
+    // The new step has the focus, and offers the column the formula makes.
+    const added = page.locator("#step-added_1");
+    await expect(added).toBeFocused();
+    for (const name of ["by", "numbers", "descending"]) {
+      await added
+        .getByRole("group", {
+          name: t(`${params}.fields.${name}`),
+          exact: true,
+        })
+        .getByRole("checkbox", { name: "with VAT" })
+        .check();
+    }
+    await save.click();
+    await expect(page.getByText(t(`${params}.saved`))).toBeVisible();
+
+    await go.review();
+    await go.approve();
+    await go.results();
+    const table = page.getByRole("table", { name: t("results.preview") });
+    const amounts = await table.locator("tbody tr").allInnerTexts();
+    const last = amounts.map((row) => Number(row.trim().split(/\s+/).at(-1)));
+    expect(last).toEqual([...last].sort((a, b) => b - a));
+  });
 }
