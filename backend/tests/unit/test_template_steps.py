@@ -14,6 +14,8 @@ STEPS = {
     "choose_columns": "select_columns",
     "split_column": "split_column",
     "join_columns": "merge_columns",
+    "summarize": "group_rows",
+    "pivot": "pivot_table",
 }
 ORDERS = FileFacts(label="orders.csv", format="csv", columns=[
     Column(name="name", kind="text"), Column(name="amount", kind="number"),
@@ -41,7 +43,8 @@ def test_only_the_users_choices_are_missing(template_id):
                validate(plan(template_id, [ORDERS]).definition, REGISTRY).errors}  # fmt: skip
     asked = {"clean": [], "dedupe": [], "filter": ["column", "test"], "sort": ["by"],
              "choose_columns": ["columns"], "split_column": ["column", "separator", "into"],
-             "join_columns": ["columns", "into"]}  # fmt: skip
+             "join_columns": ["columns", "into"], "summarize": ["by"],
+             "pivot": ["rows", "columns", "value"]}  # fmt: skip
     assert missing == {("PARAM_INVALID", field) for field in asked[template_id]}
 
 
@@ -56,7 +59,7 @@ def test_sort_knows_numbers_and_dates_so_10_never_comes_before_9():
     assert params(draft, "sort_rows") == {"numbers": ["amount"], "dates": ["due"]}
 
 
-@pytest.mark.parametrize("template_id", ["sort", "filter"])
+@pytest.mark.parametrize("template_id", ["sort", "filter", "summarize", "pivot"])
 def test_dates_are_rewritten_as_iso_before_they_are_compared(template_id):
     draft = plan(template_id, [ORDERS])
     assert params(draft, "normalize") == {"dates": ["due"]}
@@ -75,3 +78,27 @@ def test_a_scan_is_read_before_the_step():
     scan = ORDERS.model_copy(update={"format": "png", "reads": "scan"})
     ops = [n.operation.id for n in plan("clean", [scan]).definition.nodes]
     assert ops == ["ocr", "text_lines", "clean_text", "export_csv"]
+
+
+def lookup(table: list[Column], other: list[Column]):
+    files = [FileFacts(label="orders.csv", format="csv", columns=table),
+             FileFacts(label="customers.csv", format="csv", columns=other)]  # fmt: skip
+    return plan("lookup", files)
+
+
+def test_lookup_finds_the_key_that_is_unique_in_the_second_file():
+    many = Column(name="customer_id", kind="text")
+    draft = lookup([Column(name="order_id", kind="text", unique=True), many],
+                   [Column(name="customer_id ", kind="text", unique=True),
+                    Column(name="city", kind="text")])  # fmt: skip
+    assert params(draft, "lookup_columns") == {"key": "customer_id", "lookup_key": "customer_id "}
+    assert draft.warnings == []
+    errors = validate(draft.definition, REGISTRY).errors
+    assert [(e.code, e.params["field"]) for e in errors] == [("PARAM_INVALID", "columns")]
+
+
+def test_lookup_never_picks_a_key_that_repeats_in_the_second_file():
+    repeats = Column(name="customer_id", kind="text")
+    draft = lookup([repeats], [repeats])
+    assert params(draft, "lookup_columns") == {}
+    assert [w.code for w in draft.warnings] == ["KEY_NOT_FOUND"]

@@ -98,14 +98,20 @@ STEPS = {
     "choose_columns": "select_columns",
     "split_column": "split_column",
     "join_columns": "merge_columns",
+    "summarize": "group_rows",
+    "pivot": "pivot_table",
 }
-"""The templates that read one file, run one table operation and export (operations v2 Step 1)."""
+"""The templates that read one file, run one table operation and export (operations v2)."""
+ISO_DATES = ("filter", "sort", "summarize", "pivot")
+"""The steps that read dates only as `YYYY-MM-DD`."""
 TWO_FILES = (ArtifactType.RAW_FILE, ArtifactType.RAW_FILE)
 TEMPLATES = {
     "reconcile": TemplateSpec("reconcile", "templates.reconcile.title",
                               "templates.reconcile.description", TWO_FILES, 2),
     "merge": TemplateSpec("merge", "templates.merge.title", "templates.merge.description",
                           TWO_FILES, 10),
+    "lookup": TemplateSpec("lookup", "templates.lookup.title", "templates.lookup.description",
+                           TWO_FILES, 2),
     **{name: TemplateSpec(name, f"templates.{name}.title", f"templates.{name}.description",
                           (ArtifactType.RAW_FILE,), 1) for name in STEPS},
     "extract_text": TemplateSpec("extract_text", "templates.extract_text.title",
@@ -127,6 +133,8 @@ def plan(template_id: str, files: list[FileFacts]) -> WorkflowDraft:
         raise ValueError(f"{template_id} needs {count} files")
     if template_id == "merge":
         return _merge(files)
+    if template_id == "lookup":
+        return _lookup(*files)
     if template_id in STEPS:
         return _step(template_id, files[0])
     if template_id == "extract_text":
@@ -225,6 +233,32 @@ def _merge(files: list[FileFacts]) -> WorkflowDraft:
                          warnings=_column_drift(files))  # fmt: skip
 
 
+def _lookup(table: FileFacts, lookup: FileFacts) -> WorkflowDraft:
+    """The second file's columns beside the first file's rows. The user picks which columns."""
+    (nodes, edges), (more_nodes, more_edges) = _read("table", table), _read("lookup", lookup)
+    unique = {_normal(c.name): c.name for c in lookup.columns if c.unique}
+    shared = [n for n in _shared(table, lookup, {"text", "number"}, unique=False)
+              if _normal(n) in unique]  # fmt: skip
+    key, warnings = _choose(shared, KEY_HINTS, PlannerCode.KEY_NOT_FOUND,
+                            PlannerCode.KEY_AMBIGUOUS,
+                            f"nodes/{len(nodes) + len(more_nodes)}/params/key")  # fmt: skip
+    params = {"key": key, "lookup_key": unique[_normal(key)]} if key else {}
+    definition = WorkflowDefinition(
+        nodes=[*nodes, *more_nodes,
+               Node(id="step", operation={"id": "lookup_columns", "version": 1}, params=params),
+               Node(id="export", operation={"id": "export_csv", "version": 1})],
+        edges=[*edges, *more_edges, _edge("table", "table", "step", "table"),
+               _edge("lookup", "table", "step", "lookup"),
+               _edge("step", "table", "export", "table")],
+        inputs=[_input("table_file", table, _first("table", table)),
+                _input("lookup_file", lookup, _first("lookup", lookup))],
+        outputs=[OutputContract(name="csv", artifact_type=ArtifactType.OUTPUT_FILE,
+                                source=PortRef(node_id="export", port="file"))],
+    )  # fmt: skip
+    said = Explanation(key="plans.lookup", params={"left": table.label, "right": lookup.label})
+    return WorkflowDraft(definition=definition, explanation=said, warnings=warnings)
+
+
 def _column_drift(files: list[FileFacts]) -> list[Issue]:
     """A `COLUMNS_DIFFER` warning for each file whose columns aren't the first file's."""
     first = {_normal(c.name): c.name for c in files[0].columns}
@@ -266,7 +300,7 @@ def _step(template_id: str, facts: FileFacts) -> WorkflowDraft:
         params = {key: columns for key, columns in read_as.items() if columns}
     nodes, edges = _read("file", facts)
     last = "file"
-    if template_id in ("filter", "sort") and names["date"]:  # both compare ISO dates only
+    if template_id in ISO_DATES and names["date"]:
         nodes.append(Node(id="dates", operation={"id": "normalize", "version": 1},
                           params={"dates": names["date"]}))  # fmt: skip
         edges.append(_edge(last, "table", "dates", "table"))

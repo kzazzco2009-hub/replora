@@ -177,7 +177,7 @@ Both endpoints are **public**: no session is needed, and the answer is the same 
 - `Column = {name, type: "string"|"decimal"|"integer"|"date"|"boolean", nullable: bool}`
 - `RunSummary = {id, state, title, created_at, finished_at?, summary?}`
 - `OutputArtifact = {id, name, type, format, size, row_count?, created_at}`
-- `Lineage = {sources: [{file_id, member_path?, row, page?}], operations: [{id, version}]}`
+- `Lineage = {sources: [{file_id, member_path?, row, page?}], sources_total?, operations: [{id, version}]}` (`sources_total` is set when a row was made from more source rows than the 100 listed; table exports have lineage too since Operations v2 Step 2a)
 - `AuditEvent = {id, actor_id, action, target_type, target_id, created_at}` (§3)
   - `action`: `workspace.created`, `member.invited`, `member.invitation_revoked`, `member.joined`, `member.role_changed`, `member.removed`, `file.uploaded`, `file.downloaded`, `file.deleted`, `workflow.saved`, `workflow.deleted`, `run.created`, `run.approved`, `run.cancelled`, `output.downloaded`, `planner.called`. Auth events (login, logout, reset) are audited too (P5.7) but have no workspace, so this endpoint never returns them.
   - `target_type`: `workspace`, `invitation`, `member` (`target_id` is the user id), `file`, `workflow`, `draft`, `run`, `output`.
