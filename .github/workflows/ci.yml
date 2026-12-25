@@ -159,6 +159,7 @@ jobs:
           LEGAL_OPERATOR_NAME: Example Operator
           LEGAL_OPERATOR_COUNTRY: Exampleland
           LEGAL_CONTACT_EMAIL: legal@example.invalid
+          BACKEND_ORIGIN: http://localhost:8000
       - name: Page size budget (NFR-8)
         run: pnpm -C frontend run budgets
       - name: Build output check (S-01, S-74, S-84)
