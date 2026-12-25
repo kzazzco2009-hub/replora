@@ -227,7 +227,7 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 - [x] T11.4 With reduced motion, no non-essential animation runs (Playwright `reducedMotion: 'reduce'`). *(#354 `reduced-motion.spec.ts` in the same 250-pass run)*
 - [ ] T11.5 Screen-reader smoke test (NVDA on Windows, VoiceOver on iOS) for the wizard and results.
 - [x] T11.6 Visual regression baselines (Playwright screenshots) are committed for the matrix in P11.1. *(#355: `pnpm e2e:visual` 145 passed, twice, no diffs)*
-- [ ] T11.7 Usability sessions (≥ 3): task success ≥ 90 % for "reconcile two files" without help.
+- **T11.7** Usability sessions with people: moved to **T19.9**, before go-live (decision 2026-12-25).
 
 ## Phase 12 — AI planner
 - [x] T12.1 The planner output is always validated. Invalid model output gives a clear error plus a fallback, and it never reaches approval unvalidated.
@@ -260,7 +260,7 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 
 ## Phase 16 — Images and OCR
 - [x] T16.1 Decompression bomb (> 20 MP) is rejected before decode. Truncated image gives a clean error. *(2026-12-24, `main` `827d8e02`: `test_detect_images.py::test_too_many_pixels_are_refused_before_decode`, `::test_a_truncated_jpeg_is_corrupt`; inside a PDF: `test_ocr_operation.py::test_a_page_image_over_20_megapixels_is_refused_before_decode`)*
-- [x] T16.2 EXIF (GPS) is stripped from any image output. *(No operation writes an image, so no EXIF can reach an output; the test fails if one is ever added: `test_ops_registry.py::test_no_operation_writes_an_image`)*
+- [x] T16.2 EXIF (GPS) is stripped from any image output. *(No operation writes an image, so no EXIF can reach an output; the test fails if one is ever added: `test_ops_registry.py::test_no_operation_writes_an_image`. The review screen's page image: `test_scan_image.py::test_a_photo_is_upright_and_carries_no_metadata`)*
 - [x] T16.3 OCR holdout set: AR and EN accuracy ≥ the agreed thresholds. Low confidence gives NEEDS_REVIEW. *(Holdout on the shipping engine: CER AR 3.97 % (≤ 8 %), EN 0.03 % (≤ 3 %); 15 Arabic phone photos: mean 2.36 % (session log, Session 47, #1 7716679118). CI: `test_ocr_engine.py`, `test_ocr_operation.py::test_low_confidence_lines_name_their_pages`, `test_document_pipelines.py::test_a_scan_read_as_arabic_always_stops_for_review`. The real-page set of D6 stays a launch condition)*
 - [x] T16.4 OCR page limit: 20 pages OK, 21 fail. *(`test_ocr_operation.py::test_20_pages_pass_and_21_fail_before_any_is_read`; one `ocr` node per plan: `test_validator_limits.py::test_one_ocr_node_per_plan`)*
 
@@ -292,3 +292,4 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 - [ ] T19.6 Rollback drill: deploy the previous build in under 5 minutes. A migration downgrade is tested on staging.
 - [ ] T19.7 The uptime check fires: with the health URL pointed at a 404 path, two scheduled runs in a row open an issue, and the next good run closes it. (The 5xx and failed-run alerts are drilled when production moves to Pro; decision 2026-12-15.)
 - [ ] T19.8 The uptime check runs every 5 minutes on the production URL, and the OpenRouter credit limit and its email are set and tested (NFR‑9, NFR‑12).
+- [ ] T19.9 Usability sessions with at least 3 people who did not build the product (AR and EN): task success ≥ 90 % for "reconcile two files" without help (was T11.7; `docs/frontend/t11-7-usability-kit.md`). Required before go-live.

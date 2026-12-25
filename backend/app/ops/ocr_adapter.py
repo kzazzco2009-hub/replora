@@ -64,9 +64,23 @@ def ocr(
     return Document(blocks, source=source), _warnings(low, arabic, empty)
 
 
+def page_image(data: bytes, kind: str, number: int) -> Image.Image | None:
+    """One page as `ocr` saw it, for the review screen; None without an image (P16.4)."""
+    if kind != "pdf":
+        return _upright(data) if number == 1 else None
+    from pypdf import PdfReader  # loads only for a PDF (NFR-13)
+
+    pages = PdfReader(io.BytesIO(data)).pages
+    return _largest_image(pages[number - 1], number) if number <= len(pages) else None
+
+
+def _upright(data: bytes) -> Image.Image:
+    return ImageOps.exif_transpose(Image.open(io.BytesIO(data)))
+
+
 def _pages(data: bytes, kind: str) -> Iterator[tuple[int, Image.Image | None]]:
     if kind != "pdf":
-        yield 1, ImageOps.exif_transpose(Image.open(io.BytesIO(data)))
+        yield 1, _upright(data)
         return
     from pypdf import PdfReader  # loads only for a PDF (NFR-13)
 
@@ -90,8 +104,12 @@ def _largest_image(page, number: int) -> Image.Image | None:
     if sizes[name] > MAX_PIXELS:
         raise OperationError("OCR_IMAGE_TOO_LARGE", page=number, pixels=sizes[name],
                              limit=MAX_PIXELS)  # fmt: skip
+    from pypdf import apply_configuration  # loads only for a PDF (NFR-13)
+
     try:
-        return page.images[name].image
+        # pypdf counts 4 bytes per colour pixel, and stops at 18.75 MP by default.
+        with apply_configuration(image_maximum_buffer_size=4 * MAX_PIXELS):
+            return page.images[name].image
     except (OSError, ValueError) as error:
         raise OperationError("OCR_INVALID", page=number) from error
 

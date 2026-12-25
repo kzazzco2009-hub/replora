@@ -212,7 +212,7 @@ function Preview({ location }: { location: OutputLocation }) {
           onChange={(event) =>
             setDraft({ source: urlKey, value: event.target.value })
           }
-          className="min-h-11 rounded-control border border-line px-3 focus-visible:outline-2 focus-visible:outline-focus-ring"
+          className="min-h-11 w-full rounded-control border border-line px-3 sm:w-auto focus-visible:outline-2 focus-visible:outline-focus-ring"
         />
       </div>
       <p role="status" aria-live="polite">

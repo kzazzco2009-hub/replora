@@ -88,6 +88,8 @@ TABLE: dict[tuple[str, str], str | Permission] = {
     ("POST", f"{_runs}/resolve"): P.RUNS_APPROVE,
     ("POST", f"{_runs}/cancel"): P.RUNS_CANCEL,
     ("GET", f"{_runs}/outputs"): P.RUNS_READ,
+    ("GET", f"{_runs}/scan"): P.RUNS_READ,
+    ("GET", f"{_runs}/scan/pages/{{page}}/image"): P.RUNS_READ,
     ("GET", f"{_out}/download"): P.RUNS_READ,
     ("GET", f"{_out}/preview"): P.RUNS_READ,
     ("GET", f"{_out}/rows/{{row}}/lineage"): P.RUNS_READ,

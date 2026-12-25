@@ -107,7 +107,7 @@ Each project runs in `ar` and `en` and in `light` and `dark`, through the test p
 - [x] T11.4 With `reducedMotion: 'reduce'`, no non-essential animation runs and skeletons are static. *(2026-12-10: the same 226-pass run, `reduced-motion.spec.ts` on all 25 screens in English, light; skeletons use `motion-reduce:animate-none`)*
 - [ ] T11.5 Screen-reader smoke test (NVDA on Windows, VoiceOver on iOS) for the wizard and results. Run state changes are announced politely.
 - [x] T11.6 Visual regression baselines are committed for the 12-shot matrix of every screen. *(same test ticked in `docs/testing.md`)*
-- [ ] T11.7 Usability sessions (≥ 3 people): task success ≥ 90 % for "reconcile two files" without help.
+- **T11.7** Usability sessions with people: moved to **T19.9**, before go-live (decision 2026-12-25).
 
 ## F9 — AI planner UI (Phase 12)
 - [x] T12.U1 The "What will be sent to AI" disclosure matches `ai_disclosure`. The consent toggle is off by default and is sent as `share_samples`. *(`describe-ai.test.tsx`, `planner-explanation.test.tsx`; 2026-12-24, `main` `d76a253d` plus the sign-out fix: 29 unit files, 656 passed)*

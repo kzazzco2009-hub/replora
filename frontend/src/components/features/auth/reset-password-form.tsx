@@ -42,7 +42,7 @@ export function ResetPasswordForm() {
         <FormAlert title={t("auth.resetPassword.missingTokenBody")} />
         <Link
           href="/forgot-password"
-          className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-petrol hover:underline"
+          className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-petrol underline"
         >
           {t("auth.resetPassword.toForgotPassword")}
         </Link>
@@ -58,7 +58,7 @@ export function ResetPasswordForm() {
         </p>
         <Link
           href="/sign-in"
-          className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-petrol hover:underline"
+          className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-petrol underline"
         >
           {t("auth.resetPassword.toSignIn")}
         </Link>
@@ -150,7 +150,7 @@ export function ResetPasswordForm() {
         {tokenInvalid ? (
           <Link
             href="/forgot-password"
-            className="inline-flex min-h-11 items-center text-sm text-ink-muted hover:underline"
+            className="inline-flex min-h-11 items-center text-sm text-ink-muted underline"
           >
             {t("auth.resetPassword.toForgotPassword")}
           </Link>
