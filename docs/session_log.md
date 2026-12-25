@@ -24,14 +24,14 @@ Add one entry per session, newest at the top. For each step, record what was don
 
 **Who does what (since 2026-12-24, #1 8030221878 and 8030613113):** Developer A writes all code, frontend and backend. The other developer (`kzazzco2009-hub`, "the owner", the only repo admin) keeps product decisions, looks at each new screen before it merges, and is the second reviewer. Developer A told Claude to go ahead without asking, to submit Developer A's approvals, and to merge once a PR is approved at head with CI green. **Our own PRs always need the owner's approval** (ruleset 28143100); never work around it.
 
-**Progress (`main` `ca660004`, CI green):** boxes on this branch, gates included. Not on `main` yet: P17.7 and T17.7 (ticked here); P16.4, S‑43 and T16.U1 (built and tested; the same lines are in #530, which **still waits for the owner's look and approval**: untick if they ask for changes); and T0.2, T0.3, T0.5, T0.F1 in `docs/frontend/testing.md`.
+**Progress (`main` `ca660004`, CI green):** boxes on this branch, gates included. Not on `main` yet: P17.7 and T17.7 (ticked here); P16.4, S‑43 and T16.U1 (built and tested; the same lines are in #530, which **still waits for the owner's look and approval**: untick if they ask for changes); P11.3 (built and tested, in #533, waits for the owner); and T0.2, T0.3, T0.5, T0.F1 in `docs/frontend/testing.md`.
 
 | | Done | Total | % |
 |---|---|---|---|
-| Plan steps (`plan.md`) | 149 | 170 | 87.6 % |
+| Plan steps (`plan.md`) | 150 | 170 | 88.2 % |
 | Tests (`testing.md`) | 146 | 161 | 90.7 % |
 | Security (`security.md`) | 65 | 72 | 90.3 % |
-| **All** | **360** | **403** | **89.3 %** |
+| **All** | **361** | **403** | **89.6 %** |
 
 ### Next step (in this order)
 **Merge rule (owner, #1, 2026-12-24 19:13 UTC):** Developer A may merge any PR approved at its head with CI green; no separate "merge" is needed. Ask the owner first for: money or account and admin settings, the legal pages' operator details (never on GitHub), going live, and real customer data.
@@ -39,14 +39,14 @@ Add one entry per session, newest at the top. For each step, record what was don
 1. **First, look for the owner's answer on #1** to 8048791730 (none yet; ruleset still needs 1 approval). If they set the approvals to 0 **and** write that Developer A may merge and close gates alone: record it in `docs/decisions.md`, then merge. If not, the PRs below wait for their review.
    **P16.4 stack, bottom up: #527 → #529 → #530**, each when approved at its head with CI green. After one merges, point the next at `main` (that dismisses its approval) and ask the owner again on #1. The owner looks at the new screen in #530 first. **#528** (PDF bug) and **#531** (test only) can merge any time; #528 touches `ocr_adapter.py` like #529, and the two merge cleanly. Before merging several, merge them together locally and run typecheck, tests and build.
 2. Once #530 is merged, gate **G16** is ready for both developers. ("Browsers" run 51666253277 on #530: 9 of 9 jobs green, on `940b1608`, before the label change in `4e790e92`.)
-3. **Gates G9 and G10** (both developers): #516 is in, T10.1 is ticked.
+3. **Gates G9, G10 and G11:** Developer A approved all three (2026-12-25). They are joint gates, so the **owner's approval is still missing**: asked on #1 (8049715582) for G9 and G10. When it comes, record it in `docs/decisions.md` and tick the gate lines. **G11** also needs people first: P11.5, T11.5, T11.7.
 4. **P17.4 (current work, does not need the owner):** `.wt-tick`, branch `test/p17-4-lighthouse-ci`, #532 (draft, CI green). Done: `lighthouse.yml` (4 jobs, median of 3), upload and settings added to the audit, and a baseline. No product code changed yet. To do:
    a. Phone LCP < 2.5 s (now 3.2 to 3.9 s on 12 of 16 pages). Likely cause: the largest text appears only after hydration, and often the API reply. So put it in the server's HTML, a failing test first. Per page: home, the lists; describe, the template descriptions; upload AR, the file limits line; review, the plan fingerprint; progress, the heading or status; results EN, "Reconciliation summary"; settings, the digits hint.
    b. CLS on describe: 0.07, target 0.05.
    c. Decide how to count JS. Lighthouse's "JS KB" (201 to 256 on signed-in pages) includes chunks fetched later; NFR‑8 is *initial* JS, which `pnpm budgets` already enforces in CI. Don't fail on both without settling this.
    d. Make the workflow fail below the targets, update `docs/frontend/lighthouse.md`, tick P17.4 and T17.3 with evidence, rewrite the PR text, mark it ready.
-   Fonts are already self-hosted (`next/font`) and cache headers already right (`e2e/cache-headers.spec.ts`). Then **P11.3** (screen critique round).
-5. **On a quiet computer:** run `results-large` again (100k rows, "next page" under 1 s). It fails on `main` too; most of the time is the API request.
+   Fonts are already self-hosted (`next/font`) and cache headers already right (`e2e/cache-headers.spec.ts`). P11.3 is done (Session 50).
+5. **`results-large` is not a blocker:** it passes on Linux in all three browsers (run 51666253277: 351 to 701 ms, limit 1 s) and fails only on this PC. **Visual baselines** for describe, run progress, runs and members must be made again on Linux (`frontend/e2e/visual/README.md`).
 6. **Judge WebKit only on Linux** (`browsers.yml`): on Windows it skips links with Tab and reports `SameSite=Lax` as `None`, even on a bare page. If `auth-sizes` flakes again there, the page now shows a network message if the request was lost (#526).
 
 ### Open PRs
@@ -57,6 +57,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 | **#530** | `4e790e92` | P16.4 screen (**base #529**), ticks P16.4, S‑43, T16.U1 | owner looks at the screen (pictures: artifact `traces-chromium-3` of run 51666253277, until 2026-12-31) |
 | **#528** | `f4767295` | A colour PDF page of 18.75 to 20 MP crashed the `ocr` step | owner's review |
 | **#532** | `ec6e9372` | P17.4: Lighthouse in CI (**draft**) | us: LCP on phones |
+| **#533** | `a2a8c062` | P11.3: Dropdowns mirrored in Arabic, "View results" as the main button (branch `test/p11-3-round-3`) | owner looks at the screens |
 | **#531** | `ff0de865` | `narrow.spec.ts` flake in Firefox (test only) | owner's review |
 | #217, #218 → #219 → #370 | | Security headers; landing page and legal pages (drafts) | P17.8 legal open items |
 
@@ -73,7 +74,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
 2. Code: use a worktree, `git worktree add .wt-x <branch>`, then `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run python -m app.ocr.models`. Without the OCR models, 7 tests fail.
 3. Checks: `uv run pytest -q` and `uv run python -m app.export_openapi --check` in `backend/`; `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` in `frontend/`; for browser tests, `E2E_PRODUCTION=1` with `pnpm exec playwright test <names>` (ports 3000, 3001 and 8000 free).
-4. Worktrees on this PC (clean and pushed): **`.wt-tick`** #532 (current work), **`.wt-des`** #530 (also has the local #527 and #529 branches), `.wt-aud` (detached, old test merge), `.wt-ocr` (`spike/d6-rapidocr`, keep), `.wt-log` (old). Detached at merged work, free to reuse: `.wt-fe`, `.wt-p16`, `.wt-p177`, `.wt-own`, `.wt-nfr`, `.wt-zip`. #528 and #531 are on GitHub only as branches; add a worktree if they need a change.
+4. Worktrees on this PC (clean and pushed): **`.wt-tick`** #532 (current work), **`.wt-des`** #530 (also has the local #527 and #529 branches), **`.wt-aud`** `test/p11-3-round-3` (P11.3), `.wt-ocr` (`spike/d6-rapidocr`, keep), `.wt-log` (old). Detached at merged work, free to reuse: `.wt-fe`, `.wt-p16`, `.wt-p177`, `.wt-own`, `.wt-nfr`, `.wt-zip`. #528 and #531 are on GitHub only as branches; add a worktree if they need a change.
 5. Docker Desktop is used for local Postgres 17 (`replora-pg17`, port 55432, stopped; `docker start replora-pg17`; `TEST_DATABASE_URL=postgresql://replora:replora@127.0.0.1:55432/replora_test`), for `pg_dump`/`pg_restore` 17 (`postgres:17` image, `docs/backups.md`), and for ZAP/semgrep. Developer A's step files (outside git): `D:\Projects\18.7.md` (parts A–E), `D:\Projects\18.1.md`.
 6. This PC is often short of memory: use 2–3 vitest workers, and don't trust timing tests while other projects run.
 
@@ -163,6 +164,7 @@ Developer A: "check session_log.md and continue work".
 - **The owner's scan label suggestion** (#1, 19:13 UTC) had been missed; now in #530 (`4e790e92`): fits 320 px, EN and AR, 470 unit tests and 9 browser tests passed.
 - **P17.4 baseline** (run 51681726776, median of 3): accessibility and best practices 100 on all 8 screens; desktop 99 to 100. **Phone misses:** LCP 3.2 to 3.9 s on 12 of 16 pages (target 2.5); performance 86 to 89 on describe, review and results EN; CLS 0.07 on describe. Cause, from the reports: the largest text appears only after hydration and the API reply. Where it is in the server's HTML, LCP is 0.9 s (sign-in, upload EN, results AR).
 - **Branch clean-up (2026-12-25):** 45 local branches deleted, each merged on GitHub; local `main` moved to `ca660004`. Kept: the open PRs' branches, this log branch, `spike/d6-rapidocr`, and the owner's four PR branches on GitHub. **Ticks:** T0.F1's test run again (352 tests in 5 files passed); T0.2, T0.3 and T0.5 were proven long ago and only the frontend copy was behind.
+- **P11.3 round (2026-12-25):** 300 shots, all 25 sheets looked at. 2 medium findings (dropdown not mirrored in Arabic; "View results" not obvious) and C-12 fixed, red first (7 failed). Unit: 1965 passed and 2 failed for a missing test provider, then the 4 files involved 54 passed; browser `golden-flow keyboard members onboarding narrow` 85 passed; budgets 0 over. 7 low findings open.
 - **Test speed:** the integration suite takes 9 minutes in one process; split over two processes beside the unit tests, all of it takes 6.
 
 ## Session 49 — 2026-12-24 (`D:\Projects\replora`, `.wt-fe`, `.wt-nfr`, `.wt-log`): frontend takeover proposed, #492 and #432 merged, frontend PRs collapsed
