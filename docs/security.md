@@ -118,7 +118,7 @@ Reference frameworks: **OWASP Top 10:2025**, OWASP ASVS 5 (Level 2 target), OWAS
 | drafts.create / workflows.save | ✔ | ✔ | ✔ | — |
 | drafts.read / workflows.read | ✔ | ✔ | ✔ | ✔ |
 | runs.create / runs.approve / runs.cancel | ✔ | ✔ | ✔ (approve and cancel: own runs) | — |
-| runs.read (runs, events, outputs) | ✔ | ✔ | ✔ | ✔ |
+| runs.read (runs, events, outputs, scan) | ✔ | ✔ | ✔ | ✔ |
 | audit.read | ✔ | ✔ | — | — |
 
 Not a member gives 404 `NOT_FOUND`. A member without the permission gives 403 `PERMISSION_DENIED`. No session gives 401 `UNAUTHENTICATED`.

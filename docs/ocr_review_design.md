@@ -1,6 +1,6 @@
 # P16.4 design: the OCR review screen, with the page image beside the text
 
-Status: **proposed** (Developer A, 2026-12-24). It adds two endpoints to the frozen v1 contract, so it is a Change Request (`api_contract.md` §9) and needs both developers before any code.
+Status: **accepted** by both developers (#518, 2026-12-24). It adds two endpoints to the frozen v1 contract, so PR 1 is a Change Request (`api_contract.md` §9).
 
 Sources: `decisions.md` D6 (2026-12-08: the review shows the whole page, not only the low lines; 2026-12-14: every Arabic page goes to review, with the page image beside the text); `ocr_design.md` decisions 4 and 9; `security.md` S‑43 and S‑61.
 
@@ -45,7 +45,7 @@ Two new endpoints and three new schemas (`Scan`, `ScanPage`, `ScanLine`). Nothin
 
 Then P16.4, S‑43 and G16 can close.
 
-## Questions for the owner
-1. Is "continue or cancel" enough for v1 (decision 5), or must users be able to correct a line before launch?
-2. Is one page at a time right, or do you prefer all pages in one scroll?
-3. Wording of the mark on a weak line: "Low confidence" / «ثقة منخفضة»?
+## Answers from the owner (#518, 2026-12-24)
+1. "Continue or cancel" is enough for v1.
+2. One page at a time.
+3. The mark on a weak line: "Low confidence" / «ثقة منخفضة».
