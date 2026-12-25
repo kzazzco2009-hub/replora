@@ -608,5 +608,31 @@
         "content": "الفرع,المنتج,التاريخ,المبلغ\nالقاهرة,قلم,2026-01-05,10\nالجيزة,كتاب,2026-02-07,25\nالقاهرة,كتاب,2026-02-09,30\n"
       }
     ]
+  },
+  {
+    "id": "en-41",
+    "locale": "en",
+    "target": "compute_column",
+    "prompt": "Add 14% VAT and a total column to the invoices.",
+    "files": [
+      {
+        "label": "invoices.csv",
+        "format": "csv",
+        "content": "invoice,amount\nI-1,100\nI-2,250.50\n"
+      }
+    ]
+  },
+  {
+    "id": "ar-42",
+    "locale": "ar",
+    "target": "compute_column",
+    "prompt": "اكتب \"متأخر\" أمام كل دفعة وصلت بعد أكثر من 30 يومًا من تاريخ الفاتورة.",
+    "files": [
+      {
+        "label": "الفواتير.csv",
+        "format": "csv",
+        "content": "الفاتورة,تاريخ الفاتورة,تاريخ الدفع\nف-1,2026-01-05,2026-03-01\nف-2,2026-02-07,2026-02-20\n"
+      }
+    ]
   }
 ]

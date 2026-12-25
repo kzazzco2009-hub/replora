@@ -111,7 +111,7 @@ Both endpoints are **public**: no session is needed, and the answer is the same 
 `artifact_type` is one of the 11 kinds (P1.1): `RawFile`, `ArchiveManifest`, `TabularArtifact`, `TextDocumentArtifact`, `PagedArtifact`, `PresentationArtifact`, `ImageArtifact`, `StructuredObjectArtifact`, `ValidationReport`, `ComparisonReport`, `OutputFile`. Ports connect only when the types match exactly.
 `Limits = {max_file_size, max_files_per_run, max_nodes, max_depth, max_fan_in, max_fan_out, workspace_quota}` (bytes and counts; today 50 MiB, 10, 30, 10, 10, 10, and the quota). The frontend reads limits from here and never hard-codes them.
 
-**Supported `params_schema` subset** (so the frontend can render a form from it): `string`, `integer`, `boolean`, `enum`, and `array` of strings. Decimals are `string` with a `pattern`. `x-replora-widget: "column"` means "pick a column from an input port". No `oneOf`, `anyOf` or `$ref`.
+**Supported `params_schema` subset** (so the frontend can render a form from it): `string`, `integer`, `boolean`, `enum`, and `array` of strings. Decimals are `string` with a `pattern`. `x-replora-widget: "column"` means "pick a column from an input port"; `x-replora-port` names that port when a step has two. `format: "formula"` is the formula language of `ops_step2b_design.md`; a formula that can't be read breaks the rule `format`. No `oneOf`, `anyOf` or `$ref`.
 
 ## 6. Drafts (planning and validation)
 | Method | Path | Body | Response |

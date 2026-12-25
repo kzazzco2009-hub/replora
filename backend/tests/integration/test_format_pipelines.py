@@ -172,6 +172,8 @@ SALES_COLUMNS = ["name", "phone", "amount", "due"]
     ("pivot", {"pivot_table": {"rows": "name", "columns": "due", "period": "month",
                                "value": "amount"}},
      ["name", "2026-02", "2026-03"], [["Mona  Adel", "", "999"], ["Omar Said", "1500", ""]]),
+    ("calculate", {"compute_column": {"into": "with VAT", "formula": "[amount] * 1.14"}},
+     [*SALES_COLUMNS, "with VAT"], [[" Mona  Adel ", "٠١٠١", "999", "2026-03-05", "1138.86"]]),
 ])  # fmt: skip
 def test_each_step_template_runs_to_its_csv(web, template, params, columns, rows):
     """Operations v2 Step 1 for template users (owner, #498 Q1). `rows` are the first ones."""
@@ -213,3 +215,10 @@ def first_output(web, run) -> tuple[list[list[str]], dict]:
     one = f"{outputs}/{web.get(outputs).json()[0]['id']}"
     rows = web.get(f"{one}/preview").json()["rows"]
     return [row["cells"] for row in rows], web.get(f"{one}/rows/0/lineage").json()
+
+
+def test_a_result_that_looks_like_a_spreadsheet_formula_is_escaped(web):
+    """S-37 holds for calculated cells too."""
+    params = {"compute_column": {"into": "x", "formula": 'if([a] = 1, "=1+1", "")'}}
+    run = run_template(web, [("a.csv", b"a,b\n1,2\n")], "calculate", params=params)
+    assert first_output(web, run)[0] == [["1", "2", "'=1+1"]]

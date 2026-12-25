@@ -18,10 +18,12 @@ from app.ops import outputs
 from app.ops.clean import clean_text
 from app.ops.columns import merge_columns, select_columns, split_column
 from app.ops.compare import compare
+from app.ops.compute import compute_column
 from app.ops.csv_adapter import parse_csv
 from app.ops.document import Document, lines_of, table_of
 from app.ops.docx_adapter import parse_docx
 from app.ops.filter import filter_rows
+from app.ops.formula import MAX_LENGTH
 from app.ops.group import group_rows, pivot_table
 from app.ops.json_adapter import parse_json
 from app.ops.lookup import lookup_columns
@@ -148,6 +150,9 @@ CONTRACTS = [
               ["rows", "columns", "value"], rows=COLUMN, columns=COLUMN,
               period=_enum("none", "day", "month", "year"), value=COLUMN,
               function=_enum("sum", "count", "average", "min", "max")),
+    _contract("compute_column", [("table", T.TABULAR, True)], [("table", T.TABULAR)],
+              ["into", "formula"], into={**TEXT, "pattern": r"\S"},
+              formula={**TEXT, "format": "formula", "maxLength": MAX_LENGTH}),
 ]  # fmt: skip
 REGISTRY = OperationRegistry(CONTRACTS)
 
@@ -306,6 +311,10 @@ def _pivot(inputs, params) -> Result:
     return _table("pivot_table", *pivot_table(Table.from_data(inputs["table"]), params))
 
 
+def _compute(inputs, params) -> Result:
+    return _table("compute_column", *compute_column(Table.from_data(inputs["table"]), params))
+
+
 def _append_zip(inputs, params) -> Result:
     archive = inputs["archive"]
     source = {k: v for k, v in archive.source.items() if k != "ops"}
@@ -405,5 +414,6 @@ HANDLERS: dict[tuple[str, int], Handler] = {
     ("lookup_columns", 1): _lookup,
     ("group_rows", 1): _group,
     ("pivot_table", 1): _pivot,
+    ("compute_column", 1): _compute,
     ("append_zip_tables", 1): _append_zip,
 }  # fmt: skip

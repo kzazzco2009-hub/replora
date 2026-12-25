@@ -100,9 +100,10 @@ STEPS = {
     "join_columns": "merge_columns",
     "summarize": "group_rows",
     "pivot": "pivot_table",
+    "calculate": "compute_column",
 }
 """The templates that read one file, run one table operation and export (operations v2)."""
-ISO_DATES = ("filter", "sort", "summarize", "pivot")
+ISO_DATES = ("filter", "sort", "summarize", "pivot", "calculate")
 """The steps that read dates only as `YYYY-MM-DD`."""
 TWO_FILES = (ArtifactType.RAW_FILE, ArtifactType.RAW_FILE)
 TEMPLATES = {

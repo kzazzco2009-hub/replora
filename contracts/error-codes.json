@@ -556,6 +556,9 @@
     "PIVOT_TOO_MANY_COLUMNS": {
       "description": "The pivot would have more value columns than allowed (operation failure; params.column, params.count, params.limit)."
     },
+    "FORMULA_UNREADABLE": {
+      "description": "The formula couldn't be worked out for some rows (a cell isn't a number or a date, or a division by zero); their new cells are empty (warning; params.column, params.count and params.rows, the first 20)."
+    },
     "OCR_LOW_CONFIDENCE": {
       "description": "Warning: some lines were read with low confidence (below 0.80); check the whole page (params.pages, params.count: lines)."
     },

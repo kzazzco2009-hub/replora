@@ -16,6 +16,7 @@ STEPS = {
     "join_columns": "merge_columns",
     "summarize": "group_rows",
     "pivot": "pivot_table",
+    "calculate": "compute_column",
 }
 ORDERS = FileFacts(label="orders.csv", format="csv", columns=[
     Column(name="name", kind="text"), Column(name="amount", kind="number"),
@@ -44,7 +45,7 @@ def test_only_the_users_choices_are_missing(template_id):
     asked = {"clean": [], "dedupe": [], "filter": ["column", "test"], "sort": ["by"],
              "choose_columns": ["columns"], "split_column": ["column", "separator", "into"],
              "join_columns": ["columns", "into"], "summarize": ["by"],
-             "pivot": ["rows", "columns", "value"]}  # fmt: skip
+             "pivot": ["rows", "columns", "value"], "calculate": ["into", "formula"]}  # fmt: skip
     assert missing == {("PARAM_INVALID", field) for field in asked[template_id]}
 
 
@@ -59,7 +60,7 @@ def test_sort_knows_numbers_and_dates_so_10_never_comes_before_9():
     assert params(draft, "sort_rows") == {"numbers": ["amount"], "dates": ["due"]}
 
 
-@pytest.mark.parametrize("template_id", ["sort", "filter", "summarize", "pivot"])
+@pytest.mark.parametrize("template_id", ["sort", "filter", "summarize", "pivot", "calculate"])
 def test_dates_are_rewritten_as_iso_before_they_are_compared(template_id):
     draft = plan(template_id, [ORDERS])
     assert params(draft, "normalize") == {"dates": ["due"]}
@@ -102,3 +103,17 @@ def test_lookup_never_picks_a_key_that_repeats_in_the_second_file():
     draft = lookup([repeats], [repeats])
     assert params(draft, "lookup_columns") == {}
     assert [w.code for w in draft.warnings] == ["KEY_NOT_FOUND"]
+
+
+def test_a_broken_formula_is_refused_before_anyone_approves_it():
+    definition = plan("calculate", [ORDERS]).definition
+
+    def errors(formula):
+        params = {"into": "total", "formula": formula}
+        nodes = [n.model_copy(update={"params": params}) if n.id == "step" else n
+                 for n in definition.nodes]  # fmt: skip
+        found = validate(definition.model_copy(update={"nodes": nodes}), REGISTRY).errors
+        return [(e.code, e.params) for e in found]
+
+    assert errors("[amount] *") == [("PARAM_INVALID", {"field": "formula", "rule": "format"})]
+    assert errors("[amount] * 1.14") == []
