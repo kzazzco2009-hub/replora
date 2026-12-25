@@ -139,7 +139,7 @@ export function MfaForm() {
         <button
           type="button"
           onClick={() => setUseRecovery((value) => !value)}
-          className="min-h-11 self-start text-sm font-medium text-petrol underline-offset-2 hover:underline"
+          className="min-h-11 self-start text-sm font-medium text-petrol underline underline-offset-2"
         >
           {useRecovery ? t("auth.mfa.useCode") : t("auth.mfa.useRecovery")}
         </button>
@@ -164,7 +164,7 @@ export function MfaForm() {
         <button
           type="button"
           onClick={() => router.replace(signInPath(locale, returnTo))}
-          className="min-h-11 self-start text-sm font-medium text-ink-muted underline-offset-2 hover:underline"
+          className="min-h-11 self-start text-sm font-medium text-ink-muted underline underline-offset-2"
         >
           {t("auth.mfa.back")}
         </button>

@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -88,6 +89,40 @@ describe.each([
     expect(
       screen.getByRole("link", { name: labels.openRun }).getAttribute("href"),
     ).toBe(`/${locale}/runs/${RUN_ID}`);
+  });
+
+  it("shows the scan above the questions only when an OCR warning stopped the run", async () => {
+    const scanHeading = { name: messages.scanReview.heading };
+    const stopped = (code: string) => ({
+      ...run,
+      state: "NEEDS_REVIEW",
+      review_issues: [
+        {
+          ...reviewQuestions[0],
+          code,
+          params: { ...reviewQuestions[0].params, pages: [1], count: 1 },
+        },
+      ],
+    });
+    server.use(
+      http.get(path, () => HttpResponse.json(stopped("OCR_ARABIC_REVIEW"))),
+    );
+    renderReview();
+    const heading = await screen.findByRole("heading", scanHeading);
+    const questions = screen.getByRole("heading", {
+      name: labels.answerQuestions,
+    });
+    expect(heading.compareDocumentPosition(questions)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    cleanup();
+
+    server.use(
+      http.get(path, () => HttpResponse.json(stopped("CSV_ROW_RAGGED"))),
+    );
+    renderReview();
+    await screen.findByRole("heading", { name: labels.answerQuestions });
+    expect(screen.queryByRole("heading", scanHeading)).toBeNull();
   });
 
   it("sends one approval for a double click", async () => {

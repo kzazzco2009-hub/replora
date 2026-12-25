@@ -22,6 +22,9 @@ Reference frameworks: **OWASP Top 10:2025**, OWASP ASVS 5 (Level 2 target), OWAS
 ---
 
 ## Phase 0 — Foundation
+**Phase 16 status** (2026-12-24):
+- [x] **S‑43:** 20 MP is checked before decode, for an uploaded image and for each page image of a PDF (T16.1). No operation writes an image; the review screen's page is re-encoded without EXIF, GPS or the photo's comment, sent `private, no-store`, and gone once the file is deleted (`test_scan_image.py`, `test_scan_api.py`, T16.2).
+
 | ID | Control | Implementation | Verify |
 |---|---|---|---|
 | S‑01 | **Secrets are never committed** | Root `.gitignore` is created before the first commit (`.env*` except `.env.example`). gitleaks runs in pre-commit and CI. The existing `OPENROUTER_API_KEY` is **rotated if it was ever shared or synced publicly** (the folder is on OneDrive). | T0.5, T0.6 |

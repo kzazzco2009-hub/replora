@@ -11,12 +11,16 @@ const STRINGS: Record<Lang, ErrorViewStrings> = {
   en: {
     heading: "Something went wrong",
     body: "Please try again. If this keeps happening, contact support with the reference below.",
+    bodyWithoutReference:
+      "Please try again. If this keeps happening, contact support.",
     retry: "Try again",
     reference: "Reference",
   },
   ar: {
     heading: "حدث خطأ غير متوقع",
     body: "من فضلك أعد المحاولة. إذا تكرر الخطأ، تواصل مع الدعم وأرسل الرقم المرجعي أدناه.",
+    bodyWithoutReference:
+      "من فضلك أعد المحاولة. إذا تكرر الخطأ، تواصل مع الدعم.",
     retry: "إعادة المحاولة",
     reference: "الرقم المرجعي",
   },
