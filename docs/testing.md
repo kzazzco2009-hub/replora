@@ -227,7 +227,7 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 - [x] T11.4 With reduced motion, no non-essential animation runs (Playwright `reducedMotion: 'reduce'`). *(#354 `reduced-motion.spec.ts` in the same 250-pass run)*
 - [ ] T11.5 Screen-reader smoke test (NVDA on Windows, VoiceOver on iOS) for the wizard and results.
 - [x] T11.6 Visual regression baselines (Playwright screenshots) are committed for the matrix in P11.1. *(#355: `pnpm e2e:visual` 145 passed, twice, no diffs)*
-- [ ] T11.7 Usability sessions (≥ 3): task success ≥ 90 % for "reconcile two files" without help.
+- **T11.7** Usability sessions with people: moved to **T19.9**, before go-live (decision 2026-12-25).
 
 ## Phase 12 — AI planner
 - [x] T12.1 The planner output is always validated. Invalid model output gives a clear error plus a fallback, and it never reaches approval unvalidated.
@@ -292,3 +292,4 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 - [ ] T19.6 Rollback drill: deploy the previous build in under 5 minutes. A migration downgrade is tested on staging.
 - [ ] T19.7 The uptime check fires: with the health URL pointed at a 404 path, two scheduled runs in a row open an issue, and the next good run closes it. (The 5xx and failed-run alerts are drilled when production moves to Pro; decision 2026-12-15.)
 - [ ] T19.8 The uptime check runs every 5 minutes on the production URL, and the OpenRouter credit limit and its email are set and tested (NFR‑9, NFR‑12).
+- [ ] T19.9 Usability sessions with at least 3 people who did not build the product (AR and EN): task success ≥ 90 % for "reconcile two files" without help (was T11.7; `docs/frontend/t11-7-usability-kit.md`). Required before go-live.
