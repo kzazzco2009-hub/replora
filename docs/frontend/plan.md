@@ -181,7 +181,7 @@ frontend/
 - [x] Tests T17.3, T17.7, T17.8
 
 ### Shared — Phase 19 production (frontend parts)
-- [ ] P19.1 Vercel frontend project with the `/api` rewrite to the production backend. Preview deployments for PRs, with deployment protection.
+- [ ] P19.1 Vercel frontend project with the `/api` rewrite to the production backend. *(The rewrite is built and used by every production browser test, 2026-12-25. Open: the project itself, and the visitor-address check in `docs/runbook.md`.)* Preview deployments for PRs, with deployment protection.
 - [ ] P19.4 Nonce-based CSP and security headers verified on the production domain.
 - [ ] P19.6 Smoke tests and the E2E suite on the production URL (phone, tablet and laptop × AR and EN).
 - [ ] Tests T19.F1–T19.F4 · Security S‑61, S‑66, S‑80…S‑82, S‑84 · **Gate G19 (joint)**

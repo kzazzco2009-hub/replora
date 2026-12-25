@@ -13,7 +13,7 @@ Needs the backend running at `http://localhost:8000` (see `../backend/README.md`
 
 ## The `/api` proxy
 
-In development, `next.config.ts` rewrites `/api/:path*` to `${BACKEND_ORIGIN ?? "http://localhost:8000"}/api/:path*`, so the browser calls the backend on the same origin as the frontend. This keeps cookies and CSRF simple (no CORS). Set `BACKEND_ORIGIN` to point at a different backend. There is no rewrite in production builds; the production proxy is handled by Vercel (P19.1).
+`next.config.ts` rewrites `/api/:path*` to `${BACKEND_ORIGIN}/api/:path*` (`http://localhost:8000` when it is not set), so the browser calls the backend on the same origin as the frontend. This keeps cookies and CSRF simple (no CORS). Set `BACKEND_ORIGIN` to point at a different backend. A production build needs it and stops without it; it is read at build time, so rebuild after changing it.
 
 ## Commands
 

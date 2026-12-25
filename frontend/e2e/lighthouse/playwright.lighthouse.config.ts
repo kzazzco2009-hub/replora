@@ -14,7 +14,7 @@ export default defineConfig({
   webServer: [
     backend!,
     {
-      command: "pnpm build && node e2e/lighthouse/serve.mjs",
+      command: "pnpm build && pnpm start",
       cwd: path.resolve(import.meta.dirname, "../.."),
       env: { BACKEND_ORIGIN: "http://localhost:8000", ...legalEnv },
       url: "http://localhost:3000/en/sign-in",

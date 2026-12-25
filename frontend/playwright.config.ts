@@ -47,9 +47,7 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: production
-        ? "pnpm build && node e2e/support/prod-server.ts"
-        : "pnpm dev",
+      command: production ? "pnpm build && pnpm start" : "pnpm dev",
       cwd: import.meta.dirname,
       env: { BACKEND_ORIGIN: "http://localhost:8000", ...legalEnv },
       url: "http://localhost:3000/en/sign-in",
