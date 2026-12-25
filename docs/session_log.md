@@ -20,57 +20,37 @@ Add one entry per session, newest at the top. For each step, record what was don
 ---
 
 ## Current status
-*State during Session 51 (2026-12-25). **Start the next session here.** The Session 50 version of this section is in git (`34578a72`).*
+*State at the end of Session 51 (2026-12-25). **Start the next session here.** Older versions of this section are in git.*
 
 **Who does what (since 2026-12-24, #1 8030221878 and 8030613113):** Developer A writes all code, frontend and backend. The other developer (`kzazzco2009-hub`, "the owner", the only repo admin) keeps product decisions, looks at each new screen before it merges, and is the second reviewer. Developer A told Claude to go ahead without asking, to submit Developer A's approvals, and to merge once a PR is approved at head with CI green. **Our own PRs always need the owner's approval** (ruleset 28143100); never work around it.
 
-**Progress (`main` `22002fc3`, CI green):** boxes on this branch, gates included. Not on `main` yet: gates G9 and G10 with their `decisions.md` rows, P17.7, T17.7 and T0.2, T0.3, T0.5, T0.F1 (all in #534); P16.4, S‑43 and T16.U1 (built and tested; the same lines are in #530, which **still waits for the owner's look and approval**: untick if they ask for changes); P11.3 (built and tested, in #533, waits for the owner).
+**Authority (owner approved #537, 2026-12-25):** Developer A may take any decision alone and records it in `docs/decisions.md`; the owner can withdraw this with a comment on #1. The `main` ruleset is unchanged: **every PR still needs one approval from the owner**, and Claude never works around it.
 
-| | Done | Total | % |
-|---|---|---|---|
-| Plan steps (`plan.md`) | 152 | 170 | 89.4 % |
-| Tests (`testing.md`) | 146 | 161 | 90.7 % |
-| Security (`security.md`) | 65 | 72 | 90.3 % |
-| **All** | **363** | **403** | **90.1 %** |
+**Progress:** #537 is on `main` (`8acaa851`). Phases 11, 16 and 17 are finished in code; G11, G16 and G17 were approved by Developer A on 2026-12-25, and their ticks are in #538 and #532. The owner's proposal "Operations v2" is built up to Step 2b (#540 to #542).
 
 ### Next step (in this order)
-**Merge rule (owner, #1, 2026-12-24 19:13 UTC):** Developer A may merge any PR approved at its head with CI green; no separate "merge" is needed. Ask the owner first for: money or account and admin settings, the legal pages' operator details (never on GitHub), going live, and real customer data.
-
-1. **Waiting for the owner** (asked on #1, 8063655869): approve **#529** again at `cd37d147` (its base moved to `main` when #527 merged; `main` + #529 is the tree tested in Session 51), review **#534** (docs), look at the screens of **#530** and **#533**. Merge each once approved at its head with CI green. #529 first, then point #530 at `main`.
-   Pictures for both PRs: Developer A drags them into a comment (the files were in the session's scratchpad; `pnpm e2e:shots` and `playwright test scan-review` make them again).
-   **Authority (owner, 8050235498):** the ruleset stays at 1 approval, and the second review stays.
-2. Once #530 is merged, gate **G16** is ready for both developers. ("Browsers" run 51666253277 on #530: 9 of 9 jobs green, on `940b1608`, before the label change in `4e790e92`.)
-3. **G11 (Phase 11): everything Claude can do is done**; findings and fixes in `docs/frontend/p11-critique.md` (#533). Still needed: P11.5 and T11.7 (3 or more people, `docs/frontend/t11-7-usability-kit.md`), T11.5 (NVDA and VoiceOver, `docs/frontend/t11-5-screen-reader-kit.md`), #533 merged, the owner's approval. Developer A approved in advance.
-   **#535** (ready, base #533): merge after #533.
-   **Copy questions Q1 to Q4 (#1, 8064642872)** from Claude's own walkthrough: once the owner answers, fix them, ideally before the sessions with real people.
-4. **P17.4 (next work, does not need the owner; about 1 to 2 hours of Claude's time, mostly test runs):** `.wt-tick`, branch `test/p17-4-lighthouse-ci`, #532 (draft, CI green). Done: `lighthouse.yml` (4 jobs, median of 3), upload and settings added to the audit, and a baseline. No product code changed yet. To do:
-   a. Phone LCP < 2.5 s (now 3.2 to 3.9 s on 12 of 16 pages). Likely cause: the largest text appears only after hydration, and often the API reply. So put it in the server's HTML, a failing test first. Per page: home, the lists; describe, the template descriptions; upload AR, the file limits line; review, the plan fingerprint; progress, the heading or status; results EN, "Reconciliation summary"; settings, the digits hint.
-   b. CLS on describe: 0.07, target 0.05.
-   c. Decide how to count JS. Lighthouse's "JS KB" (201 to 256 on signed-in pages) includes chunks fetched later; NFR‑8 is *initial* JS, which `pnpm budgets` already enforces in CI. Don't fail on both without settling this.
-   d. Make the workflow fail below the targets, update `docs/frontend/lighthouse.md`, tick P17.4 and T17.3 with evidence, rewrite the PR text, mark it ready.
-   Fonts are already self-hosted (`next/font`) and cache headers already right (`e2e/cache-headers.spec.ts`). P11.3 is done (Session 50).
-5. **`results-large` is not a blocker:** it passes on Linux in all three browsers (run 51666253277: 351 to 701 ms, limit 1 s) and fails only on this PC. Visual baselines: #535.
-6. **Judge WebKit only on Linux** (`browsers.yml`): on Windows it skips links with Tab and reports `SameSite=Lax` as `None`, even on a bare page. If `auth-sizes` flakes again there, the page now shows a network message if the request was lost (#526).
+1. **The owner approves six PRs, in this order** (table below). Merge each once it is approved at its head with CI green (merge commit, `--match-head-commit`). After #532 merges, set the base of #540 to `main`, then #541, then #542.
+2. Close #218, #219 and #370 once #539 merges, and #217 if the owner agrees (asked on #1, 8070219834).
+3. **Operations v2, what is left:** the "add a step" editor (owner: later), so a person without the AI planner can chain steps; scheduled runs (needs a decision about where the files come from). Step 4 is dropped.
+4. **Phase 18 and 19:** see "Waiting on people". Staging needs Replora resumed in Supabase.
 
 ### Open PRs
-| PR | Head | What | Waits for |
-|---|---|---|---|
-| **#529** | `cd37d147` | P16.4 backend | a new approval |
-| **#533** | `61fdf382` | P11.3: dialogs no longer covered by the page (high), low findings, dropdowns mirrored in Arabic | the owner's look, new copy and 3 small decisions (C-06, F-13b, F-14b) |
-| **#534** | `ceee8cc2` | Docs: G9, G10, P17.7, F0 tests | approval |
-| **#537** | `7ef1baaa` | All six PRs below in one, plus the request that Developer A decides alone | the owner's decision |
-| **#536** | `a2b67330` | Proposal: usability test with people moves to before go-live, T19.9 (base #534) | the owner's decision; merges after #534 |
-| **#535** | `30f72dc0` | Visual baselines on Linux (base #533) | approval; merges after #533 |
-| **#530** | `4e790e92` | P16.4 screen (**base #529**), ticks P16.4, S‑43, T16.U1 | 4 pictures in the PR, then the owner's look (raw: artifact `traces-chromium-3` of run 51666253277, until 2026-12-31) |
-| **#532** | `ec6e9372` | P17.4: Lighthouse in CI (**draft**) | us: LCP on phones |
-| #217, #218 → #219 → #370 | | Security headers; landing page and legal pages (drafts) | P17.8 legal open items |
+| PR | Branch | What |
+|---|---|---|
+| **#538** | `feat/p11-5-clear-results` `62a22012` | Results name the files; completes Phase 11 |
+| **#539** | `feat/p17-8-public-pages` `da634ee8` | Landing, privacy and terms pages (P17.8) |
+| **#532** | `test/p17-4-lighthouse-ci` `6225e14f` | Phone pages in 0.9 s, Lighthouse enforced in CI, early typing kept safe; contains #538 and #539 |
+| **#540** | `feat/ops-step1-templates` `09498beb` | Operations v2 Step 1: seven tasks (clean, filter, sort, dedupe, choose, split, join) |
+| **#541** | `feat/ops-step2a` `d0e3b987` | Step 2a: lookup, total by group, pivot; row lineage for CSV results |
+| **#542** | `feat/ops-step2b` `ec6f9f69` | Step 2b: calculated column; step settings on the review page |
+| #217, #218, #219, #370 | | Old drafts, to close (item 2) |
 
 ### Waiting on people
 | Who | What |
 |---|---|
-| **Owner** | #529, #534, #530 and #533 (the last two after the pictures); **#498 Q1**: how do template-only users reach the new operations (no more such operations until answered); the production frontend address; G17; the legal items of P17.8 |
-| **Developer A** (secrets with `Read-Secret` only, never in chat) | (1) **Encrypt the backup of 2026-12-21** (in the repo root) and delete the open copy; the next backup is due by 2026-12-28. (2) **Load test**, `D:\Projects\18.7.md` part E: P18.8, T18.3, T18.6. (3) Tests against the live DB: P18.7, T18.5. (4) **Production env vars** (P19.2, `docs/runbook.md`), then a production deploy. (5) OpenRouter credit limit (T19.8). (6) Rollback drill (T19.6), after (4) |
-| **Real people** | Usability test with 3 or more (P11.5, T11.7) and the screen-reader test (T11.5) |
+| **Owner** | Approve the six PRs above; look at the new copy and screens |
+| **Developer A** (secrets with `Read-Secret` only, never in chat) | (1) **Encrypt the backup of 2026-12-21** (in the repo root) into `Backups\replora` and delete the open copy; the next backup is due by 2026-12-28. (2) **Supabase:** Replora's project is paused (free plan, two active projects); decide which project to pause or upgrade, before the backup and any staging test. (3) Load test, `D:\Projects\18.7.md` part E: P18.8, T18.3, T18.6. (4) Tests against the live DB: P18.7, T18.5. (5) Production env vars (P19.2, `docs/runbook.md`) and the operator details for the legal pages, both only in the hosting environment. (6) OpenRouter credit limit (T19.8). (7) Rollback drill (T19.6) |
+| **Real people, before go-live** | Usability with 3 or more (T19.9), screen readers (T19.10), real pages for OCR (T19.11) |
 
 **Production (Vercel):** not live. The deployment `hfkuqlezg` is old, production has no env vars, and the housekeeping cron is not deployed. Order: P19.2 → P19.3 → P19.4–P19.7 (`docs/runbook.md`).
 
@@ -78,7 +58,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
 2. Code: use a worktree, `git worktree add .wt-x <branch>`, then `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run python -m app.ocr.models`. Without the OCR models, 7 tests fail.
 3. Checks: `uv run pytest -q` and `uv run python -m app.export_openapi --check` in `backend/`; `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` in `frontend/`; for browser tests, `E2E_PRODUCTION=1` with `pnpm exec playwright test <names>` (ports 3000, 3001 and 8000 free).
-4. Worktrees on this PC (clean and pushed): **`.wt-tick`** #532 (current work), **`.wt-des`** #530 (also has the local #527 and #529 branches), **`.wt-aud`** `test/p11-3-round-3` (#533), **`.wt-nfr`** `test/visual-baselines-linux` (#535), **`.wt-own`** `docs/gates-g9-g10` (#534), `.wt-ocr` (`spike/d6-rapidocr`, keep), `.wt-log` (old). Detached at merged work, free to reuse: `.wt-fe`, `.wt-p16`, `.wt-p177`, `.wt-zip`.
+4. **Worktrees in use (Session 51, clean and pushed): `.wt-fe` #538, `.wt-nfr` #539, `.wt-tick` #532, `.wt-ops` #540 to #542.** Older note: **`.wt-tick`** #532 (current work), **`.wt-des`** #530 (also has the local #527 and #529 branches), **`.wt-aud`** `test/p11-3-round-3` (#533), **`.wt-nfr`** `test/visual-baselines-linux` (#535), **`.wt-own`** `docs/gates-g9-g10` (#534), `.wt-ocr` (`spike/d6-rapidocr`, keep), `.wt-log` (old). Detached at merged work, free to reuse: `.wt-fe`, `.wt-p16`, `.wt-p177`, `.wt-zip`.
 5. Docker Desktop is used for local Postgres 17 (`replora-pg17`, port 55432, stopped; `docker start replora-pg17`; `TEST_DATABASE_URL=postgresql://replora:replora@127.0.0.1:55432/replora_test`), for `pg_dump`/`pg_restore` 17 (`postgres:17` image, `docs/backups.md`), and for ZAP/semgrep. Developer A's step files (outside git): `D:\Projects\18.7.md` (parts A–E), `D:\Projects\18.1.md`.
 6. This PC is often short of memory: use 2–3 vitest workers, and don't trust timing tests while other projects run.
 
@@ -120,13 +100,13 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 8 API + worker | 9/9 | 10/10 | 6/6 | ☑ G8 (on `main` via #223, 2026-12-04) |
 | 9 FE foundation | 8/8 | 9/9 | S‑60…S‑64 | ☑ G9 2026-12-25 (both; #534) |
 | 10 FE core flow | 10/10 | 11/11 | S‑65, S‑66 | ☑ G10 2026-12-25 (both; #534) |
-| 11 UX + a11y | 4/5 (P11.3 in #533; P11.5 needs people) | 5/7 (T11.5, T11.7 need people) | — | ☐ (frontend) |
+| 11 UX + a11y | done (#538) | done; T11.5 and T11.7 moved to T19.10 and T19.9 | — | ☑ G11 2026-12-25 (Developer A) |
 | 12 AI planner | 5/5 | 6/6 | 5/5 | ☑ G12 2026-12-06 |
 | 13 Replay | 4/4 | 4/4 (T13.4 #337) | — | ☑ G13 2026-12-08 (Developer A) |
 | 14 Formats A | 5/5 (#253 `b0fb9d4`) | 6/6 | S‑38, S‑39 | ☑ G14 2026-12-10 (Developer A; ticks #420) |
 | 15 Formats B | 5/5 (#272 `00a05698`; ticks #454) | 4/4 | S‑41, S‑42 | ☑ G15 2026-12-12 (Developer A) |
-| 16 Formats C | On `main` (#390). P16.3 ticked; P16.1, P16.2 ticked in #517; P16.4 design in #518 | T16.1–T16.4 ticked in #517 | S‑43 with P16.4 | ☐ |
-| 17 Hardening | P17.2, P17.3 ticked; P17.5 backend part (#323); ZAP #335; P17.6 after #328/#333 | T17.2, T17.4 done | Phase 17 notes in `security.md` | ☐ |
+| 16 Formats C | done | done; the check on real pages is T19.11 | S‑43 | ☑ G16 2026-12-25 (Developer A) |
+| 17 Hardening | done (#532, #539) | done | Phase 17 notes in `security.md`; S‑47 accepted risk | ☑ G17 2026-12-25 (Developer A; ticks in #532) |
 | 18 Supabase | 4/8 on `main` (P18.2–P18.5); P18.6 waits #443; P18.7 staging run done 2026-12-14 (3442 passed, 2 failed: #468 test fix, T5.11 timing finding open), P18.8 (#446 merged) waits the load test; P18.1 production | 3/7 (T18.1, T18.2, T18.4) | S‑40, S‑45 verified on staging; S‑44 merged (#445), staging run pending; S‑46 #444 | ☐ |
 | 19 Vercel | 0/8 (P19.2 mailer in #263) | 0/8 | 0/8 | ☐ |
 
@@ -154,6 +134,15 @@ Developer A: "finish phase 11 too completely".
 - **Phase 12** was already complete (G12, 2026-12-06). Its tests again on `main` + #529: backend 59 passed, frontend 40 passed. AI stays off in production (`decisions.md`, 2026-12-04).
 - **Backup:** Developer A downloaded a Supabase cluster backup, dated 2026-12-21, on 2026-12-25. Checked by a full restore into a temporary Postgres 17 container without network (removed after): `0016`, 22 tables, all with RLS, 21 policies, 30 foreign keys, `replora_app` grants present, and the six row counts of the 2026-12-14 drill (users 10, workspaces 10, files 26, runs 10, run_nodes 60, audit_events 67). 38 errors, about Supabase's own roles, extensions and vault. **It is not encrypted and lay in the repo root, not ignored by git:** never commit it; Developer A encrypts it into `Backups\replora` with the backup key. `Backups\backup.ps1` is an untested alternative (syntax check only).
 - **#537** `7ef1baaa`: one PR with #529, #530, #533, #534, #535 and #536, plus Developer A's request to take any decision alone (last row of `decisions.md`) and 8 open questions. **The authority is valid only if the owner approves; until then the owner's answer 8050235498 stands.** If the owner approves #537, merge it with a merge commit and check that the six PRs close.
+
+### Session 51, second part: Phases 11, 16, 17 closed; Operations v2 built
+- **#537 merged** `8acaa851`. Developer A approved G11, G16, G17 and the legal texts (no lawyer has reviewed them). Tests with real people and real pages are T19.9 to T19.11, **not done**.
+- **#532, phone speed.** An earlier run (51793420272) had failed and passed only on a retry with a warm cache; Claude had first reported it as met. Cause: `loading.tsx` above server-read pages hides the content until a script reveals it. Fixed and retries turned off. At `8c5a7df8`: Lighthouse 51807167035 4 of 4 at the first attempt (LCP 0.9 s at most), Browsers 51807307237 9 of 9.
+- **#532, a bug found later in WebKit** (run 51811227193, `webkit 2/3`): the invite email was typed before React ran and was thrown away; the trace shows "This field is required" and no request. The same was possible on settings, runs, files and workflows. `early-input.spec.ts` was red on those pages first, then `early-input settings workflow server-content` 27 passed, unit 773 passed. Fields now wait for React (`6225e14f`).
+- **#540:** templates for the seven Step 1 operations (owner, 8065588332: templates first).
+- **#541:** `lookup_columns`, `group_rows`, `pivot_table`, `Lineage.sources_total`, lineage for table exports. 696 backend and 364 frontend affected tests passed. Peaks: 167 to 211, 176 and 303 MiB.
+- **#542:** `compute_column` with our own parser; security review in `docs/ops_step2b_design.md` (by Claude, not an outside reviewer). Its tests found a silent rounding of numbers over 34 digits; now refused. **Also found: the review page never showed a step's settings**, so people approved conditions unseen; it does now. 805 backend and 499 frontend affected tests passed; `playwright test wizard early-input run-review keyboard overlays a11y` 287 passed.
+- The new planner eval cases were not run against a model (AI is off in production).
 
 ## Session 50 — 2026-12-24 (`.wt-own`, `.wt-nfr`, `.wt-tick`, `.wt-log`): #514 merged, all our PRs green, #520 and #521 opened
 Developer A: "check session_log.md and continue work".
