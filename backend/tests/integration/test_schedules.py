@@ -99,8 +99,8 @@ def test_a_saved_schedule_shows_on_the_workflow_until_it_is_deleted(web):
     assert web.delete(path(web)).status_code == 204
     assert web_flow(web)["schedule"] is None
     assert web.delete(path(web)).status_code == 404
-    actions = rows(web, select(m.AuditEvent.action).where(m.AuditEvent.action.like("schedule.%")))
-    assert sorted(actions) == ["schedule.deleted", "schedule.saved"]
+    actions = rows(web, select(m.AuditEvent.action).where(m.AuditEvent.action.like("%scheduled")))
+    assert sorted(actions) == ["workflow.scheduled", "workflow.unscheduled"]
 
 
 @pytest.mark.parametrize(("changes", "status"), [
@@ -248,4 +248,6 @@ def test_the_audit_page_opens_once_a_workflow_is_saved(web):
     save(web)
     response = web.get(f"/api/v1/workspaces/{web.ws}/audit")
     assert response.status_code == 200
-    assert {"workflow.created", "schedule.saved"} <= {e["action"] for e in response.json()["items"]}
+    assert {"workflow.created", "workflow.scheduled"} <= {
+        e["action"] for e in response.json()["items"]
+    }

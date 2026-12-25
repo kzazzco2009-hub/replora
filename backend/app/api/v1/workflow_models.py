@@ -9,7 +9,7 @@ from pydantic import Field
 from app.api.models import ApiModel, Page
 from app.api.v1.draft_models import WorkflowDefinition
 from app.api.v1.run_models import PlanHash
-from app.schedules import Outcome
+from app.schedules import ScheduleOutcome
 
 Pattern = Annotated[str, Field(min_length=1, max_length=100)]
 FileIds = Annotated[list[UUID], Field(min_length=1, max_length=10)]
@@ -61,7 +61,7 @@ class Schedule(ScheduleSave):
     approved_by: UUID | None
     next_run_at: datetime | None = Field(description="`null` once it has stopped")
     last_at: datetime | None
-    last_outcome: Outcome | None
+    last_outcome: ScheduleOutcome | None
     last_run_id: UUID | None
 
 

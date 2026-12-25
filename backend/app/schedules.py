@@ -36,7 +36,7 @@ RUN_HOUR = 3
 logger = logging.getLogger(__name__)
 
 
-class Outcome(StrEnum):
+class ScheduleOutcome(StrEnum):
     STARTED = "started"
     NEEDS_REVIEW = "needs_review"
     NEEDS_APPROVAL = "needs_approval"
@@ -45,7 +45,7 @@ class Outcome(StrEnum):
     STOPPED = "stopped"
 
 
-SKIPPED = {Outcome.NO_FILE, Outcome.UNREADABLE_FILE}
+SKIPPED = {ScheduleOutcome.NO_FILE, ScheduleOutcome.UNREADABLE_FILE}
 
 
 def next_run(days: Sequence[int], after: datetime) -> datetime:
@@ -67,7 +67,7 @@ def run_due(sessions: sessionmaker[Session], storage, app_url: str, mailer: Mail
     with sessions() as session:
         ids = due_schedules(session, now)
     outcomes = [_run_one(sessions, storage, app_url, mailer, i, now) for i in ids]
-    return outcomes.count(Outcome.STARTED)
+    return outcomes.count(ScheduleOutcome.STARTED)
 
 
 def due_schedules(session: Session, now: datetime) -> list[tuple[UUID, UUID]]:
@@ -77,7 +77,7 @@ def due_schedules(session: Session, now: datetime) -> list[tuple[UUID, UUID]]:
 
 
 def _run_one(sessions, storage, app_url: str, mailer: Mailer, ids: tuple[UUID, UUID],
-             now: datetime) -> Outcome | None:  # fmt: skip
+             now: datetime) -> ScheduleOutcome | None:  # fmt: skip
     try:
         with sessions.begin() as session:
             query = scoped(m.Schedule, ids[0]).where(m.Schedule.id == ids[1],
@@ -87,9 +87,9 @@ def _run_one(sessions, storage, app_url: str, mailer: Mailer, ids: tuple[UUID, U
                 return None
             row.last_outcome, row.last_run_id = _start(session, storage, row, now)
             row.last_at = now
-            stopped = row.last_outcome == Outcome.STOPPED
+            stopped = row.last_outcome == ScheduleOutcome.STOPPED
             row.next_run_at = None if stopped else next_run(row.days, now)
-            message, outcome = _message(session, row, app_url), Outcome(row.last_outcome)
+            message, outcome = _message(session, row, app_url), ScheduleOutcome(row.last_outcome)
         if message:
             mailer.send(message)
         return outcome
@@ -99,19 +99,19 @@ def _run_one(sessions, storage, app_url: str, mailer: Mailer, ids: tuple[UUID, U
 
 
 def _start(session: Session, storage, row: m.Schedule,
-           now: datetime) -> tuple[Outcome, UUID | None]:  # fmt: skip
+           now: datetime) -> tuple[ScheduleOutcome, UUID | None]:  # fmt: skip
     """The day's run, approved when its plan is the one the schedule approved."""
     if not _may_approve(session, row):
-        return Outcome.STOPPED, None
+        return ScheduleOutcome.STOPPED, None
     version = _latest(session, row)
     definition = WorkflowDefinition.model_validate(version.definition)
     files = _new_files(session, row)
     if files is None:
-        return Outcome.NO_FILE, None
+        return ScheduleOutcome.NO_FILE, None
     try:
         found = [_columns(storage, f) for f in files]
     except OperationError:
-        return Outcome.UNREADABLE_FILE, None
+        return ScheduleOutcome.UNREADABLE_FILE, None
     given = {contract.name: ReplayInput(ArtifactType.RAW_FILE, columns)
              for contract, columns in zip(definition.inputs, found, strict=True)}  # fmt: skip
     run, issues = start_replay(definition, given, now)
@@ -122,14 +122,14 @@ def _start(session: Session, storage, row: m.Schedule,
                       detail="schedule", **source)  # fmt: skip
     row.files_since = max(f.created_at for f in files)
     if run.state is RunState.NEEDS_REVIEW:
-        return Outcome.NEEDS_REVIEW, created.id
+        return ScheduleOutcome.NEEDS_REVIEW, created.id
     if run.plan_hash != row.plan_hash:
-        return Outcome.NEEDS_APPROVAL, created.id
+        return ScheduleOutcome.NEEDS_APPROVAL, created.id
     apply(created, approve(run, row.plan_hash, row.approved_by, now))
     hand_over(session, created, now)
     audit.record(session, "run.approved", row.approved_by, workspace_id=row.workspace_id,
                  target_type="run", target_id=str(created.id), detail="schedule")  # fmt: skip
-    return Outcome.STARTED, created.id
+    return ScheduleOutcome.STARTED, created.id
 
 
 def _may_approve(session: Session, row: m.Schedule) -> bool:
@@ -174,7 +174,7 @@ def _new_files(session: Session, row: m.Schedule) -> list[m.File] | None:
 
 def _message(session: Session, row: m.Schedule, app_url: str) -> Message | None:
     """The email for the approver when the day needs them or was skipped."""
-    if row.last_outcome in {Outcome.STARTED, Outcome.STOPPED}:
+    if row.last_outcome in {ScheduleOutcome.STARTED, ScheduleOutcome.STOPPED}:
         return None
     user = session.get(m.User, row.approved_by)
     if row.last_outcome in SKIPPED:

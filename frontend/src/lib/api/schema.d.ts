@@ -1215,7 +1215,7 @@ export interface components {
              * Action
              * @enum {string}
              */
-            action: "workspace.created" | "member.invited" | "member.invitation_revoked" | "member.joined" | "member.role_changed" | "member.removed" | "file.uploaded" | "file.downloaded" | "file.deleted" | "workflow.created" | "workflow.version_created" | "workflow.saved" | "workflow.deleted" | "schedule.saved" | "schedule.deleted" | "run.created" | "run.approved" | "run.cancelled" | "output.downloaded" | "planner.called";
+            action: "workspace.created" | "member.invited" | "member.invitation_revoked" | "member.joined" | "member.role_changed" | "member.removed" | "file.uploaded" | "file.downloaded" | "file.deleted" | "workflow.created" | "workflow.version_created" | "workflow.saved" | "workflow.deleted" | "workflow.scheduled" | "workflow.unscheduled" | "run.created" | "run.approved" | "run.cancelled" | "output.downloaded" | "planner.called";
             /**
              * Target Type
              * @enum {string}
@@ -1822,11 +1822,6 @@ export interface components {
             /** Version */
             version: number;
         };
-        /**
-         * Outcome
-         * @enum {string}
-         */
-        Outcome: "started" | "needs_review" | "needs_approval" | "no_file" | "unreadable_file" | "stopped";
         /** OutputArtifact */
         OutputArtifact: {
             /**
@@ -2300,10 +2295,15 @@ export interface components {
             next_run_at: string | null;
             /** Last At */
             last_at: string | null;
-            last_outcome: components["schemas"]["Outcome"] | null;
+            last_outcome: components["schemas"]["ScheduleOutcome"] | null;
             /** Last Run Id */
             last_run_id: string | null;
         };
+        /**
+         * ScheduleOutcome
+         * @enum {string}
+         */
+        ScheduleOutcome: "started" | "needs_review" | "needs_approval" | "no_file" | "unreadable_file" | "stopped";
         /**
          * ScheduleSave
          * @description When the workflow runs by itself, and on which files (docs/ops_schedules_design.md).

@@ -261,7 +261,7 @@ def save_schedule(ws_id: UUID, workflow_id: UUID, body: ScheduleSave, request: R
             row.days, row.patterns = sorted(set(body.days)), body.patterns
             row.plan_hash, row.approved_by = body.plan_hash, user.id
             row.next_run_at = next_run(row.days, at)
-            audit.record(session, "schedule.saved", user.id, workspace_id=ws_id,
+            audit.record(session, "workflow.scheduled", user.id, workspace_id=ws_id,
                          target_type="workflow", target_id=str(flow.id))  # fmt: skip
             session.flush()
             return to_schedule(row)
@@ -278,8 +278,9 @@ def delete_schedule(ws_id: UUID, workflow_id: UUID, request: Request) -> None:
         if row is None:
             raise not_found()
         session.delete(row)
-        audit.record(session, "schedule.deleted", request.state.caller.user.id, workspace_id=ws_id,
-                     target_type="workflow", target_id=str(flow.id))  # fmt: skip
+        audit.record(session, "workflow.unscheduled", request.state.caller.user.id,
+                     workspace_id=ws_id, target_type="workflow",
+                     target_id=str(flow.id))  # fmt: skip
 
 
 def _schedule(session: Session, ws_id: UUID, flow: m.Workflow) -> m.Schedule | None:
