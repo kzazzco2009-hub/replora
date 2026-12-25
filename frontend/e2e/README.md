@@ -18,6 +18,10 @@ pnpm test:e2e        # or: pnpm test:e2e:ui
 
 `E2E_DATABASE_URL` points the backend at another database (for example PostgreSQL) instead of the temporary SQLite one. Unset, nothing changes.
 
+**Keep one run under 15 minutes.** The shared user's access token ends then; the first spec after that refreshes the session, and the next one replays the old refresh token, which signs the user out for the rest of the run. On a slower database, use `--shard=1/3`, `2/3` and `3/3`, one after another.
+
+`E2E_RUN_DIR` (an existing folder) keeps the run's files, such as the saved session and `api.log`, out of the system's temp folder, for a PC that empties it.
+
 ## Firefox and WebKit (P17.7)
 
 ```
