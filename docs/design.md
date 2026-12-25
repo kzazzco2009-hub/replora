@@ -197,6 +197,7 @@ Every data screen has **loading (skeleton), empty, error and success** states, d
 
 ## 8. Loading, caching and perceived speed
 - Skeletons match the final layout exactly (same heights) so CLS ≈ 0. A route has a `loading.tsx`, except the pages whose data the server reads (home, new run, a run's pages, settings): their first load arrives with its content, and inside the app the page shows its own skeleton.
+- **A field that React controls is disabled until React runs** (`useMounted`), on every page the server writes: text typed before that is thrown away. The signed-out forms keep early text instead, because they read it from the page. `e2e/early-input.spec.ts` checks every signed-in page.
 - Optimistic UI for cancel, delete and rename, with rollback on error.
 - Data from the previous visit shows instantly (TanStack Query cache) while it revalidates in the background, with a subtle "Updated" indicator only on change.
 - Large previews are paginated from the server and virtualized on the client.

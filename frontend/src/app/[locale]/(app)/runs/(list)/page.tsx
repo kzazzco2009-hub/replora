@@ -12,6 +12,7 @@ import { StatusChip } from "@/components/ui/status-chip";
 import { Table, type TableColumn } from "@/components/ui/table";
 import { runErrorMessages, useRuns, type Run } from "@/lib/api/runs";
 import { useMe } from "@/lib/api/use-me";
+import { useMounted } from "@/lib/use-mounted";
 import RunsLoading from "./loading";
 import { DateTime } from "@/components/ui/date-time";
 
@@ -49,6 +50,7 @@ function RunsHistory({ workspaceId }: { workspaceId: string }) {
   const t = useTranslations();
   const locale = useLocale();
   const [state, setState] = useState<RunState | "">("");
+  const mounted = useMounted();
   const query = useRuns(workspaceId, state || undefined);
   const retry = query.isFetchNextPageError
     ? query.fetchNextPage
@@ -107,6 +109,7 @@ function RunsHistory({ workspaceId }: { workspaceId: string }) {
         {t("runHistory.filter")}
         <select
           className="rounded-control border border-line bg-surface px-3 [inline-size:min(100%,16rem)] [min-block-size:44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
+          disabled={!mounted}
           value={state}
           onChange={(event) =>
             setState(event.currentTarget.value as RunState | "")
