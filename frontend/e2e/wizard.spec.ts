@@ -114,3 +114,53 @@ for (const locale of ["en", "ar"] as const) {
     }
   });
 }
+
+/** Operations v2 Step 1: one everyday step on one file, with its settings filled in the form. */
+for (const { locale, viewport } of [
+  { locale: "en", viewport: { width: 1366, height: 768 } },
+  { locale: "ar", viewport: { width: 390, height: 844 } },
+] as const) {
+  test(`rows above an amount are kept (${locale})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const t = translator(locale);
+    const go = steps(page, locale);
+    const pick = async (label: string, option: string) => {
+      await page.getByRole("combobox", { name: label, exact: true }).click();
+      await page.getByRole("option", { name: option, exact: true }).click();
+    };
+    const fields = "describe.params.fields";
+    const save = page.getByRole("button", { name: t("describe.params.save") });
+
+    await go.open();
+    await page
+      .getByLabel(t("upload.browse"))
+      .setInputFiles(fixture("orders.csv"));
+    await expect(
+      page.getByRole("listitem").filter({ hasText: "orders.csv" }),
+    ).toContainText(t("upload.ready", { type: "CSV" }));
+    await page.getByRole("button", { name: t("newRunWizard.next") }).click();
+    await page.getByText(t("templates.filter.title"), { exact: true }).click();
+    await pick(t("templates.filter.inputs.0"), "orders.csv");
+    await go.draft();
+
+    await pick(t(`${fields}.column`), "amount");
+    await pick(t(`${fields}.test`), t("describe.params.options.greater"));
+    await page
+      .getByRole("textbox", { name: t(`${fields}.filter_rows_value`) })
+      .fill("9");
+    await expect(
+      page.getByText(t("describe.params.orderedText")),
+    ).toBeVisible();
+    await expect(save).toBeDisabled();
+    await pick(t(`${fields}.as`), t("describe.params.options.number"));
+    await save.click();
+    await expect(page.getByText(t("describe.params.saved"))).toBeVisible();
+
+    await go.review();
+    await go.approve();
+    await go.results();
+    // As text, 9 would beat every one of these amounts and nothing would be left.
+    const table = page.getByRole("table", { name: t("results.preview") });
+    await expect(table.getByRole("row")).toHaveCount(5);
+  });
+}

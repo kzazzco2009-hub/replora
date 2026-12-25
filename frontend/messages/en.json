@@ -632,7 +632,14 @@
     "merge": "Stack {files, plural, one {# file} other {# files}} with the same columns into a single result.",
     "extract_text": "Read the text of {file} into a CSV file, one row per page, paragraph or slide.",
     "extract_table": "Read {file} as one table and save it as a CSV file.",
-    "read_scan": "Read the text in {file} into a CSV file, one row per line."
+    "read_scan": "Read the text in {file} into a CSV file, one row per line.",
+    "clean": "Tidy the text in the columns you pick in {file}.",
+    "filter": "Keep the rows of {file} that match your condition. Dates are rewritten as YYYY-MM-DD so they can be compared.",
+    "sort": "Sort the rows of {file} by the columns you pick. Dates are rewritten as YYYY-MM-DD so they sort correctly.",
+    "dedupe": "Keep one row of {file} for each value in the columns you pick, or for each identical row if you pick none.",
+    "choose_columns": "Keep or remove the columns you pick in {file}.",
+    "split_column": "Split one column of {file} into the new columns you name.",
+    "join_columns": "Join the columns you pick in {file} into one."
   },
   "templates": {
     "reconcile": {
@@ -649,6 +656,55 @@
       "inputs": {
         "0": "First file",
         "1": "Second file"
+      }
+    },
+    "clean": {
+      "title": "Clean up text",
+      "description": "Tidy spaces, invisible characters, digits and Arabic letter forms in the columns you pick.",
+      "inputs": {
+        "0": "File"
+      }
+    },
+    "filter": {
+      "title": "Keep only the rows you need",
+      "description": "Keep the rows that match a condition, such as an amount above 1,000 or a date in March.",
+      "inputs": {
+        "0": "File"
+      }
+    },
+    "sort": {
+      "title": "Sort rows",
+      "description": "Put the rows in order by one or more columns, such as the due date.",
+      "inputs": {
+        "0": "File"
+      }
+    },
+    "dedupe": {
+      "title": "Remove duplicate rows",
+      "description": "Keep one row for each value, such as one row for each phone number.",
+      "inputs": {
+        "0": "File"
+      }
+    },
+    "choose_columns": {
+      "title": "Choose columns",
+      "description": "Keep the columns you need, in the order you pick, or remove the ones you do not.",
+      "inputs": {
+        "0": "File"
+      }
+    },
+    "split_column": {
+      "title": "Split a column",
+      "description": "Turn one column into several, such as a full name into first and last name.",
+      "inputs": {
+        "0": "File"
+      }
+    },
+    "join_columns": {
+      "title": "Join columns",
+      "description": "Put several columns together in one, such as street, city and country.",
+      "inputs": {
+        "0": "File"
       }
     },
     "extract_text": {
@@ -731,7 +787,8 @@
         "skip_empty": "Skip empty cells",
         "pattern": "Files to use, e.g. *.csv",
         "sheet": "Sheet",
-        "language": "Language of the text in the image or scan"
+        "language": "Language of the text in the image or scan",
+        "filter_rows_value": "Value to compare with"
       },
       "options": {
         "ar": "Arabic",
@@ -770,7 +827,8 @@
         "end": "The end (the rest goes in the first column)",
         "latin": "Western digits (0–9)",
         "fold": "Unify for matching (أ إ آ → ا, ة → ه, ى → ي)"
-      }
+      },
+      "orderedText": "Choose number or date here. As text, 999 counts as more than 1,000."
     },
     "back": "Back",
     "createDraft": "Create draft",

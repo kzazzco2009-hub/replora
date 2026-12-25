@@ -22,8 +22,14 @@ interface ParamControlProps {
 export function ParamControl(props: ParamControlProps) {
   const { field, value, columns, error, onChange } = props;
   const t = useTranslations("describe.params");
-  const { name, kind, spec, required } = field;
-  const label = t.has(`fields.${name}`) ? t(`fields.${name}`) : name;
+  const { name, operation, kind, spec, required } = field;
+  // The same name can mean another thing in one operation (a filter's value is not a column).
+  const own = `fields.${operation}_${name}`;
+  const label = t.has(own)
+    ? t(own)
+    : t.has(`fields.${name}`)
+      ? t(`fields.${name}`)
+      : name;
 
   if (typeof value === "boolean") {
     return (

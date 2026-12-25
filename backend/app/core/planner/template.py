@@ -90,12 +90,24 @@ class TemplateSpec:
     max_inputs: int
 
 
+STEPS = {
+    "clean": "clean_text",
+    "filter": "filter_rows",
+    "sort": "sort_rows",
+    "dedupe": "dedupe_rows",
+    "choose_columns": "select_columns",
+    "split_column": "split_column",
+    "join_columns": "merge_columns",
+}
+"""The templates that read one file, run one table operation and export (operations v2 Step 1)."""
 TWO_FILES = (ArtifactType.RAW_FILE, ArtifactType.RAW_FILE)
 TEMPLATES = {
     "reconcile": TemplateSpec("reconcile", "templates.reconcile.title",
                               "templates.reconcile.description", TWO_FILES, 2),
     "merge": TemplateSpec("merge", "templates.merge.title", "templates.merge.description",
                           TWO_FILES, 10),
+    **{name: TemplateSpec(name, f"templates.{name}.title", f"templates.{name}.description",
+                          (ArtifactType.RAW_FILE,), 1) for name in STEPS},
     "extract_text": TemplateSpec("extract_text", "templates.extract_text.title",
                                  "templates.extract_text.description", (ArtifactType.RAW_FILE,), 1),
     "extract_table": TemplateSpec("extract_table", "templates.extract_table.title",
@@ -115,6 +127,8 @@ def plan(template_id: str, files: list[FileFacts]) -> WorkflowDraft:
         raise ValueError(f"{template_id} needs {count} files")
     if template_id == "merge":
         return _merge(files)
+    if template_id in STEPS:
+        return _step(template_id, files[0])
     if template_id == "extract_text":
         if files[0].format not in DOCUMENTS:
             raise ValueError("extract_text needs a PDF, DOCX or PPTX file")
@@ -237,6 +251,37 @@ def _export(facts: FileFacts, chain: tuple[str, ...], explanation: str) -> Workf
                                 source=PortRef(node_id="export", port="file"))],
     )  # fmt: skip
     said = Explanation(key=explanation, params={"file": facts.label})
+    return WorkflowDraft(definition=definition, explanation=said)
+
+
+def _step(template_id: str, facts: FileFacts) -> WorkflowDraft:
+    """One file through one table operation to a CSV. What only the user knows stays unset."""
+    names = {kind: [c.name for c in facts.columns if c.kind == kind]
+             for kind in ("text", "number", "date")}  # fmt: skip
+    params = {}
+    if template_id == "clean":
+        params = {"columns": names["text"] or [c.name for c in facts.columns]}
+    if template_id == "sort":
+        read_as = {"numbers": names["number"], "dates": names["date"]}
+        params = {key: columns for key, columns in read_as.items() if columns}
+    nodes, edges = _read("file", facts)
+    last = "file"
+    if template_id in ("filter", "sort") and names["date"]:  # both compare ISO dates only
+        nodes.append(Node(id="dates", operation={"id": "normalize", "version": 1},
+                          params={"dates": names["date"]}))  # fmt: skip
+        edges.append(_edge(last, "table", "dates", "table"))
+        last = "dates"
+    definition = WorkflowDefinition(
+        nodes=[*nodes,
+               Node(id="step", operation={"id": STEPS[template_id], "version": 1}, params=params),
+               Node(id="export", operation={"id": "export_csv", "version": 1})],
+        edges=[*edges, _edge(last, "table", "step", "table"),
+               _edge("step", "table", "export", "table")],
+        inputs=[_input("file", facts, _first("file", facts))],
+        outputs=[OutputContract(name="csv", artifact_type=ArtifactType.OUTPUT_FILE,
+                                source=PortRef(node_id="export", port="file"))],
+    )  # fmt: skip
+    said = Explanation(key=f"plans.{template_id}", params={"file": facts.label})
     return WorkflowDraft(definition=definition, explanation=said)
 
 

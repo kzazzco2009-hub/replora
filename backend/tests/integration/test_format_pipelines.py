@@ -133,3 +133,46 @@ def test_the_csv_pipeline_is_unchanged(web):
     run = run_template(web, [("orders.csv", ORDERS), ("payments.json", PAYMENTS)], "reconcile")
 
     assert run["summary"] == FOUR
+
+
+SALES = ("name,phone,amount,due\n"
+         " Mona  Adel ,٠١٠١,999,05/03/2026\n"
+         "Omar Said,0102,1500,28/02/2026\n"
+         "Mona Adel,0101,12000,17/03/2026\n").encode()  # fmt: skip
+SALES_COLUMNS = ["name", "phone", "amount", "due"]
+
+
+@pytest.mark.parametrize(("template", "params", "columns", "rows"), [
+    ("clean", {"clean_text": {"columns": ["name", "phone"], "digits": "latin"}},
+     SALES_COLUMNS, [["Mona Adel", "0101", "999", "05/03/2026"]]),
+    ("filter", {"filter_rows": {"column": "amount", "test": "greater", "value": "1000",
+                                "as": "number"}},
+     SALES_COLUMNS, [["Omar Said", "0102", "1500", "2026-02-28"]]),
+    ("filter", {"filter_rows": {"column": "due", "test": "between", "value": "2026-03-01",
+                                "upper": "2026-03-31", "as": "date"}},
+     SALES_COLUMNS, [[" Mona  Adel ", "٠١٠١", "999", "2026-03-05"]]),
+    ("sort", {"sort_rows": {"by": ["due"]}},
+     SALES_COLUMNS, [["Omar Said", "0102", "1500", "2026-02-28"]]),
+    ("sort", {"sort_rows": {"by": ["amount"], "descending": ["amount"]}},
+     SALES_COLUMNS, [["Mona Adel", "0101", "12000", "2026-03-17"]]),
+    ("dedupe", {"dedupe_rows": {"columns": ["name"]}},
+     SALES_COLUMNS, [[" Mona  Adel ", "٠١٠١", "999", "05/03/2026"]]),
+    ("choose_columns", {"select_columns": {"columns": ["due", "phone"]}},
+     ["due", "phone"], [["05/03/2026", "٠١٠١"]]),
+    ("split_column", {"split_column": {"column": "due", "separator": "/",
+                                       "into": ["day", "month", "year"]}},
+     ["name", "phone", "amount", "day", "month", "year"],
+     [[" Mona  Adel ", "٠١٠١", "999", "05", "03", "2026"]]),
+    ("join_columns", {"merge_columns": {"columns": ["amount", "due"], "into": "both",
+                                        "separator": " @ "}},
+     ["name", "phone", "both"], [[" Mona  Adel ", "٠١٠١", "999 @ 05/03/2026"]]),
+])  # fmt: skip
+def test_each_step_template_runs_to_its_csv(web, template, params, columns, rows):
+    """Operations v2 Step 1 for template users (owner, #498 Q1). `rows` are the first ones."""
+    run = run_template(web, [("sales.csv", SALES)], template, params=params)
+
+    assert run["state"] == "SUCCEEDED", run
+    outputs = f"/api/v1/workspaces/{web.ws}/runs/{run['id']}/outputs"
+    preview = web.get(f"{outputs}/{web.get(outputs).json()[0]['id']}/preview").json()
+    assert [c if isinstance(c, str) else c["name"] for c in preview["columns"]] == columns
+    assert [row["cells"] for row in preview["rows"]][: len(rows)] == rows

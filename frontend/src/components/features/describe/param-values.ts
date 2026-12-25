@@ -16,6 +16,7 @@ export type ParamKind =
 
 export interface ParamField {
   nodeId: string;
+  operation: string;
   name: string;
   spec: ParamSpec;
   kind: ParamKind;
