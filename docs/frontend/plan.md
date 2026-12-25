@@ -158,7 +158,7 @@ frontend/
 - [x] P11.3 Fix, re-shoot and re-critique. At least 2 rounds, until no high or medium findings remain. *(2026-12-25: a further round on all 25 screens and on 15 states outside the matrix (dialogs, failures, empty lists); 1 high and 3 medium findings fixed, none left; `docs/frontend/p11-critique.md`)*
 - [x] P11.4 Accessibility: zero serious or critical axe violations, the full flow works by keyboard, focus is visible, contrast is AA, reduced motion is respected, and screen-reader labels exist in both languages.
   - Done (2026-12-10, `main` `6646f87`): `playwright test a11y keyboard reduced-motion`, 250 passed on a production build (the keyboard spec runs the whole flow in AR and EN and checks the focus ring at each stop; no known issues); `vitest run contrast`, 42 passed. A real screen reader is still untested (T11.5).
-- [ ] P11.5 Simulated walkthrough of the MVP flow by Claude (Arabic phone, English laptop, Arabic laptop) in place of sessions with people (decision 2026-12-25). Record the issues and fix the high and medium ones. The sessions with real people are T19.9.
+- [x] P11.5 Simulated walkthrough of the MVP flow by Claude (Arabic phone, English laptop, Arabic laptop) in place of sessions with people (decision 2026-12-25). Record the issues and fix the high and medium ones. The sessions with real people are T19.9. *(2026-12-25: 3 of 3 walkthroughs finished with the right results; Q1 to Q4 found and fixed, see `docs/frontend/p11-critique.md`. Done by an AI: no person has tested the app)*
 - [ ] Tests T11.* · **Gate G11**
 
 ### F9 — AI planner UI (P12.5) · Gate G12 (joint)

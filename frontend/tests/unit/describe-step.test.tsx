@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DescribeStep } from "../../src/components/features/describe/describe-step";
+import { suggestFiles } from "../../src/components/features/describe/suggest-files";
 import messages from "../../messages/en.json";
 import { RUN_ID } from "../msw/handlers/runs";
 import { setScenario } from "../msw/scenarios";
@@ -17,6 +18,12 @@ vi.mock("@/i18n/routing", () => ({ useRouter: () => ({ push }) }));
 const FILES = [
   { id: "file-orders", displayName: "orders.csv" },
   { id: "file-payments", displayName: "payments.csv" },
+];
+
+/** Names that say nothing, so no input is filled in for the user. */
+const UNNAMED = [
+  { id: "file-a", displayName: "a.csv" },
+  { id: "file-b", displayName: "b.csv" },
 ];
 
 let restorePolyfills: () => void;
@@ -83,7 +90,7 @@ describe.each(["ltr", "rtl"] as const)("DescribeStep (dir=%s)", (dir) => {
 
 describe("DescribeStep behavior", () => {
   it("shows the right input slots, labelled, once a template is chosen", async () => {
-    renderStep();
+    renderStep("ltr", UNNAMED);
     await chooseTemplate("Match orders with payments");
 
     expect(screen.getByLabelText("Orders")).toBeTruthy();
@@ -97,17 +104,17 @@ describe("DescribeStep behavior", () => {
 
   it("enables Create draft only once every input has a file, and creates it", async () => {
     setScenario("drafts_create", "ok");
-    renderStep();
+    renderStep("ltr", UNNAMED);
     await chooseTemplate("Match orders with payments");
 
-    assign("Orders", "orders.csv");
+    assign("Orders", "a.csv");
     expect(
       screen
         .getByRole("button", { name: "Create draft" })
         .hasAttribute("disabled"),
     ).toBe(true);
 
-    assign("Payments", "payments.csv");
+    assign("Payments", "b.csv");
     expect(
       screen
         .getByRole("button", { name: "Create draft" })
@@ -143,14 +150,61 @@ describe("DescribeStep behavior", () => {
   });
 
   it("doesn't offer the same file for two inputs", async () => {
-    renderStep();
+    renderStep("ltr", UNNAMED);
     await chooseTemplate("Match orders with payments");
-    assign("Orders", "orders.csv");
+    assign("Orders", "a.csv");
 
     fireEvent.click(screen.getByLabelText("Payments"));
 
-    expect(screen.queryByRole("option", { name: "orders.csv" })).toBeNull();
-    expect(screen.getByRole("option", { name: "payments.csv" })).toBeTruthy();
+    expect(screen.queryByRole("option", { name: "a.csv" })).toBeNull();
+    expect(screen.getByRole("option", { name: "b.csv" })).toBeTruthy();
+  });
+
+  it("fills in the files whose names say what they are, still changeable", async () => {
+    renderStep("ltr", [...FILES].reverse());
+    await chooseTemplate("Match orders with payments");
+
+    const [orders, payments] = ["Orders", "Payments"].map((name) =>
+      screen.getByLabelText(name),
+    );
+    expect(orders.textContent).toContain("orders.csv");
+    expect(payments.textContent).toContain("payments.csv");
+    expect(
+      screen
+        .getByRole("button", { name: "Create draft" })
+        .hasAttribute("disabled"),
+    ).toBe(false);
+  });
+
+  it.each([
+    [
+      ["طلبات يناير.csv", "دفعات يناير.csv"],
+      [0, 1],
+    ],
+    [
+      ["Orders.CSV", "bank.csv"],
+      [0, undefined],
+    ],
+    [
+      ["orders-1.csv", "orders-2.csv"],
+      [undefined, undefined],
+    ],
+    [
+      ["orders-payments.zip", "x.csv"],
+      [undefined, undefined],
+    ],
+  ])("suggests files for %j", (names, picked) => {
+    const files = names.map((displayName, id) => ({
+      id: `${id}`,
+      displayName,
+    }));
+    const inputs = [0, 1].map((slot) => ({
+      title_key: `templates.reconcile.inputs.${slot}`,
+    }));
+    const found = suggestFiles(inputs, files);
+    expect([found[0], found[1]]).toEqual(
+      picked.map((id) => (id === undefined ? undefined : `${id}`)),
+    );
   });
 
   it.each([
@@ -206,7 +260,7 @@ describe("DescribeStep with a ZIP", () => {
     fireEvent.click(screen.getByLabelText("Orders"));
     expect(
       screen.getAllByRole("option").map((option) => option.textContent),
-    ).toEqual(["orders.csv", "payments.csv", "bundle.zip"]);
+    ).toEqual(["orders.csv", "bundle.zip"]); // payments.csv is filled in as Payments
   });
 
   it.each([

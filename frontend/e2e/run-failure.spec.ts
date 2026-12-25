@@ -24,7 +24,6 @@ for (const locale of ["en", "ar"] as const) {
       .getByRole("dialog", { name: t("runReview.confirmTitle") })
       .getByRole("button", { name: t("runReview.approve") })
       .click();
-    await page.getByRole("link", { name: t("runReview.openRun") }).click();
 
     await expect(
       page.getByRole("heading", { name: t("runProgress.failure.title") }),

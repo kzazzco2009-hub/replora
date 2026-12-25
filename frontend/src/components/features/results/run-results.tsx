@@ -19,6 +19,11 @@ import {
 import { useRun, type Run } from "@/lib/api/runs";
 import { useFormatters } from "@/lib/use-formatters";
 import { DownloadOutput } from "./download-output";
+import {
+  comparedFiles,
+  useReportLabels,
+  type ComparedFiles,
+} from "./report-labels";
 import { ResultsFrame } from "./results-frame";
 import { SaveRunWorkflow } from "./save-run-workflow";
 
@@ -103,14 +108,26 @@ function OutputFiles({
         ))}
       </ul>
       {previews.length > 0 && (
-        <ResultsBrowser wsId={wsId} runId={runId} files={previews} />
+        <ResultsBrowser
+          wsId={wsId}
+          runId={runId}
+          files={previews}
+          compared={comparedFiles(run)}
+        />
       )}
     </section>
   );
 }
 
-function StatusSummary({ summary }: { summary: NonNullable<Run["summary"]> }) {
+function StatusSummary({
+  summary,
+  compared,
+}: {
+  summary: NonNullable<Run["summary"]>;
+  compared: ComparedFiles;
+}) {
   const t = useTranslations("results");
+  const labels = useReportLabels(compared);
   const format = useFormatter();
   return (
     <section className="space-y-2">
@@ -118,8 +135,8 @@ function StatusSummary({ summary }: { summary: NonNullable<Run["summary"]> }) {
       <dl className="flex flex-wrap gap-3">
         {runCountStatuses.map((status) => (
           <div key={status} className="flex items-center gap-2">
-            <dt>
-              <StatusChip status={status} label={t(`statuses.${status}`)} />
+            <dt className="min-w-0 wrap-anywhere">
+              <StatusChip status={status} label={labels.status(status)} />
             </dt>
             <dd>
               <bdi dir="ltr">
@@ -179,7 +196,12 @@ export function RunResults({ wsId, runId }: { wsId: string; runId: string }) {
       )}
       {ready ? (
         <>
-          {run.data.summary && <StatusSummary summary={run.data.summary} />}
+          {run.data.summary && (
+            <StatusSummary
+              summary={run.data.summary}
+              compared={comparedFiles(run.data)}
+            />
+          )}
           <OutputFiles wsId={wsId} runId={runId} run={run.data} />
         </>
       ) : (

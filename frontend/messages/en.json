@@ -141,11 +141,21 @@
     "statuses": {
       "matched": "Matched",
       "value_diff": "Different",
-      "missing_left": "Missing on the left",
-      "missing_right": "Missing on the right",
+      "missing_left": "Missing in {file}",
+      "missing_right": "Missing in {file}",
       "duplicate_key": "Duplicate key",
       "unknown": "Unrecognized status",
       "none": "No reconciliation status"
+    },
+    "report": {
+      "first": "the first file",
+      "second": "the second file",
+      "firstFile": "First file",
+      "secondFile": "Second file",
+      "value": "{column} in {file}",
+      "difference": "Difference",
+      "row": "Row in {file}",
+      "member": "Path inside {file}"
     }
   },
   "workflowList": {
@@ -353,8 +363,7 @@
     "confirmTitle": "Approve this plan?",
     "close": "Close",
     "approving": "Approving the plan…",
-    "approved": "Run started. Run ID:",
-    "openRun": "Open run",
+    "approved": "Run started.",
     "reloadPlan": "Reload plan",
     "expired": "This plan expired. Create a new run from the draft.",
     "alreadyApproved": "This plan has already been approved.",
@@ -823,8 +832,8 @@
   "newRunWizard": {
     "stepsLabel": "New run steps",
     "stepUpload": "Upload",
-    "stepDescribe": "Describe",
-    "next": "Next: Describe"
+    "stepDescribe": "Choose the task",
+    "next": "Next: Choose the task"
   },
   "home": {
     "title": "Replora",
