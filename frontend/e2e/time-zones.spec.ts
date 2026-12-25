@@ -1,5 +1,6 @@
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { browserData } from "./support/browser-data";
 import { newEmail, password, signIn, signUpAndVerify } from "./support/auth";
 import { steps } from "./support/flow";
 import { translator } from "./support/messages";
@@ -66,6 +67,7 @@ async function pinTimes(page: Page, first: string, second: string) {
 
 /** The run page's own read, so its two times are known instants too. */
 async function pinRun(page: Page, created: string, finished: string) {
+  await browserData(page);
   await page.route(/\/workspaces\/[^/]+\/runs\/[^/?]+$/, async (route) => {
     const response = await route.fetch();
     const body = (await response.json()) as Row;

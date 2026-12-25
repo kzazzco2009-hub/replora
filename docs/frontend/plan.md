@@ -54,7 +54,7 @@ Verify the current major versions at P0.1. For example, Next.js 16 renamed `midd
 ## 4. Frontend architecture
 ```
 frontend/
-├── src/app/[locale]/          routes (ar | en); each data route has loading.tsx
+├── src/app/[locale]/          routes (ar | en); a data route the browser reads has loading.tsx
 │   ├── (auth)/                sign-in, sign-up, verify, forgot, reset, mfa, invite/accept
 │   ├── (app)/                 home, new-run/*, runs/[id], runs/[id]/results, workflows, files, settings
 │   └── (public)/              landing, privacy, terms
@@ -68,7 +68,7 @@ frontend/
 - **Same-origin API:** Next.js rewrites `/api/*` to the backend, both locally and in production. There are no cross-site cookies, and API calls need no CORS. **The one exception is the file upload PUT:** in production it goes straight to a Supabase Storage signed URL (a different origin), so `connect-src` adds the storage origin from the `STORAGE_ORIGIN` environment variable. Locally the upload URL is same-origin and `connect-src 'self'` is enough. See api_contract.md §4.
 - **Mocks switch:** `NEXT_PUBLIC_API_MOCKS=1` uses MSW, and unset uses the real backend.
 - **Caching:** fingerprinted static assets are immutable, fonts are self-hosted via `next/font`, and API GETs use ETag revalidation. TanStack Query `staleTime`: runs in progress 0 (polling), finished runs 5 min, operations and templates 1 h.
-- **Skeletons:** every data route has a `loading.tsx` whose skeleton matches the final layout (CLS ≈ 0). Skeletons are static under reduced motion.
+- **Skeletons:** every data route the browser reads has a `loading.tsx` whose skeleton matches the final layout (CLS ≈ 0); the pages the server reads have none (`docs/design.md` §8). Skeletons are static under reduced motion.
 
 ---
 
@@ -158,8 +158,8 @@ frontend/
 - [x] P11.3 Fix, re-shoot and re-critique. At least 2 rounds, until no high or medium findings remain. *(2026-12-25: a further round on all 25 screens and on 15 states outside the matrix (dialogs, failures, empty lists); 1 high and 3 medium findings fixed, none left; `docs/frontend/p11-critique.md`)*
 - [x] P11.4 Accessibility: zero serious or critical axe violations, the full flow works by keyboard, focus is visible, contrast is AA, reduced motion is respected, and screen-reader labels exist in both languages.
   - Done (2026-12-10, `main` `6646f87`): `playwright test a11y keyboard reduced-motion`, 250 passed on a production build (the keyboard spec runs the whole flow in AR and EN and checks the focus ring at each stop; no known issues); `vitest run contrast`, 42 passed. A real screen reader is still untested (T11.5).
-- [ ] P11.5 Simulated walkthrough of the MVP flow by Claude (Arabic phone, English laptop, Arabic laptop) in place of sessions with people (decision 2026-12-25). Record the issues and fix the high and medium ones. The sessions with real people are T19.9.
-- [ ] Tests T11.* · **Gate G11**
+- [x] P11.5 Simulated walkthrough of the MVP flow by Claude (Arabic phone, English laptop, Arabic laptop) in place of sessions with people (decision 2026-12-25). Record the issues and fix the high and medium ones. The sessions with real people are T19.9. *(2026-12-25: 3 of 3 walkthroughs finished with the right results; Q1 to Q4 found and fixed, see `docs/frontend/p11-critique.md`. Done by an AI: no person has tested the app)*
+- [x] Tests T11.* (T11.5 and T11.7 moved to T19.10 and T19.9) · **Gate G11**
 
 ### F9 — AI planner UI (P12.5) · Gate G12 (joint)
 - [x] Enable the free-text prompt. Add a planner explanation panel (the AI planner returns `explanation.text`, already written in `user.locale`; template drafts keep using `key` + `params`) and a "What will be sent to AI" disclosure (from `ai_disclosure`). The sample-rows consent toggle is off by default. Fallback messages appear when the AI is unavailable or the budget is exceeded (`PLANNER_BUDGET_EXCEEDED`).
@@ -171,14 +171,14 @@ frontend/
 
 ### F11 — Formats UI (Phases 14–16, UI parts)
 - [x] Icons and labels for each new `detected_type`. Copy for each new warning code (AR and EN). The OCR low-confidence review UI (P16.4). *(2026-12-24, `docs/ocr_review_design.md`: `test_scan_api.py`, `test_scan_image.py`, `scan-review.test.tsx`; `e2e/scan-review.spec.ts` with a real Arabic page, EN and AR, phone and laptop, light and dark, axe)*
-- [ ] Tests T14.U1, T16.U1
+- [x] Tests T14.U1, T16.U1
 
 ### Shared — Phase 17 hardening (frontend parts)
-- [ ] P17.4 Lighthouse CI budgets (NFR‑4, NFR‑5, NFR‑8), bundle analysis, image and font optimization, cache headers on static assets.
-- [ ] P17.5 Frontend security review (security.md checklist), plus participation in the joint audit.
+- [x] P17.4 Lighthouse CI budgets (NFR‑4, NFR‑5, NFR‑8), bundle analysis, image and font optimization, cache headers on static assets. *(2026-12-25, #532; `lighthouse.md`)*
+- [x] P17.5 Frontend security review (security.md checklist), plus participation in the joint audit. *(`security-review.md`; its gaps re-checked 2026-12-25)*
 - [x] P17.7 The Playwright suite is green on Chromium, WebKit and Firefox. *(2026-12-24, #491 `ca660004`: `browsers.yml` on Linux, 9 of 9 jobs green at `68c295e5` (run 51651400182, one WebKit test passed on its retry) and at the merged head `6fed77ae`)*
-- [ ] P17.8 Bilingual landing, privacy and terms pages.
-- [ ] Tests T17.3, T17.7, T17.8
+- [x] P17.8 Bilingual landing, privacy and terms pages. *(2026-12-25, #539)*
+- [x] Tests T17.3, T17.7, T17.8
 
 ### Shared — Phase 19 production (frontend parts)
 - [ ] P19.1 Vercel frontend project with the `/api` rewrite to the production backend. Preview deployments for PRs, with deployment protection.

@@ -79,10 +79,20 @@ Dialogs, sheets, a failed run, loading, offline, a crashed page, empty lists and
 | D-08 | low | crashed page | The text points to "the reference below" when there is none. | fixed: a second text without it (new copy, EN and AR) |
 | D-09 | low | failed run | "New run", the only next step, is a plain link. | fixed: the primary button when there are no results |
 
-**High: none left. Medium: none left. Low: 3 open, each a decision for the owner:**
-- **C-06:** in the Arabic step numbers ("1. الرفع"), should the full stop stand to the left of the digit?
-- **F-13b:** four pickers (files, run history, results, settings) are the browser's own; the rest of the app uses its own.
-- **F-14b:** step 2 is titled "Describe" / "الوصف", which says little.
+**High: none left. Medium: none left. Low: none open.** The owner answered the last three on #1 (8065588332):
+- **C-06:** the full stop stands to the left of the digit in Arabic. It already did (#434); checked in a picture.
+- **F-13b:** the four pickers stay the browser's own.
+- **F-14b:** step 2 is now "Choose the task" / «اختر المهمة».
+
+## The walkthrough (P11.5, 2026-12-25)
+"Reconcile two files" by Claude, an AI, in place of people: Arabic at 390 px, English and Arabic at 1366 px. It cannot show whether a newcomer finds the way; that is T19.9.
+
+| Id | Sev | Finding | Now |
+|---|---|---|---|
+| Q1 | **high** | "Missing on the left" never says which file is left. | fixed: "Missing in payments.csv"; "the first file" for a saved workflow, whose run does not name its files |
+| Q2 | medium | The results table shows codes and internal column names (`value_diff`, `left_amount`), in Arabic too. | fixed: words on screen; the downloaded file is unchanged |
+| Q3 | low | The orders and payments files are picked by hand even when their names say which is which. | fixed: filled in when exactly one name fits, still changeable |
+| Q4 | low | Two more clicks between approving and the results. | one less: approving opens the run |
 
 **Still not judged:** a needs-review run (the scan screen of #530 is one, and the owner is looking at it).
 

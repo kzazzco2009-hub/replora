@@ -6,6 +6,7 @@ import {
   type Page,
   type Route,
 } from "@playwright/test";
+import { browserData } from "./support/browser-data";
 import { newEmail, password, signIn, signUpAndVerify } from "./support/auth";
 import { steps } from "./support/flow";
 import { translator, type Locale } from "./support/messages";
@@ -225,6 +226,7 @@ const layoutShift = (page: Page) =>
 async function holdLists(page: Page) {
   const held: Route[] = [];
   let open = false;
+  await browserData(page);
   await page.route(
     /\/api\/v1\/workspaces\/[^/]+\/(files|runs|workflows)(\?|$)/,
     async (route) => {

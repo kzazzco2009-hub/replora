@@ -5,8 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
-import ResultsLoading from "../../src/app/[locale]/(app)/runs/[runId]/results/loading";
-import ResultsPage from "../../src/app/[locale]/(app)/runs/[runId]/results/page";
+import { ResultsPage } from "../../src/app/[locale]/(app)/runs/[runId]/results/results-page";
 import { RUN_ID } from "../msw/handlers/runs";
 import { server } from "../msw/server";
 
@@ -28,14 +27,16 @@ describe.each([
   { dir: "ltr", locale: "en", messages: en },
   { dir: "rtl", locale: "ar", messages: ar },
 ] as const)("results title ($dir)", ({ dir, locale, messages }) => {
-  function show(node = <ResultsPage />) {
+  function show() {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
     render(
       <div dir={dir}>
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <QueryClientProvider client={client}>{node}</QueryClientProvider>
+          <QueryClientProvider client={client}>
+            <ResultsPage />
+          </QueryClientProvider>
         </NextIntlClientProvider>
       </div>,
     );
@@ -65,11 +66,5 @@ describe.each([
     const before = title();
     await screen.findByRole("alert");
     expect(title()).toBe(before);
-  });
-
-  it("is the same in the route's loading screen", () => {
-    show(<ResultsLoading />);
-    expect(title()).toBeTruthy();
-    expect(busy()).toBeTruthy();
   });
 });

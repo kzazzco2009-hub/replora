@@ -50,9 +50,11 @@ async function chooseOrders() {
     new File([new Uint8Array(10)], "orders.csv", { type: "text/csv" }),
   ]);
   await waitFor(() =>
-    expect(button("Next: Describe").hasAttribute("disabled")).toBe(false),
+    expect(button("Next: Choose the task").hasAttribute("disabled")).toBe(
+      false,
+    ),
   );
-  fireEvent.click(button("Next: Describe"));
+  fireEvent.click(button("Next: Choose the task"));
   fireEvent.click(await template());
   fireEvent.click(screen.getByLabelText("Orders"));
   fireEvent.click(screen.getByRole("option", { name: "orders.csv" }));
@@ -69,7 +71,7 @@ describe("NewRunWizard", () => {
     renderWizard();
     await waitFor(() => screen.getByText(/Up to 10 files/));
 
-    const next = screen.getByRole("button", { name: "Next: Describe" });
+    const next = screen.getByRole("button", { name: "Next: Choose the task" });
     expect(next.hasAttribute("disabled")).toBe(true);
 
     pickFiles([
@@ -89,12 +91,14 @@ describe("NewRunWizard", () => {
     await waitFor(() =>
       expect(
         screen
-          .getByRole("button", { name: "Next: Describe" })
+          .getByRole("button", { name: "Next: Choose the task" })
           .hasAttribute("disabled"),
       ).toBe(false),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Next: Describe" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Next: Choose the task" }),
+    );
 
     fireEvent.click(
       await screen.findByRole("radio", {
@@ -115,11 +119,13 @@ describe("NewRunWizard", () => {
     await waitFor(() =>
       expect(
         screen
-          .getByRole("button", { name: "Next: Describe" })
+          .getByRole("button", { name: "Next: Choose the task" })
           .hasAttribute("disabled"),
       ).toBe(false),
     );
-    fireEvent.click(screen.getByRole("button", { name: "Next: Describe" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Next: Choose the task" }),
+    );
     await screen.findByRole("radiogroup");
 
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
@@ -134,7 +140,7 @@ describe("NewRunWizard", () => {
 
     fireEvent.click(button("Back"));
     expect(window.location.search).toBe("?step=upload");
-    fireEvent.click(button("Next: Describe"));
+    fireEvent.click(button("Next: Choose the task"));
 
     expect((await template()).checked).toBe(true);
     expect(screen.getByLabelText("Orders").textContent).toBe("orders.csv");
@@ -147,7 +153,7 @@ describe("NewRunWizard", () => {
     fireEvent.click(button("Back"));
 
     fireEvent.click(button("Remove orders.csv"));
-    fireEvent.click(button("Next: Describe"));
+    fireEvent.click(button("Next: Choose the task"));
 
     await template();
     expect(screen.getByLabelText("Orders").textContent).toBe(
@@ -160,7 +166,7 @@ describe("NewRunWizard", () => {
     window.history.replaceState(null, "", "?step=describe");
     renderWizard();
 
-    expect(button("Next: Describe")).toBeTruthy();
+    expect(button("Next: Choose the task")).toBeTruthy();
     await waitFor(() => expect(window.location.search).toBe("?step=upload"));
   });
 

@@ -5,7 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
-import RunsPage from "../../src/app/[locale]/(app)/runs/page";
+import RunsPage from "../../src/app/[locale]/(app)/runs/(list)/page";
 import { historyCursor, historyRuns } from "../msw/handlers/runs";
 import { setScenario } from "../msw/scenarios";
 import { server } from "../msw/server";

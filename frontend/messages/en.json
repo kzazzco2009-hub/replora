@@ -141,11 +141,21 @@
     "statuses": {
       "matched": "Matched",
       "value_diff": "Different",
-      "missing_left": "Missing on the left",
-      "missing_right": "Missing on the right",
+      "missing_left": "Missing in {file}",
+      "missing_right": "Missing in {file}",
       "duplicate_key": "Duplicate key",
       "unknown": "Unrecognized status",
       "none": "No reconciliation status"
+    },
+    "report": {
+      "first": "the first file",
+      "second": "the second file",
+      "firstFile": "First file",
+      "secondFile": "Second file",
+      "value": "{column} in {file}",
+      "difference": "Difference",
+      "row": "Row in {file}",
+      "member": "Path inside {file}"
     }
   },
   "workflowList": {
@@ -353,8 +363,7 @@
     "confirmTitle": "Approve this plan?",
     "close": "Close",
     "approving": "Approving the plan…",
-    "approved": "Run started. Run ID:",
-    "openRun": "Open run",
+    "approved": "Run started.",
     "reloadPlan": "Reload plan",
     "expired": "This plan expired. Create a new run from the draft.",
     "alreadyApproved": "This plan has already been approved.",
@@ -881,8 +890,8 @@
   "newRunWizard": {
     "stepsLabel": "New run steps",
     "stepUpload": "Upload",
-    "stepDescribe": "Describe",
-    "next": "Next: Describe"
+    "stepDescribe": "Choose the task",
+    "next": "Next: Choose the task"
   },
   "home": {
     "title": "Replora",
@@ -1065,6 +1074,31 @@
     "ar": "AR",
     "en": "EN"
   },
+  "welcome": {
+    "title": "Turn repetitive file work into a few approved clicks",
+    "subtitle": "Upload your files and choose the task. Replora shows you every step to approve, then runs it and traces each result row back to its source.",
+    "ctaSignUp": "Create an account",
+    "ctaSignIn": "Sign in",
+    "howItWorks": {
+      "title": "How it works",
+      "step1Title": "Choose the task",
+      "step1Body": "Upload your files and pick what to do with them, such as matching orders with payments.",
+      "step2Title": "Review and approve",
+      "step2Body": "See the exact steps before anything runs, and approve the plan.",
+      "step3Title": "Get traceable results",
+      "step3Body": "Every output row traces back to its source, and no model-generated code is ever executed."
+    }
+  },
+  "publicFooter": {
+    "privacy": "Privacy policy",
+    "terms": "Terms of use"
+  },
+  "privacy": {
+    "title": "Privacy policy"
+  },
+  "terms": {
+    "title": "Terms of use"
+  },
   "auth": {
     "signIn": {
       "heading": "Sign in",
@@ -1095,7 +1129,8 @@
       "haveAccount": "Already have an account? Sign in",
       "checkEmailHeading": "Check your email",
       "checkEmailBody": "If that email can be used, we've sent a link to verify it. Check your inbox and follow the link to finish creating your account.",
-      "backToSignIn": "Back to sign in"
+      "backToSignIn": "Back to sign in",
+      "legal": "By creating an account you agree to the <terms>terms of use</terms>. The <privacy>privacy policy</privacy> says how we handle your data."
     },
     "verifyEmail": {
       "loadingHeading": "Verifying your email",
@@ -1130,6 +1165,9 @@
       "missingTokenBody": "This link is missing its reset code. Check the link in your email, or request a new one.",
       "toForgotPassword": "Request a new link"
     }
+  },
+  "legal": {
+    "version": "Version {version}, effective {date}"
   },
   "notFound": {
     "heading": "Page not found",

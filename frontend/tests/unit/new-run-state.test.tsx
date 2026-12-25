@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import NewRunPage from "../../src/app/[locale]/(app)/new-run/page";
+import { NewRunPage } from "../../src/app/[locale]/(app)/new-run/new-run-page";
 import {
   readWizardState,
   writeWizardState,

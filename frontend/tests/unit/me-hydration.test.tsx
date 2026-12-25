@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
 import FilesPage from "../../src/app/[locale]/(app)/files/page";
-import RunsPage from "../../src/app/[locale]/(app)/runs/page";
+import RunsPage from "../../src/app/[locale]/(app)/runs/(list)/page";
 import SettingsPage from "../../src/app/[locale]/(app)/settings/page";
 import MembersPage from "../../src/app/[locale]/(app)/settings/members/page";
 import { meQueryKey, type Me } from "../../src/lib/api/use-me";

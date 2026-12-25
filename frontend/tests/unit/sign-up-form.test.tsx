@@ -58,6 +58,17 @@ describe.each(["ltr", "rtl"] as const)("SignUpForm (dir=%s)", (dir) => {
 });
 
 describe("SignUpForm behavior", () => {
+  it("links the terms and the privacy policy before the account is made", () => {
+    renderForm();
+
+    expect(
+      screen.getByRole("link", { name: "terms of use" }).getAttribute("href"),
+    ).toBe("/terms");
+    expect(
+      screen.getByRole("link", { name: "privacy policy" }).getAttribute("href"),
+    ).toBe("/privacy");
+  });
+
   it("shows the same neutral success state for an ok response", async () => {
     setScenario("auth_register", "ok");
     renderForm();

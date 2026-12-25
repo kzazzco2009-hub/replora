@@ -11,6 +11,10 @@ const fixture = (name: string) =>
   path.join(import.meta.dirname, "fixtures", name);
 const newRun = screens.find((screen) => screen.id === "new-run-upload")!;
 const statuses = ["matched", "value_diff", "missing_left", "missing_right"];
+/** A row missing on one side names that side's file. */
+const sideFile = (status: string) => ({
+  file: status === "missing_left" ? "orders.csv" : "payments.csv",
+});
 
 test.describe.configure({ timeout: 120_000 });
 // Drafts and runs are limited per user per hour, and the whole suite shares one user.
@@ -51,7 +55,9 @@ for (const viewport of Object.keys(viewports) as (keyof typeof viewports)[]) {
         const colors: string[] = [];
         for (const status of statuses) {
           const chip = table
-            .getByText(t(`results.statuses.${status}`), { exact: true })
+            .getByText(t(`results.statuses.${status}`, sideFile(status)), {
+              exact: true,
+            })
             .first();
           await expect(chip).toBeVisible();
           colors.push(await colorOf(chip));
