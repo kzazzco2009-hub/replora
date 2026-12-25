@@ -6,9 +6,15 @@ pnpm e2e:visual --update-snapshots       # rewrite them after an intended UI cha
 pnpm e2e:visual --update-snapshots -g home   # only the matching screens
 ```
 
-Not part of `pnpm test:e2e` and not in CI. Ports 3000 and 8000 must be free.
+Not part of `pnpm test:e2e`. Ports 3000 and 8000 must be free.
 
-**The baselines were generated on the Codespace's Linux image** (Ubuntu 24.04, Playwright 1.65.1 Chromium). Fonts and anti-aliasing differ on other systems, so compare and update only there. Baselines live in `baselines/linux/`; another platform has none and writes its own, which are not to be committed. Look at every changed image before committing it.
+**The baselines are made by the "Visual baselines" workflow** (`.github/workflows/visual.yml`, GitHub's `ubuntu-latest`, production build). Fonts and anti-aliasing differ on other systems, so compare and update only there. It runs by hand, and on a PR that changes this folder or the workflow. When a screen changed, the job fails and its `baselines` artifact holds the new images:
+
+```
+gh run download <run id> -n baselines -D frontend/e2e/visual/baselines
+```
+
+Look at every changed image before committing it. Baselines live in `baselines/linux/`; another platform has none and writes its own, which are not to be committed.
 
 ## What is covered
 
