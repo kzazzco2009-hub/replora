@@ -9,6 +9,8 @@ export interface ParamSpec {
   pattern?: string;
   items?: { type?: string; "x-replora-widget"?: string };
   "x-replora-widget"?: string;
+  /** The input port whose columns to pick from, when a step reads two tables. */
+  "x-replora-port"?: string;
 }
 
 export type ParamKind =
@@ -21,7 +23,7 @@ export interface ParamField {
   spec: ParamSpec;
   kind: ParamKind;
   required: boolean;
-  /** What a `columns` picker offers. */
+  /** What a `columns` picker offers, and a `column` one that names its port. */
   columns?: string[];
 }
 
@@ -61,12 +63,21 @@ function toValue(kind: ParamKind, edit: Edit) {
   return kind === "integer" ? Number(edit) : edit;
 }
 
-/** The columns of the files that feed a step, directly or through earlier steps. */
+/** The columns of the files that feed a step (or one port of it), directly or through others. */
 export function feedingColumns(
   { inputs, edges }: Draft["definition"],
   nodeId: string,
+  port?: string,
 ) {
-  const upstream = new Set([nodeId]);
+  const upstream = new Set(
+    port
+      ? edges
+          .filter(
+            ({ target }) => target.node_id === nodeId && target.port === port,
+          )
+          .map(({ source }) => source.node_id)
+      : [nodeId],
+  );
   // A Set also visits what is added while it is walked.
   for (const id of upstream) {
     for (const edge of edges) {

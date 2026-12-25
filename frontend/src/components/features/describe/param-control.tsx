@@ -56,7 +56,9 @@ export function ParamControl(props: ParamControlProps) {
   }
   if (kind === "enum" || kind === "column") {
     const choices =
-      kind === "enum" ? spec.enum! : [...new Set([...columns, value])];
+      kind === "enum"
+        ? spec.enum!
+        : [...new Set([...(field.columns ?? columns), value])];
     const options = choices.filter(Boolean).map((choice) => ({
       value: choice,
       label:

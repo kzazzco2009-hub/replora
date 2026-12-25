@@ -42,6 +42,7 @@ export function RowLineage({
   const query = useRowLineage(location, row);
   const sources = query.data?.sources ?? [];
   const operations = query.data?.operations ?? [];
+  const more = (query.data?.sources_total ?? sources.length) - sources.length;
   return (
     <Sheet
       open={open}
@@ -110,6 +111,7 @@ export function RowLineage({
                   </li>
                 ))}
               </ul>
+              {more > 0 && <p>{t("results.lineage.more", { count: more })}</p>}
             </section>
           )}
           {operations.length > 0 && (

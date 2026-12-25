@@ -170,3 +170,66 @@ for (const { locale, viewport } of [
     await expect(table.getByRole("row")).toHaveCount(5);
   });
 }
+
+for (const { locale, viewport } of [
+  { locale: "en", viewport: { width: 1366, height: 768 } },
+  { locale: "ar", viewport: { width: 390, height: 844 } },
+] as const) {
+  test(`a lookup brings a column and names both files (${locale})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    const t = translator(locale);
+    const go = steps(page, locale);
+    const files = {
+      "sales.csv": "order,customer\nO-1,C2\nO-2,C1\nO-3,C2\n",
+      "customers.csv": "customer,city\nC1,Cairo\nC2,Giza\n",
+    };
+
+    await go.open();
+    await page.getByLabel(t("upload.browse")).setInputFiles(
+      Object.entries(files).map(([name, text]) => ({
+        name,
+        mimeType: "text/csv",
+        buffer: Buffer.from(text),
+      })),
+    );
+    for (const name of Object.keys(files)) {
+      await expect(
+        page.getByRole("listitem").filter({ hasText: name }),
+      ).toContainText(t("upload.ready", { type: "CSV" }));
+    }
+    await page.getByRole("button", { name: t("newRunWizard.next") }).click();
+    await page.getByText(t("templates.lookup.title"), { exact: true }).click();
+    for (const [index, name] of Object.keys(files).entries()) {
+      await page
+        .getByRole("combobox", { name: t(`templates.lookup.inputs.${index}`) })
+        .click();
+      await page.getByRole("option", { name }).click();
+    }
+    await go.draft();
+
+    // Only the second file's columns can be added.
+    const add = page.getByRole("group", {
+      name: t("describe.params.fields.lookup_columns_columns"),
+    });
+    await expect(add.getByRole("checkbox")).toHaveCount(2);
+    await add.getByRole("checkbox", { name: "city" }).check();
+    await page.getByRole("button", { name: t("describe.params.save") }).click();
+    await expect(page.getByText(t("describe.params.saved"))).toBeVisible();
+
+    await go.review();
+    await go.approve();
+    await go.results();
+    const table = page.getByRole("table", { name: t("results.preview") });
+    await expect(table.getByRole("row").nth(1)).toContainText("Giza");
+    await table
+      .getByRole("button", { name: t("results.lineage.openRow", { row: "1" }) })
+      .click();
+    const sheet = page.getByRole("dialog", {
+      name: t("results.lineage.title"),
+    });
+    await expect(sheet.getByText("sales.csv")).toBeVisible();
+    await expect(sheet.getByText("customers.csv")).toBeVisible();
+  });
+}

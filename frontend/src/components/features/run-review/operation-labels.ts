@@ -33,6 +33,9 @@ export const operationIds = [
   "split_column",
   "merge_columns",
   "append_zip_tables",
+  "lookup_columns",
+  "group_rows",
+  "pivot_table",
 ] as const;
 
 export function operationTitleKey(id: string) {

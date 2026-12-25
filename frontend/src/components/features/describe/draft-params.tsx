@@ -55,9 +55,11 @@ function paramFields(draft: Draft, operations: Operations): ParamField[] {
         kind,
         required,
       };
-      if (kind !== "columns") return [field];
+      const port = spec["x-replora-port"];
+      if (kind !== "columns" && !(kind === "column" && port)) return [field];
       // With no columns to pick from, the names are typed.
-      const columns = feedingColumns(draft.definition, node.id);
+      const columns = feedingColumns(draft.definition, node.id, port);
+      if (kind === "column") return [{ ...field, columns }];
       return [
         columns.length ? { ...field, columns } : { ...field, kind: "list" },
       ];
