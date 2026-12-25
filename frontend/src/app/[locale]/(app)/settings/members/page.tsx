@@ -44,6 +44,7 @@ import {
 import { isApiError } from "@/lib/api/problem";
 import { useMe } from "@/lib/api/use-me";
 import { useCan } from "@/lib/use-can";
+import { useMounted } from "@/lib/use-mounted";
 import MembersLoading from "./loading";
 import { DateTime } from "@/components/ui/date-time";
 
@@ -316,6 +317,8 @@ function MembersTable({
 
 function InvitationsSection({ workspaceId }: { workspaceId: string }) {
   const t = useTranslations();
+  // Text typed before React runs would be thrown away.
+  const mounted = useMounted();
   const invitations = useInvitations(workspaceId);
   const invite = useCreateInvitation(workspaceId);
   const revoke = useRevokeInvitation(workspaceId);
@@ -506,6 +509,7 @@ function InvitationsSection({ workspaceId }: { workspaceId: string }) {
             type="email"
             autoComplete="email"
             required
+            disabled={!mounted}
             value={email}
             onChange={(event) => {
               setEmail(event.target.value);
@@ -516,6 +520,7 @@ function InvitationsSection({ workspaceId }: { workspaceId: string }) {
         </div>
         <Select
           label={t("invitations.inviteRoleLabel")}
+          disabled={!mounted}
           value={role}
           onValueChange={(value) => setRole(value as InviteRole)}
           options={INVITE_ROLES.map((inviteRole) => ({
@@ -526,7 +531,7 @@ function InvitationsSection({ workspaceId }: { workspaceId: string }) {
         <Button
           type="submit"
           aria-busy={invite.isPending}
-          disabled={invite.isPending}
+          disabled={!mounted || invite.isPending}
         >
           {invite.isPending
             ? t("invitations.inviteSubmitPending")
