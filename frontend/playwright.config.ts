@@ -7,6 +7,13 @@ import {
   backendEnv,
 } from "./e2e/support/run-dir";
 
+/** Fake operator facts: a production build stops without them (docs/frontend/legal-content.md). */
+export const legalEnv = {
+  LEGAL_OPERATOR_NAME: "Example Operator",
+  LEGAL_OPERATOR_COUNTRY: "Exampleland",
+  LEGAL_CONTACT_EMAIL: "legal@example.invalid",
+};
+
 /** `E2E_PRODUCTION=1` tests a production build instead of `next dev`. */
 const production = Boolean(process.env.E2E_PRODUCTION);
 
@@ -44,7 +51,7 @@ export default defineConfig({
         ? "pnpm build && node e2e/support/prod-server.ts"
         : "pnpm dev",
       cwd: import.meta.dirname,
-      env: { BACKEND_ORIGIN: "http://localhost:8000" },
+      env: { BACKEND_ORIGIN: "http://localhost:8000", ...legalEnv },
       url: "http://localhost:3000/en/sign-in",
       reuseExistingServer: false,
       timeout: production ? 300_000 : 120_000,

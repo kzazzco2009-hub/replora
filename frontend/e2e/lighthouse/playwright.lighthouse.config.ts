@@ -1,6 +1,6 @@
 import path from "node:path";
 import { defineConfig } from "@playwright/test";
-import base from "../../playwright.config";
+import base, { legalEnv } from "../../playwright.config";
 import { authStatePath } from "../support/run-dir";
 
 const [backend] = [base.webServer].flat();
@@ -14,6 +14,7 @@ export default defineConfig({
     {
       command: "pnpm build && node e2e/lighthouse/serve.mjs",
       cwd: path.resolve(import.meta.dirname, "../.."),
+      env: legalEnv,
       url: "http://localhost:3000/en/sign-in",
       reuseExistingServer: false,
       timeout: 600_000,
