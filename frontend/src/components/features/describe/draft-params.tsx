@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FormAlert } from "@/components/features/auth/form-alert";
 import { operationTitleKey } from "@/components/features/run-review/operation-labels";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,9 @@ import { isApiError } from "@/lib/api/problem";
 import { useOperations } from "@/lib/api/runs";
 import { useMe } from "@/lib/api/use-me";
 import { useFormatters } from "@/lib/use-formatters";
+import { AddStep } from "./add-step";
 import { ParamControl } from "./param-control";
+import { insertStep, isRemovable, removeStep, tableLinks } from "./plan-steps";
 import { unknownColumn } from "./formula-columns";
 import { filterProblem, isFilterFieldShown } from "./filter-fields";
 import {
@@ -57,10 +59,11 @@ function paramFields(draft: Draft, operations: Operations): ParamField[] {
         required,
       };
       const port = spec["x-replora-port"];
-      const picks = kind === "columns" || kind === "formula";
-      if (!picks && !(kind === "column" && port)) return [field];
+      if (kind !== "columns" && kind !== "column" && kind !== "formula")
+        return [field];
       // With no columns to pick from, the names are typed.
       const columns = feedingColumns(draft.definition, node.id, port);
+      if (kind === "column" && !port && !columns.length) return [field];
       if (kind !== "columns") return [{ ...field, columns }];
       return [
         columns.length ? { ...field, columns } : { ...field, kind: "list" },
@@ -100,13 +103,15 @@ export function DraftParams({ draftId, onSaved }: DraftParamsProps) {
   }
   if (!wsId || !draft.data || !operations.data) return null;
   const fields = paramFields(draft.data.draft, operations.data);
-  if (!fields.length) return null;
+  if (!fields.length && !tableLinks(draft.data.draft.definition).length)
+    return null;
 
   return (
     <ParamsForm
       wsId={wsId}
       version={draft.data}
       fields={fields}
+      operations={operations.data}
       onSaved={onSaved}
       reload={async () => (await draft.refetch()).data}
     />
@@ -117,12 +122,14 @@ function ParamsForm({
   wsId,
   version: { draft, etag },
   fields,
+  operations,
   onSaved,
   reload,
 }: {
   wsId: string;
   version: VersionedDraft;
   fields: ParamField[];
+  operations: Operations;
   onSaved: (draft: Draft) => void;
   reload: () => Promise<VersionedDraft | undefined>;
 }) {
@@ -140,13 +147,8 @@ function ParamsForm({
   );
 
   const save = useMutation({
-    mutationFn: () =>
-      updateDraft(
-        wsId,
-        draft.id,
-        applyEdits(draft.definition, fields, edits),
-        etag,
-      ),
+    mutationFn: (definition: Draft["definition"]) =>
+      updateDraft(wsId, draft.id, definition, etag),
     onSuccess: (saved) => {
       client.setQueryData(versionedDraftQueryKey(wsId, draft.id), saved);
       client.setQueryData(draftQueryKey(wsId, draft.id), saved.draft);
@@ -154,6 +156,26 @@ function ParamsForm({
       onSaved(saved.draft);
     },
   });
+  /** A new step takes the focus, so its settings come next; after a removal, the list does. */
+  const [focus, setFocus] = useState<string>();
+  const steps = draft.definition.nodes.length;
+  useEffect(() => {
+    if (focus) document.getElementById(focus)?.focus();
+  }, [focus, steps]);
+  /** A changed plan is saved at once, with the settings typed so far. */
+  const edited = () => applyEdits(draft.definition, fields, edits);
+  function add(operation: string, after: string) {
+    const { version } = operations.find(({ id }) => id === operation)!;
+    const next = insertStep(edited(), after, { id: operation, version });
+    save.mutate(next.definition, {
+      onSuccess: () => setFocus(`step-${next.nodeId}`),
+    });
+  }
+  function remove(nodeId: string) {
+    save.mutate(removeStep(edited(), nodeId), {
+      onSuccess: () => setFocus("plan-steps"),
+    });
+  }
   const apiError = isApiError(save.error) ? save.error : null;
   const conflict = apiError?.problem.code === "PRECONDITION_FAILED";
   const problem = apiError && !conflict ? mapProblem(apiError.problem) : null;
@@ -191,8 +213,19 @@ function ParamsForm({
       : undefined;
   /** An AI plan may rename or make columns first, so only a template's plan is checked. */
   const missingColumn = (field: ParamField) =>
-    field.kind === "formula" && draft.planner === "template"
-      ? unknownColumn(String(valueOf(field)), field.columns ?? [])
+    field.kind === "formula" &&
+    draft.planner === "template" &&
+    field.columns?.length
+      ? unknownColumn(String(valueOf(field)), field.columns)
+      : undefined;
+  /** A step before this one may have removed or renamed a picked column. */
+  const goneColumn = (field: ParamField) =>
+    (field.kind === "column" || field.kind === "columns") &&
+    field.columns?.length
+      ? [valueOf(field)]
+          .flat()
+          .map(String)
+          .find((name) => name && !field.columns!.includes(name))
       : undefined;
   const blocked = shown.some(
     (field) => filterError(field) ?? missingColumn(field),
@@ -202,7 +235,7 @@ function ParamsForm({
     const { nodeId, name } = field;
     const problem = filterError(field);
     if (problem) return t(`describe.params.${problem}`);
-    const column = missingColumn(field);
+    const column = missingColumn(field) ?? goneColumn(field);
     if (column) return t("describe.params.formulaColumn", { column });
     const found = draft.validation.errors.find(
       (issue) =>
@@ -225,7 +258,10 @@ function ParamsForm({
       open={startOpen}
       className="rounded-panel border border-line p-3 text-sm text-ink"
     >
-      <summary className="min-h-11 cursor-pointer content-center font-semibold">
+      <summary
+        id="plan-steps"
+        className="min-h-11 cursor-pointer content-center font-semibold"
+      >
         {t("describe.params.title")}
       </summary>
       <form
@@ -233,16 +269,22 @@ function ParamsForm({
         className="mt-3 flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          if (dirty && !blocked && !save.isPending) save.mutate();
+          if (dirty && !blocked && !save.isPending) save.mutate(edited());
         }}
       >
         <Columns inputs={draft.definition.inputs} />
         {draft.definition.nodes.map((node, index) => {
           const own = shown.filter((field) => field.nodeId === node.id);
-          if (!own.length) return null;
+          const removable = isRemovable(draft.definition, node.id);
+          if (!own.length && !removable) return null;
           const title = operationTitleKey(node.operation.id);
           return (
-            <fieldset key={node.id} className="flex flex-col gap-3">
+            <fieldset
+              key={node.id}
+              id={`step-${node.id}`}
+              tabIndex={-1}
+              className="flex flex-col gap-3"
+            >
               <legend className="mb-2 font-medium">
                 {t("describe.params.step", {
                   number: formatNumber(index + 1),
@@ -262,9 +304,28 @@ function ParamsForm({
                   }}
                 />
               ))}
+              {removable ? (
+                <Button
+                  variant="secondary"
+                  className="self-start"
+                  disabled={save.isPending || conflict || blocked}
+                  aria-label={t("describe.steps.removeStep", {
+                    number: formatNumber(index + 1),
+                    step: title ? t(title) : node.id,
+                  })}
+                  onClick={() => remove(node.id)}
+                >
+                  {t("describe.steps.remove")}
+                </Button>
+              ) : null}
             </fieldset>
           );
         })}
+        <AddStep
+          definition={draft.definition}
+          disabled={save.isPending || conflict || blocked}
+          onAdd={add}
+        />
         {conflict ? (
           <div className="flex flex-col items-start gap-2">
             <FormAlert title={t("describe.params.conflict")} />
