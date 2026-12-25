@@ -167,8 +167,10 @@ for (const [size, viewport] of Object.entries(sizes)) {
         await signIn(page, locale, email, password);
         await expect(page).toHaveURL(new RegExp(`/${locale}$`));
         await signOut(page, locale, "Size User");
-        await page.goto(`/${locale}`);
+        await page.goto(`/${locale}/runs`);
         await expect(page).toHaveURL(new RegExp(`/${locale}/sign-in`));
+        await page.goto(`/${locale}`);
+        await expect(page).toHaveURL(new RegExp(`/${locale}/welcome$`));
       });
     });
   }
