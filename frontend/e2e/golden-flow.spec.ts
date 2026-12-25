@@ -10,6 +10,10 @@ const fixture = (name: string) =>
 test.describe.configure({ timeout: 120_000 });
 
 const statuses = ["matched", "value_diff", "missing_left", "missing_right"];
+/** A row missing on one side names that side's file. */
+const sideFile = (status: string) => ({
+  file: status === "missing_left" ? "orders.csv" : "payments.csv",
+});
 
 /** Upload two CSVs, pick the template, review, approve, and open the finished run's results. */
 async function reachResults(page: Page, locale: Locale) {
@@ -54,7 +58,6 @@ async function reachResults(page: Page, locale: Locale) {
     .getByRole("dialog", { name: t("runReview.confirmTitle") })
     .getByRole("button", { name: t("runReview.approve") })
     .click();
-  await page.getByRole("link", { name: t("runReview.openRun") }).click();
 
   await expect(page.getByText(t("runProgress.outcome.succeeded"))).toBeVisible({
     timeout: 60_000,
@@ -83,16 +86,19 @@ for (const locale of ["en", "ar"] as const) {
 
     for (const status of statuses) {
       await expect(
-        page
-          .getByRole("term")
-          .filter({ hasText: t(`results.statuses.${status}`) }),
+        page.getByRole("term").filter({
+          hasText: t(`results.statuses.${status}`, sideFile(status)),
+        }),
       ).toBeVisible();
     }
     await expect(page.getByRole("definition")).toHaveText(["2", "1", "1", "1"]);
 
     const table = page.getByRole("table", { name: t("results.preview") });
     for (const status of statuses) {
-      await expect(table).toContainText(t(`results.statuses.${status}`));
+      const label = t(`results.statuses.${status}`, sideFile(status));
+      const chip = table.getByText(label, { exact: true }).first();
+      // One line of text: a squeezed column once broke the labels letter by letter.
+      expect((await chip.boundingBox())!.height).toBeLessThan(50);
     }
     await expect(table.getByRole("row", { name: /O-2/ })).toBeVisible();
 

@@ -141,11 +141,21 @@
     "statuses": {
       "matched": "مطابق",
       "value_diff": "مختلف",
-      "missing_left": "مفقود في الملف الأيسر",
-      "missing_right": "مفقود في الملف الأيمن",
+      "missing_left": "مفقود في {file}",
+      "missing_right": "مفقود في {file}",
       "duplicate_key": "مفتاح مكرّر",
       "unknown": "حالة غير معروفة",
       "none": "لا توجد حالة مطابقة"
+    },
+    "report": {
+      "first": "الملف الأول",
+      "second": "الملف الثاني",
+      "firstFile": "الملف الأول",
+      "secondFile": "الملف الثاني",
+      "value": "{column} في {file}",
+      "difference": "الفرق",
+      "row": "الصف في {file}",
+      "member": "المسار داخل {file}"
     }
   },
   "workflowList": {
@@ -353,8 +363,7 @@
     "confirmTitle": "هل توافق على هذه الخطة؟",
     "close": "إغلاق",
     "approving": "جارٍ اعتماد الخطة…",
-    "approved": "بدأ التشغيل. معرّف التشغيل:",
-    "openRun": "فتح التشغيل",
+    "approved": "بدأ التشغيل.",
     "reloadPlan": "إعادة تحميل الخطة",
     "expired": "انتهت صلاحية هذه الخطة. أنشئ تشغيلًا جديدًا من المسودة.",
     "alreadyApproved": "تمت الموافقة على هذه الخطة بالفعل.",
@@ -823,8 +832,8 @@
   "newRunWizard": {
     "stepsLabel": "خطوات التشغيل الجديد",
     "stepUpload": "الرفع",
-    "stepDescribe": "الوصف",
-    "next": "التالي: الوصف"
+    "stepDescribe": "اختر المهمة",
+    "next": "التالي: اختر المهمة"
   },
   "home": {
     "title": "Replora",

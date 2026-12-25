@@ -88,7 +88,6 @@ const states: Record<string, Open> = {
       .getByRole("dialog")
       .getByRole("button", { name: t("runReview.approve") })
       .click();
-    await page.getByRole("link", { name: t("runReview.openRun") }).click();
     await expect(
       page.getByRole("heading", { name: t("runProgress.failure.title") }),
     ).toBeVisible({ timeout: 30_000 });

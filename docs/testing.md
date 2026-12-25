@@ -225,7 +225,7 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 - [x] T11.2 Keyboard-only run of the full wizard. The focus order is logical in both LTR and RTL. *(#354 `keyboard.spec.ts` in the same 250-pass run, after the F-08 focus fix (#332))*
 - [x] T11.3 Contrast is AA for all token pairs (an automated token contrast test in both themes).
 - [x] T11.4 With reduced motion, no non-essential animation runs (Playwright `reducedMotion: 'reduce'`). *(#354 `reduced-motion.spec.ts` in the same 250-pass run)*
-- [ ] T11.5 Screen-reader smoke test (NVDA on Windows, VoiceOver on iOS) for the wizard and results.
+- **T11.5** Screen-reader smoke test: moved to **T19.10**, after the production tests and before go-live (decision 2026-12-25).
 - [x] T11.6 Visual regression baselines (Playwright screenshots) are committed for the matrix in P11.1. *(#355: `pnpm e2e:visual` 145 passed, twice, no diffs)*
 - **T11.7** Usability sessions with people: moved to **T19.9**, before go-live (decision 2026-12-25).
 
@@ -293,3 +293,4 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 - [ ] T19.7 The uptime check fires: with the health URL pointed at a 404 path, two scheduled runs in a row open an issue, and the next good run closes it. (The 5xx and failed-run alerts are drilled when production moves to Pro; decision 2026-12-15.)
 - [ ] T19.8 The uptime check runs every 5 minutes on the production URL, and the OpenRouter credit limit and its email are set and tested (NFR‑9, NFR‑12).
 - [ ] T19.9 Usability sessions with at least 3 people who did not build the product (AR and EN): task success ≥ 90 % for "reconcile two files" without help (was T11.7; `docs/frontend/t11-7-usability-kit.md`). Required before go-live.
+- [ ] T19.10 Screen-reader smoke test by a person (NVDA on Windows, VoiceOver on iOS) for the wizard and results, in English and Arabic; run state changes are announced politely (was T11.5; `docs/frontend/t11-5-screen-reader-kit.md`). Done after the production tests (T19.1 to T19.8), required before go-live.

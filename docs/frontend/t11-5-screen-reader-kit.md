@@ -1,5 +1,7 @@
 # T11.5 screen-reader smoke test kit
 
+> Since the decision of 2026-12-25 this test is **T19.10**: after the production tests (T19.1 to T19.8), required before go-live (was T11.5).
+
 Goal (`testing.md` T11.5): the wizard and the results work with NVDA on Windows and VoiceOver on iOS, and run state changes are announced politely. A person runs this; no automated test replaces it.
 
 ## Setup
@@ -16,12 +18,12 @@ Mark each row pass, fail or blocked. For a fail, write what was heard.
 |---|---|---|
 | 1 | Open New reconciliation from Home | Page title or heading; the "New run steps" list with Upload as the current step |
 | 2 | Choose the two files | Each file name, then that it is ready and detected as CSV, without moving focus |
-| 3 | Next: Describe | The new step, and Describe as current |
-| 4 | Pick "Match orders with payments", then a file for Orders and for Payments | The template as a checked radio; each picker's label and chosen file |
+| 3 | Next: Choose the task | The new step, and Choose the task as current |
+| 4 | Pick "Match orders with payments", then check the files filled in for Orders and Payments | The template as a checked radio; each picker's label and chosen file |
 | 5 | Create draft | That the draft was created, and a reachable Review button |
 | 6 | Review | The "Review the plan" heading; every pipeline step is readable in order |
-| 7 | Approve and run, then confirm | The dialog title; focus stays inside it; "Run started" |
-| 8 | Open run | State changes (for example Queued, Running, Succeeded) announced once each, without cutting off other speech |
+| 7 | Approve and run, then confirm | The dialog title; focus stays inside it; then the run's page opens |
+| 8 | Wait on the run's page | State changes (for example Queued, Running, Succeeded) announced once each, without cutting off other speech |
 | 9 | View results | "Run results" heading; each summary status with its count |
 | 10 | Use the status filter and the search | The chosen filter; the new row count announced |
 | 11 | Read the output table | Column headers announced with the cells |

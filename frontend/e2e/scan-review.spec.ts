@@ -42,7 +42,7 @@ async function stoppedRun(browser: Browser) {
     .getByRole("dialog", { name: t("runReview.confirmTitle") })
     .getByRole("button", { name: t("runReview.approve") })
     .click();
-  await expect(page.getByText(t("runReview.approved"))).toBeVisible();
+  await expect(page).toHaveURL(/\/runs\/[^/]+$/);
   await expect(async () => {
     await page.goto(`/en${url}`);
     await expect(

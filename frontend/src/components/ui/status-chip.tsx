@@ -92,7 +92,12 @@ export function StatusChip({ status, label }: StatusChipProps) {
     <span
       className={`inline-flex items-center gap-1 rounded-chip border border-line bg-surface px-2.5 py-0.5 text-xs font-medium [min-block-size:44px] ${COLOR_CLASSES[color]}`}
     >
-      <Icon aria-hidden="true" size={14} strokeWidth={1.75} />
+      <Icon
+        aria-hidden="true"
+        size={14}
+        strokeWidth={1.75}
+        className="shrink-0"
+      />
       {label}
     </span>
   );
