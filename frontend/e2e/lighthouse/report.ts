@@ -16,7 +16,8 @@ export interface Row {
   screen: string;
   locale: string;
   preset: "mobile" | "desktop";
-  lhr: Result;
+  /** Every run of the page. */
+  lhrs: Result[];
 }
 
 const score = (lhr: Result, id: string) =>
@@ -37,13 +38,37 @@ function scriptKb(lhr: Result) {
   return Math.round(bytes / 1024);
 }
 
-function metrics(lhr: Result) {
+const lcp = (lhr: Result) => value(lhr, "largest-contentful-paint") / 1000;
+const middle = <T>(sorted: T[]) => sorted[Math.floor(sorted.length / 2)];
+
+/** The run with the median LCP. Lighthouse's own `computeMedianRun` does not look at LCP. */
+export const medianRun = (lhrs: Result[]) =>
+  middle(lhrs.toSorted((a, b) => lcp(a) - lcp(b)));
+
+/** The median of each number over the runs. */
+function metrics(lhrs: Result[]) {
+  const all = lhrs.map(runMetrics);
+  const median = (id: keyof ReturnType<typeof runMetrics>) =>
+    middle(all.map((run) => run[id]).sort((a, b) => a - b));
+  return {
+    performance: median("performance"),
+    accessibility: median("accessibility"),
+    "best-practices": median("best-practices"),
+    seo: median("seo"),
+    lcp: median("lcp"),
+    cls: median("cls"),
+    tbt: median("tbt"),
+    js: median("js"),
+  };
+}
+
+function runMetrics(lhr: Result) {
   return {
     performance: score(lhr, "performance"),
     accessibility: score(lhr, "accessibility"),
     "best-practices": score(lhr, "best-practices"),
     seo: score(lhr, "seo"),
-    lcp: value(lhr, "largest-contentful-paint") / 1000,
+    lcp: lcp(lhr),
     cls: value(lhr, "cumulative-layout-shift"),
     tbt: value(lhr, "total-blocking-time"),
     js: scriptKb(lhr),
@@ -51,8 +76,8 @@ function metrics(lhr: Result) {
 }
 
 /** What a screen misses of NFR-4 and NFR-5. */
-export function misses({ preset, lhr }: Row) {
-  const m = metrics(lhr);
+export function misses({ preset, lhrs }: Row) {
+  const m = metrics(lhrs);
   const scores =
     preset === "mobile"
       ? (["performance", "accessibility", "best-practices"] as const)
@@ -91,17 +116,18 @@ function causes(lhr: Result) {
 
 export function summary(rows: Row[]) {
   const table = rows.map((row) => {
-    const m = metrics(row.lhr);
-    return `| ${row.screen} | ${row.locale} | ${row.preset} | ${m.performance} | ${m.accessibility} | ${m["best-practices"]} | ${m.seo} | ${m.lcp.toFixed(1)} | ${m.cls.toFixed(3)} | ${Math.round(m.tbt)} | ${m.js} |`;
+    const m = metrics(row.lhrs);
+    const each = row.lhrs.map((lhr) => lcp(lhr).toFixed(1)).join(", ");
+    return `| ${row.screen} | ${row.locale} | ${row.preset} | ${m.performance} | ${m.accessibility} | ${m["best-practices"]} | ${m.seo} | ${m.lcp.toFixed(1)} (${each}) | ${m.cls.toFixed(3)} | ${Math.round(m.tbt)} | ${m.js} |`;
   });
   const below = rows
     .filter((row) => misses(row).length)
     .map(
       (row) =>
-        `- **${row.screen} ${row.locale} ${row.preset}:** ${misses(row).join(", ")}. Causes: ${causes(row.lhr).join("; ")}.`,
+        `- **${row.screen} ${row.locale} ${row.preset}:** ${misses(row).join(", ")}. Causes: ${causes(medianRun(row.lhrs)).join("; ")}.`,
     );
   return [
-    "| Screen | Lang | Preset | Perf | A11y | Best | SEO | LCP s | CLS | TBT ms | JS KB |",
+    "| Screen | Lang | Preset | Perf | A11y | Best | SEO | LCP s (each run) | CLS | TBT ms | JS KB |",
     "|---|---|---|---|---|---|---|---|---|---|---|",
     ...table,
     "",
