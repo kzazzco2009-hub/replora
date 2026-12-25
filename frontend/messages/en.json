@@ -141,11 +141,21 @@
     "statuses": {
       "matched": "Matched",
       "value_diff": "Different",
-      "missing_left": "Missing on the left",
-      "missing_right": "Missing on the right",
+      "missing_left": "Missing in {file}",
+      "missing_right": "Missing in {file}",
       "duplicate_key": "Duplicate key",
       "unknown": "Unrecognized status",
       "none": "No reconciliation status"
+    },
+    "report": {
+      "first": "the first file",
+      "second": "the second file",
+      "firstFile": "First file",
+      "secondFile": "Second file",
+      "value": "{column} in {file}",
+      "difference": "Difference",
+      "row": "Row in {file}",
+      "member": "Path inside {file}"
     }
   },
   "workflowList": {
@@ -327,6 +337,25 @@
     "requestFailed": "Run progress could not be loaded.",
     "unknownStep": "Step {number}"
   },
+  "scanReview": {
+    "heading": "Check the scan",
+    "intro": "Compare the text with the page. It can't be corrected here: if it has mistakes, upload a clearer scan, or correct the exported file after the run.",
+    "loading": "Loading the scan",
+    "retry": "Try again",
+    "textFailed": "The text of this scan couldn't be loaded.",
+    "pageOf": "Page {page} of {total}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "imageAlt": "Page {page} of the scan",
+    "imageLoading": "Loading the page image",
+    "imageGone": "The page image is no longer available: the file was deleted, or the page has no image.",
+    "imageFailed": "The page image couldn't be loaded.",
+    "enlarge": "Enlarge the page",
+    "close": "Close",
+    "textHeading": "The text we read",
+    "noText": "No text was found on this page.",
+    "lowConfidence": "Low confidence"
+  },
   "runReview": {
     "heading": "Review the plan",
     "planHash": "Plan fingerprint",
@@ -334,8 +363,7 @@
     "confirmTitle": "Approve this plan?",
     "close": "Close",
     "approving": "Approving the plan…",
-    "approved": "Run started. Run ID:",
-    "openRun": "Open run",
+    "approved": "Run started.",
     "reloadPlan": "Reload plan",
     "expired": "This plan expired. Create a new run from the draft.",
     "alreadyApproved": "This plan has already been approved.",
@@ -396,6 +424,7 @@
   "errorView": {
     "heading": "Something went wrong",
     "body": "Please try again. If this keeps happening, contact support with the reference below.",
+    "bodyWithoutReference": "Please try again. If this keeps happening, contact support.",
     "retry": "Try again",
     "reference": "Reference"
   },
@@ -711,7 +740,7 @@
         "skip_empty": "Skip empty cells",
         "pattern": "Files to use, e.g. *.csv",
         "sheet": "Sheet",
-        "language": "Language of the text in the scan"
+        "language": "Language of the text in the image or scan"
       },
       "options": {
         "ar": "Arabic",
@@ -803,8 +832,8 @@
   "newRunWizard": {
     "stepsLabel": "New run steps",
     "stepUpload": "Upload",
-    "stepDescribe": "Describe",
-    "next": "Next: Describe"
+    "stepDescribe": "Choose the task",
+    "next": "Next: Choose the task"
   },
   "home": {
     "title": "Replora",

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Select, type SelectProps } from "../../src/components/ui/select";
 import { installSelectJsdomPolyfills } from "./select-jsdom-polyfills";
@@ -14,8 +15,7 @@ describe.each(["ltr", "rtl"] as const)("Select (dir=%s)", (dir) => {
 
   // RadixSelect.Portal renders into document.body, outside the <div dir>
   // wrapper below, so the document's own dir must be set for the rtl case
-  // to really exercise RTL; the component's own `dir` prop drives Radix's
-  // keyboard-direction and popper-alignment logic.
+  // to really exercise RTL. The locale drives Radix's own direction.
   beforeEach(() => {
     document.documentElement.dir = dir;
     restorePolyfills = installSelectJsdomPolyfills();
@@ -29,21 +29,31 @@ describe.each(["ltr", "rtl"] as const)("Select (dir=%s)", (dir) => {
   function renderSelect(overrides: Partial<SelectProps> = {}) {
     const onValueChange = overrides.onValueChange ?? vi.fn();
     render(
-      <div dir={dir}>
-        <Select
-          label="Aggregation"
-          options={OPTIONS}
-          dir={dir}
-          onValueChange={onValueChange}
-          {...overrides}
-        />
-      </div>,
+      <NextIntlClientProvider locale={dir === "rtl" ? "ar" : "en"}>
+        <div dir={dir}>
+          <Select
+            label="Aggregation"
+            options={OPTIONS}
+            onValueChange={onValueChange}
+            {...overrides}
+          />
+        </div>
+      </NextIntlClientProvider>,
     );
     return onValueChange;
   }
 
   it("sets the document dir for this case", () => {
     expect(document.documentElement.dir).toBe(dir);
+  });
+
+  it("follows the page's direction, closed and open", () => {
+    renderSelect();
+
+    const trigger = screen.getByLabelText("Aggregation");
+    expect(trigger.getAttribute("dir")).toBe(dir);
+    fireEvent.click(trigger);
+    expect(screen.getByRole("listbox").getAttribute("dir")).toBe(dir);
   });
 
   it("connects the visible label to the trigger (no placeholder-as-label)", () => {

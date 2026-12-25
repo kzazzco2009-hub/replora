@@ -43,6 +43,7 @@ export default defineConfig({
       command: production
         ? "pnpm build && node e2e/support/prod-server.ts"
         : "pnpm dev",
+      cwd: import.meta.dirname,
       env: { BACKEND_ORIGIN: "http://localhost:8000" },
       url: "http://localhost:3000/en/sign-in",
       reuseExistingServer: false,

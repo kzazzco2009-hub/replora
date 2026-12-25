@@ -57,6 +57,10 @@ const measure = (page: Page) =>
       return `${el.tagName.toLowerCase()}${type} "${(name ?? "").trim().slice(0, 40)}"`;
     };
 
+    // A closed panel is measured open, as its user sees it. Firefox also keeps a closed one's
+    // layout from before the window was resized.
+    for (const panel of document.querySelectorAll("details")) panel.open = true;
+
     const found: { check: string; element: string; size?: string }[] = [];
     const root = document.documentElement;
     if (root.scrollWidth > window.innerWidth) {

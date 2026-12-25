@@ -34,6 +34,7 @@ describe.each([
         HttpResponse.json({
           sources: [
             { file_id: "import-1", member_path: member, row: 17, page: 2 },
+            { file_id: "deleted-1", row: 4 },
           ],
           operations: [
             { id: "compare", version: 1 },
@@ -47,13 +48,23 @@ describe.each([
         "/api/v1/workspaces/ws-1/runs/run-1/outputs/:artifact/rows/:row/lineage",
         request,
       ),
+      http.get("/api/v1/workspaces/ws-1/files/:file", ({ params }) =>
+        params.file === "import-1"
+          ? HttpResponse.json({ id: "import-1", display_name: "january.zip" })
+          : new HttpResponse(null, { status: 404 }),
+      ),
     );
     const client = new QueryClient();
     const labels = messages.results;
     render(
       <NextIntlClientProvider locale={locale} messages={messages}>
         <QueryClientProvider client={client}>
-          <ResultsBrowser wsId="ws-1" runId="run-1" files={[artifact]} />
+          <ResultsBrowser
+            wsId="ws-1"
+            runId="run-1"
+            files={[artifact]}
+            compared={{}}
+          />
         </QueryClientProvider>
       </NextIntlClientProvider>,
     );
@@ -71,6 +82,10 @@ describe.each([
     expect(dialog.className).toContain("end-0");
     expect(dialog.closest("[dir]")?.getAttribute("dir")).toBe(dir);
     expect(await within(dialog).findByText(member)).toBeTruthy();
+    // The user's own file name; the id only stands in for a file that is gone.
+    expect(await within(dialog).findByText("january.zip")).toBeTruthy();
+    expect(within(dialog).queryByText("import-1")).toBeNull();
+    expect(await within(dialog).findByText("deleted-1")).toBeTruthy();
     expect(within(dialog).getByText("108")).toBeTruthy();
     expect(dialog.querySelector("em")).toBeNull();
     expect(

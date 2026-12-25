@@ -133,6 +133,17 @@ def test_pages_without_text_are_named_and_no_text_at_all_fails():
     assert failed.value.code == "OCR_NO_TEXT"
 
 
+def test_a_colour_page_of_exactly_20_megapixels_is_read():
+    """Our limit decides, not pypdf's own, which stops a colour page at 18.75 MP."""
+    buffer = io.BytesIO()
+    Image.new("RGB", (5000, 4000), "white").save(buffer, "PDF")
+    read = reader()
+
+    ocr(buffer.getvalue(), "pdf", SOURCE, "en", read)
+
+    assert read.seen == [((5000, 4000), "en")]
+
+
 def test_a_page_image_over_20_megapixels_is_refused_before_decode():
     """S-43: the PDF states the image size; nothing that large is decoded."""
     data = scan(1, size=(5000, 4001))

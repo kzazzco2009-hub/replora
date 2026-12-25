@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
 import { LazyDialog as Dialog } from "@/components/ui/lazy-overlays";
 import { isApiError } from "@/lib/api/problem";
 import {
@@ -83,6 +83,7 @@ export function RunActions({
   const mayStart = useCan("runs.create", wsId);
   const cancellable = mayCancel && canCancelRun(state);
   const reviewable = state === "NEEDS_REVIEW" || state === "AWAITING_APPROVAL";
+  const hasResults = state === "SUCCEEDED" || state === "PARTIAL";
   const outcome = Object.hasOwn(terminal, state)
     ? terminal[state as keyof typeof terminal]
     : undefined;
@@ -116,16 +117,19 @@ export function RunActions({
         <>
           <p>{t(`runProgress.outcome.${outcome}`)}</p>
           <div className="flex flex-wrap gap-2">
-            {(state === "SUCCEEDED" || state === "PARTIAL") && (
+            {hasResults && (
               <Link
-                className={linkClass}
+                className={buttonClasses("primary")}
                 href={`/${locale}/runs/${encodeURIComponent(runId)}/results`}
               >
                 {t("runProgress.viewResults")}
               </Link>
             )}
             {mayStart && (
-              <Link className={linkClass} href={`/${locale}/new-run`}>
+              <Link
+                className={hasResults ? linkClass : buttonClasses("primary")}
+                href={`/${locale}/new-run`}
+              >
                 {t("nav.newRun")}
               </Link>
             )}
@@ -134,7 +138,7 @@ export function RunActions({
       )}
       {reviewable && (
         <Link
-          className={linkClass}
+          className={buttonClasses("primary")}
           href={`/${locale}/runs/${encodeURIComponent(runId)}/review`}
         >
           {t("runReview.heading")}

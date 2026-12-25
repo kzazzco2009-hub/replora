@@ -48,7 +48,7 @@ def test_lifecycle_paths_are_all_documented(openapi):
     documented = {
         (method, path)
         for path, operations in openapi["paths"].items()
-        if path.startswith(RUNS) and "/outputs" not in path
+        if path.startswith(RUNS) and "/outputs" not in path and "/scan" not in path
         for method in operations
     }
 

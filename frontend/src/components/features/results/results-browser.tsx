@@ -31,6 +31,7 @@ import {
   type OutputLocation,
 } from "@/lib/api/results";
 import { useFormatters } from "@/lib/use-formatters";
+import { useReportLabels, type ComparedFiles } from "./report-labels";
 
 const RowLineage = untilOpened(() =>
   import("./row-lineage").then((module) => module.RowLineage),
@@ -56,8 +57,15 @@ function changeQuery(values: Record<string, string | null>) {
     window.history.pushState(null, "", url);
 }
 
-function Preview({ location }: { location: OutputLocation }) {
+function Preview({
+  location,
+  compared,
+}: {
+  location: OutputLocation;
+  compared: ComparedFiles;
+}) {
   const t = useTranslations();
+  const labels = useReportLabels(compared);
   const { formatNumber } = useFormatters();
   const dir = useLocale() === "ar" ? "rtl" : "ltr";
   const searchId = useId();
@@ -93,16 +101,31 @@ function Preview({ location }: { location: OutputLocation }) {
     status: isResultStatus(status) ? status : undefined,
   });
   const page = query.data;
+  // A comparison report has its own status column, shown as the chip.
+  const reportHeaders = page ? labels.headers(page.columns) : undefined;
   const columns: TableColumn[] = [
     { key: "number", header: t("results.row"), numeric: true, rowHeader: true },
     ...(page?.columns ?? []).map((column, index) => ({
       key: `field-${index}`,
-      header: <bdi>{column.name}</bdi>,
+      header: <bdi>{reportHeaders?.[index] ?? column.name}</bdi>,
       numeric: ["integer", "decimal", "date"].includes(column.type),
     })),
-    { key: "status", header: t("results.status") },
+    ...(reportHeaders ? [] : [{ key: "status", header: t("results.status") }]),
     { key: "actions", header: t("results.lineage.actions") },
   ];
+  const statusCell = (status: string | null) =>
+    isResultStatus(status) ? (
+      <StatusChip status={status} label={labels.status(status)} />
+    ) : (
+      <span className="inline-flex items-center gap-1 text-ink-muted">
+        <CircleMinus aria-hidden="true" size={14} />
+        {t(
+          status === null
+            ? "results.statuses.none"
+            : "results.statuses.unknown",
+        )}
+      </span>
+    );
   const rows: TableRowData[] = (page?.rows ?? []).map((row) => ({
     id: String(row.row),
     onClick: (event) => {
@@ -138,21 +161,7 @@ function Preview({ location }: { location: OutputLocation }) {
           ),
         ]),
       ),
-      status: isResultStatus(row.status) ? (
-        <StatusChip
-          status={row.status}
-          label={t(`results.statuses.${row.status}`)}
-        />
-      ) : (
-        <span className="inline-flex items-center gap-1 text-ink-muted">
-          <CircleMinus aria-hidden="true" size={14} />
-          {t(
-            row.status === null
-              ? "results.statuses.none"
-              : "results.statuses.unknown",
-          )}
-        </span>
-      ),
+      [reportHeaders ? "field-1" : "status"]: statusCell(row.status),
     },
   }));
   const content = query.isPending ? (
@@ -212,7 +221,7 @@ function Preview({ location }: { location: OutputLocation }) {
           onChange={(event) =>
             setDraft({ source: urlKey, value: event.target.value })
           }
-          className="min-h-11 rounded-control border border-line px-3 focus-visible:outline-2 focus-visible:outline-focus-ring"
+          className="min-h-11 w-full rounded-control border border-line px-3 sm:w-auto focus-visible:outline-2 focus-visible:outline-focus-ring"
         />
       </div>
       <p role="status" aria-live="polite">
@@ -236,7 +245,7 @@ function Preview({ location }: { location: OutputLocation }) {
             label: (
               <span className="inline-flex items-center gap-2">
                 <Icon aria-hidden="true" size={16} />
-                {t(key === "all" ? "results.all" : `results.statuses.${key}`)}
+                {key === "all" ? t("results.all") : labels.status(key)}
               </span>
             ),
             content,
@@ -262,10 +271,12 @@ export function ResultsBrowser({
   wsId,
   runId,
   files,
+  compared,
 }: {
   wsId: string;
   runId: string;
   files: OutputArtifact[];
+  compared: ComparedFiles;
 }) {
   const t = useTranslations("results");
   const id = useId();
@@ -295,7 +306,11 @@ export function ResultsBrowser({
           </option>
         ))}
       </select>
-      <Preview key={file.id} location={{ wsId, runId, artifactId: file.id }} />
+      <Preview
+        key={file.id}
+        location={{ wsId, runId, artifactId: file.id }}
+        compared={compared}
+      />
     </section>
   );
 }

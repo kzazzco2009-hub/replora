@@ -95,8 +95,17 @@ function DeleteDialog({
           {message(failure.messageKey)}
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
         <Button
+          variant="secondary"
+          disabled={remove.isPending}
+          onClick={() => onOpenChange(false)}
+        >
+          {t("cancel")}
+        </Button>
+        <Button
+          variant="secondary"
+          className="border-missing text-missing"
           disabled={remove.isPending}
           aria-busy={remove.isPending}
           onClick={() => {
@@ -111,13 +120,6 @@ function DeleteDialog({
           }}
         >
           {remove.isPending ? t("deleting") : t("deleteConfirm")}
-        </Button>
-        <Button
-          variant="secondary"
-          disabled={remove.isPending}
-          onClick={() => onOpenChange(false)}
-        >
-          {t("cancel")}
         </Button>
       </div>
     </Dialog>

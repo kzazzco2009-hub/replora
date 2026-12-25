@@ -113,6 +113,8 @@ describe.each([
     const confirm = within(dialog).getByRole("button", {
       name: labels.deleteConfirm,
     });
+    // It looks as final as it is, like the other delete dialogs.
+    expect(confirm.className).toContain("text-missing");
     fireEvent.click(confirm);
     fireEvent.click(confirm);
     await waitFor(() =>

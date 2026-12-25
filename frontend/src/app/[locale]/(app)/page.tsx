@@ -155,7 +155,7 @@ export default function Home() {
                 return (
                   <li
                     key={run.id}
-                    className="flex flex-wrap items-center justify-between gap-x-3 rounded-control bg-surface px-3 py-2"
+                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-control bg-surface px-3 py-2"
                   >
                     <div className="grid content-start [min-inline-size:0]">
                       <Link

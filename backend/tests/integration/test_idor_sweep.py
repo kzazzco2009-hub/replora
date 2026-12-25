@@ -61,6 +61,8 @@ ID_ROUTES = [
     ("POST", "/api/v1/workspaces/{ws}/runs/{run_id}/cancel"),
     ("GET", "/api/v1/workspaces/{ws}/runs/{run_id}"),
     ("GET", "/api/v1/workspaces/{ws}/runs/{run_id}/events"),
+    ("GET", "/api/v1/workspaces/{ws}/runs/{run_id}/scan"),
+    ("GET", "/api/v1/workspaces/{ws}/runs/{run_id}/scan/pages/1/image"),
     ("GET", "/api/v1/workspaces/{ws}/runs/{run_id}/outputs"),
     ("GET", "/api/v1/workspaces/{ws}/runs/{run_id}/outputs/{artifact_id}/preview"),
     ("GET", "/api/v1/workspaces/{ws}/runs/{run_id}/outputs/{artifact_id}/download"),

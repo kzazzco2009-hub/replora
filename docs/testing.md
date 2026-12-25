@@ -225,9 +225,9 @@ Each phase in `plan.md` has a matching section here. **A phase is not finished u
 - [x] T11.2 Keyboard-only run of the full wizard. The focus order is logical in both LTR and RTL. *(#354 `keyboard.spec.ts` in the same 250-pass run, after the F-08 focus fix (#332))*
 - [x] T11.3 Contrast is AA for all token pairs (an automated token contrast test in both themes).
 - [x] T11.4 With reduced motion, no non-essential animation runs (Playwright `reducedMotion: 'reduce'`). *(#354 `reduced-motion.spec.ts` in the same 250-pass run)*
-- [ ] T11.5 Screen-reader smoke test (NVDA on Windows, VoiceOver on iOS) for the wizard and results.
+- **T11.5** Screen-reader smoke test: moved to **T19.10**, after the production tests and before go-live (decision 2026-12-25).
 - [x] T11.6 Visual regression baselines (Playwright screenshots) are committed for the matrix in P11.1. *(#355: `pnpm e2e:visual` 145 passed, twice, no diffs)*
-- [ ] T11.7 Usability sessions (≥ 3): task success ≥ 90 % for "reconcile two files" without help.
+- **T11.7** Usability sessions with people: moved to **T19.9**, before go-live (decision 2026-12-25).
 
 ## Phase 12 — AI planner
 - [x] T12.1 The planner output is always validated. Invalid model output gives a clear error plus a fallback, and it never reaches approval unvalidated.
@@ -260,7 +260,7 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 
 ## Phase 16 — Images and OCR
 - [x] T16.1 Decompression bomb (> 20 MP) is rejected before decode. Truncated image gives a clean error. *(2026-12-24, `main` `827d8e02`: `test_detect_images.py::test_too_many_pixels_are_refused_before_decode`, `::test_a_truncated_jpeg_is_corrupt`; inside a PDF: `test_ocr_operation.py::test_a_page_image_over_20_megapixels_is_refused_before_decode`)*
-- [x] T16.2 EXIF (GPS) is stripped from any image output. *(No operation writes an image, so no EXIF can reach an output; the test fails if one is ever added: `test_ops_registry.py::test_no_operation_writes_an_image`)*
+- [x] T16.2 EXIF (GPS) is stripped from any image output. *(No operation writes an image, so no EXIF can reach an output; the test fails if one is ever added: `test_ops_registry.py::test_no_operation_writes_an_image`. The review screen's page image: `test_scan_image.py::test_a_photo_is_upright_and_carries_no_metadata`)*
 - [x] T16.3 OCR holdout set: AR and EN accuracy ≥ the agreed thresholds. Low confidence gives NEEDS_REVIEW. *(Holdout on the shipping engine: CER AR 3.97 % (≤ 8 %), EN 0.03 % (≤ 3 %); 15 Arabic phone photos: mean 2.36 % (session log, Session 47, #1 7716679118). CI: `test_ocr_engine.py`, `test_ocr_operation.py::test_low_confidence_lines_name_their_pages`, `test_document_pipelines.py::test_a_scan_read_as_arabic_always_stops_for_review`. The real-page set of D6 stays a launch condition)*
 - [x] T16.4 OCR page limit: 20 pages OK, 21 fail. *(`test_ocr_operation.py::test_20_pages_pass_and_21_fail_before_any_is_read`; one `ocr` node per plan: `test_validator_limits.py::test_one_ocr_node_per_plan`)*
 
@@ -271,7 +271,7 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 - [x] T17.4 `EXPLAIN` shows index use (no sequential scans on large tables) for the top 20 queries. *(2026-12-06, Postgres 17.12, migration 0013: 30 queries incl. the Phase 13 workflow queries, **0 sequential scans**; the approvals sweep uses `ix_runs_awaiting_since`. Results in `backend/scripts/query_review/README.md`. Repeat on staging at P18.3.)*
 - [x] T17.5 The security suite (security.md) passes: ZAP baseline has no high findings, semgrep and bandit have no high findings, and dependency audit has no known critical CVEs. *(2026-12-08, `main` `d96c2b5`, production build: ZAP baseline 0 High; semgrep incl. bandit rules 0 high on backend and frontend; `pnpm audit` and `pip-audit` no known vulnerabilities; `docs/reports/p17-5-zap-baseline.md`, re-scan section)*
 - [x] T17.6 Chaos: kill the worker mid-run, DB restart and storage timeout. Runs recover or fail cleanly, and nothing is stuck in RUNNING longer than 15 min (watchdog test). *(`tests/integration/test_worker.py` on `main` `e27b525`, 11 passed: a dead worker's job is taken over after its lease (T8.6) and a step that kills its worker 3 times fails the run with `RUN_CRASHED` (#333); a DB failure between a node and its event leaves the job for the next worker, with each event once, since the node and its event commit together (#328); a storage timeout recovers on the next worker (#328); storage that stays down, and a node that outlives every function, fail the run at `run_timeout_seconds` (900 s) with `RUN_TIMEOUT` (#305, #328), so nothing stays RUNNING past 15 min. The reason reaches the user through `Run.failure_issues` (#363).)*
-- [ ] T17.7 The full Playwright suite is green on Chromium, WebKit and Firefox (NFR‑11).
+- [x] T17.7 The full Playwright suite is green on Chromium, WebKit and Firefox (NFR‑11). *(2026-12-24, #491 `ca660004`: `browsers.yml` on Linux, 9 of 9 jobs green at `68c295e5` (run 51651400182, one WebKit test passed on its retry) and at the merged head `6fed77ae`)*
 - [ ] T17.8 The privacy, terms and landing pages exist in AR and EN, are linked from the footer and sign-up, and pass axe.
 
 ## Phase 18 — Supabase
@@ -292,3 +292,5 @@ For each format: valid, malformed, empty, max-size and boundary fixtures, plus o
 - [ ] T19.6 Rollback drill: deploy the previous build in under 5 minutes. A migration downgrade is tested on staging.
 - [ ] T19.7 The uptime check fires: with the health URL pointed at a 404 path, two scheduled runs in a row open an issue, and the next good run closes it. (The 5xx and failed-run alerts are drilled when production moves to Pro; decision 2026-12-15.)
 - [ ] T19.8 The uptime check runs every 5 minutes on the production URL, and the OpenRouter credit limit and its email are set and tested (NFR‑9, NFR‑12).
+- [ ] T19.9 Usability sessions with at least 3 people who did not build the product (AR and EN): task success ≥ 90 % for "reconcile two files" without help (was T11.7; `docs/frontend/t11-7-usability-kit.md`). Required before go-live.
+- [ ] T19.10 Screen-reader smoke test by a person (NVDA on Windows, VoiceOver on iOS) for the wizard and results, in English and Arabic; run state changes are announced politely (was T11.5; `docs/frontend/t11-5-screen-reader-kit.md`). Done after the production tests (T19.1 to T19.8), required before go-live.

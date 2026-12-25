@@ -124,7 +124,7 @@ frontend/
 - [x] P9.7 Sign in, sign up, verify email, forgot and reset password, and the MFA challenge. Route protection runs in the Next.js request proxy, and `returnTo` accepts only relative same-origin paths.
   - Status: done, all merged up to sign-out (#137).
 - [x] P9.8 A `loading.tsx` with a layout-matched skeleton for every data route. Suspense boundaries for in-page data. *(merged: #234)*
-- [ ] Tests T9.5, T9.6, T9.8 · Security S‑60…S‑64 · **Gate G9**
+- [x] Tests T9.5, T9.6, T9.8 · Security S‑60…S‑64 · **Gate G9**
 
 ### F4 — Wizard: upload, describe, review, approve (P10.1–P10.4)
 - [x] P10.1 Upload: drag and drop plus file picker. For each file: call `upload-intent` (`display_name`, `size`, `content_type`; **no sha256**, the server computes it on `complete`), **PUT to the exact returned URL, method and headers**, then call `complete`. Show per-file progress and per-file validation errors. Enforce the file-count and size limits from `GET /limits` in the UI as well (the server still decides).
@@ -148,18 +148,18 @@ frontend/
 ### F7 — Real API integration (P10.8) · Gate G10
 - [x] P10.8 Turn MSW off and run the full suite against the local backend (`uv run python -m app.seed` creates the demo data). Fix mismatches through Change Requests only.
   - Status (2026-12-11): done (#280, #283–#285, #317–#320): the Playwright suite runs the app against the real backend, 253 passed on `1bcb87d`, 2026-12-07; the mismatches it found were frontend bugs, fixed in #285.
-- [ ] Tests T10.* · Security S‑65, S‑66 · **I3 → Gate G10 (joint)**
+- [x] Tests T10.* · Security S‑65, S‑66 · **I3 → Gate G10 (joint)**
 
 ### F8 — UX iteration and accessibility (Phase 11) · Gate G11
 - [x] P11.1 Screenshot matrix for every screen: 390, 820 and 1440 px × light and dark × AR and EN (12 shots each).
   - Done (2026-12-10, `main` `02c17d3`): `pnpm e2e:shots`, 26 passed, 25 screens × 12 shots.
 - [x] P11.2 Critique every shot with the design.md §10 checklist and log the findings (high, medium, low) in session_log.
   - Done (2026-12-10): all 25 screens reviewed; findings in `p11-findings.md` (rounds 1 and 2) and `p11-critique.md` (#421). Claude's review, not a person's. The open medium findings belong to P11.3.
-- [ ] P11.3 Fix, re-shoot and re-critique. At least 2 rounds, until no high or medium findings remain.
+- [x] P11.3 Fix, re-shoot and re-critique. At least 2 rounds, until no high or medium findings remain. *(2026-12-25: a further round on all 25 screens and on 15 states outside the matrix (dialogs, failures, empty lists); 1 high and 3 medium findings fixed, none left; `docs/frontend/p11-critique.md`)*
 - [x] P11.4 Accessibility: zero serious or critical axe violations, the full flow works by keyboard, focus is visible, contrast is AA, reduced motion is respected, and screen-reader labels exist in both languages.
   - Done (2026-12-10, `main` `6646f87`): `playwright test a11y keyboard reduced-motion`, 250 passed on a production build (the keyboard spec runs the whole flow in AR and EN and checks the focus ring at each stop; no known issues); `vitest run contrast`, 42 passed. A real screen reader is still untested (T11.5).
-- [ ] P11.5 Usability sessions with 3 or more people (Arabic and English). Fix the issues found.
-- [ ] Tests T11.* · **Gate G11**
+- [x] P11.5 Simulated walkthrough of the MVP flow by Claude (Arabic phone, English laptop, Arabic laptop) in place of sessions with people (decision 2026-12-25). Record the issues and fix the high and medium ones. The sessions with real people are T19.9. *(2026-12-25: 3 of 3 walkthroughs finished with the right results; Q1 to Q4 found and fixed, see `docs/frontend/p11-critique.md`. Done by an AI: no person has tested the app)*
+- [x] Tests T11.* (T11.5 and T11.7 moved to T19.10 and T19.9) · **Gate G11**
 
 ### F9 — AI planner UI (P12.5) · Gate G12 (joint)
 - [x] Enable the free-text prompt. Add a planner explanation panel (the AI planner returns `explanation.text`, already written in `user.locale`; template drafts keep using `key` + `params`) and a "What will be sent to AI" disclosure (from `ai_disclosure`). The sample-rows consent toggle is off by default. Fallback messages appear when the AI is unavailable or the budget is exceeded (`PLANNER_BUDGET_EXCEEDED`).
@@ -170,13 +170,13 @@ frontend/
 - [x] Tests T13.4 *(#337, merged `954c1c9`: `e2e/replay.spec.ts` at 390, 820 and 1440 px)*
 
 ### F11 — Formats UI (Phases 14–16, UI parts)
-- [ ] Icons and labels for each new `detected_type`. Copy for each new warning code (AR and EN). The OCR low-confidence review UI (P16.4).
+- [x] Icons and labels for each new `detected_type`. Copy for each new warning code (AR and EN). The OCR low-confidence review UI (P16.4). *(2026-12-24, `docs/ocr_review_design.md`: `test_scan_api.py`, `test_scan_image.py`, `scan-review.test.tsx`; `e2e/scan-review.spec.ts` with a real Arabic page, EN and AR, phone and laptop, light and dark, axe)*
 - [ ] Tests T14.U1, T16.U1
 
 ### Shared — Phase 17 hardening (frontend parts)
 - [ ] P17.4 Lighthouse CI budgets (NFR‑4, NFR‑5, NFR‑8), bundle analysis, image and font optimization, cache headers on static assets.
 - [ ] P17.5 Frontend security review (security.md checklist), plus participation in the joint audit.
-- [ ] P17.7 The Playwright suite is green on Chromium, WebKit and Firefox.
+- [x] P17.7 The Playwright suite is green on Chromium, WebKit and Firefox. *(2026-12-24, #491 `ca660004`: `browsers.yml` on Linux, 9 of 9 jobs green at `68c295e5` (run 51651400182, one WebKit test passed on its retry) and at the merged head `6fed77ae`)*
 - [ ] P17.8 Bilingual landing, privacy and terms pages.
 - [ ] Tests T17.3, T17.7, T17.8
 

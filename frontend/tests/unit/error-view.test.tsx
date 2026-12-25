@@ -5,7 +5,8 @@ import { ApiError, type Problem } from "../../src/lib/api/problem";
 
 const strings = {
   heading: "Something went wrong",
-  body: "Please try again.",
+  body: "Please try again. Send the reference below.",
+  bodyWithoutReference: "Please try again.",
   retry: "Try again",
   reference: "Reference",
 };
@@ -67,6 +68,25 @@ describe("ErrorView", () => {
       />,
     );
     expect(screen.queryByTestId("error-reference")).toBeNull();
+  });
+
+  it("mentions a reference only when it shows one", () => {
+    const { rerender } = render(
+      <ErrorView
+        error={new Error("boom")}
+        reset={() => {}}
+        strings={strings}
+      />,
+    );
+    expect(screen.getByText(strings.bodyWithoutReference)).toBeTruthy();
+    rerender(
+      <ErrorView
+        error={new ApiError(problem())}
+        reset={() => {}}
+        strings={strings}
+      />,
+    );
+    expect(screen.getByText(strings.body)).toBeTruthy();
   });
 
   it("shows the digest for a plain Error that has one", () => {
