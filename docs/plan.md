@@ -314,7 +314,7 @@ Goal: frozen domain models that both developers rely on.
 - [x] P11.2 Critique each screen against the design.md checklist. Record findings in session_log. *(2026-12-10: all 25 screens reviewed by Claude, not a person; findings in `docs/frontend/p11-findings.md` and `p11-critique.md` (#421). The open medium findings belong to P11.3)*
 - [x] P11.3 Iterate: fix, re-shoot, re-critique. At least 2 rounds, and continue until no high or medium findings remain. *(2026-12-25: a further round on all 25 screens and on 15 states outside the matrix (dialogs, failures, empty lists); 1 high and 3 medium findings fixed, none left; `docs/frontend/p11-critique.md`)*
 - [x] P11.4 Accessibility: axe has zero serious or critical violations, the whole flow works by keyboard, focus is visible, contrast is AA, `prefers-reduced-motion` is respected, and screen-reader labels exist in both languages. *(#354 (axe on every screen × 2 languages × 2 themes, keyboard, reduced motion: 250 passed, twice) after #332 (F-08); contrast: T11.3)*
-- [ ] P11.5 Usability test of the MVP flow with 3 or more people (AR and EN users). Record the issues and fix them.
+- [ ] P11.5 Simulated walkthrough of the MVP flow by Claude (Arabic phone, English laptop, Arabic laptop) in place of sessions with people (decision 2026-12-25). Record the issues and fix the high and medium ones. The sessions with real people are T19.9.
 - [ ] Tests T11.* pass · **Gate G11 (MVP ready for internal demo)**
 
 ### Phase 12 — AI planner (OpenRouter) and privacy guard (M)

@@ -1,5 +1,7 @@
 # T11.7 usability session kit
 
+> Since the decision of 2026-12-25 these sessions are **T19.9**, required before go-live (was T11.7).
+
 Goal (`testing.md` T11.7, plan P11.5): at least 3 people, Arabic and English users, reconcile two files without help. Target: task success of 90 % or more.
 
 **The arithmetic:** with 3 to 9 people, one failure is already below 90 % (8 of 9 is 89 %). So every participant must succeed, or there must be at least 10.
