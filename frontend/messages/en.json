@@ -797,7 +797,7 @@
     "chooseTemplate": "Choose a template",
     "selectFile": "Select a file",
     "params": {
-      "title": "Step settings",
+      "title": "Steps and settings",
       "columns": "Columns in your files",
       "step": "Step {number}: {step}",
       "save": "Save settings",
@@ -922,7 +922,7 @@
       "orderedText": "Choose number or date here. As text, 999 counts as more than 1,000.",
       "formulaHint": "Write column names in square brackets, as in these examples:",
       "formulaInvalid": "This formula can’t be read. Check the brackets, quotes and commas.",
-      "formulaColumn": "No column is called “{column}” in this file.",
+      "formulaColumn": "No column is called “{column}” at this step.",
       "formulaExamples": {
         "vat": "[price] * 1.14",
         "margin": "round(([price] - [cost]) / [price], 2)",
@@ -975,6 +975,16 @@
       "errors": "This plan can't run yet",
       "warnings": "Check before you continue",
       "atStep": "{step}: {message}"
+    },
+    "steps": {
+      "add": "Add a step",
+      "step": "Step",
+      "pick": "Choose a step",
+      "place": "Where",
+      "after": "After step {number}: {step}",
+      "addButton": "Add this step",
+      "remove": "Remove this step",
+      "removeStep": "Remove step {number}: {step}"
     }
   },
   "newRunWizard": {

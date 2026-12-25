@@ -131,7 +131,9 @@ describe.each([
       ["paid_on", false],
       ["gone", true],
     ]);
-    expect(screen.getByText(t.pickColumns)).toBeTruthy();
+    expect(
+      screen.getByText(t.formulaColumn.replace("{column}", "gone")),
+    ).toBeTruthy();
   });
 
   it("saves the ticked columns as a list, and none as no setting", async () => {
