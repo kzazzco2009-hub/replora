@@ -14,7 +14,8 @@ for (const locale of ["en", "ar"] as const) {
     const seed = await sharedSeed(browser);
     await page.goto(`/${locale}/runs/${seed.review}/review`);
     const approve = page.getByRole("button", { name: t("runReview.approve") });
-    await expect(approve).toBeVisible();
+    // Enabled once the plan's steps are there; the button itself comes with the first HTML.
+    await expect(approve).toBeEnabled();
     // A page that fits the screen would prove nothing.
     expect(
       await page.evaluate(() => document.documentElement.scrollHeight),
