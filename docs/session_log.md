@@ -30,7 +30,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 
 ### Next step (in this order)
 1. **The owner approves #542** (`39a03858`, base `main`; it contains #532, #540 and #541) **and #543** (docs). Then merge them (merge commit, `--match-head-commit`), and check that GitHub marks #532, #540 and #541 as merged. Asked on #1, 8073786507.
-2. #217, #218, #219 and #370 were closed by Developer A on 2026-12-25: all of it is on `main`. Their branches are kept.
+2. Old drafts, done on 2026-12-25: #218, #219 and #370 are merged through #539; Developer A closed #217 (`main` has the same headers, stricter; branch kept).
 3. **Operations v2, what is left:** the "add a step" editor (owner: later), so a person without the AI planner can chain steps; scheduled runs (needs a decision about where the files come from). Step 4 is dropped.
 4. **Phase 18 and 19:** see "Waiting on people". Staging needs Replora resumed in Supabase. Then, as `replora_owner`, upgrade it from `0016` to `0017` (rehearsed, `docs/runbook.md`) before the next deploy.
 
