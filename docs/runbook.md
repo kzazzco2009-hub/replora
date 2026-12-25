@@ -76,12 +76,20 @@ Check: `vercel env ls` shows the 15 names above with `Production`.
    (`401`, or `302` to the Vercel login). If the production domain is protected too, set
    Settings → Deployment Protection to *Standard Protection* (previews only): the frontend's
    `/api` rewrite must reach production without a login.
-4. The frontend sets `BACKEND_ORIGIN` to the production domain, and `STORAGE_ORIGIN` to
+4. The frontend sets `BACKEND_ORIGIN` to the production domain (no trailing slash; read at build
+   time, so redeploy after changing it; a build without it stops, previews included), and `STORAGE_ORIGIN` to
    `https://<ref>.supabase.co`, then deploys (P19.1). Pages also read the API on the server from
    `BACKEND_ORIGIN`. The owner sets `LEGAL_OPERATOR_NAME`, `LEGAL_OPERATOR_COUNTRY` and
    `LEGAL_CONTACT_EMAIL` privately on the host, never on GitHub: a production build stops if one is
    missing (`docs/frontend/legal-content.md`).
-5. Smoke test through the frontend (T19.1), and point the uptime check at production: set the
+5. **Check that the API sees each visitor's own address** (S‑26; Vercel's docs do not say what a
+   project sees behind another project's rewrite). Sign in through the frontend from two networks,
+   for example a PC and a phone on mobile data, then run
+   `SELECT created_at, action, ip_hash FROM audit_events ORDER BY created_at DESC LIMIT 5`. The two
+   sign-ins must have **different** `ip_hash` values. If they are equal, stop: five wrong
+   passwords from anyone would block sign-in for everyone for up to 15 minutes, only three people
+   an hour could register, and `client_ip` (`app/api/v1/auth.py`) needs a fix.
+6. Smoke test through the frontend (T19.1), and point the uptime check at production: set the
    repository variable `UPTIME_URL` to `https://<production domain>/api/v1/health` (T19.8).
 
 ### 4. Close off staging (decision P18.1, S‑81, P19.8)

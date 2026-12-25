@@ -51,7 +51,19 @@ describe("apiRewrites", () => {
     ]);
   });
 
-  it("has no rewrite in production", () => {
-    expect(apiRewrites("production", undefined)).toEqual([]);
+  it("proxies to BACKEND_ORIGIN in production (P19.1)", () => {
+    expect(apiRewrites("production", "https://api.example.test")).toEqual([
+      {
+        source: "/api/:path*",
+        destination: "https://api.example.test/api/:path*",
+      },
+    ]);
+  });
+
+  it("stops a production build that does not know the backend", () => {
+    expect(() => apiRewrites("production", undefined)).toThrow(
+      "BACKEND_ORIGIN",
+    );
+    expect(() => apiRewrites("production", "")).toThrow("BACKEND_ORIGIN");
   });
 });

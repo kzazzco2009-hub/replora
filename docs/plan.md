@@ -178,10 +178,10 @@ Sizing: S ≈ ≤ 1 week, M ≈ 1–2 weeks, L ≈ 2–4 weeks for one developer
 
 | Phases | Status |
 |---|---|
-| 0–17 | ☑ Done: every step, test and gate is ticked. The last ticks of 11 and 17 come with #538, #539 and #532 |
+| 0–17 | ☑ Done: every step, test and gate is ticked. |
 | Operations v2 (after Phase 17) | ☑ Steps 1, 2a and 2b built (#540–#542); the "add a step" editor and scheduled runs are open |
 | 18 Supabase | ☐ P18.1–P18.6 done. Open: the browser tests and the load test against staging (P18.7, P18.8), both need the paused Supabase project resumed |
-| 19 Go-live | ☐ Not started on production. Its code is ready: security headers, uptime check, runbook |
+| 19 Go-live | ☐ Not started on production. Ready: security headers, uptime check, runbook, and the frontend's `/api` rewrite |
 
 ### Phase 0 — Foundation and repository setup (S)
 Goal: a clean, secure, reproducible monorepo with CI that is green on empty skeletons.
