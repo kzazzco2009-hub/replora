@@ -86,8 +86,9 @@ Check: `vercel env ls` shows the 15 names above with `Production`.
    project sees behind another project's rewrite). Sign in through the frontend from two networks,
    for example a PC and a phone on mobile data, then run
    `SELECT created_at, action, ip_hash FROM audit_events ORDER BY created_at DESC LIMIT 5`. The two
-   sign-ins must have **different** `ip_hash` values. If they are equal, stop: all visitors would
-   share the limit of 5 sign-ins in 15 minutes, and `client_ip` (`app/api/v1/auth.py`) needs a fix.
+   sign-ins must have **different** `ip_hash` values. If they are equal, stop: five wrong
+   passwords from anyone would block sign-in for everyone for up to 15 minutes, only three people
+   an hour could register, and `client_ip` (`app/api/v1/auth.py`) needs a fix.
 6. Smoke test through the frontend (T19.1), and point the uptime check at production: set the
    repository variable `UPTIME_URL` to `https://<production domain>/api/v1/health` (T19.8).
 
