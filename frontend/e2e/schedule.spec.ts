@@ -69,6 +69,9 @@ for (const [locale, viewport] of [
     await dialog.getByRole("button", { name: t("schedule.save") }).click();
     await expect(dialog).toHaveCount(0);
     await expect(page.getByText(`${name}*.csv`)).toBeVisible();
+    // It was stored. Also, axe crashes Playwright's Firefox right after the dialog closes.
+    await page.reload();
+    await expect(page.getByText(`${name}*.csv`)).toBeVisible();
     expect(await violations(page)).toEqual([]);
     const workflow = page.url();
 
