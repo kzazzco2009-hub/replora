@@ -124,7 +124,7 @@ frontend/
 - [x] P9.7 Sign in, sign up, verify email, forgot and reset password, and the MFA challenge. Route protection runs in the Next.js request proxy, and `returnTo` accepts only relative same-origin paths.
   - Status: done, all merged up to sign-out (#137).
 - [x] P9.8 A `loading.tsx` with a layout-matched skeleton for every data route. Suspense boundaries for in-page data. *(merged: #234)*
-- [ ] Tests T9.5, T9.6, T9.8 · Security S‑60…S‑64 · **Gate G9**
+- [x] Tests T9.5, T9.6, T9.8 · Security S‑60…S‑64 · **Gate G9**
 
 ### F4 — Wizard: upload, describe, review, approve (P10.1–P10.4)
 - [x] P10.1 Upload: drag and drop plus file picker. For each file: call `upload-intent` (`display_name`, `size`, `content_type`; **no sha256**, the server computes it on `complete`), **PUT to the exact returned URL, method and headers**, then call `complete`. Show per-file progress and per-file validation errors. Enforce the file-count and size limits from `GET /limits` in the UI as well (the server still decides).
@@ -148,7 +148,7 @@ frontend/
 ### F7 — Real API integration (P10.8) · Gate G10
 - [x] P10.8 Turn MSW off and run the full suite against the local backend (`uv run python -m app.seed` creates the demo data). Fix mismatches through Change Requests only.
   - Status (2026-12-11): done (#280, #283–#285, #317–#320): the Playwright suite runs the app against the real backend, 253 passed on `1bcb87d`, 2026-12-07; the mismatches it found were frontend bugs, fixed in #285.
-- [ ] Tests T10.* · Security S‑65, S‑66 · **I3 → Gate G10 (joint)**
+- [x] Tests T10.* · Security S‑65, S‑66 · **I3 → Gate G10 (joint)**
 
 ### F8 — UX iteration and accessibility (Phase 11) · Gate G11
 - [x] P11.1 Screenshot matrix for every screen: 390, 820 and 1440 px × light and dark × AR and EN (12 shots each).
@@ -176,7 +176,7 @@ frontend/
 ### Shared — Phase 17 hardening (frontend parts)
 - [ ] P17.4 Lighthouse CI budgets (NFR‑4, NFR‑5, NFR‑8), bundle analysis, image and font optimization, cache headers on static assets.
 - [ ] P17.5 Frontend security review (security.md checklist), plus participation in the joint audit.
-- [ ] P17.7 The Playwright suite is green on Chromium, WebKit and Firefox.
+- [x] P17.7 The Playwright suite is green on Chromium, WebKit and Firefox. *(2026-12-24, #491 `ca660004`: `browsers.yml` on Linux, 9 of 9 jobs green at `68c295e5` (run 51651400182, one WebKit test passed on its retry) and at the merged head `6fed77ae`)*
 - [ ] P17.8 Bilingual landing, privacy and terms pages.
 - [ ] Tests T17.3, T17.7, T17.8
 

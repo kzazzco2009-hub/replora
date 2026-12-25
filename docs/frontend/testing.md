@@ -44,10 +44,10 @@ Each project runs in `ar` and `en` and in `light` and `dark`, through the test p
 ---
 
 ## F0 — Foundation
-- [ ] T0.2 The home page renders (Vitest smoke) and `pnpm build` succeeds.
-- [ ] T0.3 CI is green on a no-op PR. CI fails on an intentional lint or type error (prove the gate works, then revert).
-- [ ] T0.5 gitleaks blocks a commit that contains a fake secret.
-- [ ] T0.F1 The error boundary renders the `correlation_id` from a mocked 500 problem+json.
+- [x] T0.2 The home page renders (Vitest smoke) and `pnpm build` succeeds. *(`pnpm test home`, `pnpm build`; also ticked in `docs/testing.md`)*
+- [x] T0.3 CI is green on a no-op PR. CI fails on an intentional lint or type error (prove the gate works, then revert). *(proven in real CI, session 2 of `session_log.md` here; also ticked in `docs/testing.md`)*
+- [x] T0.5 gitleaks blocks a commit that contains a fake secret. *(`session_log_archive.md`; also ticked in `docs/testing.md`)*
+- [x] T0.F1 The error boundary renders the `correlation_id` from a mocked 500 problem+json. *(`error-view.test.tsx`, the component both error boundaries render; run again 2026-12-25)*
 
 ## F1–F3 — Foundation UI (Phase 9)
 **Unit (Vitest)**
@@ -123,7 +123,7 @@ Each project runs in `ar` and `en` and in `light` and `dark`, through the test p
 
 ## Shared — Phase 17
 - [ ] T17.3 Lighthouse CI meets NFR‑4, NFR‑5 and NFR‑8 on 5 key screens (home, upload, review, results, settings).
-- [ ] T17.7 The full Playwright suite is green on Chromium, WebKit and Firefox.
+- [x] T17.7 The full Playwright suite is green on Chromium, WebKit and Firefox. *(2026-12-24, #491 `ca660004`: `browsers.yml` on Linux, 9 of 9 jobs green at `68c295e5` (run 51651400182, one WebKit test passed on its retry) and at the merged head `6fed77ae`)*
 - [ ] T17.8 The landing, privacy and terms pages exist in AR and EN, are linked from the footer and the sign-up page, and pass axe.
 - [x] T17.F1 XSS payloads (`<img src=x onerror=alert(1)>`) in file names, column names and cell values render as text everywhere. *(`e2e/xss.spec.ts`, EN and AR, passed in Chromium, Firefox and WebKit on Linux, run 51638287702, 2026-12-24)*
 
