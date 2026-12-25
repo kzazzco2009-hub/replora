@@ -179,9 +179,9 @@ Sizing: S ≈ ≤ 1 week, M ≈ 1–2 weeks, L ≈ 2–4 weeks for one developer
 | Phases | Status |
 |---|---|
 | 0–17 | ☑ Done: every step, test and gate is ticked. |
-| Operations v2 (after Phase 17) | ☑ Steps 1, 2a and 2b built (#540–#542); the "add a step" editor and scheduled runs are open |
+| Operations v2 (after Phase 17) | ◐ O2.1–O2.3 on `main`; O2.4 and O2.5 built, waiting for the owner's approval of #547; O2.6 needs a working OpenRouter key |
 | 18 Supabase | ☐ P18.1–P18.6 done. Open: the browser tests and the load test against staging (P18.7, P18.8), both need the paused Supabase project resumed |
-| 19 Go-live | ☐ Not started on production. Ready: security headers, uptime check, runbook. To write: the frontend's production `/api` rewrite (P19.1; `apiRewrites` returns nothing outside development) |
+| 19 Go-live | ☐ Not started on production. Ready: security headers, uptime check, runbook. The frontend's production `/api` rewrite is built (P19.1, #544), and merges with #547 |
 
 ### Phase 0 — Foundation and repository setup (S)
 Goal: a clean, secure, reproducible monorepo with CI that is green on empty skeletons.
@@ -379,9 +379,9 @@ Goal: frozen domain models that both developers rely on.
 - [x] O2.1 Step 1: clean, filter, sort, remove duplicates, choose, split and join columns, each with a task people can pick. *(2026-12-25, #540: `test_template_steps.py`, `test_format_pipelines.py`, `e2e/wizard.spec.ts`)*
 - [x] O2.2 Step 2a: look up columns from another file, total by group, pivot table; row lineage for CSV results. *(2026-12-25, #541: 696 affected backend and 364 frontend tests; the lookup in a browser, EN and AR)*
 - [x] O2.3 Step 2b: a calculated column with our own formula language, and every step's settings on the review page. *(2026-12-25, #542: `test_ops_formula.py`; 805 affected backend and 499 frontend tests, 287 browser tests; Browsers 51815357181 9 of 9)*
-- [ ] O2.4 An "add a step" editor, so people can chain steps without the AI planner (the owner: later).
-- [ ] O2.5 Scheduled runs. First decide where the new file comes from each time.
-- [ ] O2.6 Run the planner's new eval cases against a real model, before the AI planner is switched on.
+- [x] O2.4 "Add a step": on a draft, people add and remove table steps, and each step offers only the columns that reach it. *(2026-12-25, #545, **merges with #547**: 91 unit tests; `e2e/wizard.spec.ts` "a step added to a plan runs with it", EN and AR)*
+- [x] O2.5 Scheduled runs: a saved workflow runs by itself on chosen days, on the newest uploaded file with a matching name; saving the schedule approves that exact plan (`ops_schedules_design.md`). *(2026-12-25, #546 and #547, **not merged yet**: `test_schedules.py` on SQLite and Postgres 17; `e2e/schedule.spec.ts`, where the worker starts the run by itself, in Chromium and Firefox, EN and AR)*
+- [ ] O2.6 Run the planner's new eval cases against a real model, before the AI planner is switched on. *(2026-12-25: tried; every request got `401`, because the OpenRouter key in `.env` is refused. It needs a working key.)*
 
 Dropped: transforms written by AI (Step 4), because no model-generated code is ever executed.
 

@@ -20,7 +20,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 ---
 
 ## Current status
-*State at the end of Session 51 (2026-12-25). **Start the next session here.** Older versions of this section are in git.*
+*State during Session 52 (2026-12-25). **Start the next session here.** Older versions of this section are in git.*
 
 **Who does what (since 2026-12-24, #1 8030221878 and 8030613113):** Developer A writes all code, frontend and backend. The other developer (`kzazzco2009-hub`, "the owner", the only repo admin) keeps product decisions, looks at each new screen before it merges, and is the second reviewer. Developer A told Claude to go ahead without asking, to submit Developer A's approvals, and to merge once a PR is approved at head with CI green. **Our own PRs always need the owner's approval** (ruleset 28143100); never work around it.
 
@@ -30,11 +30,11 @@ Add one entry per session, newest at the top. For each step, record what was don
 
 ### Next step (in this order)
 1. **Phase 18, as soon as Replora is resumed in Supabase** (Developer A): take the weekly backup (due by 2026-12-28), upgrade the database from `0016` to `0017` as `replora_owner` (rehearsed, `docs/runbook.md`), then the browser tests (P18.7, T18.5) and the load test (P18.8, T18.3, T18.6; `D:\Projects\18.7.md` part E).
-2. **Phase 19** after G18: `docs/runbook.md`, "Go-live". **Code still to write: the frontend's production `/api` rewrite (P19.1).** `apiRewrites` in `frontend/next.config.ts` returns nothing outside development, so without it nobody could sign in on the live site. It needs no secrets and can be built and tested locally. The production frontend needs `BACKEND_ORIGIN` and the three `LEGAL_*` values.
-3. **Operations v2, what is left:** the "add a step" editor (owner: later), so a person without the AI planner can chain steps; scheduled runs (needs a decision about where the files come from). Step 4 is dropped.
+2. **Phase 19** after G18: `docs/runbook.md`, "Go-live". The production `/api` rewrite is built (#544). The production frontend needs `BACKEND_ORIGIN` and the three `LEGAL_*` values.
+3. **Operations v2, what is left:** merge #547 (below), then O2.6, the planner eval, once `.env` has a working OpenRouter key.
 
 ### Open PRs
-None. Everything of Session 51 is on `main` (`e91f3616`).
+**#547 holds everything open; approving and merging it also merges #544, #545 and #546.** Head `e0591a7b`; its final cloud runs were still going when this was written: Browsers 51847550286, Visual 51847553293, CI 51847553330, Lighthouse 51847553186. Once they are green, ask the owner on #1 to approve it. **After the merge the database goes from `0016` to `0018`** (`0018` adds the `schedules` table).
 
 ### Waiting on people
 | Who | What |
@@ -105,6 +105,15 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 **Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 19–46 are in the archive too.
 
 ---
+
+## Session 52 (2026-12-25): Operations v2, the last part
+- **Developer A's decisions:** a scheduled run takes the newest uploaded file whose name matches; saving a schedule approves that exact plan for its runs (`decisions.md`, in #546).
+- **#545** add and remove steps: 91 unit and 13 browser tests passed. **#546** schedules, migration `0018`: Postgres 17 111 passed; unit suite 2909 passed and 3 contract lists updated after it. **#547** the schedule screen, and everything combined: 62 unit and 21 browser tests passed.
+- **Bug found and fixed (#546):** `GET /audit` failed once a workspace had a saved workflow; two actions were missing from the contract's list. `main` has the bug until #547 merges.
+- **First cloud round (`2052d75e`):** CI and Lighthouse green, Browsers 8 of 9. In Firefox the schedule test crashed: axe crashes Playwright's Firefox right after the dialog closes; the page now reloads before that scan (2 of 2 pass locally in Firefox). Pictures: only the draft and workflow pages changed; looked at and committed.
+- **Known limits:** in production, scheduled runs start once a day at about 03:00 UTC; a scheduled run that starts and then fails sends no email.
+- **O2.6:** 0 of 42, every request `401`: the key in `.env` is refused. It says nothing about the planner.
+- **Branch clean-up:** 17 local branches deleted, all merged into `main` and already gone on GitHub; local `main` moved to `e91f3616`. Their worktrees stay, detached. Kept: the branches of #544 to #547, this log branch, `spike/d6-rapidocr` (its `measure.py` is needed for T19.11), and the owner's `feat/p19-4-security-headers` (#217, closed) on GitHub.
 
 ## Session 51 — 2026-12-25 (`.wt-fe`, `.wt-own`, `.wt-des`, `.wt-aud`, `.wt-nfr`): #527, #528, #531 merged; Phase 11 finished as far as code goes
 Developer A: "finish phase 11 too completely".
