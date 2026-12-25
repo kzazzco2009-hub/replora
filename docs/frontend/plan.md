@@ -171,14 +171,14 @@ frontend/
 
 ### F11 — Formats UI (Phases 14–16, UI parts)
 - [x] Icons and labels for each new `detected_type`. Copy for each new warning code (AR and EN). The OCR low-confidence review UI (P16.4). *(2026-12-24, `docs/ocr_review_design.md`: `test_scan_api.py`, `test_scan_image.py`, `scan-review.test.tsx`; `e2e/scan-review.spec.ts` with a real Arabic page, EN and AR, phone and laptop, light and dark, axe)*
-- [ ] Tests T14.U1, T16.U1
+- [x] Tests T14.U1, T16.U1
 
 ### Shared — Phase 17 hardening (frontend parts)
-- [ ] P17.4 Lighthouse CI budgets (NFR‑4, NFR‑5, NFR‑8), bundle analysis, image and font optimization, cache headers on static assets.
-- [ ] P17.5 Frontend security review (security.md checklist), plus participation in the joint audit.
+- [x] P17.4 Lighthouse CI budgets (NFR‑4, NFR‑5, NFR‑8), bundle analysis, image and font optimization, cache headers on static assets. *(2026-12-25, #532; `lighthouse.md`)*
+- [x] P17.5 Frontend security review (security.md checklist), plus participation in the joint audit. *(`security-review.md`; its gaps re-checked 2026-12-25)*
 - [x] P17.7 The Playwright suite is green on Chromium, WebKit and Firefox. *(2026-12-24, #491 `ca660004`: `browsers.yml` on Linux, 9 of 9 jobs green at `68c295e5` (run 51651400182, one WebKit test passed on its retry) and at the merged head `6fed77ae`)*
 - [x] P17.8 Bilingual landing, privacy and terms pages. *(2026-12-25, #539)*
-- [ ] Tests T17.3, T17.7, T17.8
+- [x] Tests T17.3, T17.7, T17.8
 
 ### Shared — Phase 19 production (frontend parts)
 - [ ] P19.1 Vercel frontend project with the `/api` rewrite to the production backend. Preview deployments for PRs, with deployment protection.

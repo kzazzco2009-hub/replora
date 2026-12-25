@@ -48,3 +48,9 @@ Status: **pass** (control exists and a test or file proves it), **gap** (missing
 | G8 | The header and CSP specs (`csp.spec.ts`, `storage-security.spec.ts`) run only locally; CI runs unit tests only | M | Part of the e2e-in-CI work (P18); until then the unit tests (`csp`, `next-config`, `proxy`) are the automatic check |
 
 Also noticed, outside the items asked for: `docs/frontend/security.md` S‑F2 says delete account needs a typed confirmation; the page asks for the password instead (`settings/delete-account`, `settings-delete-account.test.tsx`). The password is the stronger check, so the text, not the code, should change (XS).
+
+## Gaps re-checked (2026-12-25, `8c5a7df8`)
+
+- **Closed:** G1 (the S‑61 text says `'unsafe-inline'`), G2 (`storage-security.spec.ts` opens the wizard with a file), G3 (`safe-download-url.test.ts`), G6 (#418, `check:build` in CI), G7 (the "Semgrep (frontend)" CI job), G8 (`browsers.yml` runs the header and storage specs in three engines), and the S‑F2 text (account password).
+- **Open, need production:** G4 (S‑81, T19.4) and G5 (S‑83, T19.7).
+- **New since the review:** pages read the API on the server (`src/lib/api/server.ts`): GET only, to `BACKEND_ORIGIN`, with the access cookie alone, uncached, and only for a full page load. An id from the URL reaches a path only if it is a UUID (`run-queries.test.ts`, `server-get.test.ts`).
