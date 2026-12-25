@@ -41,7 +41,8 @@ Add one entry per session, newest at the top. For each step, record what was don
    **Authority (owner, 8050235498):** the ruleset stays at 1 approval, and the second review stays.
 2. Once #530 is merged, gate **G16** is ready for both developers. ("Browsers" run 51666253277 on #530: 9 of 9 jobs green, on `940b1608`, before the label change in `4e790e92`.)
 3. **G11 (Phase 11): everything Claude can do is done**; findings and fixes in `docs/frontend/p11-critique.md` (#533). Still needed: P11.5 and T11.7 (3 or more people, `docs/frontend/t11-7-usability-kit.md`), T11.5 (NVDA and VoiceOver, `docs/frontend/t11-5-screen-reader-kit.md`), #533 merged, the owner's approval. Developer A approved in advance.
-   **#535** (draft, base #533): the visual baselines, made again on Linux by a new workflow. Download the `baselines` artifact, look at each changed image, commit them, mark it ready.
+   **#535** (ready, base #533): merge after #533.
+   **Copy questions Q1 to Q4 (#1, 8064642872)** from Claude's own walkthrough: once the owner answers, fix them, ideally before the sessions with real people.
 4. **P17.4 (next work, does not need the owner; about 1 to 2 hours of Claude's time, mostly test runs):** `.wt-tick`, branch `test/p17-4-lighthouse-ci`, #532 (draft, CI green). Done: `lighthouse.yml` (4 jobs, median of 3), upload and settings added to the audit, and a baseline. No product code changed yet. To do:
    a. Phone LCP < 2.5 s (now 3.2 to 3.9 s on 12 of 16 pages). Likely cause: the largest text appears only after hydration, and often the API reply. So put it in the server's HTML, a failing test first. Per page: home, the lists; describe, the template descriptions; upload AR, the file limits line; review, the plan fingerprint; progress, the heading or status; results EN, "Reconciliation summary"; settings, the digits hint.
    b. CLS on describe: 0.07, target 0.05.
@@ -57,7 +58,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 | **#529** | `cd37d147` | P16.4 backend | a new approval |
 | **#533** | `61fdf382` | P11.3: dialogs no longer covered by the page (high), low findings, dropdowns mirrored in Arabic | the owner's look, new copy and 3 small decisions (C-06, F-13b, F-14b) |
 | **#534** | `ceee8cc2` | Docs: G9, G10, P17.7, F0 tests | approval |
-| **#535** | `0d654fbd` | Visual baselines on Linux (**draft**, base #533) | us: look at the new images |
+| **#535** | `30f72dc0` | Visual baselines on Linux (base #533) | approval; merges after #533 |
 | **#530** | `4e790e92` | P16.4 screen (**base #529**), ticks P16.4, S‑43, T16.U1 | 4 pictures in the PR, then the owner's look (raw: artifact `traces-chromium-3` of run 51666253277, until 2026-12-31) |
 | **#532** | `ec6e9372` | P17.4: Lighthouse in CI (**draft**) | us: LCP on phones |
 | #217, #218 → #219 → #370 | | Security headers; landing page and legal pages (drafts) | P17.8 legal open items |
@@ -66,8 +67,8 @@ Add one entry per session, newest at the top. For each step, record what was don
 | Who | What |
 |---|---|
 | **Owner** | #529, #534, #530 and #533 (the last two after the pictures); **#498 Q1**: how do template-only users reach the new operations (no more such operations until answered); the production frontend address; G17; the legal items of P17.8 |
-| **Developer A** (secrets with `Read-Secret` only, never in chat) | (1) **Database backup**: the newest file seen was 2026-12-14, the rule is weekly (`docs/backups.md`). (2) **Load test**, `D:\Projects\18.7.md` part E: P18.8, T18.3, T18.6. (3) Tests against the live DB: P18.7, T18.5. (4) **Production env vars** (P19.2, `docs/runbook.md`), then a production deploy. (5) OpenRouter credit limit (T19.8). (6) Rollback drill (T19.6), after (4) |
-| **Real people** | Usability test with 3 or more (P11.5, T11.5) and the screen-reader test (T11.7) |
+| **Developer A** (secrets with `Read-Secret` only, never in chat) | (1) **Database backup**: the newest file seen was 2026-12-14, the rule is weekly (`docs/backups.md`). Run `pwsh -ExecutionPolicy Bypass -File D:\Projects\replora\Backups\backup.ps1` with Docker running. (2) **Load test**, `D:\Projects\18.7.md` part E: P18.8, T18.3, T18.6. (3) Tests against the live DB: P18.7, T18.5. (4) **Production env vars** (P19.2, `docs/runbook.md`), then a production deploy. (5) OpenRouter credit limit (T19.8). (6) Rollback drill (T19.6), after (4) |
+| **Real people** | Usability test with 3 or more (P11.5, T11.7) and the screen-reader test (T11.5) |
 
 **Production (Vercel):** not live. The deployment `hfkuqlezg` is old, production has no env vars, and the housekeeping cron is not deployed. Order: P19.2 → P19.3 → P19.4–P19.7 (`docs/runbook.md`).
 
@@ -140,7 +141,15 @@ Developer A: "finish phase 11 too completely".
   - The first version of `overlays.spec.ts` passed on the broken build: an open Radix dialog sets `pointer-events: none` on the page, and `elementFromPoint` skips such elements. Corrected, then proven both ways: 6 passed with the fix, 6 failed with only that rule off.
   - `vitest run` 1978 passed (136 files); `playwright test overlays golden-flow keyboard run-failure history replay narrow members empty-states review-approve-bar a11y` 319 passed; state shots passed; budgets 0 over.
   - Left for the owner: C-06, F-13b, F-14b, and one new sentence of copy.
-- **#535** (draft): `visual.yml` compares the baselines on Linux and returns the changed images.
+- **#535** `30f72dc0`, ready: `visual.yml` compares the baselines on Linux and returns the changed images. 134 of 148 images refreshed or new, all looked at in contact sheets; "Visual baselines" run 51776741598 and CI 51776741672 green.
+- **Approvals:** Developer A reported that the owner approved the pictures. GitHub shows no approval at the current heads, so nothing was merged. Asked on #1 (8064642872).
+- **Usability: a simulated walkthrough by Claude, not T11.7.** Developer A asked Claude to play the three participants and tick the test. P11.5 and T11.7 stay open: they need 3 or more people who did not build the product, and a script that already knows the way cannot show whether a newcomer finds it. A temporary Playwright spec (removed) did "reconcile two files" in Arabic at 390 px, English at 1366 px and Arabic at 1366 px, on the production build of `61fdf382`: 3 of 3 runs finished with the right results (O-2 differs, O-4 has no payment, O-5 no order). Issues seen, sent to the owner as Q1 to Q4 on #1:
+  - Q1 (high): "Missing on the left / right" never says which file is left.
+  - Q2 (medium): the results table shows raw codes and column names (`value_diff`, `left_amount`), in Arabic too.
+  - Q3 (low): the file pickers stay empty even when the names match "Orders" and "Payments".
+  - Q4 (low): two more clicks between approving and the results.
+- **Phase 12** was already complete (G12, 2026-12-06). Its tests again on `main` + #529: backend 59 passed, frontend 40 passed. AI stays off in production (`decisions.md`, 2026-12-04).
+- **Backup, not made yet:** `Backups\backup.ps1` (untracked) dumps, checks, encrypts and tests in one go; Developer A types the database password and the backup key. The script only passed a syntax check so far.
 
 ## Session 50 — 2026-12-24 (`.wt-own`, `.wt-nfr`, `.wt-tick`, `.wt-log`): #514 merged, all our PRs green, #520 and #521 opened
 Developer A: "check session_log.md and continue work".
