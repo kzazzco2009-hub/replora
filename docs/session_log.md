@@ -58,6 +58,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 | **#529** | `cd37d147` | P16.4 backend | a new approval |
 | **#533** | `61fdf382` | P11.3: dialogs no longer covered by the page (high), low findings, dropdowns mirrored in Arabic | the owner's look, new copy and 3 small decisions (C-06, F-13b, F-14b) |
 | **#534** | `ceee8cc2` | Docs: G9, G10, P17.7, F0 tests | approval |
+| **#536** | `a2b67330` | Proposal: usability test with people moves to before go-live, T19.9 (base #534) | the owner's decision; merges after #534 |
 | **#535** | `30f72dc0` | Visual baselines on Linux (base #533) | approval; merges after #533 |
 | **#530** | `4e790e92` | P16.4 screen (**base #529**), ticks P16.4, S‑43, T16.U1 | 4 pictures in the PR, then the owner's look (raw: artifact `traces-chromium-3` of run 51666253277, until 2026-12-31) |
 | **#532** | `ec6e9372` | P17.4: Lighthouse in CI (**draft**) | us: LCP on phones |
@@ -148,6 +149,7 @@ Developer A: "finish phase 11 too completely".
   - Q2 (medium): the results table shows raw codes and column names (`value_diff`, `left_amount`), in Arabic too.
   - Q3 (low): the file pickers stay empty even when the names match "Orders" and "Payments".
   - Q4 (low): two more clicks between approving and the results.
+- **#536** (base #534), at Developer A's request: proposes that Phase 11 uses the walkthrough and the test with real people becomes T19.9, required before go-live. Takes effect only when the owner approves; until then T11.7 stays open in Phase 11.
 - **Phase 12** was already complete (G12, 2026-12-06). Its tests again on `main` + #529: backend 59 passed, frontend 40 passed. AI stays off in production (`decisions.md`, 2026-12-04).
 - **Backup, not made yet:** `Backups\backup.ps1` (untracked) dumps, checks, encrypts and tests in one go; Developer A types the database password and the backup key. The script only passed a syntax check so far.
 
