@@ -63,12 +63,9 @@ export function outputPath(location: OutputLocation) {
   return { ...runPath(location), artifact_id: location.artifactId };
 }
 
-export const outputsQueryKey = (location: RunLocation) =>
-  ["outputs", location] as const;
-
 export function useOutputs(location: RunLocation) {
   return useQuery({
-    queryKey: outputsQueryKey(location),
+    queryKey: ["outputs", location],
     queryFn: async ({ signal }) => {
       const { data } = await getApiClient().GET(outputs, {
         params: { path: runPath(location) },

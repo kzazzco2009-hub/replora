@@ -1,13 +1,15 @@
 import type { Result } from "lighthouse";
 
-/** NFR-4 (mobile) and NFR-5 and NFR-8 in docs/testing.md. INP has no lab value; TBT is shown. */
+/**
+ * NFR-4 (mobile) and NFR-5 in docs/testing.md. INP has no lab value; TBT is shown. The "JS KB"
+ * column is information: it counts scripts fetched later too. `pnpm budgets` holds NFR-8.
+ */
 const targets = {
   performance: 90,
   accessibility: 95,
   "best-practices": 95,
   lcp: 2.5,
   cls: 0.05,
-  js: 200,
 };
 
 export interface Row {
@@ -48,7 +50,7 @@ function metrics(lhr: Result) {
   };
 }
 
-/** What a screen misses of NFR-4, NFR-5 and NFR-8; a report only, nothing fails on it. */
+/** What a screen misses of NFR-4 and NFR-5. */
 export function misses({ preset, lhr }: Row) {
   const m = metrics(lhr);
   const scores =
@@ -61,7 +63,6 @@ export function misses({ preset, lhr }: Row) {
     ...scores,
     ...(m.lcp >= targets.lcp ? [`LCP ${m.lcp.toFixed(1)} s`] : []),
     ...(m.cls >= targets.cls ? [`CLS ${m.cls.toFixed(2)}`] : []),
-    ...(m.js >= targets.js ? [`JS ${m.js} KB`] : []),
   ];
 }
 

@@ -96,12 +96,14 @@ test("audit the key screens", async ({ browser, page }) => {
       }
     }
   }
-  // Warn only for now: the budgets are in the report, and the run stays green.
-  for (const row of rows.filter((r) => misses(r).length)) {
-    test.info().annotations.push({
-      type: "budget warning",
-      description: `${row.screen} ${row.locale} ${row.preset}: ${misses(row).join(", ")}`,
-    });
-  }
   console.log(summary(rows));
+  // On GitHub's machines only: one run on a busy PC says little.
+  if (process.env.CI)
+    expect(
+      rows.flatMap((row) =>
+        misses(row).map(
+          (miss) => `${row.screen} ${row.locale} ${row.preset}: ${miss}`,
+        ),
+      ),
+    ).toEqual([]);
 });

@@ -13,7 +13,7 @@ export default async function Page({
   const { runId } = await params;
   const wsId = await serverWorkspaceId();
   return (
-    <Prefetched queries={runQueries(wsId, runId, [])}>
+    <Prefetched queries={runQueries(wsId, runId)}>
       <RunProgressPage />
     </Prefetched>
   );
