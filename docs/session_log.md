@@ -33,7 +33,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 
 1. **The owner approved #547?** Read the reviews and the comments on #1. If it is approved at head `e0591a7b` with CI green, merge it with a merge commit and `--match-head-commit` (no need to ask Developer A). Then: check that #544, #545 and #546 show as merged; open the PR for `test/e2e-any-database`; make the clean worktree `.wt-release` from `main` (`uv sync --locked`, the OCR models, `pnpm install`); tell Developer A **"rehearsal passed, .wt-release is ready"**, which starts Stage 4.
 2. **Stage 1 is done (Session 53):** staging runs on a **new Supabase project**, `svvcntaoxflotqqatdmm`, at `0017`; the full staging run and the first backup passed. Next weekly backup due by 2027-01-02. The six old row counts no longer apply.
-3. **Developer A reports "Stage 2 done"** (a new OpenRouter key)? From `D:\Projects\replora\backend`: `uv run python -m scripts.eval_planner` (42 cases, at least 85 % valid). Report the real result and tick O2.6 only if it passes.
+3. **O2.6, the planner test:** the new OpenRouter key works (free tier, 50 requests a day). No free model answered on 2026-12-26 (Session 53). Try **one** request first: from `backend/`, `uv run python ..\Backups\probe_model.py z-ai/glm-5.3:free`. Only if it gives a plan, run `uv run python -m scripts.eval_planner` (42 cases, at least 85 % valid) and tick O2.6 only if it passes. It doesn't block go-live: AI stays off in production.
 
 After that, follow the stages in Part H of the step list (below): Stage 4 database update from `0017` to `0018` (rehearsed in Session 53; use `Backups\remaining-steps.md`); Stage 5 load tests, and the browser suite against `replora_test` in 3 shards; Stage 6 gate G18; Stages 7 to 11 are Phase 19 (`docs/runbook.md`, "Go-live").
 
@@ -50,7 +50,7 @@ After that, follow the stages in Part H of the step list (below): Stage 4 databa
 | Who | What |
 |---|---|
 | **Owner** | (1) **Approve #547** (asked on #1, 8076613612; no reply by 2026-12-26) **and #548** at `9bf8bfa1` (CI green; both asked again on #1, 8102118483). (2) Set the `LEGAL_*` values privately on the host before go-live |
-| **Developer A** (secrets with `Read-Secret` only, never in chat) | All of it is in the step list, Part H, in order. **Stage 1 is done.** Now: **Stage 2**, a working OpenRouter key in `.env` (still `401` on 2026-12-25); **Stage 3**, remind the owner about #547. Later: load tests (P18.8, T18.3, T18.6), production settings (P19.2), the OpenRouter credit limit (T19.8), the rollback drill (T19.6) |
+| **Developer A** (secrets with `Read-Secret` only, never in chat) | All of it is in the step list, Part H, in order. **Stage 1 is done.** Now: Stage 2 is done (the key works); **Stage 3**, remind the owner about #547. Later: load tests (P18.8, T18.3, T18.6), production settings (P19.2), the OpenRouter credit limit (T19.8), the rollback drill (T19.6) |
 | **Real people, before go-live** | Usability with 3 or more (T19.9), screen readers (T19.10), real pages for OCR (T19.11) |
 
 **Production (Vercel):** not live. The deployment `hfkuqlezg` is old, production has no env vars, and the housekeeping cron is not deployed. Order: P19.2 → P19.3 → P19.4–P19.7 (`docs/runbook.md`).
@@ -132,6 +132,7 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 - **Dependabot's 2 open alerts** (Pillow `ImageMath`, medium, no fixed version yet) are the known CVE-2026-137940: our code doesn't load `ImageMath`, and `test_import_cost.py` guards that.
 - **Corrected step list:** `Backups\remaining-steps.md` (not in git), stages 2 to 11 with the new project. `replora_test` must be created again in the new project before the staging browser tests.
 - Owner asked on #1 to approve #547 and #548 (8102118483).
+- **O2.6 not run.** The key is accepted. The old model `baidu/ernie-5.5-flash-preview:free` is gone from OpenRouter, so `.env` now has `z-ai/glm-5.3:free`. One case (`en-01`) per model, about 8 requests in all: `z-ai/glm-5.3:free` 429 three times over about 10 minutes ("overloaded", the provider's shared pool); `prime-intellect/intellect-4:free` no answer within 20 s, twice; `particle-ai/particle-1:free` and `nvidia/nemotron-3.5-super-vl:free` 404, because their free use needs permission to train on the data, which `data_collection: deny` refuses. The 42 cases were not started.
 
 ## Session 52 (2026-12-25 and 26): Operations v2, the last part
 - **Developer A's decisions:** a scheduled run takes the newest uploaded file whose name matches; saving a schedule approves that exact plan for its runs (`decisions.md`, in #546).
