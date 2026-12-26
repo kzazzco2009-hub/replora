@@ -15,12 +15,12 @@ Add one entry per session, newest at the top. For each step, record what was don
 > gh pr list -R kzazzco2009-hub/replora --state open --limit 200
 > ```
 >
-> `git status --short` may only print `?? Backups/` and, until Developer A has encrypted it, `?? db_cluster-21-12-2026@16-42-44.backup.gz` (database backups: never commit them, so stage files by name). **This file is newest on `feat/p12-ai-planner`** (a log branch with no PR; land it on `main` with a docs PR when convenient). Then read "Current status" and Session 52, and continue from "Next step".
+> `git status --short` may only print `?? Backups/` and, until Developer A has encrypted it, `?? db_cluster-21-12-2026@16-42-44.backup.gz` (database backups: never commit them, so stage files by name). **This file is newest on `feat/p12-ai-planner`** (a log branch with no PR; land it on `main` with a docs PR when convenient). Then read "Current status" and Session 53, and continue from "Next step".
 
 ---
 
 ## Current status
-*State at the end of Session 52 (2026-12-26). **Start the next session here.** Older versions of this section are in git.*
+*State during Session 53 (2026-12-26). **Start the next session here.** Older versions of this section are in git.*
 
 **Who does what (since 2026-12-24, #1 8030221878 and 8030613113):** Developer A writes all code, frontend and backend. The other developer (`kzazzco2009-hub`, "the owner", the only repo admin) keeps product decisions, looks at each new screen before it merges, and is the second reviewer. Developer A told Claude to go ahead without asking, to submit Developer A's approvals, and to merge once a PR is approved at head with CI green. **Our own PRs always need the owner's approval** (ruleset 28143100); never work around it.
 
@@ -32,13 +32,15 @@ Add one entry per session, newest at the top. For each step, record what was don
 **Claude has nothing left to do until one of these three arrives.** Check all three first, then do the matching part:
 
 1. **The owner approved #547?** Read the reviews and the comments on #1. If it is approved at head `e0591a7b` with CI green, merge it with a merge commit and `--match-head-commit` (no need to ask Developer A). Then: check that #544, #545 and #546 show as merged; open the PR for `test/e2e-any-database`; make the clean worktree `.wt-release` from `main` (`uv sync --locked`, the OCR models, `pnpm install`); tell Developer A **"rehearsal passed, .wt-release is ready"**, which starts Stage 4.
-2. **Developer A reports "Stage 1 done"** (Supabase moved and resumed)? Compare the numbers with 0016 and 10/10/26/10/60/67, then check that the staging preview reaches the database. If the project had to be rebuilt (Part G, way 3), its reference and keys are new: update `Backups\backup.ps1` and the docs.
+2. **Stage 1 is nearly done (Session 53):** staging runs on a **new, empty Supabase project**, `svvcntaoxflotqqatdmm`, at `0017`. Left: the full staging run (`run_checks.py --chain-only`) and a first backup with `Backups\backup.ps1` (already points to the new project), due by 2026-12-28. The six old row counts no longer apply.
 3. **Developer A reports "Stage 2 done"** (a new OpenRouter key)? From `D:\Projects\replora\backend`: `uv run python -m scripts.eval_planner` (42 cases, at least 85 % valid). Report the real result and tick O2.6 only if it passes.
 
-After that, follow the stages in Part H of the step list (below): Stage 4 database update to `0018`; Stage 5 load tests, and the browser suite against `replora_test` in 3 shards; Stage 6 gate G18; Stages 7 to 11 are Phase 19 (`docs/runbook.md`, "Go-live").
+After that, follow the stages in Part H of the step list (below): Stage 4 database update from `0017` to `0018` (in the step list, replace the old reference `zkqpmjvkfircfsbhwuzz` with the new one and expect `0017` first); Stage 5 load tests, and the browser suite against `replora_test` in 3 shards; Stage 6 gate G18; Stages 7 to 11 are Phase 19 (`docs/runbook.md`, "Go-live").
 
 ### Open PRs
-**#547 holds everything open; approving and merging it also merges #544, #545 and #546.** Head `e0591a7b`, **all checks green** (CI 51847553330, Lighthouse 51847553186, Visual 51847553293, Browsers 51847550286 9 of 9). The owner was asked to approve it on #1 (8076613612, 2026-12-25). **After the merge the database goes from `0016` to `0018`.**
+**#548, the health fix (`fix/health-version`, `9bf8bfa1`, from `main`):** needed for go-live, independent of #547.
+
+**#547 holds everything open; approving and merging it also merges #544, #545 and #546.** Head `e0591a7b`, **all checks green** (CI 51847553330, Lighthouse 51847553186, Visual 51847553293, Browsers 51847550286 9 of 9). The owner was asked to approve it on #1 (8076613612, 2026-12-25). **After the merge the database goes from `0017` to `0018`.**
 
 **Pushed, no PR yet:** `test/e2e-any-database` (`2bb53963`, `.wt-ops`, on top of #547): the browser tests' two SQLite-only helpers now work on any database, needed for P18.7. Open its PR after #547 merges, so the owner approves only once.
 
@@ -114,6 +116,17 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 **Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 19–48 are in the archive too.
 
 ---
+
+## Session 53 (2026-12-26): staging moved to a new Supabase project
+- **Owner:** no reply on #1 or #547 when last checked in this session.
+- **Backup of 2026-12-21** encrypted by Developer A (`Backups\replora\staging-2026-12-21-0016-cluster.7z`, "Everything is Ok"); the open copy is deleted.
+- **The transfer was dropped:** the dialog said "You do not have any organizations you can transfer your project to". Developer A chose a new project in the other account instead. **New staging project: `svvcntaoxflotqqatdmm`**, Frankfurt, Postgres 17.12, `aws-0-eu-central-1.pooler.supabase.com`. It started **empty**; the old data and stored files were not moved. The old project `zkqpmjvkfircfsbhwuzz` stays paused in the old account: don't delete it yet.
+- **Database:** `db_role.py` ok; `alembic upgrade head` as `replora_owner`: `0017 (head)`; `rls_check.py`: 22 tables, every problem `none`, API 503 `PGRST002` (Data API off), no rows readable.
+- **Storage:** `storage_check.py --apply`: settings applied, upload 200, `text/html` 415. The 50 MB upload timed out (this PC's upload was about 25 KB/s). The rest passed with `Backups\storage_reads.py` (not in git): public and unsigned GET 400, download URL 300 s, signed URL expires. **Open:** the refusal of a file over 50 MB on this project; the server closed the connection without a status. Repeat `storage_check.py` on a faster connection.
+- **Vercel Preview:** Developer A changed `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `DATABASE_URL`.
+- **Deployments:** `mf71izqg5` crashed at startup (Claude deployed without `python -m app.ocr.models`). `d3xtz8z9s`: sign-in reaches the database (401 for an unknown account), but **health 500** (`PackageNotFoundError`: Vercel doesn't install the project of a large function). Fixed test-first in **#548** `9bf8bfa1`: 2,873 unit tests passed, 1 skipped. **`3nxh82f7q`** (that commit): health 200, sign-in 401, 60.26 MB, `fra1`. **Use this preview.**
+- **Not checked yet:** registration, uploads and a run through Vercel, so the new `SUPABASE_SECRET_KEY` there is unproven.
+- Claude in Chrome was installed, but its tools never appeared in the session.
 
 ## Session 52 (2026-12-25 and 26): Operations v2, the last part
 - **Developer A's decisions:** a scheduled run takes the newest uploaded file whose name matches; saving a schedule approves that exact plan for its runs (`decisions.md`, in #546).
