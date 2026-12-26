@@ -132,6 +132,9 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 - **Dependabot's 2 open alerts** (Pillow `ImageMath`, medium, no fixed version yet) are the known CVE-2026-137940: our code doesn't load `ImageMath`, and `test_import_cost.py` guards that.
 - **Corrected step list:** `Backups\remaining-steps.md` (not in git), stages 2 to 11 with the new project. `replora_test` must be created again in the new project before the staging browser tests.
 - Owner asked on #1 to approve #547 and #548 (8102118483).
+- **#547 and #548 tested together** (local merge of `e0591a7b` and `9bf8bfa1`, tree `466dafa7`): backend 3,937 passed (unit 2,890, integration 1,047), 32 skipped (SQLite, so the Postgres tests are CI's); ruff and the contract check clean. #548 has no frontend change. If both heads are the same at merge time, this needs no repeat.
+- **Branches:** the local copies of `feat/ops-add-step` and `feat/ops-schedules` deleted (same commits on GitHub, #545 and #546, and inside #547). No other branch is spare until #547 and #548 merge.
+- **Plan:** nothing new to tick; the notes of O2.6, P18.7, the Phase 18 gate and S‑46 updated.
 - **O2.6 not run.** The key is accepted. The old model `baidu/ernie-5.5-flash-preview:free` is gone from OpenRouter, so `.env` now has `z-ai/glm-5.3:free`. One case (`en-01`) per model, about 8 requests in all: `z-ai/glm-5.3:free` 429 three times over about 10 minutes ("overloaded", the provider's shared pool); `prime-intellect/intellect-4:free` no answer within 20 s, twice; `particle-ai/particle-1:free` and `nvidia/nemotron-3.5-super-vl:free` 404, because their free use needs permission to train on the data, which `data_collection: deny` refuses. The 42 cases were not started.
 
 ## Session 52 (2026-12-25 and 26): Operations v2, the last part

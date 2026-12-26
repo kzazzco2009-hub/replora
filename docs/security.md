@@ -256,7 +256,7 @@ Not a member gives 404 `NOT_FOUND`. A member without the permission gives 403 `P
 
 - [x] **S‑40** (staging, 2026-12-11 and 2026-12-13): T18.2, no table readable with the anon key, then the Data API was switched off; `rls_check.py` `without_rls: none`; CI's Postgres job runs `test_rls.py`. Checked again on 2026-12-25 on a local copy of the 2026-12-21 backup at migration `0017`: 22 tables, no problem of any kind.
 - [x] **S‑45** (staging, 2026-12-11): T18.4 (`storage_check.py`: private, signed links expire, size and type limits). Files and run results are stored under `<workspace id>/…` (`app/files/service.py`, `app/db/engine_state.py`); account exports belong to a user, not a workspace.
-- [ ] **S‑46**: TLS is enforced (`test_config.py`: production refuses a `DATABASE_URL` without `sslmode=require`), and the restore drill passed (T18.7). Open: the 2026-12-21 backup still has to be encrypted, and T18.5.
+- [ ] **S‑46**: TLS is enforced (`test_config.py`: production refuses a `DATABASE_URL` without `sslmode=require`), and the restore drill passed (T18.7). The 2026-12-21 and 2026-12-26 backups are encrypted (7-Zip AES-256, "Everything is Ok", 2026-12-26). Open: T18.5.
 
 ## Phase 19 — Vercel production
 | ID | Control | Implementation | Verify |
