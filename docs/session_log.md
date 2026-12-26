@@ -35,7 +35,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 2. **Stage 1 is done (Session 53):** staging runs on a **new Supabase project**, `svvcntaoxflotqqatdmm`, at `0017`; the full staging run and the first backup passed. Next weekly backup due by 2027-01-02. The six old row counts no longer apply.
 3. **Developer A reports "Stage 2 done"** (a new OpenRouter key)? From `D:\Projects\replora\backend`: `uv run python -m scripts.eval_planner` (42 cases, at least 85 % valid). Report the real result and tick O2.6 only if it passes.
 
-After that, follow the stages in Part H of the step list (below): Stage 4 database update from `0017` to `0018` (in the step list, replace the old reference `zkqpmjvkfircfsbhwuzz` with the new one and expect `0017` first); Stage 5 load tests, and the browser suite against `replora_test` in 3 shards; Stage 6 gate G18; Stages 7 to 11 are Phase 19 (`docs/runbook.md`, "Go-live").
+After that, follow the stages in Part H of the step list (below): Stage 4 database update from `0017` to `0018` (rehearsed in Session 53; use `Backups\remaining-steps.md`); Stage 5 load tests, and the browser suite against `replora_test` in 3 shards; Stage 6 gate G18; Stages 7 to 11 are Phase 19 (`docs/runbook.md`, "Go-live").
 
 ### Open PRs
 **#548, the health fix (`fix/health-version`, `9bf8bfa1`, from `main`):** needed for go-live, independent of #547.
@@ -49,7 +49,7 @@ After that, follow the stages in Part H of the step list (below): Stage 4 databa
 ### Waiting on people
 | Who | What |
 |---|---|
-| **Owner** | (1) **Approve #547** (asked on #1, 8076613612; no reply by 2026-12-26) **and #548** at `9bf8bfa1` (CI green; not asked on #1 yet). (2) Set the `LEGAL_*` values privately on the host before go-live |
+| **Owner** | (1) **Approve #547** (asked on #1, 8076613612; no reply by 2026-12-26) **and #548** at `9bf8bfa1` (CI green; both asked again on #1, 8102118483). (2) Set the `LEGAL_*` values privately on the host before go-live |
 | **Developer A** (secrets with `Read-Secret` only, never in chat) | All of it is in the step list, Part H, in order. **Stage 1 is done.** Now: **Stage 2**, a working OpenRouter key in `.env` (still `401` on 2026-12-25); **Stage 3**, remind the owner about #547. Later: load tests (P18.8, T18.3, T18.6), production settings (P19.2), the OpenRouter credit limit (T19.8), the rollback drill (T19.6) |
 | **Real people, before go-live** | Usability with 3 or more (T19.9), screen readers (T19.10), real pages for OCR (T19.11) |
 
@@ -128,6 +128,10 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 - **Full staging run** (Developer A, `run_checks.py --chain-only` on `3nxh82f7q`): login 200 in 0.50 s; run `SUCCEEDED`, 6 nodes, 9.1 s, uploads through the new storage included.
 - **First backup of the new project:** `staging-2026-12-26-0017.7z`, 15,761 bytes, "Everything is Ok", BACKUP OK. First real use of `Backups\backup.ps1`.
 - Claude in Chrome was installed, but its tools never appeared in the session.
+- **Stage 4 rehearsed** (temporary Postgres 17 container, empty, code `2bb53963` = #547 plus the browser-test helpers): as `replora_owner` `0017` → `0018` → `0017` → `0018`; `alembic check` clean; `rls_check` findings empty on 23 tables; `replora_app` reads `schedules` and can't create a table.
+- **Dependabot's 2 open alerts** (Pillow `ImageMath`, medium, no fixed version yet) are the known CVE-2026-137940: our code doesn't load `ImageMath`, and `test_import_cost.py` guards that.
+- **Corrected step list:** `Backups\remaining-steps.md` (not in git), stages 2 to 11 with the new project. `replora_test` must be created again in the new project before the staging browser tests.
+- Owner asked on #1 to approve #547 and #548 (8102118483).
 
 ## Session 52 (2026-12-25 and 26): Operations v2, the last part
 - **Developer A's decisions:** a scheduled run takes the newest uploaded file whose name matches; saving a schedule approves that exact plan for its runs (`decisions.md`, in #546).
