@@ -15,12 +15,12 @@ Add one entry per session, newest at the top. For each step, record what was don
 > gh pr list -R kzazzco2009-hub/replora --state open --limit 200
 > ```
 >
-> `git status --short` may only print `?? Backups/` and, until Developer A has encrypted it, `?? db_cluster-21-12-2026@16-42-44.backup.gz` (database backups: never commit them, so stage files by name). **This file is newest on `feat/p12-ai-planner`** (a log branch with no PR; land it on `main` with a docs PR when convenient). Then read "Current status" and Session 53, and continue from "Next step".
+> `git status --short` may only print `?? Backups/` (database backups and Developer A's step list: never commit them, so stage files by name). **This file is newest on `feat/p12-ai-planner`** (a log branch with no PR; land it on `main` with a docs PR when convenient). Then read "Current status" and Session 53, and continue from "Next step".
 
 ---
 
 ## Current status
-*State during Session 53 (2026-12-26). **Start the next session here.** Older versions of this section are in git.*
+*State at the end of Session 53 (2026-12-26). **Start the next session here.** Older versions of this section are in git.*
 
 **Who does what (since 2026-12-24, #1 8030221878 and 8030613113):** Developer A writes all code, frontend and backend. The other developer (`kzazzco2009-hub`, "the owner", the only repo admin) keeps product decisions, looks at each new screen before it merges, and is the second reviewer. Developer A told Claude to go ahead without asking, to submit Developer A's approvals, and to merge once a PR is approved at head with CI green. **Our own PRs always need the owner's approval** (ruleset 28143100); never work around it.
 
@@ -29,28 +29,35 @@ Add one entry per session, newest at the top. For each step, record what was don
 **Progress:** phases 0 to 17 and Operations v2 up to Step 2b are on `main` (`e91f3616`). The rest of Operations v2 (O2.4, O2.5) and the production `/api` forwarding are built, green, and waiting in #547. In `plan.md`, 163 of 176 boxes are ticked. Nothing is live.
 
 ### Next step (in this order)
-**Claude has nothing left to do until one of these three arrives.** Check all three first, then do the matching part:
+**Everything waits for the owner's approval on GitHub.** Stages 1 and 2 are done on Developer A's side.
 
-1. **The owner approved #547?** Read the reviews and the comments on #1. If it is approved at head `e0591a7b` with CI green, merge it with a merge commit and `--match-head-commit` (no need to ask Developer A). Then: check that #544, #545 and #546 show as merged; open the PR for `test/e2e-any-database`; make the clean worktree `.wt-release` from `main` (`uv sync --locked`, the OCR models, `pnpm install`); tell Developer A **"rehearsal passed, .wt-release is ready"**, which starts Stage 4.
-2. **Stage 1 is done (Session 53):** staging runs on a **new Supabase project**, `svvcntaoxflotqqatdmm`, at `0017`; the full staging run and the first backup passed. Next weekly backup due by 2027-01-02. The six old row counts no longer apply.
-3. **O2.6, the planner test:** the new OpenRouter key works (free tier, 50 requests a day). No free model answered on 2026-12-26 (Session 53). Try **one** request first: from `backend/`, `uv run python ..\Backups\probe_model.py z-ai/glm-5.3:free`. Only if it gives a plan, run `uv run python -m scripts.eval_planner` (42 cases, at least 85 % valid) and tick O2.6 only if it passes. It doesn't block go-live: AI stays off in production.
+1. **Are #547 and #548 approved?** Read the reviews on both and the comments on #1. Developer A wrote "approved" on 2026-12-26, but GitHub showed no approval then, so nothing was merged: **always check GitHub itself.** When both are approved at `e0591a7b` and `9bf8bfa1` with CI green:
+   - merge each with a merge commit and `--match-head-commit` (no need to ask Developer A). They were already tested together (Session 53), so if the heads are the same, don't repeat it;
+   - check that #544, #545 and #546 show as merged;
+   - open the PR for `test/e2e-any-database`, with this log branch's docs in a docs PR, so the owner approves both in one visit;
+   - make the clean worktree `.wt-release` from `main` (`uv sync --locked`, `uv run python -m app.ocr.models`, `pnpm install`);
+   - tell Developer A **"rehearsal passed, .wt-release is ready"**, which starts Stage 4 in `Backups\remaining-steps.md`.
+2. **Developer A says "try the planner again"** (O2.6)? The new OpenRouter key works (free tier, 50 requests a day, failed ones count). Send **one** request first, from `backend/`: `uv run python ..\Backups\probe_model.py z-ai/glm-5.3:free`. Only if it gives a plan, run `uv run python -m scripts.eval_planner` (42 cases, at least 85 % valid), and tick O2.6 only if it passes. It doesn't block go-live: AI stays off in production.
+3. **Backup:** the next weekly one is due by **2027-01-02** (`Backups\backup.ps1`, run by Developer A).
 
-After that, follow the stages in Part H of the step list (below): Stage 4 database update from `0017` to `0018` (rehearsed in Session 53; use `Backups\remaining-steps.md`); Stage 5 load tests, and the browser suite against `replora_test` in 3 shards; Stage 6 gate G18; Stages 7 to 11 are Phase 19 (`docs/runbook.md`, "Go-live").
+After that, follow the stages in `Backups\remaining-steps.md`: Stage 4 database update from `0017` to `0018` (rehearsed in Session 53), then a new preview deployment (**first** `uv run python -m app.ocr.models`, or the app crashes at startup); Stage 5 load tests, and the browser suite against `replora_test` in 3 shards; Stage 6 gate G18; Stages 7 to 11 are Phase 19 (`docs/runbook.md`, "Go-live").
 
 ### Open PRs
-**#548, the health fix (`fix/health-version`, `9bf8bfa1`, from `main`):** needed for go-live, independent of #547.
+**#548, the health fix (`fix/health-version`, `9bf8bfa1`, from `main`):** needed for go-live, independent of #547. CI 51999817340, all green.
 
-**#547 holds everything open; approving and merging it also merges #544, #545 and #546.** Head `e0591a7b`, **all checks green** (CI 51847553330, Lighthouse 51847553186, Visual 51847553293, Browsers 51847550286 9 of 9). The owner was asked to approve it on #1 (8076613612, 2026-12-25). **After the merge the database goes from `0017` to `0018`.**
+**#547 holds everything open; approving and merging it also merges #544, #545 and #546.** Head `e0591a7b`, **all checks green** (CI 51847553330, Lighthouse 51847553186, Visual 51847553293, Browsers 51847550286 9 of 9). The owner was asked to approve it on #1 (8076613612, and again with #548 in 8102118483). **After the merge the database goes from `0017` to `0018`.**
 
 **Pushed, no PR yet:** `test/e2e-any-database` (`2bb53963`, `.wt-ops`, on top of #547): the browser tests' two SQLite-only helpers now work on any database, needed for P18.7. Open its PR after #547 merges, so the owner approves only once.
 
-**Developer A's step list** (outside git, only on this PC): `D:\Projects\replora-move-supabase-account.md`. Parts A to G move the Supabase project to another account; Part H has 11 stages up to go-live. Each stage ends with a report from Developer A, then Claude does its part. After #547 merges, Claude makes a clean worktree `.wt-release` from `main` for stages 4 and 5.
+**Developer A's step list** (not in git, only on this PC): **`D:\Projects\replora\Backups\remaining-steps.md`**, stages 2 to 11 with the new Supabase project. Each stage ends with a report from Developer A, then Claude does its part. The older `D:\Projects\replora-move-supabase-account.md` still has the old project: don't use it.
+
+**Staging now:** Supabase `svvcntaoxflotqqatdmm` at `0017`; preview `replora-api-staging-3nxh82f7q-khaledelsaidhagar.vercel.app` (the code of #548). The old project `zkqpmjvkfircfsbhwuzz` stays paused in the old account until go-live, as the only copy of the old stored files.
 
 ### Waiting on people
 | Who | What |
 |---|---|
-| **Owner** | (1) **Approve #547** (asked on #1, 8076613612; no reply by 2026-12-26) **and #548** at `9bf8bfa1` (CI green; both asked again on #1, 8102118483). (2) Set the `LEGAL_*` values privately on the host before go-live |
-| **Developer A** (secrets with `Read-Secret` only, never in chat) | All of it is in the step list, Part H, in order. **Stage 1 is done.** Now: Stage 2 is done (the key works); **Stage 3**, remind the owner about #547. Later: load tests (P18.8, T18.3, T18.6), production settings (P19.2), the OpenRouter credit limit (T19.8), the rollback drill (T19.6) |
+| **Owner** | (1) **Approve #547** (asked on #1, 8076613612; no reply by 2026-12-26) **and #548** at `9bf8bfa1` (both asked again on #1, 8102118483). (2) Set the `LEGAL_*` values privately on the host before go-live |
+| **Developer A** (secrets with `Read-Secret` only, never in chat) | All of it is in `Backups\remaining-steps.md`, in order. Stages 1 and 2 are done. Now: **Stage 3**, remind the owner to choose "Approve" on GitHub; copy the `.7z` backups to a second disk; say whether `.wt-ocr-real` and `.wt-t14-6-check` can go. Later: load tests (P18.8, T18.3, T18.6), production settings (P19.2), the OpenRouter credit limit (T19.8), the rollback drill (T19.6) |
 | **Real people, before go-live** | Usability with 3 or more (T19.9), screen readers (T19.10), real pages for OCR (T19.11) |
 
 **Production (Vercel):** not live. The deployment `hfkuqlezg` is old, production has no env vars, and the housekeeping cron is not deployed. Order: P19.2 → P19.3 → P19.4–P19.7 (`docs/runbook.md`).
@@ -59,14 +66,14 @@ After that, follow the stages in Part H of the step list (below): Stage 4 databa
 1. `git fetch --all --prune; git switch feat/p12-ai-planner; git pull --ff-only`, then read this section.
 2. Code: use a worktree, `git worktree add .wt-x <branch>`, then `pnpm install --frozen-lockfile; cd backend; uv sync --locked; uv run python -m app.ocr.models`. Without the OCR models, 7 tests fail.
 3. Checks: `uv run pytest -q` and `uv run python -m app.export_openapi --check` in `backend/`; `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` in `frontend/`; for browser tests, `E2E_PRODUCTION=1` with `pnpm exec playwright test <names>` (ports 3000, 3001 and 8000 free).
-4. **Worktrees (all clean and pushed):** `.wt-ops` `test/e2e-any-database`, `.wt-fe` `feat/p19-1-api-rewrite` (#544), `.wt-tick` `fix/health-version` (#548), `.wt-ocr` `spike/d6-rapidocr` (keep, T19.11), `.wt-log` detached at old log work. Seven old ones were removed in Session 53. `.wt-ocr-real` and `.wt-t14-6-check` are plain folders, not worktrees; look inside before removing them.
+4. **Worktrees (all clean and pushed):** `.wt-ops` `test/e2e-any-database`, `.wt-fe` `feat/p19-1-api-rewrite` (#544), `.wt-tick` `fix/health-version` (#548), `.wt-ocr` `spike/d6-rapidocr` (keep, T19.11), `.wt-log` detached at old log work. Seven old ones were removed in Session 53. `.wt-ocr-real` (OCR measurements and pages from 2026-12-08, maybe useful for T19.11) and `.wt-t14-6-check` are plain folders, not worktrees: ask Developer A before removing them.
 5. Docker Desktop is used for local Postgres 17 (`replora-pg17`, port 55432, stopped; `docker start replora-pg17`; `TEST_DATABASE_URL=postgresql://replora:replora@127.0.0.1:55432/replora_test`), for `pg_dump`/`pg_restore` 17 (`postgres:17` image, `docs/backups.md`), and for ZAP/semgrep. Developer A's step files (outside git): `D:\Projects\18.7.md` (parts A–E), `D:\Projects\18.1.md`.
 6. **Something on this PC empties the Windows temp folder** (seen twice on 2026-12-26). Keep logs and the browser tests' files elsewhere (`E2E_RUN_DIR`), and check `test-results/.last-run.json`, not only the exit code.
 7. This PC is often short of memory: use 2–3 vitest workers, and don't trust timing tests while other projects run.
 
 ## P8.8 spike: results (2026-12-01/02)
 **All T8.10 items pass** (posted on #1, 7329903475): D1 bundle **36.01 MB**; D2 cold start (12 samples, 10 min apart, all cold) **p50 2.20 s, p95 2.64 s, max 2.71 s**, warm p50 0.27 s, p95 0.29 s; D3 login through 6543 **0.51 s**; D4 6-node run **SUCCEEDED in 14.9 s** from one kick (1 external + 14 self-chained `/worker/step`, all 200); D5 50 MiB raw-body PUT 200 to Supabase, `complete` → `ready`; D6 CORS preflight and PUT allow `http://localhost:3000`, `PUT`, `Content-Type` (`*`, no credentials).
-- **Live staging:** preview `replora-api-staging-js04qxkuo-khaledelsaidhagar.vercel.app` (protected; built with the rotated `WORKER_SECRET`). The older preview `j5c9pmdoz` was removed. A domain-less production deployment `hfkuqlezg` (`--prod --skip-domain`, protected) holds the "first deployment" slot; the public alias `replora-api-staging.vercel.app` answers 404. **Kept (Developer A, 2026-12-02):** it becomes the Phase 18/19 staging. **Before reuse at Phase 18:** rotate every secret (the DB password once landed in PowerShell history).
+- **Staging then (replaced in Session 53, see "Staging now" above):** preview `replora-api-staging-js04qxkuo-khaledelsaidhagar.vercel.app` (protected; built with the rotated `WORKER_SECRET`). The older preview `j5c9pmdoz` was removed. A domain-less production deployment `hfkuqlezg` (`--prod --skip-domain`, protected) holds the "first deployment" slot; the public alias `replora-api-staging.vercel.app` answers 404. **Kept (Developer A, 2026-12-02):** it becomes the Phase 18/19 staging. **Before reuse at Phase 18:** rotate every secret (the DB password once landed in PowerShell history).
 - **Findings:** (1) a project's first deploy is forced to production; it ran public without env vars until removed (Phase 19 runbook). (2) The console mailer printed the verify-email **token** to the function log: production must refuse to start without a real sender. (3) Supabase upload URLs last 2 h (S‑34: 10 min); proposal: reject `complete` after 10 min. (4) Python on Vercel has no `waitUntil`: steps chain by a 1 s fire-and-forget request (#192 logs a failed kick). (5) `getpass` took no input in Developer A's terminal; the scripts read `P88_BYPASS`/`P88_WORKER_SECRET` set with `Read-Host`.
 - **D9 proposal** (Developer A agreed; frontend pending): keep functions + DB job table + self-chained steps; add a cron safety net in P19.3 (Hobby crons are daily, so production needs Vercel Pro for per-minute kicks); Vercel Queues if the P18.8 load test shows stalls; container worker last.
 
@@ -109,16 +116,16 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 | 15 Formats B | 5/5 (#272 `00a05698`; ticks #454) | 4/4 | S‑41, S‑42 | ☑ G15 2026-12-12 (Developer A) |
 | 16 Formats C | done | done; the check on real pages is T19.11 | S‑43 | ☑ G16 2026-12-25 (Developer A) |
 | 17 Hardening | done (#532, #539) | done | Phase 17 notes in `security.md`; S‑47 accepted risk | ☑ G17 2026-12-25 (Developer A; ticks in #532) |
-| 18 Supabase | 6/8 (P18.7: backend suite done, E2E open; P18.8 load test open) | 4/7 (T18.3, T18.5, T18.6 open) | S‑40, S‑44, S‑45 verified; S‑46 waits for the encrypted backup | ☐ |
+| 18 Supabase | 6/8 (P18.7: backend suite done, E2E open; P18.8 load test open) | 4/7 (T18.3, T18.5, T18.6 open) | S‑40, S‑44, S‑45 verified; S‑46: backups encrypted, only T18.5 left | ☐ |
 | 19 Vercel | 0/8 (P19.2 mailer in #263) | 0/8 | 0/8 | ☐ |
 
 ## Moved to the archive
-**Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 19–48 are in the archive too.
+**Decisions log** (2026-11-23/24) and **Recorded versions** (P0.1): see `session_log_archive.md`. Current decisions are in `decisions.md`, and current versions in the lockfiles. Sessions 1–17 and 19–49 are in the archive too.
 
 ---
 
 ## Session 53 (2026-12-26): staging moved to a new Supabase project
-- **Owner:** no reply on #1 or #547 when last checked in this session.
+- **Owner:** no reply on #1 and no review on #547 or #548 when last checked, about 23:00 Cairo time.
 - **Backup of 2026-12-21** encrypted by Developer A (`Backups\replora\staging-2026-12-21-0016-cluster.7z`, "Everything is Ok"); the open copy is deleted.
 - **The transfer was dropped:** the dialog said "You do not have any organizations you can transfer your project to". Developer A chose a new project in the other account instead. **New staging project: `svvcntaoxflotqqatdmm`**, Frankfurt, Postgres 17.12, `aws-0-eu-central-1.pooler.supabase.com`. It started **empty**; the old data and stored files were not moved. The old project `zkqpmjvkfircfsbhwuzz` stays paused in the old account: don't delete it yet.
 - **Database:** `db_role.py` ok; `alembic upgrade head` as `replora_owner`: `0017 (head)`; `rls_check.py`: 22 tables, every problem `none`, API 503 `PGRST002` (Data API off), no rows readable.
@@ -218,35 +225,3 @@ Developer A: "check session_log.md and continue work".
 - **Branch clean-up (2026-12-25):** 45 local branches deleted, each merged on GitHub; local `main` moved to `ca660004`. Kept: the open PRs' branches, this log branch, `spike/d6-rapidocr`, and the owner's four PR branches on GitHub. **Ticks:** T0.F1's test run again (352 tests in 5 files passed); T0.2, T0.3 and T0.5 were proven long ago and only the frontend copy was behind.
 - **P11.3 round (2026-12-25):** 300 shots, all 25 sheets looked at. 2 medium findings (dropdown not mirrored in Arabic; "View results" not obvious) and C-12 fixed, red first (7 failed). Unit: 1965 passed and 2 failed for a missing test provider, then the 4 files involved 54 passed; browser `golden-flow keyboard members onboarding narrow` 85 passed; budgets 0 over. 7 low findings open.
 - **Test speed:** the integration suite takes 9 minutes in one process; split over two processes beside the unit tests, all of it takes 6.
-
-## Session 49 — 2026-12-24 (`D:\Projects\replora`, `.wt-fe`, `.wt-nfr`, `.wt-log`): frontend takeover proposed, #492 and #432 merged, frontend PRs collapsed
-Developer A: "we go all the project together with frontend and backend and finish all the project" (no per-step permission needed).
-- **Read** (after 7732481152): #1 **7739611214** (2026-12-15: #494 ruleset line added, #502 ready, #503 waited for the quota) and **8028232054** (2026-12-24: the frontend developer proposes that Developer A takes the frontend track; they keep product decisions, a look at each new screen before it merges, and the second review; gates approved together). **Not answered yet:** the reply and the ownership PR (`CLAUDE.md`, `decisions.md`) wait for Developer A's terms.
-- **Ruleset 28143100** (read from the API): 1 approving review, stale approvals dismissed on push, 5 required checks, `current_user_can_bypass: never`. So every PR by Developer A still needs the other account's approval, whatever we agree on roles.
-- **Merged** (approved at head, CI green, merge commits): **#492** `f82e962b`, **#432** `7ec5aa69`.
-- **#494** `d40e32d8` = #494 + #502 + #503 + `main`. They conflicted only in `docs/frontend/session_log.md`; outside it the diff against `main` is line-identical to the three PRs (206 lines). Local checks on that tree (`.wt-fe`, Windows): vitest in 2 shards 1886 passed, 18 failed (all `check-build`, #490, before #492 was merged in), then `check-build rail run-plan run-progress workflow` 179 passed; typecheck, lint, format:check, gitleaks clean. Playwright G2 change not run. Our "changes requested" review stands until Developer A approves.
-- **Flaky test (follow-up, not blocking):** `lazy-describe.test.tsx` failed twice: `findByRole` waits 1 s and the cold import takes longer on a busy PC. Changing only that timeout to 15 s made it pass; it also passed in the full run.
-- **#499** `f3d72759`: `main` merged, conflict-only (`decisions.md`, both rows kept). It had no reviews.
-- **#390** and #499 merge cleanly with `main` `7ec5aa69`.
-- **Noted:** the newest file in `Backups/` is 2026-12-14, so the weekly D12 backup looks overdue. `Backups/` is untracked and not ignored: add files by name. The PC had 0.8 GB free memory: keep to 2–4 vitest workers.
-- **Next:** (1) Developer A approves #494 at `d40e32d8`, then merge; an admin adds `Semgrep (frontend)` to the live ruleset. (2) The other account approves #390, then #499 and #501. (3) Reply to 8028232054, then the ownership PR. (4) Fix the flaky test. (5) Dependabot #384, #504–#512. (6) NFR-8 on the five pages over budget, then the OCR language choice and P16.4 after #390.
-- **Later the same day.** #1 **8030221878**: the owner's decision is that all frontend and backend work is Developer A's; they stay product owner and second reviewer, and ask us to open the ownership PR (`CLAUDE.md`, `decisions.md`). They squash-merged **#390** `827d8e02` (Phase 16; tree identical to the approved `777dc20c` merged into `main`) and approved #499. **Merged #499** `dfbb99a2` (approved at `f3d72759`, CI green).
-- **#494** `d40e32d8`: CI 7/7 green, merges cleanly with `main`; waits for Developer A's approval.
-- **#501** `0112ddfe` (now on `main`): conflicts in `template.py` and `facts.py` came only from #390's squash (`main`'s copies equal `777dc20c`'s), so ours kept; PR diff line-identical. `test_zip_pipelines.py` + `test_ai_drafts_api.py` 26 passed, related unit tests 227 passed, ruff clean, drift 0. Needs the other account's review.
-- **Supersedes "Next" (2) above:** #390 and #499 are merged. **Phase 16 is not finished:** the frontend still lists the P16.4 review screen (page image beside the text) and the OCR language choice, so P16.4 and G16 stay open. Check and tick P16.1, P16.2, T16.1–T16.4 and S‑43 on `main` in a docs PR. `runbook.md` step 3.2 still says "under 250 MB": change it to 500 MB in the same PR.
-- **Developer A accepted the handover** ("yes and you have my approve to go"). Reply on #1 (8030613113). **#513** `docs/ownership-handover` `aa43d334`: ownership, gates (frontend gates by both), `CODEOWNERS`, `frontend/CLAUDE.md`, decision row; `test_repo_rules.py` 2 passed.
-- **`main` CI is red since 2026-12-24, only at `pip-audit`:** CVE‑2026‑137940 (Pillow 13.0.0, `ImageMath` divide/modulo, moderate, published 2026-12-22), brought in by #390; it also fails #501 and the dependabot backend PRs. No fixed release (upstream fix merged, #10641). Not reachable: no reference to `ImageMath` in our code or in any installed package, not loaded with the app and the OCR engine. PR `ci/pillow-imagemath-exception`: ignore that one CVE, guard test, decision row; `test_import_cost.py` 2 passed, audit exit 0, ruff clean. **Merge it first**, then merge `main` into #501 and #513 if their CI needs it. #494 is green already and can merge once Developer A approves it. Remove the exception when Pillow releases the fix.
-- **Developer A: "you don't need my approve too, change this in settings and go".** Claude may now submit Developer A's approvals and merge (allow rule in the git-ignored `.claude/settings.local.json`). PRs by Developer A still need the other account's approval.
-- **Merged #494** `fe02230b` (approved at `d40e32d8`, CI 7/7), which also closed **#502** and **#503** as merged. An admin still has to add `Semgrep (frontend)` to the live ruleset.
-- **OCR language choice:** PR `feat/ocr-language` `5dc41aae`. The settings open for a scan and show the language in use; label and options in EN and AR; the form now shows the defaults in `params_schema` (bug: `clean_text` "Tidy spaces" showed as off while on); `ocr` declares its default `ar`; `PDF_NEEDS_OCR` copy points to the scan template; the flaky `lazy-describe` test waits longer. 6 new tests red first; vitest 1942 passed in 2 shards; backend subset 278 passed; drift 0; typecheck, lint, ruff, gitleaks clean. No screenshots or Playwright run yet.
-- **Next:** (1) the other account reviews **#514** first (CI fix), then #501, #513 and the OCR language PR; merge `main` into those whose backend job is red after #514. (2) After #501: `describe-step.tsx` filters ZIP files out of the inputs (`describe.zipUnsupported`), so the frontend must let a ZIP through before users can reach it. (3) P16.4 review screen: page image beside the text. (4) Phase 16 ticks and the runbook's 250 MB line. (5) Dependabot. (6) NFR-8 pages.
-- **Developer A: "can you finish any other thing else until the approvals of the frontend".** Review order posted on #1 (8032265887). New PRs:
-  - **#516** `feat/zip-in-templates` `bb8ade65` (**base #501**): Describe offers a ZIP as an input; a file refused with an operation code shows its reason (`toFieldError` only knew form and workflow codes, so the frontend's "the mapper has both" on #496 was wrong; `JSON_INVALID`, in both lists, keeps its form meaning); **bug on `main`: `plans.extract_text`, `plans.extract_table`, `plans.read_scan` had no text, so the draft showed the raw key**, found by the Playwright run, now covered by `plan-copy.test.ts`. vitest 1921 passed (2 shards), Playwright ZIP flow en + ar passed on the real backend, typecheck, lint, format, gitleaks clean.
-  - **#517** `docs/phase16-ticks`: P16.1, P16.2, T16.1–T16.4 ticked (Phase 16 unit files 60 passed, pipelines 19 passed on `main` + #515); runbook step 3.2 says 500 MB. P16.4, S‑43 and G16 stay open.
-  - **#518** `docs/p16-4-review-design`: P16.4 needs two new endpoints in the frozen contract (`GET …/runs/{id}/scan`, `GET …/scan/pages/{page}/image`), so it is a CR; three questions for the owner. **No code before the owner's yes.**
-- **#384** (lucide-react 1.88.0): checked on `main` `fe02230b` (typecheck, 224 related tests, audit), approved for Developer A, then merged (merge state on the PR).
-- **Dependabot #504–#512:** their CI was cancelled by rebases and needs a new run after #514 (the backend job fails on Pillow until then). Then review, approve and merge them one at a time (they share lockfiles).
-- **#501, #513, #515** are red only at `pip-audit`: merge `main` into them after #514.
-- **#519** `perf/nfr8-pages` `599cbfac` (base `main`): **all signed-in pages are under 200 KB (NFR‑8)**: workflows/[id] 220.1 → 184.6, members 219.8 → 186.7, progress 205.7 → 189.6, review 204.1 → 188.6, results 202.8 → 188.0. Dialogs and panels load when opened; `pnpm budgets` is a CI step after the build. vitest 1935 passed, 1 failed (`lazy-describe`, fixed in #515); Playwright on the production build 75 passed, 1 failed.
-  - **The failure, `results-large` (100k rows, "next page" < 1 s), is not from #519:** alternating runs on a computer busy with other projects gave 1536 and 1960 ms on `main`, 1568 and 1166 ms on the branch; 1027–1769 ms of it is the API request. **To do: run it again on a quiet computer; if it still fails, look at the preview endpoint.**
-  - #384 is merged (`dab1f737`).
