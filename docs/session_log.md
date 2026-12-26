@@ -32,7 +32,7 @@ Add one entry per session, newest at the top. For each step, record what was don
 **Claude has nothing left to do until one of these three arrives.** Check all three first, then do the matching part:
 
 1. **The owner approved #547?** Read the reviews and the comments on #1. If it is approved at head `e0591a7b` with CI green, merge it with a merge commit and `--match-head-commit` (no need to ask Developer A). Then: check that #544, #545 and #546 show as merged; open the PR for `test/e2e-any-database`; make the clean worktree `.wt-release` from `main` (`uv sync --locked`, the OCR models, `pnpm install`); tell Developer A **"rehearsal passed, .wt-release is ready"**, which starts Stage 4.
-2. **Stage 1 is nearly done (Session 53):** staging runs on a **new, empty Supabase project**, `svvcntaoxflotqqatdmm`, at `0017`. Left: the full staging run (`run_checks.py --chain-only`) and a first backup with `Backups\backup.ps1` (already points to the new project), due by 2026-12-28. The six old row counts no longer apply.
+2. **Stage 1 is done (Session 53):** staging runs on a **new Supabase project**, `svvcntaoxflotqqatdmm`, at `0017`; the full staging run and the first backup passed. Next weekly backup due by 2027-01-02. The six old row counts no longer apply.
 3. **Developer A reports "Stage 2 done"** (a new OpenRouter key)? From `D:\Projects\replora\backend`: `uv run python -m scripts.eval_planner` (42 cases, at least 85 % valid). Report the real result and tick O2.6 only if it passes.
 
 After that, follow the stages in Part H of the step list (below): Stage 4 database update from `0017` to `0018` (in the step list, replace the old reference `zkqpmjvkfircfsbhwuzz` with the new one and expect `0017` first); Stage 5 load tests, and the browser suite against `replora_test` in 3 shards; Stage 6 gate G18; Stages 7 to 11 are Phase 19 (`docs/runbook.md`, "Go-live").
@@ -49,8 +49,8 @@ After that, follow the stages in Part H of the step list (below): Stage 4 databa
 ### Waiting on people
 | Who | What |
 |---|---|
-| **Owner** | (1) **Approve #547** (asked on #1, 8076613612; no reply by 2026-12-26). (2) Set the `LEGAL_*` values privately on the host before go-live |
-| **Developer A** (secrets with `Read-Secret` only, never in chat) | All of it is in the step list, Part H, in order. Now: **Stage 1**, encrypt the 2026-12-21 backup (repo root), move Supabase to the other account and resume it, take a new backup (due by 2026-12-28); **Stage 2**, a working OpenRouter key in `.env` (still `401` on 2026-12-25); **Stage 3**, remind the owner about #547. Later: load tests (P18.8, T18.3, T18.6), production settings (P19.2), the OpenRouter credit limit (T19.8), the rollback drill (T19.6) |
+| **Owner** | (1) **Approve #547** (asked on #1, 8076613612; no reply by 2026-12-26) **and #548** at `9bf8bfa1` (CI green; not asked on #1 yet). (2) Set the `LEGAL_*` values privately on the host before go-live |
+| **Developer A** (secrets with `Read-Secret` only, never in chat) | All of it is in the step list, Part H, in order. **Stage 1 is done.** Now: **Stage 2**, a working OpenRouter key in `.env` (still `401` on 2026-12-25); **Stage 3**, remind the owner about #547. Later: load tests (P18.8, T18.3, T18.6), production settings (P19.2), the OpenRouter credit limit (T19.8), the rollback drill (T19.6) |
 | **Real people, before go-live** | Usability with 3 or more (T19.9), screen readers (T19.10), real pages for OCR (T19.11) |
 
 **Production (Vercel):** not live. The deployment `hfkuqlezg` is old, production has no env vars, and the housekeeping cron is not deployed. Order: P19.2 → P19.3 → P19.4–P19.7 (`docs/runbook.md`).
@@ -125,7 +125,8 @@ The full step file is `replora_p8.8_steps.txt` in the repo root of **the first m
 - **Storage:** `storage_check.py --apply`: settings applied, upload 200, `text/html` 415. The 50 MB upload timed out (this PC's upload was about 25 KB/s). The rest passed with `Backups\storage_reads.py` (not in git): public and unsigned GET 400, download URL 300 s, signed URL expires. **Open:** the refusal of a file over 50 MB on this project; the server closed the connection without a status. Repeat `storage_check.py` on a faster connection.
 - **Vercel Preview:** Developer A changed `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `DATABASE_URL`.
 - **Deployments:** `mf71izqg5` crashed at startup (Claude deployed without `python -m app.ocr.models`). `d3xtz8z9s`: sign-in reaches the database (401 for an unknown account), but **health 500** (`PackageNotFoundError`: Vercel doesn't install the project of a large function). Fixed test-first in **#548** `9bf8bfa1`: 2,873 unit tests passed, 1 skipped. **`3nxh82f7q`** (that commit): health 200, sign-in 401, 60.26 MB, `fra1`. **Use this preview.**
-- **Not checked yet:** registration, uploads and a run through Vercel, so the new `SUPABASE_SECRET_KEY` there is unproven.
+- **Full staging run** (Developer A, `run_checks.py --chain-only` on `3nxh82f7q`): login 200 in 0.50 s; run `SUCCEEDED`, 6 nodes, 9.1 s, uploads through the new storage included.
+- **First backup of the new project:** `staging-2026-12-26-0017.7z`, 15,761 bytes, "Everything is Ok", BACKUP OK. First real use of `Backups\backup.ps1`.
 - Claude in Chrome was installed, but its tools never appeared in the session.
 
 ## Session 52 (2026-12-25 and 26): Operations v2, the last part
